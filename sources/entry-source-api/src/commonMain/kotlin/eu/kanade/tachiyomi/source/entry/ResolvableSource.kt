@@ -39,7 +39,7 @@ interface ResolvableSource : UnifiedSource {
     /**
      * Called if [getUriType] isn't [EntryUriType.Unknown]. Returns what the URI opens, or null if it opens nothing.
      *
-     * Asks [getEntry] and [getChapter] unless overridden, which suits a site that answers both at once or whose URIs
+     * Asks [getEntry] and [getChapter] unless overridden, which suits a service that answers both at once or whose URIs
      * don't say whether they name a chapter. The host calls only this, so such a source can answer [getEntry] and
      * [getChapter] from it, and [getUriType] with either type.
      */

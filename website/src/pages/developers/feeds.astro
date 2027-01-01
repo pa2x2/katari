@@ -35,7 +35,7 @@ override suspend fun getFeedPage(request: EntryFeedPageRequest): EntryFeedPage {
     val response = client.newCall(GET(url.build(), headers)).awaitSuccess()
     val page = json.decodeFromString<ReleasePage>(response.body.string())
     val newestFirst = when (request.direction) {
-        // This site lists what came after an item oldest first
+        // This service lists what came after an item oldest first
         EntryFeedDirection.NEWER -> page.releases.reversed()
         else -> page.releases
     }
@@ -84,9 +84,9 @@ val response = try {
       until they meet what it already has. Implement <code>EntryFeedSource</code> when:
     </p>
     <ul>
-      <li>the site has feeds of its own, such as what the user follows,</li>
+      <li>the service has feeds of its own, such as what the user follows,</li>
       <li>you want items to be releases, each with the chapters that came out, or</li>
-      <li>the site's lists move so much that numbered pages skip or repeat titles.</li>
+      <li>its lists move so much that numbered pages skip or repeat titles.</li>
     </ul>
   </Task>
 
@@ -123,7 +123,7 @@ val response = try {
     </p>
     <Snippet file="ExampleComics.kt" lang="kotlin" code={pages} />
     <p>
-      <code>ReleasePage</code> and <code>Release</code> stand for the site's JSON, <a href="/developers/requests/#network">read with
+      <code>ReleasePage</code> and <code>Release</code> stand for the service's JSON, <a href="/developers/requests/#network">read with
       <code>json</code></a>, and <code>applyTo</code> for the source's own <a href="/developers/filters/#controls">reading of filters</a>.
       Each release becomes an item:
     </p>
@@ -141,7 +141,7 @@ val response = try {
         </tbody>
       </table>
       <p>
-        <code>NEWER</code> is the one to watch. If Katari has items up to 40 and the site is at 100, return 41 to 60. Returning 81 to 100
+        <code>NEWER</code> is the one to watch. If Katari has items up to 40 and the service is at 100, return 41 to 60. Returning 81 to 100
         leaves a hole in the timeline.
       </p>
       <p>
@@ -161,11 +161,11 @@ val response = try {
       <p>An <code>EntryFeedItem</code> is a title, or a release of some of its chapters:</p>
       <Members>
         <Member id="item-key" signature="key: String" required>
-          Identifies the item in the feed, in at most 1,024 characters. Two items with one key are the same item, so when the site lists a
+          Identifies the item in the feed, in at most 1,024 characters. Two items with one key are the same item, so when the service lists a
           title again as news, give that item a new key.
         </Member>
         <Member id="item-cursor" signature="cursor: String" required>
-          Whatever you need to continue from the item, such as the site's ID for it, a time or a page token, in at most 1,024 characters. It
+          Whatever you need to continue from the item, such as the service's ID for it, a time or a page token, in at most 1,024 characters. It
           comes back as <code>anchor.cursor</code>.
         </Member>
         <Member id="item-entry" signature="entry: SEntry" required>
@@ -176,7 +176,7 @@ val response = try {
           them by it. Leave the list empty when the item is the title itself.
         </Member>
         <Member id="item-published-at" signature="publishedAt: Long? = null">
-          When it appeared on the site, in Unix epoch milliseconds. Without it, a release shows its newest chapter's
+          When it appeared, in Unix epoch milliseconds. Without it, a release shows its newest chapter's
           <code>dateUpload</code>. It doesn't change the order.
         </Member>
       </Members>
@@ -195,7 +195,7 @@ val response = try {
           <code>getFeeds</code> even while they are signed out, or it is marked as no longer offered.
         </li>
         <li>
-          <code>EntryFeedAnchorLostException</code> says the site no longer has the anchor, for example because it took the item down.
+          <code>EntryFeedAnchorLostException</code> says the service no longer has the anchor, for example because it took the item down.
           Katari then asks from the next item it has, up to five of them.
         </li>
       </ul>

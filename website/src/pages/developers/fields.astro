@@ -10,7 +10,7 @@ import Topic from "../../guide/Topic.astro";
   <Task id="title" title="Fields of a title">
     <p>
       A title is an <code>SEntry</code>, made with <code>SEntry.create()</code>. Its classes are all in
-      <code>eu.kanade.tachiyomi.source.entry</code>. Set what the site shows and leave the rest alone.
+      <code>eu.kanade.tachiyomi.source.entry</code>. Set what the service tells you and leave the rest alone.
     </p>
 
     <Topic id="title-left-out" title="When a refresh leaves a field out">
@@ -65,11 +65,11 @@ import Topic from "../../guide/Topic.astro";
       </Members>
     </Topic>
 
-    <Topic id="title-site" title="What else its page shows">
+    <Topic id="title-site" title="What else is known about it">
       <Members>
         <Member id="title-background-url" signature="var backgroundUrl: String?">The full address of wide art, shown behind the title's header.</Member>
         <Member id="title-rating" signature="var rating: EntryRating?">
-          <code>EntryRating(score, votes = null)</code>, with a score from 0 to 100 whatever the site's scale. Katari shows it out of 10.
+          <code>EntryRating(score, votes = null)</code>, with a score from 0 to 100 whatever scale the service uses. Katari shows it out of 10.
           Cleared when left out.
         </Member>
         <Member id="title-counts" signature="var counts: EntryCounts">
@@ -80,7 +80,7 @@ import Topic from "../../guide/Topic.astro";
           Cleared when left out.
         </Member>
         <Member id="title-links" signature="var links: List<EntryLink>">
-          Pages about the title on other sites, as <code>EntryLink(label, url, language = null)</code>. Only <code>http</code> and
+          Pages about the title elsewhere, as <code>EntryLink(label, url, language = null)</code>. Only <code>http</code> and
           <code>https</code> addresses show. Cleared when left out.
         </Member>
       </Members>
@@ -120,14 +120,14 @@ import Topic from "../../guide/Topic.astro";
           <tr><th>Status</th> <th>Means</th></tr>
         </thead>
         <tbody>
-          <tr><td><code>SEntry.UNKNOWN</code></td> <td>The site doesn't say.</td></tr>
+          <tr><td><code>SEntry.UNKNOWN</code></td> <td>The service doesn't say.</td></tr>
           <tr><td><code>SEntry.UPCOMING</code></td> <td>Announced, with nothing out yet.</td></tr>
           <tr><td><code>SEntry.ONGOING</code></td> <td>New chapters still come out.</td></tr>
           <tr><td><code>SEntry.ON_HIATUS</code></td> <td>Paused.</td></tr>
           <tr><td><code>SEntry.COMPLETED</code></td> <td>Finished.</td></tr>
-          <tr><td><code>SEntry.PUBLISHING_FINISHED</code></td> <td>No longer published, when the site says nothing more exact.</td></tr>
+          <tr><td><code>SEntry.PUBLISHING_FINISHED</code></td> <td>No longer published, when the service says nothing more exact.</td></tr>
           <tr><td><code>SEntry.CANCELLED</code></td> <td>Publication was cancelled.</td></tr>
-          <tr><td><code>SEntry.LICENSED</code></td> <td>Licensed, so the site may not have it any more.</td></tr>
+          <tr><td><code>SEntry.LICENSED</code></td> <td>Licensed, so the service may not have it any more.</td></tr>
           <tr><td><code>SEntry.DROPPED</code></td> <td>This source stopped releasing it, while it goes on elsewhere.</td></tr>
         </tbody>
       </table>
@@ -155,7 +155,7 @@ import Topic from "../../guide/Topic.astro";
         </Member>
         <Member id="chapter-name" signature="var name: String" required>The name in the chapter list.</Member>
         <Member id="chapter-number" signature="var number: String?">
-          The number as the site writes it: <code>12</code>, <code>12.5</code> or <code>12a</code>, which sorts after 12. Null means the
+          The number as the service writes it: <code>12</code>, <code>12.5</code> or <code>12a</code>, which sorts after 12. Null means the
           chapter has none. Until you set it, it is <code>SEntryChapter.UNKNOWN_NUMBER</code>, which
           <a href="/developers/source/#chapter-numbers">Katari can read from the name</a>.
         </Member>
@@ -163,7 +163,7 @@ import Topic from "../../guide/Topic.astro";
           When it came out, in milliseconds since 1970, or 0 when unknown.
         </Member>
         <Member id="chapter-date-text" signature="var dateText: String?">
-          The date as the site words it, such as "3 days ago" or "Spring 2024", when you can't read a real one. It shows in place of the
+          The date as the service words it, such as "3 days ago" or "Spring 2024", when you can't read a real one. It shows in place of the
           date, so leave it null whenever you set <code>dateUpload</code>.
         </Member>
       </Members>

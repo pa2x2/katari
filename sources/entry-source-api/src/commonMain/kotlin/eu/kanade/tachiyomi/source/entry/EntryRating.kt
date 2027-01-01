@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 /**
  * What a source's users think of an entry.
  *
- * @property score from 0 to 100, whatever scale the site uses itself; the host shows it out of 10.
+ * @property score from 0 to 100, whatever scale the service uses itself; the host shows it out of 10.
  * @property votes how many people rated it, null when the source doesn't say.
  */
 @Serializable

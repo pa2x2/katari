@@ -1,8 +1,8 @@
 package eu.kanade.tachiyomi.source.entry
 
 /**
- * A step that moves library entries into the extension's source with [sourceId], for a site that changed its addresses
- * or sources that became one.
+ * A step that moves library entries into the extension's source with [sourceId], for a service that changed its
+ * addresses or sources that became one.
  *
  * The app remembers the highest [version] each entry went through and offers the entry to every migrator with a higher
  * one, in ascending order, so a migrator sees entries as the earlier ones left them. Entries that come back from a

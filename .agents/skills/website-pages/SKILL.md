@@ -81,7 +81,7 @@ Before writing markup, look for a component in the folder that owns the page: `g
 | A key to press | `<kbd>` |
 
 - A paragraph has one point. If you can give its halves different headings, it is two.
-- An exception never interrupts the common case. It comes after it and opens with its condition: "If the site needs an account, …".
+- An exception never interrupts the common case. It comes after it and opens with its condition: "If the service needs an account, …".
 - Callouts are rare. A useful fact that isn't a danger is nearly always a sentence.
 - When no component fits, extend one, or add one named after its content with a comment saying when to use it. Don't style markup inside a page to imitate one.
 - Pictures of the app come from the showcase captures, never made by hand; `plannedCapture` holds the place of one that doesn't exist yet. Use one where words would describe a place on the screen, and check that it shows what the text and its caption say.
@@ -107,6 +107,8 @@ For extension developers also:
 - Code comes in the smallest version that works, then each addition as only the lines that change. A tutorial shows whole files with imports. A snippet that calls a function you made up says what it returns.
 - Code that is shown has been compiled, and a tutorial has been followed from an empty folder to its result.
 - What must never change after publishing is said where they choose it.
+- What a source connects to is "the service": it may be a media server, a library's catalogue or a website. Samples read an API. What
+  only concerns web pages stays in `requests/#web-page` and `web-pages/`.
 
 An example of the form, for a made-up feature:
 

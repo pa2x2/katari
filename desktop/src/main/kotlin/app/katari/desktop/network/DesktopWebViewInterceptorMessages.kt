@@ -14,5 +14,6 @@ class DesktopWebViewInterceptorMessages : WebViewInterceptorMessages {
 
     override fun webViewOutdated(): String = stringResource(MR.strings.information_webview_outdated)
 
-    override fun cloudflareBypassFailed(): String = stringResource(MR.strings.information_cloudflare_bypass_failure)
+    override fun cloudflareCheckIncomplete(): String =
+        stringResource(MR.strings.information_cloudflare_check_incomplete)
 }

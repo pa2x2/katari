@@ -28,7 +28,7 @@ abstract class EntryHttpSource :
     protected val network: NetworkHelper by injectLazy()
 
     /**
-     * Base URL of the website without a trailing slash, e.g. `https://example.org`.
+     * Base URL of the service without a trailing slash, e.g. `https://example.org`.
      */
     abstract val baseUrl: String
 

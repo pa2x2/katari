@@ -11,65 +11,63 @@ override suspend fun getMedia(
     chapter: SEntryChapter,
     selection: PlaybackSelection,
 ): EntryMedia {
-    val images = fetch(baseUrl + chapter.url).select(".reader img")
+    val pages = fetch<ChapterPages>("$baseUrl/api\${chapter.url}/pages")
     return EntryMedia.ImagePages(
-        images.mapIndexed { index, image ->
-            EntryImagePage(index, imageUrl = image.absUrl("src"))
+        pages.images.mapIndexed { index, address ->
+            EntryImagePage(index, imageUrl = address)
         },
     )
 }
 `;
 
 const lazyPages = `
-// In getMedia: the chapter's page only tells how many pages there are
-val count = fetch(baseUrl + chapter.url).select(".page-select option").size
+// In getMedia: the chapter only says how many pages it has
+val count = fetch<ChapterInfo>("$baseUrl/api\${chapter.url}").pageCount
 return EntryMedia.ImagePages(
     List(count) { index ->
-        EntryImagePage(index, url = "$baseUrl\${chapter.url}/\${index + 1}")
+        val number = index + 1
+        EntryImagePage(index, url = "$baseUrl/api\${chapter.url}/pages/$number")
     },
 )
 `;
 
 const imageUrl = `
 override suspend fun getImageUrl(page: EntryImagePage): String =
-    fetch(page.url).selectFirst("#page img")!!.absUrl("src")
+    fetch<PageImage>(page.url).address
 `;
 
 const imageRequest = `
 override fun imageRequest(page: EntryImagePage, imageUrl: String): Request =
-    GET(imageUrl, headers.newBuilder().set("Referer", "$baseUrl/").build())
+    GET(
+        url = imageUrl,
+        headers = headers.newBuilder().set("Accept", "image/avif").build(),
+    )
 `;
 
-const markScrambled = `
+const markImage = `
 // In getMedia
-EntryImagePage(index, imageUrl = image.absUrl("src") + "#scrambled")
+EntryImagePage(index, imageUrl = "$address#ruler")
 `;
 
-const scrambled = `
+const changeImage = `
 override val client: OkHttpClient by lazy {
-    network.client.newBuilder().addInterceptor(::unscramble).build()
+    network.client.newBuilder().addInterceptor(::cutRuler).build()
 }
 
-private fun unscramble(chain: Interceptor.Chain): Response {
+private fun cutRuler(chain: Interceptor.Chain): Response {
     val request = chain.request()
     val response = chain.proceed(request)
-    val isScrambled = request.url.fragment == "scrambled"
-    if (!isScrambled || !response.isSuccessful) return response
+    val hasRuler = request.url.fragment == "ruler"
+    if (!hasRuler || !response.isSuccessful) return response
 
-    val scrambled = response.body.use { ImageDecoder.decode(it.byteStream()) }
-    val width = scrambled.width
-    val height = scrambled.height
-    val image = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-    // This site swaps the top and bottom halves
-    val half = height / 2
-    val canvas = Canvas(image)
-    canvas.drawBitmap(scrambled, 0f, -half.toFloat(), null)
-    canvas.drawBitmap(scrambled, 0f, (height - half).toFloat(), null)
-    scrambled.recycle()
+    val scan = response.body.use { ImageDecoder.decode(it.byteStream()) }
+    // The ruler takes the lowest tenth of a scan
+    val page = Bitmap.createBitmap(scan, 0, 0, scan.width, scan.height * 9 / 10)
+    scan.recycle()
 
     val output = Buffer()
-    image.compress(Bitmap.CompressFormat.JPEG, 90, output.outputStream())
-    image.recycle()
+    page.compress(Bitmap.CompressFormat.JPEG, 90, output.outputStream())
+    page.recycle()
     return response.newBuilder()
         .body(output.asResponseBody("image/jpeg".toMediaType(), output.size))
         .build()
@@ -80,16 +78,15 @@ const music = `
 // In getMedia
 EntryImagePage(
     index = index,
-    imageUrl = image.absUrl("src"),
-    musicKey = image.attr("data-track").ifEmpty { null },
+    imageUrl = page.image,
+    musicKey = page.track,
 )
 `;
 
 const musicRequest = `
 override suspend fun musicRequest(page: EntryImagePage): Request {
-    val track = GET("$baseUrl/api/tracks/\${page.musicKey}", headers)
-    val signedUrl = client.newCall(track).awaitSuccess().use { it.body.string() }
-    return GET(signedUrl, headers)
+    val track = fetch<Track>("$baseUrl/api/tracks/\${page.musicKey}")
+    return GET(track.address, headers)
 }
 `;
 
@@ -98,8 +95,8 @@ override suspend fun getMedia(
     chapter: SEntryChapter,
     selection: PlaybackSelection,
 ): EntryMedia = when {
-    chapter.url.startsWith("/watch/") -> playback(chapter, selection)
-    chapter.url.startsWith("/read/") -> pages(chapter)
+    chapter.url.startsWith("/episodes/") -> playback(chapter, selection)
+    chapter.url.startsWith("/chapters/") -> pages(chapter)
     else -> error("Unknown chapter address: \${chapter.url}")
 }
 `;
@@ -143,7 +140,8 @@ override suspend fun getMedia(
     </p>
     <Snippet file="ExampleComics.kt" lang="kotlin" code={pages} />
     <p>
-      Here <a href="/developers/requests/#network"><code>fetch</code></a> loads a web page, and <code>selection</code> only matters for video.
+      Here <a href="/developers/requests/#network"><code>fetch</code></a> loads the chapter's pages, which <code>ChapterPages</code> holds as a list of addresses.
+      <code>selection</code> only matters for video.
       An <code>EntryImagePage</code> holds:
     </p>
     <Members>
@@ -151,31 +149,31 @@ override suspend fun getMedia(
       <Member id="page-image-url" signature="imageUrl: String? = null">
         The image's full address, or null if it takes <a href="#lazy-pages">another request</a> to find.
       </Member>
-      <Member id="page-url" signature={`url: String = ""`}>The address of the web page with the image, for a page without an <code>imageUrl</code>.</Member>
+      <Member id="page-url" signature={`url: String = ""`}>Where to ask for the image's address, for a page without an <code>imageUrl</code>.</Member>
       <Member id="page-music-key" signature="musicKey: String? = null">What plays while the page shows, or null for no <a href="#music">music</a>.</Member>
     </Members>
 
-    <Topic id="lazy-pages" title="When each image is on a web page of its own">
-      <p>Give each page the address of its web page as <code>url</code>:</p>
+    <Topic id="lazy-pages" title="When each image takes another request">
+      <p>Give each page the address of that request as <code>url</code>:</p>
       <Snippet file="ExampleComics.kt" lang="kotlin" code={lazyPages} />
       <p>Then find the image in <code>getImageUrl</code>. Katari calls it when the reader gets near the page or the chapter is downloaded:</p>
       <Snippet file="ExampleComics.kt" lang="kotlin" code={imageUrl} />
     </Topic>
 
     <Topic id="image-headers" title="When images need other headers">
-      <p>Images are requested with the source's <code>headers</code>. If their server wants others, such as another Referer, override <code>imageRequest</code>:</p>
+      <p>Images are requested with the source's <code>headers</code>. If their server wants others, override <code>imageRequest</code>:</p>
       <Snippet file="ExampleComics.kt" lang="kotlin" code={imageRequest} />
     </Topic>
   </Task>
 
-  <Task id="images-processing" title="Put scrambled pages back in order">
+  <Task id="images-processing" title="Change an image before it shows">
     <p>
-      Some sites cut each image into pieces and put them back together in the browser. Do the same on the way to the reader. First mark the
-      addresses of such images. The part after <code>#</code> stays in the app:
+      An interceptor on the source's client can change an image on its way to the reader. This archive's scans have a ruler along the bottom,
+      which the source cuts off. First mark the addresses of such images. The part after <code>#</code> stays in the app:
     </p>
-    <Snippet file="ExampleComics.kt" lang="kotlin" code={markScrambled} />
-    <p>Then redraw those images in an interceptor on the source's client:</p>
-    <Snippet file="ExampleComics.kt" lang="kotlin" code={scrambled} />
+    <Snippet file="ExampleComics.kt" lang="kotlin" code={markImage} />
+    <p>Then change the marked ones:</p>
+    <Snippet file="ExampleComics.kt" lang="kotlin" code={changeImage} />
     <p>
       Use <code>ImageDecoder</code> from <code>eu.kanade.tachiyomi.util</code>, as here, and not Android's <code>BitmapFactory</code>, which
       can't read AVIF, HEIF and JPEG XL on every device. It returns a new <code>ARGB_8888</code> bitmap for you to recycle, or throws an
@@ -190,8 +188,8 @@ override suspend fun getMedia(
     </p>
     <Snippet file="ExampleComics.kt" lang="kotlin" code={music} />
     <p>
-      Turn the key into a request in <code>musicRequest</code>, which Katari calls right before the track plays or downloads. This site wants
-      a signed link:
+      Turn the key into a request in <code>musicRequest</code>, which Katari calls right before the track plays or downloads. This service
+      gives out links that expire:
     </p>
     <Snippet file="ExampleComics.kt" lang="kotlin" code={musicRequest} />
     <ul>
@@ -208,7 +206,7 @@ override suspend fun getMedia(
       Set each title's <code>type</code>, and let each chapter's <code>url</code> say what it holds. Then <code>getMedia</code> knows what to
       return:
     </p>
-    <Snippet file="ExampleSite.kt" lang="kotlin" code={mixed} />
+    <Snippet file="ExampleLibrary.kt" lang="kotlin" code={mixed} />
     <p>
       Here <code>playback</code> and <code>pages</code> are functions of the source that return the video and the pages. If the address can't
       tell, keep the kind in the chapter's <code>memo</code>, a JSON object Katari stores with it and gives back.

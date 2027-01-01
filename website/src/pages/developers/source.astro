@@ -28,8 +28,12 @@ class ExampleComics : EntryImageHttpSource(), SourceMetadata {
         network.client.newBuilder().rateLimit(2).build()
     }
 
-    private suspend fun fetch(url: String): Document =
-        client.newCall(GET(url, headers)).awaitSuccess().asJsoup()
+    private val json: Json by injectLazy()
+
+    private suspend inline fun <reified T> fetch(url: String): T {
+        val response = client.newCall(GET(url, headers)).awaitSuccess()
+        return json.decodeFromString(response.body.string())
+    }
 
     // The methods on this page go here
 }
@@ -41,23 +45,22 @@ python3 -c "import secrets; print(secrets.randbits(63))"
 
 const popular = `
 override suspend fun getPopularContent(page: Int) =
-    listing("$baseUrl/popular?page=$page")
+    listing("$baseUrl/api/comics?sort=popular&page=$page")
 
 override suspend fun getLatestUpdates(page: Int) =
-    listing("$baseUrl/latest?page=$page")
+    listing("$baseUrl/api/comics?sort=latest&page=$page")
 
-private suspend fun listing(url: String): EntryPageResult<SEntry> {
-    val document = fetch(url)
-    val entries = document.select(".comic-card").map { card ->
+private suspend fun listing(address: String): EntryPageResult<SEntry> {
+    val result = fetch<ComicPage>(address)
+    val entries = result.comics.map { comic ->
         SEntry.create().apply {
-            setUrlWithoutDomain(card.selectFirst("a")!!.absUrl("href"))
-            title = card.selectFirst(".title")!!.text()
-            thumbnailUrl = card.selectFirst("img")?.absUrl("src")
+            url = "/comics/\${comic.id}"
+            title = comic.title
+            thumbnailUrl = comic.cover
             type = EntryType.MANGA
         }
     }
-    val next = document.selectFirst(".pagination .next")
-    return EntryPageResult(entries, hasNextPage = next != null)
+    return EntryPageResult(entries, hasNextPage = result.hasMore)
 }
 `;
 
@@ -67,12 +70,37 @@ override suspend fun getSearchContent(
     query: String,
     filters: EntryFilterList,
 ): EntryPageResult<SEntry> {
-    val url = "$baseUrl/search".toHttpUrl().newBuilder()
+    val url = "$baseUrl/api/comics".toHttpUrl().newBuilder()
         .addQueryParameter("q", query)
         .addQueryParameter("page", page.toString())
         .build()
     return listing(url.toString())
 }
+`;
+
+const responses = `
+@Serializable
+class ComicPage(val comics: List<Comic>, val hasMore: Boolean)
+
+@Serializable
+class Comic(
+    val id: String,
+    val title: String,
+    val cover: String? = null,
+    val author: String? = null,
+    val synopsis: String? = null,
+    val tags: List<String> = emptyList(),
+    val status: String? = null,
+    val chapters: List<Chapter> = emptyList(),
+)
+
+@Serializable
+class Chapter(
+    val id: String,
+    val name: String,
+    val number: String? = null,
+    val released: String? = null,
+)
 `;
 
 const refresh = `
@@ -82,24 +110,24 @@ override suspend fun refresh(
     fetchDetails: Boolean,
     fetchChapters: Boolean,
 ): EntryRefresh {
-    val document = fetch(baseUrl + entry.url)
+    val comic = fetch<Comic>("$baseUrl/api\${entry.url}")
     return EntryRefresh(
-        entry = if (fetchDetails) details(entry, document) else entry,
-        chapters = if (fetchChapters) chapters(document) else existingChapters,
+        entry = if (fetchDetails) details(entry, comic) else entry,
+        chapters = if (fetchChapters) chapters(comic) else existingChapters,
     )
 }
 `;
 
 const details = `
-private fun details(entry: SEntry, document: Document): SEntry =
+private fun details(entry: SEntry, comic: Comic): SEntry =
     entry.copy().apply {
-        title = document.selectFirst("h1")!!.text()
-        author = document.selectFirst(".author")?.text()
-        description = document.selectFirst(".synopsis")?.text()
-        genre = document.select(".tags a").map { it.text() }
-        status = when (document.selectFirst(".status")?.text()) {
-            "Ongoing" -> SEntry.ONGOING
-            "Completed" -> SEntry.COMPLETED
+        title = comic.title
+        author = comic.author
+        description = comic.synopsis
+        genre = comic.tags
+        status = when (comic.status) {
+            "ongoing" -> SEntry.ONGOING
+            "completed" -> SEntry.COMPLETED
             else -> SEntry.UNKNOWN
         }
     }
@@ -107,41 +135,34 @@ private fun details(entry: SEntry, document: Document): SEntry =
 
 const about = `
 // In details(), after what is above
-alternativeTitles = document.select(".other-names li").map { it.text() }
-contentRating = when (document.selectFirst(".age")?.text()) {
-    "All ages" -> EntryContentRating.EVERYONE
-    "13+" -> EntryContentRating.TEEN
-    "16+" -> EntryContentRating.MATURE
-    "18+" -> EntryContentRating.ADULTS
+alternativeTitles = comic.otherNames
+contentRating = when (comic.age) {
+    0 -> EntryContentRating.EVERYONE
+    13 -> EntryContentRating.TEEN
+    16 -> EntryContentRating.MATURE
+    18 -> EntryContentRating.ADULTS
     else -> null
 }
-rating = document.selectFirst(".stars")?.let { stars ->
-    EntryRating(
-        // The site gives up to 5 stars, Katari takes up to 100
-        score = (stars.attr("data-average").toDouble() * 20).roundToInt(),
-        votes = stars.attr("data-votes").toIntOrNull(),
-    )
+rating = comic.stars?.let { stars ->
+    // The service gives up to 5 stars, Katari takes up to 100
+    EntryRating(score = (stars * 20).roundToInt(), votes = comic.votes)
 }
-facts = document.select(".info tr").map { row ->
-    EntryFact(
-        label = row.selectFirst("th")!!.text(),
-        value = row.selectFirst("td")!!.text(),
-    )
-}
-links = document.select(".official a").map { link ->
-    EntryLink(label = link.text(), url = link.absUrl("href"))
+facts = listOfNotNull(
+    comic.publisher?.let { EntryFact(label = "Publisher", value = it) },
+)
+links = comic.links.map { link ->
+    EntryLink(label = link.name, url = link.address)
 }
 `;
 
 const chapters = `
-private fun chapters(document: Document): List<SEntryChapter> =
-    document.select(".chapters li a").map { link ->
+private fun chapters(comic: Comic): List<SEntryChapter> =
+    comic.chapters.map { chapter ->
         SEntryChapter.create().apply {
-            setUrlWithoutDomain(link.absUrl("href"))
-            name = link.text()
-            number = link.attr("data-number")
-                .ifEmpty { SEntryChapter.UNKNOWN_NUMBER }
-            dateUpload = link.selectFirst("time")?.attr("datetime")
+            url = "/chapters/\${chapter.id}"
+            name = chapter.name
+            number = chapter.number
+            dateUpload = chapter.released
                 ?.let { Instant.parse(it).toEpochMilli() } ?: 0L
         }
     }
@@ -151,16 +172,23 @@ private fun chapters(document: Document): List<SEntryChapter> =
 <GuidePage manual="developers" slug="source">
   <Task id="base-class" title="Describe the source">
     <p>
-      Extend <code>EntryImageHttpSource</code> for comics, or <code>EntryHttpSource</code> for anything else. The class names the site, then
+      Extend <code>EntryImageHttpSource</code> for comics, or <code>EntryHttpSource</code> for anything else. The class names the service the titles come from, then
       implements the methods on this page and <code>getMedia</code>, which returns <a href="/developers/media/#kinds">what a chapter
       holds</a>.
     </p>
     <Snippet lang="kotlin" file="ExampleComics.kt" code={head} />
     <p>
-      The samples leave out their imports. The SDK's classes are in <code>eu.kanade.tachiyomi.source.entry</code>, and <code>asJsoup</code> in its <code>util</code> package.
-      <code>rateLimit</code>, <code>GET</code> and <code>awaitSuccess</code> are described in
+      The samples leave out their imports. The SDK's classes are in <code>eu.kanade.tachiyomi.source.entry</code>. <code>rateLimit</code>,
+      <code>GET</code>, <code>awaitSuccess</code> and <code>json</code> are described in
       <a href="/developers/requests/#network">Send requests</a>.
     </p>
+
+    <Topic id="other-base" title="When the titles don't come over HTTP">
+      <p>
+        Implement <code>EntryCatalogueSource</code>, the interface both classes build on. It needs no address, and its titles have no
+        <strong>WebView</strong> button.
+      </p>
+    </Topic>
 
     <Topic id="source-id" title="Choose an ID and keep it">
       <p>Pick a random positive number once, and never change it. Library titles belong to the source with this number.</p>
@@ -195,7 +223,7 @@ private fun chapters(document: Document): List<SEntryChapter> =
     </Topic>
 
     <Topic id="source-overrides" title="Change what the base class does">
-      <p>Override any of these when the site needs something else:</p>
+      <p>Override any of these when the service needs something else:</p>
       <table class="terms">
         <thead>
           <tr><th>Member</th> <th>What it does until you override it</th></tr>
@@ -206,7 +234,7 @@ private fun chapters(document: Document): List<SEntryChapter> =
           <tr><td><code>client</code></td> <td>Is <code>network.client</code>. Katari also loads covers and chapter stills with it.</td></tr>
           <tr>
             <td><code>headersBuilder()</code></td>
-            <td>Holds only <code>User-Agent</code>, from the user's setting. Add what the site wants with every request, such as <code>Referer</code>.</td>
+            <td>Holds only <code>User-Agent</code>, from the user's setting. Add what the service wants with every request.</td>
           </tr>
           <tr>
             <td><code>headers</code></td>
@@ -233,7 +261,7 @@ private fun chapters(document: Document): List<SEntryChapter> =
 
   <Task id="factory" title="Offer several sources">
     <p>
-      A site with one catalogue for each language returns one source for each. The class named in the manifest's
+      For a service with one catalogue for each language, return one source for each. The class named in the manifest's
       <a href="/developers/project/#manifest"><code>tachiyomi.extension.class</code></a> creates them:
     </p>
     <Snippet lang="kotlin" file="ExampleComicsFactory.kt" code={languages} />
@@ -252,6 +280,9 @@ private fun chapters(document: Document): List<SEntryChapter> =
   <Task id="listings" title="List and search titles">
     <p>Return one page of titles at a time, starting at page 1:</p>
     <Snippet lang="kotlin" file="ExampleComics.kt" code={popular} />
+    <p>This service answers with JSON. Write classes that match it, with only the fields you use:</p>
+    <Snippet lang="kotlin" file="Responses.kt" code={responses} />
+    <p>If yours has no API, <a href="/developers/requests/#web-page">read its web pages</a> in the same places.</p>
     <p>
       Katari asks for the next page as the user scrolls, while <code>hasNextPage</code> is true. A page without titles ends the list too.
     </p>
@@ -260,7 +291,7 @@ private fun chapters(document: Document): List<SEntryChapter> =
       <ul>
         <li>
           <code>url</code> identifies the title for good. Katari stores it and passes it back in every later call. Keep it without the
-          domain, so a site that moves only needs a new <code>baseUrl</code>.
+          domain, so a service that moves only needs a new <code>baseUrl</code>.
         </li>
         <li>
           <code>type</code> is <a href="/developers/media/#kinds">the kind of title</a>. Set it every time: one without it opens in the comic
@@ -269,20 +300,20 @@ private fun chapters(document: Document): List<SEntryChapter> =
         <li><code>title</code> and <code>thumbnailUrl</code>, the cover, are what the list shows.</li>
       </ul>
       <p>
-        The rest comes with the details. If the site changes its addresses later,
+        The rest comes with the details. If the service changes its addresses later,
         <a href="/developers/changes/#moving">move the library titles</a> along.
       </p>
     </Topic>
 
     <Topic id="search" title="Search">
-      <p>Send the user's text to the site's search and read the result as any other list:</p>
+      <p>Send the user's text to the service's search and read the result as any other list:</p>
       <Snippet lang="kotlin" file="ExampleComics.kt" code={search} />
       <p>
         <code>filters</code> holds the controls of the search sheet. A source has none until it declares them, as
         <a href="/developers/filters/">Filters</a> shows.
       </p>
       <p>
-        If the site's search box ignores the filters, override <code>textSearchUsesFilters</code> to return <code>false</code>. Katari then
+        If a text search there ignores the filters, override <code>textSearchUsesFilters</code> to return <code>false</code>. Katari then
         marks the filters as unused while a query is typed.
       </p>
     </Topic>
@@ -290,13 +321,13 @@ private fun chapters(document: Document): List<SEntryChapter> =
     <Topic id="latest" title="Keep Latest in order">
       <p>
         List <strong>Latest</strong> newest first, with pages that stay stable. A feed made from it loads pages until it reaches titles it
-        already has, up to 10 pages. If the site has feeds of its own, offer them as <a href="/developers/feeds/">Feeds</a>.
+        already has, up to 10 pages. If the service has feeds of its own, offer them as <a href="/developers/feeds/">Feeds</a>.
       </p>
     </Topic>
 
     <Topic id="age-limit" title="Respect the user's age limit">
       <p>
-        Users set <strong>Highest content rating</strong> under <Path>Settings › Browse</Path>. If the site can filter by age, call
+        Users set <strong>Highest content rating</strong> under <Path>Settings › Browse</Path>. If the service can filter by age, call
         <code>highestContentRating()</code> for each request and ask only for what it allows.
       </p>
       <p>
@@ -308,7 +339,7 @@ private fun chapters(document: Document): List<SEntryChapter> =
 
   <Task id="refresh" title="Load a title">
     <p>
-      Katari calls <code>refresh</code> for a title's details, its chapters, or both. Load the page once and fill in what the two flags
+      Katari calls <code>refresh</code> for a title's details, its chapters, or both. Load the title once and fill in what the two flags
       ask for:
     </p>
     <Snippet lang="kotlin" file="ExampleComics.kt" code={refresh} />
@@ -318,7 +349,7 @@ private fun chapters(document: Document): List<SEntryChapter> =
         Katari may store it.
       </li>
       <li>
-        <code>existingChapters</code> are the chapters Katari has stored. If the site lists only new ones, add those and return the whole
+        <code>existingChapters</code> are the chapters Katari has stored. If the service sends only new ones, add those and return the whole
         list.
       </li>
       <li>Don't change the chapters you were given. Two refreshes of one title can run at once.</li>
@@ -326,7 +357,7 @@ private fun chapters(document: Document): List<SEntryChapter> =
   </Task>
 
   <Task id="details" title="Fill in the details">
-    <p>Start from a copy of the title Katari passes in, so what the page doesn't repeat stays:</p>
+    <p>Start from a copy of the title Katari passes in, so what the response doesn't repeat stays:</p>
     <Snippet lang="kotlin" file="ExampleComics.kt" code={details} />
     <p>
       Give images as full addresses. The title's <code>url</code> and <code>type</code> can't change here; Katari keeps the ones from the
@@ -334,7 +365,7 @@ private fun chapters(document: Document): List<SEntryChapter> =
     </p>
 
     <Topic id="more-details" title="Say more about the title">
-      <p>Ratings, other names, counts, links and anything else the site shows go in the same place:</p>
+      <p>Ratings, other names, counts, links and anything else the service knows go in the same place. <code>Comic</code> then needs a field for each:</p>
       <Snippet lang="kotlin" file="ExampleComics.kt" code={about} />
       <p>
         <a href="/developers/fields/#title">Title and chapter fields</a> lists every field, and what happens to each when a refresh
@@ -362,7 +393,7 @@ private fun chapters(document: Document): List<SEntryChapter> =
         </li>
       </ul>
       <p>
-        <code>EntryImageHttpSource</code> has <code>setUrlWithoutDomain</code> for chapters. Other sources write
+        When the service gives full addresses, <code>EntryImageHttpSource</code> has <code>setUrlWithoutDomain</code> for chapters. Other sources write
         <code>url = getUrlWithoutDomain(…)</code>, which does the same. Both keep the path, query and fragment of a full address.
       </p>
       <p>
@@ -374,10 +405,10 @@ private fun chapters(document: Document): List<SEntryChapter> =
     <Topic id="chapter-numbers" title="Chapter numbers">
       <table class="terms">
         <thead>
-          <tr><th>If the site</th> <th>Do this</th></tr>
+          <tr><th>If the service</th> <th>Do this</th></tr>
         </thead>
         <tbody>
-          <tr><td>Gives a number</td> <td>Set <a href="/developers/fields/#chapter-number"><code>number</code></a> to the text the site shows.</td></tr>
+          <tr><td>Gives a number</td> <td>Set <a href="/developers/fields/#chapter-number"><code>number</code></a> to it, as text.</td></tr>
           <tr><td>Has a chapter without one, such as a side story</td> <td>Set <code>number</code> to null.</td></tr>
           <tr>
             <td>Has it only in the name, such as "Chapter 12: The Storm"</td>
@@ -389,21 +420,21 @@ private fun chapters(document: Document): List<SEntryChapter> =
 
     <Topic id="no-chapters" title="A title without chapters">
       <p>
-        An empty list counts as an error, so a site that is down for a moment can't erase a title's chapters. If a title can really have
+        An empty list counts as an error, so a service that is down for a moment can't erase a title's chapters. If a title can really have
         none, add <code>EmptyChapterListSource</code> to the source.
       </p>
     </Topic>
   </Task>
 
-  <Task id="more" title="When the site needs more">
+  <Task id="more" title="When the service needs more">
     <table class="terms">
       <thead>
-        <tr><th>If the site</th> <th>Read</th></tr>
+        <tr><th>If the service</th> <th>Read</th></tr>
       </thead>
       <tbody>
         <tr><td>Sorts chapters into volumes, sells some, or has titles of one chapter</td> <td><a href="/developers/chapter-lists/">When chapters aren't one plain list</a></td></tr>
-        <tr><td>Needs an account, or answers with JSON</td> <td><a href="/developers/requests/">Requests and sign-in</a></td></tr>
-        <tr><td>Works only in a browser</td> <td><a href="/developers/web-pages/">Sites that need scripts</a></td></tr>
+        <tr><td>Needs an account, or has web pages instead of an API</td> <td><a href="/developers/requests/">Requests and sign-in</a></td></tr>
+        <tr><td>Works only in a browser</td> <td><a href="/developers/web-pages/">Services that need a browser</a></td></tr>
         <tr><td>Has more to offer, such as related titles</td> <td><a href="/developers/capabilities/">Settings and extra features</a></td></tr>
         <tr><td>Changed its addresses</td> <td><a href="/developers/changes/#moving">Move library titles</a></td></tr>
       </tbody>

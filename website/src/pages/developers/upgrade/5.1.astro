@@ -42,7 +42,7 @@ const wrapper = `
 const signIn = `
   if (response.request.url.encodedPath == "/login") {
       response.close()
--     throw IOException("Log in on the website in WebView")
+-     throw IOException("Sign in through WebView")
 +     throw SignInRequiredException("$baseUrl/login")
   }
 `;
@@ -56,7 +56,7 @@ const signIn = `
       don't get that release.
     </p>
     <p>
-      Move when you want <a href="/developers/feeds/">feeds</a> of the site's own or want to
+      Move when you want <a href="/developers/feeds/">feeds</a> of the service's own or want to
       <a href="/developers/requests/#sign-in">ask the user to sign in</a>. An extension that uses neither can stay on 5.0.
     </p>
   </Task>
@@ -112,7 +112,7 @@ const signIn = `
 
     <Topic id="feeds" title="Offer feeds of the source's own">
       <p>
-        A site with its own lists of new releases or follows can offer them through <code>EntryFeedSource</code>. Katari pages them by item,
+        A service with its own lists of new releases or follows can offer them through <code>EntryFeedSource</code>. Katari pages them by item,
         so they stay complete however far the user scrolls. More in <a href="/developers/feeds/">Feeds</a>.
       </p>
     </Topic>

@@ -18,8 +18,8 @@ interface SEntryChapter {
     var dateUpload: Long
 
     /**
-     * The release time as the site shows it, such as "3 days ago" or "Spring 2024", for a chapter whose time can't be
-     * given as [dateUpload]. Shown in place of the date; leave it null whenever [dateUpload] is set.
+     * The release time as the service gives it, such as "3 days ago" or "Spring 2024", for a chapter whose time can't
+     * be given as [dateUpload]. Shown in place of the date; leave it null whenever [dateUpload] is set.
      */
     var dateText: String?
 

@@ -93,7 +93,7 @@ const receiver = `
   <Task id="warnings" title="Replace what is deprecated">
     <Topic id="number" title="chapterNumber is now number">
       <p>
-        <code>chapterNumber</code> still works, but the compiler warns about it. Set <code>number</code> to the text the site shows, which
+        <code>chapterNumber</code> still works, but the compiler warns about it. Set <code>number</code> to the text the service gives, which
         keeps a number like <code>12a</code>. More in <a href="/developers/source/#chapter-numbers">Chapter numbers</a>.
       </p>
       <Snippet lang="kotlin" code={number} diff />
@@ -154,7 +154,7 @@ const receiver = `
           <td data-label="More in"><a href="/developers/fields/#title">Fields of a title</a></td>
         </tr>
         <tr>
-          <td>Ask the site only for what the user's age limit allows</td>
+          <td>Ask the service only for what the user's age limit allows</td>
           <td data-label="Use"><code>highestContentRating()</code></td>
           <td data-label="More in"><a href="/developers/source/#age-limit">Respect the user's age limit</a></td>
         </tr>
@@ -169,9 +169,9 @@ const receiver = `
           <td data-label="More in"><a href="/developers/fields/#chapter-language">Fields of a chapter</a></td>
         </tr>
         <tr>
-          <td>Move library titles when a site changes its addresses or sources become one</td>
+          <td>Move library titles when a service changes its addresses or sources become one</td>
           <td data-label="Use"><code>SourceMigrators</code></td>
-          <td data-label="More in"><a href="/developers/changes/">When the site or your source changes</a></td>
+          <td data-label="More in"><a href="/developers/changes/">When the service or your source changes</a></td>
         </tr>
         <tr>
           <td>Play music with a comic's pages</td>
@@ -179,9 +179,9 @@ const receiver = `
           <td data-label="More in"><a href="/developers/media/#music">Play music with a chapter</a></td>
         </tr>
         <tr>
-          <td>Put scrambled pictures back in order, AVIF and JPEG XL included</td>
+          <td>Change an image before it shows, AVIF and JPEG XL included</td>
           <td data-label="Use"><code>ImageDecoder</code></td>
-          <td data-label="More in"><a href="/developers/media/#images-processing">Put scrambled pages back in order</a></td>
+          <td data-label="More in"><a href="/developers/media/#images-processing">Change an image before it shows</a></td>
         </tr>
         <tr>
           <td>Find the title and the chapter of a link with one request</td>

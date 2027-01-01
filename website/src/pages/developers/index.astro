@@ -19,7 +19,7 @@ const katari = extensionFamily("katari");
       <tbody>
         <tr><td>Write your first extension</td> <td><a href="/developers/first-extension/">Your first extension</a>, with every file to copy</td></tr>
         <tr><td>Find out why one doesn't load</td> <td><a href="/developers/not-loaded/">When an extension doesn't load</a></td></tr>
-        <tr><td>Update one for a changed site</td> <td><a href="/developers/changes/">When the site or your source changes</a></td></tr>
+        <tr><td>Update one for a changed service</td> <td><a href="/developers/changes/">When the service or your source changes</a></td></tr>
         <tr><td>Move to a newer SDK</td> <td>The upgrade guides, linked from the <a href="/developers/sdk-changelog/">SDK changelog</a></td></tr>
         <tr><td>Give your extensions to other people</td> <td><a href="/developers/store/">Publish an extension store</a></td></tr>
       </tbody>
@@ -29,7 +29,8 @@ const katari = extensionFamily("katari");
   <Task id="what-an-extension-is" title="What an extension is">
     <p>
       An extension is an Android app with no screens. Katari finds it among the installed apps, loads its code, and asks it for
-      <strong>sources</strong>. A source is one site, usually in one language.
+      <strong>sources</strong>. A source connects to one service, such as a media server at home, a library's
+      catalogue or a publisher's site, and usually has titles in one language.
     </p>
     <p>Katari calls these methods on a source:</p>
     <table class="terms">

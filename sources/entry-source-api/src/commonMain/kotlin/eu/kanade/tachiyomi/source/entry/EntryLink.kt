@@ -4,7 +4,7 @@ import dev.drewhamilton.poko.Poko
 import kotlinx.serialization.Serializable
 
 /**
- * A page about an entry on another site, such as its publisher's or its author's.
+ * A page about an entry elsewhere on the web, such as its publisher's or its author's.
  *
  * @property label what the link is called, such as "Official site".
  * @property url the page's address, starting with `http://` or `https://`.

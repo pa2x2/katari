@@ -153,8 +153,12 @@ import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.PlaybackSelection
 import eu.kanade.tachiyomi.source.entry.SEntry
 import eu.kanade.tachiyomi.source.entry.SEntryChapter
-import eu.kanade.tachiyomi.source.entry.util.asJsoup
-import org.jsoup.nodes.Document
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import uy.kohesive.injekt.injectLazy
+
+@Serializable
+class Strip(val num: Int, val img: String)
 
 class Xkcd : EntryImageHttpSource() {
     override val id = 5917273640281937465L
@@ -162,8 +166,13 @@ class Xkcd : EntryImageHttpSource() {
     override val lang = "en"
     override val baseUrl = "https://xkcd.com"
 
-    private suspend fun fetch(path: String): Document =
-        client.newCall(GET(baseUrl + path, headers)).awaitSuccess().asJsoup()
+    private val json: Json by injectLazy()
+
+    private suspend fun strip(address: String): Strip {
+        val request = GET("$baseUrl$address/info.0.json", headers)
+        val response = client.newCall(request).awaitSuccess()
+        return json.decodeFromString(response.body.string())
+    }
 
     override suspend fun getPopularContent(page: Int): EntryPageResult<SEntry> {
         val comic = SEntry.create().apply {
@@ -189,16 +198,17 @@ class Xkcd : EntryImageHttpSource() {
         fetchDetails: Boolean,
         fetchChapters: Boolean,
     ): EntryRefresh {
-        val archive = fetch(entry.url)
         val details = entry.copy().apply {
             author = "Randall Munroe"
             description = "A webcomic with one strip to a chapter."
         }
-        val chapters = archive.select("#middleContainer > a").map { link ->
+        val newest = strip("").num
+        // There is no strip 404
+        val chapters = ((newest downTo 1) - 404).map { strip ->
             SEntryChapter.create().apply {
-                url = link.attr("href")
-                name = link.text()
-                number = link.attr("href").trim('/')
+                url = "/$strip"
+                name = "Strip $strip"
+                number = "$strip"
             }
         }
         return EntryRefresh(details, chapters)
@@ -208,11 +218,10 @@ class Xkcd : EntryImageHttpSource() {
         chapter: SEntryChapter,
         selection: PlaybackSelection,
     ): EntryMedia {
-        val images = fetch(chapter.url).select("#comic img")
-        val pages = images.mapIndexed { index, image ->
-            EntryImagePage(index, imageUrl = image.absUrl("src"))
-        }
-        return EntryMedia.ImagePages(pages)
+        val picture = strip(chapter.url).img
+        return EntryMedia.ImagePages(
+            listOf(EntryImagePage(0, imageUrl = picture)),
+        )
     }
 }
 `;
@@ -264,7 +273,7 @@ class Xkcd : EntryImageHttpSource() {
         <code>getPopularContent</code> returns one page of titles. A title's <code>url</code> leaves out the domain, and
         <code>type</code> says that it is a comic.
       </li>
-      <li>Search has nothing to look through on a site with one comic, so it returns the same list.</li>
+      <li>Search has nothing to look through with one comic, so it returns the same list.</li>
     </ul>
   </Task>
 
@@ -287,36 +296,38 @@ class Xkcd : EntryImageHttpSource() {
 
   <Task id="chapters" title="Add the chapters and their pages">
     <p>
-      Replace the file with this one. <code>refresh</code> now reads the chapters, <code>getMedia</code> reads a chapter's pages, and
-      <code>fetch</code> loads a page of the site for both:
+      Replace the file with this one. <code>refresh</code> now reads the chapters, <code>getMedia</code> finds a chapter's picture, and
+      <code>strip</code> asks xkcd about a strip for both:
     </p>
     <Snippet file="src/main/kotlin/Xkcd.kt" lang="kotlin" code={whole} />
     <p>Install it again with <code>./gradlew installDebug</code>, open xkcd in Katari and pull down to refresh. Select a chapter to read it.</p>
     <p>
-      Katari says a chapter is missing, because xkcd has no strip 404. A few strips are interactive and have no picture, so they have no
-      pages. And every chapter has today's date, since this source doesn't give one.
+      Katari says a chapter is missing, because xkcd has no strip 404. A few strips are interactive and have no picture, so their page
+      fails to load. And every chapter has today's date, since this source doesn't give one.
     </p>
 
-    <Topic id="how-it-works" title="How it reads the site">
+    <Topic id="how-it-works" title="How it finds the strips">
       <ul>
         <li>
-          <code>asJsoup()</code> turns the response into a <a href="https://jsoup.org/" {...leavesSite()}>Jsoup</a> document, and <code>select</code> finds
-          elements in it with CSS selectors.
+          xkcd <a href="https://xkcd.com/json.html" {...leavesSite()}>describes each strip in JSON</a>, at the strip's address followed by
+          <code>info.0.json</code>. Without a number, the address gives the newest strip.
         </li>
         <li>
-          xkcd's archive page links every strip, newest first, which is the order Katari wants. Each link becomes a chapter with an
-          address, a name and a number.
+          <code>Strip</code> names the two fields the source needs. <code>json</code>, which Katari provides, fills them in and skips the
+          rest.
         </li>
-        <li>A strip's page has its picture inside <code>#comic</code>. Katari downloads the picture from the address you give.</li>
+        <li>
+          Strips are numbered from 1, so the newest one's number is enough to list them all, newest first, which is the order Katari wants.
+        </li>
+        <li>Katari downloads the picture from the address you give.</li>
       </ul>
       <p>
-        To find selectors for another site, open its page in a browser, right-click what you want and choose Inspect. Then check them
-        against the page's source: a script may have added what you see.
+        If the service you have in mind has no API, its <a href="/developers/requests/#web-page">web pages</a> can take its place.
       </p>
     </Topic>
   </Task>
 
-  <Task id="next" title="Add what your site needs">
+  <Task id="next" title="Add what your source needs">
     <table class="terms">
       <thead>
         <tr><th>To</th> <th>Read</th></tr>
@@ -326,7 +337,7 @@ class Xkcd : EntryImageHttpSource() {
         <tr><td>Give chapters their release dates</td> <td><a href="/developers/source/#chapters">List the chapters</a></td></tr>
         <tr><td>Return novels or video</td> <td><a href="/developers/books/">Novels and books</a>, <a href="/developers/video/">Video</a></td></tr>
         <tr><td>Slow down requests, or use an account</td> <td><a href="/developers/requests/">Requests and sign-in</a></td></tr>
-        <tr><td>Read a site that shows nothing without its scripts</td> <td><a href="/developers/web-pages/">Sites that need scripts</a></td></tr>
+        <tr><td>Use a service that only works in a browser</td> <td><a href="/developers/web-pages/">Services that need a browser</a></td></tr>
         <tr><td>Give the extension to other people</td> <td><a href="/developers/store/">Publish an extension store</a></td></tr>
       </tbody>
     </table>

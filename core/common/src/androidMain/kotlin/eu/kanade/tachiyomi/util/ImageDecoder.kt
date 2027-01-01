@@ -9,9 +9,9 @@ import java.io.InputStream
 import tachiyomi.decoder.ImageDecoder as AppImageDecoder
 
 /**
- * Decodes images with the app's own decoder, for sources that change a page's picture, such as putting a scrambled one
- * back in order. It reads AVIF, HEIF and JPEG XL on every device, where Android's [BitmapFactory] reads them only on
- * some versions or not at all, besides the formats Android always reads.
+ * Decodes images with the app's own decoder, for sources that change a page's picture before it shows, such as cutting
+ * off an edge. It reads AVIF, HEIF and JPEG XL on every device, where Android's [BitmapFactory] reads them only on some
+ * versions or not at all, besides the formats Android always reads.
  */
 object ImageDecoder {
 

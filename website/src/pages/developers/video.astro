@@ -12,9 +12,9 @@ override suspend fun getMedia(
     chapter: SEntryChapter,
     selection: PlaybackSelection,
 ): EntryMedia {
-    val page = fetch(baseUrl + chapter.url)
+    val episode = fetch<Episode>("$baseUrl/api\${chapter.url}")
     val stream = VideoStream(
-        request = VideoRequest(page.selectFirst("video source")!!.absUrl("src")),
+        request = VideoRequest(episode.playlistUrl),
         type = VideoStreamType.HLS,
     )
     return EntryMedia.Playback(PlaybackDescriptor(streams = listOf(stream)))
@@ -23,18 +23,18 @@ override suspend fun getMedia(
 
 const headers = `
 request = VideoRequest(
-    url = page.selectFirst("video source")!!.absUrl("src"),
-    headers = mapOf("Referer" to "$baseUrl/"),
+    url = episode.playlistUrl,
+    headers = mapOf("Authorization" to "Bearer \${token()}"),
 ),
 `;
 
 const resolutions = `
-val streams = page.select("video source").map { file ->
+val streams = episode.files.map { file ->
     VideoStream(
-        request = VideoRequest(file.absUrl("src")),
+        request = VideoRequest(file.url),
         type = VideoStreamType.PROGRESSIVE,
-        height = file.attr("data-height").toIntOrNull(),
-        key = file.attr("data-height"),
+        height = file.height,
+        key = "\${file.height}",
     )
 }
 `;
@@ -79,10 +79,9 @@ override suspend fun resolveStream(
     chapter: SEntryChapter,
     stream: VideoStream,
 ): VideoStream {
-    val embed = fetch("$baseUrl/embed/\${stream.key}")
-    val playlist = embed.selectFirst("video source")!!.absUrl("src")
+    val link = fetch<StreamLink>("$baseUrl/api/streams/\${stream.key}")
     return VideoStream(
-        request = VideoRequest(playlist),
+        request = VideoRequest(link.playlistUrl),
         label = stream.label,
         type = VideoStreamType.HLS,
     )
@@ -146,10 +145,10 @@ VideoStream(
 
 <GuidePage manual="developers" slug="video">
   <Task id="playback" title="Return a stream">
-    <p>For an <code>ANIME</code> title, <code>getMedia</code> returns the streams of the episode. This site has one, in the page's player:</p>
+    <p>For an <code>ANIME</code> title, <code>getMedia</code> returns the streams of the episode. This service has one for each:</p>
     <Snippet file="ExampleShows.kt" lang="kotlin" code={oneStream} />
     <p>
-      Here <a href="/developers/requests/#network"><code>fetch</code></a> loads the episode's page. To say why an episode can't be played,
+      Here <a href="/developers/requests/#network"><code>fetch</code></a> loads the episode, whose <code>Episode</code> has the stream's address. To say why an episode can't be played,
       throw an exception. The player shows its message.
     </p>
     <Callout label="Set the type">
@@ -161,8 +160,8 @@ VideoStream(
     </Callout>
     <p>Answer within 15 seconds. The player stops waiting for <code>getMedia</code> after that.</p>
 
-    <Topic id="request-headers" title="If the video server checks the Referer">
-      <p>Give the headers to <code>VideoRequest</code>. Katari sends them with every request for the stream:</p>
+    <Topic id="request-headers" title="If the video server needs headers">
+      <p>Give them to <code>VideoRequest</code>, and Katari sends them with every request for the stream. Here <code>token</code> is the source's own function:</p>
       <Snippet file="ExampleShows.kt" lang="kotlin" code={headers} />
     </Topic>
 
@@ -192,7 +191,7 @@ VideoStream(
     </p>
     <Snippet file="ExampleShows.kt" lang="kotlin" code={choices} />
     <p>
-      Here <code>servers</code> is the source's own function. It returns the site's servers for the episode, each with an <code>id</code>, a
+      Here <code>servers</code> is the source's own function. It returns the servers that have the episode, each with an <code>id</code>, a
       <code>name</code>, a <code>dub</code> and a <code>playlistUrl</code>.
     </p>
     <p>
@@ -208,12 +207,12 @@ VideoStream(
           <code>streamKey</code>, each null when nothing is chosen. Without a <code>serverKey</code>, Katari takes the first server as the one
           playing.
         </Member>
-        <Member id="descriptor-dubs" signature="dubs: List<VideoPlaybackOption> = emptyList()">The dubs the site offers.</Member>
+        <Member id="descriptor-dubs" signature="dubs: List<VideoPlaybackOption> = emptyList()">The dubs there are.</Member>
         <Member id="descriptor-servers" signature="servers: List<VideoPlaybackOption> = emptyList()">
           The servers for the selected dub, in the order Katari should <a href="#servers">try them</a>.
         </Member>
         <Member id="descriptor-qualities" signature="sourceQualities: List<VideoPlaybackOption> = emptyList()">
-          Qualities the site serves separately. Name them by resolution, such as <code>1080p</code> or <code>4K</code>, in the label or the
+          Qualities the service offers separately. Name them by resolution, such as <code>1080p</code> or <code>4K</code>, in the label or the
           key, so the first episode starts at the user's preferred one.
         </Member>
       </Members>
@@ -251,7 +250,7 @@ VideoStream(
 
   <Task id="deferred" title="Find a link only when it plays">
     <p>
-      If each server's link takes requests of its own, such as opening an embedded player, add <code>DeferredStreamSource</code> to the source's
+      If each server's link takes a request of its own, add <code>DeferredStreamSource</code> to the source's
       class. In <code>getMedia</code>, list the streams with a null <code>request</code>:
     </p>
     <Snippet file="ExampleShows.kt" lang="kotlin" code={listed} />
@@ -272,7 +271,7 @@ VideoStream(
     <p>Put subtitles that are files of their own in the stream. Those inside the stream show up by themselves.</p>
     <Snippet file="ExampleShows.kt" lang="kotlin" code={subtitles} />
     <p>
-      Here <code>episode</code> is what the source read from the site about the episode. Keep a track's <code>label</code> and
+      Here <code>episode</code> is what the source loaded about the episode. Keep a track's <code>label</code> and
       <code>language</code> the same in every episode, since Katari remembers the user's choice by them.
     </p>
     <Members>
@@ -286,14 +285,14 @@ VideoStream(
       <Member id="subtitle-is-default" signature="isDefault: Boolean = false">
         Shows this track until the user picks one. When none is marked, the first shows.
       </Member>
-      <Member id="subtitle-is-forced" signature="isForced: Boolean = false">Whether the site marks the track as forced subtitles.</Member>
+      <Member id="subtitle-is-forced" signature="isForced: Boolean = false">Whether these are forced subtitles.</Member>
       <Member id="subtitle-key" signature={`key: String = ""`}>Identifies the track.</Member>
     </Members>
   </Task>
 
   <Task id="audio" title="Add audio that comes separately">
     <p>
-      If the site serves sound apart from the picture, or each language as its own file, put the audio in the stream. For a stream with its
+      If the sound comes apart from the picture, or each language as its own file, put the audio in the stream. For a stream with its
       own sound, leave this out.
     </p>
     <Snippet file="ExampleShows.kt" lang="kotlin" code={audio} />
@@ -303,14 +302,14 @@ VideoStream(
       <Member id="audio-language" signature="language: String? = null">A language tag such as <code>ja</code>.</Member>
       <Member id="audio-type" signature="type: VideoStreamType = VideoStreamType.UNKNOWN">How the audio is delivered, as for a stream.</Member>
       <Member id="audio-mime-type" signature="mimeType: String? = null">The audio's format.</Member>
-      <Member id="audio-is-default" signature="isDefault: Boolean = false">Whether the site marks the track as the default.</Member>
+      <Member id="audio-is-default" signature="isDefault: Boolean = false">Marks the track as the default.</Member>
       <Member id="audio-key" signature={`key: String = ""`}>Identifies the track.</Member>
     </Members>
   </Task>
 
   <Task id="markers" title="Mark intros and credits">
     <p>
-      Say where they start and end, in milliseconds, and the player offers to skip them. It also shows them on the seek bar. This site
+      Say where they start and end, in milliseconds, and the player offers to skip them. It also shows them on the seek bar. This service
       gives seconds:
     </p>
     <Snippet file="ExampleShows.kt" lang="kotlin" code={markers} />
