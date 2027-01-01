@@ -101,7 +101,6 @@ private fun SourceFilterStatusLine(status: SourceFilterSheetStatus, modifier: Mo
         ),
         modifier = modifier,
         role = TextRole.Supporting,
-        separator = " · ",
         maxLines = 1,
         minLines = 1,
         overflow = TextOverflow.Ellipsis,

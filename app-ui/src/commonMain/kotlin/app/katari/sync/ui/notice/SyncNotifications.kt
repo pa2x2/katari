@@ -18,6 +18,7 @@ import okhttp3.HttpUrl
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.pluralStringResource
 import tachiyomi.i18n.platform.stringResource
+import tachiyomi.i18n.text.joinToLine
 
 /**
  * Sync's notifications (D028): questions waiting and sync having stopped, each shown in place of the one before it,
@@ -120,7 +121,7 @@ class SyncNotifications(private val context: PlatformContext, private val notifi
             title = context.stringResource(title),
             body = when {
                 server != null && percent != null ->
-                    "$server · ${context.stringResource(MR.strings.percent, percent)}"
+                    joinToLine(server, context.stringResource(MR.strings.percent, percent))
                 else -> server
             },
             progress = NotificationProgress(percent ?: 0, if (percent != null) PERCENT else 0),

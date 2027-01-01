@@ -8,6 +8,7 @@ import eu.kanade.presentation.util.relativeTimeSpanString
 import tachiyomi.domain.library.update.model.LibraryUpdateRun
 import tachiyomi.domain.library.update.model.LibraryUpdateTrigger
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -31,7 +32,7 @@ internal fun ReportRunNote(run: LibraryUpdateRun, checked: Int) {
             stringResource(run.trigger.labelRes),
             stringResource(MR.strings.library_update_report_checked_of, checked, run.librarySize),
         )
-            .joinToString(" · "),
+            .joinToLine(),
     )
 }
 

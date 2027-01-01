@@ -31,6 +31,7 @@ import app.katari.tts.api.voice.TtsVoiceId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 import java.util.Locale
 
@@ -183,7 +184,7 @@ private fun TtsVoicePickerContent(
                     val selection = TtsDefaultVoiceSelection.Explicit(voice.id)
                     TtsVoiceRow(
                         title = voice.name,
-                        subtitle = "${entry.language.name} · ${voice.processing.label()}",
+                        subtitle = joinToLine(entry.language.name, voice.processing.label()),
                         selected = selected == selection,
                         playing = previewingVoice == voice.id,
                         onSelect = { onSelect(selection, voice) },

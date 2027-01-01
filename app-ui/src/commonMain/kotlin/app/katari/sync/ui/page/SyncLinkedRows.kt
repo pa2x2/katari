@@ -7,12 +7,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.automirroredrounded.Logout
 import app.katari.icons.materialsymbols.automirroredrounded.OpenInNew
 import app.katari.icons.materialsymbols.rounded.CloudSync
 import app.katari.icons.materialsymbols.rounded.Devices
 import app.katari.icons.materialsymbols.rounded.Dns
 import app.katari.icons.materialsymbols.rounded.Extension
-import app.katari.icons.materialsymbols.rounded.Logout
 import app.katari.icons.materialsymbols.rounded.Person
 import app.katari.icons.materialsymbols.rounded.SyncDisabled
 import app.katari.icons.materialsymbols.rounded.SyncProblem
@@ -55,6 +55,7 @@ import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import okhttp3.HttpUrl
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -120,7 +121,7 @@ internal fun disconnectRow(actions: SyncPageActions): Preference.PreferenceItem<
     return Preference.PreferenceItem.CustomPreference(title = title) {
         TextPreferenceWidget(
             title = title,
-            icon = MaterialSymbols.Rounded.Logout,
+            icon = MaterialSymbols.AutoMirroredRounded.Logout,
             onPreferenceClick = actions.disconnect,
         )
     }
@@ -138,7 +139,7 @@ private fun statusCard(
     val account = when {
         accountName == null -> link.server.host
         headline?.namesServer() == true -> accountName
-        else -> "$accountName · ${link.server.host}"
+        else -> joinToLine(accountName, link.server.host)
     }
     return Preference.PreferenceItem.CustomPreference(title = "status") {
         TextPreferenceWidget(

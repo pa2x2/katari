@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 
 /** Turns the download queue's state and warnings into what [presenter] shows, from [start] on. */
 internal class EntryDownloadNotificationManager(
@@ -71,7 +72,7 @@ internal class EntryDownloadNotificationManager(
     private suspend fun showProgress(item: EntryDownloadQueueItem, queue: Set<Long>) {
         val progressText = item.presentation.description()?.let(messageResolver)
         val subtitle = listOfNotNull(item.subtitle?.takeIf(String::isNotBlank), progressText)
-            .joinToString(" • ")
+            .joinToLine(" • ")
             .ifBlank { null }
         presenter.showProgress(
             EntryDownloadProgressNotification(

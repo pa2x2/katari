@@ -6,6 +6,7 @@ import app.katari.presentation.kit.theme.ContentTone
 import eu.kanade.presentation.util.relativeTimeSpanString
 import eu.kanade.tachiyomi.data.backup.destination.BackupDestinationPlace
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -41,7 +42,7 @@ fun backupDestinationSummary(state: BackupDestinationState): BackupDestinationSu
 fun lastBackupText(state: BackupDestinationState): String = listOf(
     backupHeadline(state),
     pluralStringResource(MR.plurals.backup_kept, state.kept, state.kept).takeIf { state.lastBackupAt > 0 },
-).filterNotNull().joinToString(" · ")
+).filterNotNull().joinToLine()
 
 @Composable
 fun backupHeadline(state: BackupDestinationState): String = when {

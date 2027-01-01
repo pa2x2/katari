@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -27,6 +26,9 @@ import eu.kanade.presentation.more.stats.data.StatsLabelCount
 import eu.kanade.presentation.more.stats.data.StatsLibraryInsights
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.i18n.*
+import tachiyomi.i18n.locale.formatLocale
+import tachiyomi.i18n.text.joinToLine
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import java.text.NumberFormat
@@ -42,7 +44,7 @@ internal fun StatisticsLibraryInsightsCard(
     titleCount: Int,
     color: Color,
 ) {
-    val numbers = NumberFormat.getIntegerInstance()
+    val numbers = NumberFormat.getIntegerInstance(formatLocale())
     val typePresentation = type.entryTypePresentation()
     DashboardCard(title = stringResource(MR.strings.statistics_library_insights)) {
         FigureGrid(
@@ -81,14 +83,17 @@ internal fun StatisticsLibraryInsightsCard(
             LabelCountBars(insights.topSources, titleCount, color)
             if (insights.otherSourceCount > 0) {
                 Text(
-                    text = pluralStringResource(
-                        MR.plurals.statistics_other_source_count,
-                        insights.otherSourceCount,
-                        insights.otherSourceCount,
-                    ) + " · " + pluralStringResource(
-                        MR.plurals.title_count,
-                        insights.otherSourcesTitleCount,
-                        insights.otherSourcesTitleCount,
+                    text = joinToLine(
+                        pluralStringResource(
+                            MR.plurals.statistics_other_source_count,
+                            insights.otherSourceCount,
+                            insights.otherSourceCount,
+                        ),
+                        pluralStringResource(
+                            MR.plurals.title_count,
+                            insights.otherSourcesTitleCount,
+                            insights.otherSourcesTitleCount,
+                        ),
                     ),
                     modifier = Modifier.padding(top = KatariTheme.spacing.xs),
                     role = TextRole.Supporting,
@@ -101,7 +106,7 @@ internal fun StatisticsLibraryInsightsCard(
 
 @Composable
 private fun AddedByMonth(insights: StatsLibraryInsights, color: Color) {
-    val locale = LocalLocale.current.platformLocale
+    val locale = formatLocale()
     val thisMonth = insights.addedByMonth.lastIndex
     val addedThisMonth = insights.addedByMonth.lastOrNull() ?: 0
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
@@ -122,9 +127,9 @@ private fun AddedByMonth(insights: StatsLibraryInsights, color: Color) {
         labels = Month.entries.map { it.getDisplayName(TextStyle.NARROW, locale) },
         highlightIndex = thisMonth.takeIf { it >= 0 && insights.addedYear == LocalDate.now().year },
         color = color,
-        description = values.take(thisMonth + 1).withIndex().joinToString { (index, count) ->
+        description = values.take(thisMonth + 1).withIndex().map { (index, count) ->
             "${Month.entries[index].getDisplayName(TextStyle.FULL, locale)} $count"
-        },
+        }.joinToNames(),
         barAreaHeight = StatisticsMetrics.rhythmCompactHeight,
     )
 }

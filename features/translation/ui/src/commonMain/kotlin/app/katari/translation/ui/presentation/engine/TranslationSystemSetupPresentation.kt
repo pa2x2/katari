@@ -8,6 +8,7 @@ import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.action_add
 import tachiyomi.i18n.action_set_up
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.i18n.translation_engine_needs_languages
 import tachiyomi.i18n.translation_service_disabled
 import tachiyomi.presentation.core.i18n.stringResource
@@ -42,4 +43,4 @@ val TranslationSystemSetupReason.actionLabel: StringResource
 
 @Composable
 private fun TranslationSystemSetupReason.LanguageModelsRequired.languageNames(): String =
-    languages.map { it.displayName() }.joinToString(", ")
+    languages.map { it.displayName() }.joinToNames()

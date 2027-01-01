@@ -1,12 +1,10 @@
 package eu.kanade.tachiyomi.ui.video.player
 
-import android.app.Activity
 import android.app.assist.AssistContent
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.media.AudioManager
-import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.enableEdgeToEdge
@@ -19,7 +17,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import app.katari.core.common.device.isTv
 import app.katari.core.metro.metroGraph
-import app.katari.entry.interactions.anime.R
 import app.katari.entry.interactions.media.session.ViewerScreenNames
 import app.katari.entry.interactions.player.PlaybackSpeed
 import app.katari.entry.interactions.runtime.EntryInteractionActivityGraph
@@ -32,6 +29,8 @@ import app.katari.entry.interactions.source.openEntry
 import app.katari.entry.interactions.source.openExtensions
 import app.katari.entry.interactions.source.openRelatedEntry
 import app.katari.entry.viewer.settings.navigation.openViewerSettings
+import app.katari.presentation.kit.navigation.slideInOverPrevious
+import app.katari.presentation.kit.navigation.slideOutToPrevious
 import app.katari.telemetry.NamedScreen
 import dev.zacsweers.metrox.viewmodel.ViewModelGraph
 import eu.kanade.tachiyomi.ui.video.player.audio.VideoPlayerAudioTiming
@@ -102,16 +101,7 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
     override fun onCreate(savedInstanceState: Bundle?) {
         val activityGraph = metroGraph<EntryInteractionActivityGraph>()
         registerAnimePlayerSecureScreen(activityGraph.readerBasePreferences, activityGraph.securityPreferences)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            overrideActivityTransition(
-                Activity.OVERRIDE_TRANSITION_OPEN,
-                R.anim.shared_axis_x_push_enter,
-                R.anim.shared_axis_x_push_exit,
-            )
-        } else {
-            @Suppress("DEPRECATION")
-            overridePendingTransition(R.anim.shared_axis_x_push_enter, R.anim.shared_axis_x_push_exit)
-        }
+        slideInOverPrevious()
 
         enableEdgeToEdge()
         window.isNavigationBarContrastEnforced = false
@@ -233,16 +223,7 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
 
     override fun finish() {
         super.finish()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            overrideActivityTransition(
-                Activity.OVERRIDE_TRANSITION_CLOSE,
-                R.anim.shared_axis_x_pop_enter,
-                R.anim.shared_axis_x_pop_exit,
-            )
-        } else {
-            @Suppress("DEPRECATION")
-            overridePendingTransition(R.anim.shared_axis_x_pop_enter, R.anim.shared_axis_x_pop_exit)
-        }
+        slideOutToPrevious()
     }
 
     override fun onResume() {

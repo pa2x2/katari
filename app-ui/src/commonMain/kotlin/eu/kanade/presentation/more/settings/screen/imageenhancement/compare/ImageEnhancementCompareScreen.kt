@@ -48,6 +48,7 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.util.Screen
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.time.DurationUnit
 
@@ -208,7 +209,7 @@ private fun outcomeSummary(outcome: ImageComparison.Outcome, compute: ModelCompu
         listOfNotNull(
             stringResource(MR.strings.duration_seconds_tenths, took.toDouble(DurationUnit.SECONDS)),
             compute?.let { modelComputeSummary(it) },
-        ).joinToString(" · ")
+        ).joinToLine()
     }
     is ImageComparison.Outcome.Failed ->
         outcome.message

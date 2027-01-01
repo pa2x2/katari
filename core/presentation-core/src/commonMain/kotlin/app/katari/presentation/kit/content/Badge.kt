@@ -12,7 +12,6 @@ import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -206,7 +205,7 @@ private fun BadgeContent(
         )
     }
 
-    Text(
+    androidx.compose.material3.Text(
         text = annotatedText,
         inlineContent = inlineContent,
         modifier = modifier
@@ -223,7 +222,7 @@ private fun BadgeContent(
         color = contentColor,
         fontWeight = FontWeight.SemiBold,
         maxLines = 1,
-        style = MaterialTheme.typography.bodySmall,
+        style = MaterialTheme.typography.bodySmall.inDirectionOf(text),
     )
 }
 

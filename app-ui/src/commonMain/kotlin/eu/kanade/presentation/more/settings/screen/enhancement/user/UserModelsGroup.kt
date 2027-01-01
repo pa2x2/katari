@@ -14,6 +14,7 @@ import app.katari.sync.client.part.DataGroup
 import app.katari.sync.ui.choice.DataSyncMark
 import eu.kanade.presentation.more.settings.Preference
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.reflect.KClass
 
@@ -66,4 +67,4 @@ internal fun userModelsGroup(
 
 @Composable
 internal fun userModelFacts(model: UserUpscaler): String =
-    listOf(model.description.summary, formatModelArtifactSize(model.sizeBytes)).joinToString(" · ")
+    listOf(model.description.summary, formatModelArtifactSize(model.sizeBytes)).joinToLine()

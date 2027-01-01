@@ -14,6 +14,7 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
@@ -72,6 +73,7 @@ fun TextMeasurer.measureSubtitleText(
             color = Color(look.textArgb),
             fontSize = with(density) { look.textSizePx.toSp() },
             textAlign = alignment,
+            textDirection = TextDirection.Content,
         ),
         overflow = TextOverflow.Clip,
         constraints = Constraints(minWidth = if (fixedWidth) maxWidth else 0, maxWidth = maxWidth),

@@ -16,7 +16,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.unit.Dp
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.chartLegendSample
@@ -26,6 +25,7 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.more.stats.StatisticsMetrics
 import tachiyomi.i18n.*
+import tachiyomi.i18n.locale.formatLocale
 import tachiyomi.presentation.core.i18n.stringResource
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -58,7 +58,7 @@ internal fun DrawScope.drawUntrackedHatch(
  */
 @Composable
 internal fun StatisticsTrackingStartRow(trackingStartDate: LocalDate, onShowLifetime: (() -> Unit)?) {
-    val locale = LocalLocale.current.platformLocale
+    val locale = formatLocale()
     val formatter = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale) }
     val hatchColor = KatariTheme.chart.untracked
     val stroke = KatariTheme.sizes.border

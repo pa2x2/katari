@@ -17,6 +17,7 @@ import app.katari.icons.materialsymbols.roundedfilled.SkipPrevious
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.button.IconButtonSize
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.control.MediaDirection
 import app.katari.presentation.kit.navigation.ViewerPanel
 import app.katari.presentation.kit.navigation.ViewerPanelBackdrop
 import app.katari.presentation.kit.navigation.ViewerPanelEdge
@@ -70,36 +71,38 @@ internal fun VideoPlayerBottomPanel(
             }
         }
     }
-    ViewerPanel(edge = ViewerPanelEdge.Bottom, backdrop = ViewerPanelBackdrop.Video, modifier = modifier) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .onGloballyPositioned(onPanelPlaced)
-                .padding(KatariTheme.spacing.xs),
-        ) {
-            if (showsTimeline) {
-                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    if (playback == null) previous(Modifier)
-                    position()
-                    timeline(Modifier.weight(1f))
-                    Text(
-                        text = duration,
-                        role = TextRole.Label,
-                        maxLines = 1,
-                        modifier = Modifier.padding(horizontal = KatariTheme.spacing.s),
-                    )
-                    if (playback == null) next(Modifier)
-                }
-            }
-            tools(
-                playback?.let {
-                    { slot ->
-                        previous(slot)
-                        Box(modifier = slot) { playback() }
-                        next(slot)
+    MediaDirection {
+        ViewerPanel(edge = ViewerPanelEdge.Bottom, backdrop = ViewerPanelBackdrop.Video, modifier = modifier) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .onGloballyPositioned(onPanelPlaced)
+                    .padding(KatariTheme.spacing.xs),
+            ) {
+                if (showsTimeline) {
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        if (playback == null) previous(Modifier)
+                        position()
+                        timeline(Modifier.weight(1f))
+                        Text(
+                            text = duration,
+                            role = TextRole.Label,
+                            maxLines = 1,
+                            modifier = Modifier.padding(horizontal = KatariTheme.spacing.s),
+                        )
+                        if (playback == null) next(Modifier)
                     }
-                },
-            )
+                }
+                tools(
+                    playback?.let {
+                        { slot ->
+                            previous(slot)
+                            Box(modifier = slot) { playback() }
+                            next(slot)
+                        }
+                    },
+                )
+            }
         }
     }
 }

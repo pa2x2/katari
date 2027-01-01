@@ -10,8 +10,9 @@ import java.io.File
 /*
  * presentation-core is the UI kit. Most of what separates it from the apps' screens is enforced by the compiler: its
  * Material components, colours and shapes aren't visible outside it. This check covers what the compiler can't:
- * platform calls and typed-in values that belong to the kit, animations left to Compose's own springs, and that every
- * kit component can be found by its doc comment and seen in the gallery. What a rendered result looks like is for review, not for a rule.
+ * platform calls and typed-in values that belong to the kit, animations left to Compose's own springs, lines of text
+ * that fall apart in a language written right to left, and that every kit component can be found by its doc comment and
+ * seen in the gallery. What a rendered result looks like is for review, not for a rule.
  */
 
 internal data class UiKitFinding(val relativePath: String, val lineNumber: Int?, val reason: String)
@@ -69,7 +70,12 @@ internal fun checkUiKit(parser: KotlinParser, sources: List<SourceText>): List<U
     val kit = sources.filter { it.relativePath.isKitSource() }.map(parser::parse)
     val stories = sources.filter { it.relativePath.startsWith(UI_KIT_STORIES) }.map(parser::parse)
     val components = kit.kitComponents()
-    return screens + kit.filterNot { it.relativePath.endsWith(ITEM_MOTION) }.flatMap(::checkMotion) +
+    // Lines of text are also put together away from the UI, such as for notifications
+    val lines = sources
+        .filter { !it.relativePath.isTest() && it.relativePath.hasAppTexts() && mayMixDirections(it.content) }
+        .map(parser::parse)
+        .flatMap(::checkDirection)
+    return screens + lines + kit.filterNot { it.relativePath.endsWith(ITEM_MOTION) }.flatMap(::checkMotion) +
         checkUiKitDocComments(components) + checkUiKitStories(stories, kit, components)
 }
 

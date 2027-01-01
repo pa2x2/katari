@@ -43,6 +43,7 @@ import app.katari.icons.materialsymbols.rounded.Add
 import app.katari.icons.materialsymbols.rounded.Remove
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.content.alignedInLayout
 import app.katari.presentation.kit.field.KeepInViewAsKeyboardOpens
 import app.katari.presentation.kit.field.clearFocusOnSoftKeyboardHide
 import app.katari.presentation.kit.field.showSoftKeyboard
@@ -235,8 +236,7 @@ private fun StepperValue(
                         },
                         textStyle = TextRole.Body.style(MaterialTheme.typography).merge(
                             color = if (isValid) KatariTheme.colors.onSurface else KatariTheme.colors.error,
-                            textAlign = TextAlign.End,
-                        ),
+                        ).alignedInLayout(TextAlign.End),
                         cursorBrush = SolidColor(KatariTheme.colors.primary),
                     )
                     Text(inputSuffix, role = TextRole.Body)

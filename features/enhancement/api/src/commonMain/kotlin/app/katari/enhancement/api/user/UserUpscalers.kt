@@ -5,6 +5,7 @@ import app.katari.enhancement.api.provider.EnhancementProviderId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.Serializable
+import tachiyomi.i18n.text.joinToLine
 import java.io.InputStream
 
 /**
@@ -65,7 +66,7 @@ data class UserUpscalerDescription(
     val scale: Int,
 ) {
     // Scale and architecture read alike in every language, as the built-in models' names do
-    val summary: String get() = "×$scale · ${architecture ?: "ncnn"}"
+    val summary: String get() = joinToLine("×$scale", architecture ?: "ncnn")
 }
 
 /** A file the user picked under [name], read once while it is added. */

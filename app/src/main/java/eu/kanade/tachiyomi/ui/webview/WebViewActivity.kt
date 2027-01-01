@@ -3,14 +3,14 @@ package eu.kanade.tachiyomi.ui.webview
 import android.app.assist.AssistContent
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.core.net.toUri
 import app.katari.android.di.appGraph
+import app.katari.presentation.kit.navigation.slideInOverPrevious
+import app.katari.presentation.kit.navigation.slideOutToPrevious
 import app.katari.telemetry.NamedScreen
 import eu.kanade.presentation.webview.WebViewScreenContent
-import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.ui.base.delegate.registerSecureScreen
 import eu.kanade.tachiyomi.util.system.WebViewUtil
@@ -26,16 +26,7 @@ class WebViewActivity : BaseActivity(), NamedScreen {
     private var assistUrl: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            overrideActivityTransition(
-                OVERRIDE_TRANSITION_OPEN,
-                R.anim.shared_axis_x_push_enter,
-                R.anim.shared_axis_x_push_exit,
-            )
-        } else {
-            @Suppress("DEPRECATION")
-            overridePendingTransition(R.anim.shared_axis_x_push_enter, R.anim.shared_axis_x_push_exit)
-        }
+        slideInOverPrevious()
         super.onCreate(savedInstanceState)
         registerSecureScreen()
 
@@ -69,16 +60,7 @@ class WebViewActivity : BaseActivity(), NamedScreen {
 
     override fun finish() {
         super.finish()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            overrideActivityTransition(
-                OVERRIDE_TRANSITION_CLOSE,
-                R.anim.shared_axis_x_pop_enter,
-                R.anim.shared_axis_x_pop_exit,
-            )
-        } else {
-            @Suppress("DEPRECATION")
-            overridePendingTransition(R.anim.shared_axis_x_pop_enter, R.anim.shared_axis_x_pop_exit)
-        }
+        slideOutToPrevious()
     }
 
     companion object {

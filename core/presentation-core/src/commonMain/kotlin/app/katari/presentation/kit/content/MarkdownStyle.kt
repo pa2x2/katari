@@ -42,7 +42,7 @@ class MarkdownStyle internal constructor(
 fun markdownStyle(secondary: Boolean = false): MarkdownStyle {
     val typography = MaterialTheme.typography
     val colors = KatariTheme.colors
-    val body = typography.bodyMedium
+    val body = typography.bodyMedium.alignedInLayout()
     return MarkdownStyle(
         headings = listOf(
             typography.headlineMedium,
@@ -51,7 +51,7 @@ fun markdownStyle(secondary: Boolean = false): MarkdownStyle {
             typography.titleMedium,
             typography.titleSmall,
             typography.bodyLarge,
-        ),
+        ).map { it.alignedInLayout() },
         body = body,
         code = body.copy(fontFamily = FontFamily.Monospace),
         quote = body.plus(SpanStyle(fontStyle = FontStyle.Italic)),

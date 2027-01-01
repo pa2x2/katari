@@ -51,6 +51,8 @@ import kotlinx.coroutines.launch
 import tachiyomi.domain.storage.DocumentUri
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
+import tachiyomi.i18n.text.joinToLine
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -247,7 +249,9 @@ private fun LazyListScope.startItems(apps: List<BackupApp>) {
         SettingsRow(
             title = family.first().name,
             subtitle = family.drop(1).takeIf { it.isNotEmpty() }
-                ?.let { forks -> stringResource(MR.strings.backup_conversion_also, forks.joinToString { it.name }) },
+                ?.let { forks ->
+                    stringResource(MR.strings.backup_conversion_also, forks.map { it.name }.joinToNames())
+                },
         )
     }
 }
@@ -387,7 +391,7 @@ private fun WorkingLine(step: String, progress: BackupReadProgress?, entries: Bo
             Text(
                 text = if (entries) {
                     val soFar = pluralStringResource(MR.plurals.backup_conversion_entries_so_far, count, count)
-                    "$amount · $soFar"
+                    joinToLine(amount, soFar)
                 } else {
                     amount
                 },

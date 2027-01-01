@@ -39,6 +39,7 @@ import eu.kanade.tachiyomi.ui.browse.migration.search.MigrateSearchScreen
 import eu.kanade.tachiyomi.ui.browse.migration.search.MigrationMatchReceiver
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -119,7 +120,7 @@ class SourceMigrationReviewScreen(
                             count = it.items.size,
                             it.items.size,
                         )
-                        "${state.originSourceName} · $entries"
+                        joinToLine(state.originSourceName, entries)
                     },
                     navigateUp = navigator::pop,
                     actions = {

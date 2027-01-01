@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.ui.entry.EntryViewModel
 import eu.kanade.tachiyomi.ui.entry.chapters.ChapterListEmptiedBy
 import tachiyomi.domain.entry.service.EntryChapterFilters
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /** What brings back the chapters an entry's list hides, by what hides them. */
@@ -63,11 +64,11 @@ private fun chapterFilterSummary(state: EntryViewModel.State.Success): String {
         filters.bookmarked to MR.strings.action_filter_bookmarked,
         filters.filler to presentation.fillerChildLabel,
         filters.locked to MR.strings.action_filter_locked,
-    ).mapNotNull { (filter, label) -> filterStateLabel(filter, stringResource(label)) }.joinToString(" · ")
+    ).mapNotNull { (filter, label) -> filterStateLabel(filter, stringResource(label)) }.joinToLine()
 }
 
 @Composable
 private fun hiddenGroupsSummary(state: EntryViewModel.State.Success): String = listOfNotNull(
     state.entry.type.entryTypePresentation().scanlatorLabel.takeIf { state.hiddenScanlatorCount > 0 },
     MR.strings.languages.takeIf { state.languages.hidden.isNotEmpty() },
-).map { stringResource(it) }.joinToString(" · ")
+).map { stringResource(it) }.joinToLine()

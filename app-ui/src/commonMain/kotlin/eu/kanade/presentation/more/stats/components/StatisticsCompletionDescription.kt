@@ -1,13 +1,12 @@
 package eu.kanade.presentation.more.stats.components
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalLocale
-import app.katari.core.platform.currentPlatformContext
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.presentation.more.stats.data.StatsActivity
 import eu.kanade.presentation.more.stats.data.StatsType
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.i18n.*
+import tachiyomi.i18n.locale.formatLocale
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import java.time.LocalDate
@@ -23,7 +22,7 @@ fun statisticsCompletionLabel(types: List<StatsType>, completionCountByType: Map
         .ifEmpty { types }
         .map { stringResource(it.consumedUnitName) }
         .distinct()
-    val locale = LocalLocale.current.platformLocale
+    val locale = formatLocale()
     return localizedList(units, locale).replaceFirstChar { it.titlecase(locale) }
 }
 
@@ -59,7 +58,7 @@ internal fun statisticsCompletionDetail(
         else -> localizedList(
             counted.groupBy({ (type, _) -> type.type.entryTypePresentation().childCountPlural }, { it.second })
                 .map { (plural, counts) -> pluralStringResource(plural, counts.sum().toInt(), counts.sum().toInt()) },
-            LocalLocale.current.platformLocale,
+            formatLocale(),
         )
     }
 }
@@ -67,6 +66,6 @@ internal fun statisticsCompletionDetail(
 /** A day such as "Sep 28"; the year is kept only when it isn't the current one. */
 @Composable
 private fun formatCompletionDate(date: LocalDate): String =
-    currentPlatformContext().formatStatisticsDay(date, withYear = date.year != LocalDate.now().year)
+    formatStatisticsDay(date, withYear = date.year != LocalDate.now().year)
 
 private const val MINUTE_MILLIS = 60_000L

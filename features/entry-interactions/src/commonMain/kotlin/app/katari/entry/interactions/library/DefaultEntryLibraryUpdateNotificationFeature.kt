@@ -11,6 +11,7 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.source.service.awaitInitialized
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToNames
 
 internal class DefaultEntryLibraryUpdateNotificationFeature(
     private val participatingTypes: Set<EntryType>,
@@ -129,7 +130,7 @@ internal class DefaultEntryLibraryUpdateNotificationFeature(
             description = vocabulary.describeLibraryUpdate(children, numbered = !isSingleTitle),
             titles = EntryLibraryUpdateNotificationText.StringText(
                 MR.strings.in_entry,
-                listOf(titleNames.joinToString(", ")),
+                listOf(titleNames.joinToNames()),
             ).takeUnless { titleNames == listOf(visibleEntry.displayTitle) },
             typeLabel = presentation.displayNameLabel.takeIf { labelType },
             destination = destination,

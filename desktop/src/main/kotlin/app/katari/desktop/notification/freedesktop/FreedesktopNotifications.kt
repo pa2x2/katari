@@ -7,6 +7,7 @@ import app.katari.ui.notification.NotificationResponse
 import app.katari.ui.notification.NotificationUrgency
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.i18n.text.joinToLine
 import java.io.IOException
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.LinkedBlockingQueue
@@ -272,7 +273,7 @@ internal class FreedesktopNotifications(
         val (summary, shownBody) = if (BODY in capabilities || text.isEmpty()) {
             title to text
         } else {
-            "$title · ${body.orEmpty().lines().joinToString(" · ")}" to ""
+            joinToLine(title, body.orEmpty().lines().joinToLine()) to ""
         }
         val actions = if (ACTIONS in capabilities) {
             buildList {

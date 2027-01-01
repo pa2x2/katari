@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalLocale
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.list.RowGroupSummaryHeader
 import app.katari.presentation.kit.theme.TextRole
@@ -13,6 +12,7 @@ import eu.kanade.presentation.util.rememberTimeFormatter
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.history.activity.HistoryActivityDay
 import tachiyomi.i18n.*
+import tachiyomi.i18n.locale.formatLocale
 import tachiyomi.presentation.core.i18n.stringResource
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -29,7 +29,7 @@ internal fun ActivityDayHeader(
     showsSessions: Boolean?,
     onToggleSessions: () -> Unit,
 ) {
-    val locale = LocalLocale.current.platformLocale
+    val locale = formatLocale()
     val withYear = day.localDate.year != LocalDate.now().year
     val dateFormatter = remember(locale, withYear) {
         DateTimeFormatter.ofPattern(bestDateTimePattern(locale, if (withYear) "yEEEMMMd" else "EEEMMMd"), locale)

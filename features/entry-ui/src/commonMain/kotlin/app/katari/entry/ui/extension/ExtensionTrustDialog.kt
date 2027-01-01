@@ -11,6 +11,7 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.tachiyomi.extension.model.Extension
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /** Asks before [extension], which nobody trusted yet, may run; either answer closes it through [onDismissRequest]. */
@@ -31,7 +32,7 @@ fun ExtensionTrustDialog(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m)) {
             Column {
-                Text("${extension.name} · ${extension.versionName}")
+                Text(joinToLine(extension.name, extension.versionName))
                 Text(extension.pkgName, role = TextRole.Supporting, tone = ContentTone.Secondary)
             }
             Text(stringResource(MR.strings.untrusted_extension_message))

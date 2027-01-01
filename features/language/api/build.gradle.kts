@@ -16,5 +16,6 @@ kotlin {
     dependencies {
         // Languages kept in a preference
         api(projects.core.common)
+        implementation(projects.core.i18n)
     }
 }

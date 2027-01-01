@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
+import app.katari.presentation.kit.content.drawFromStart
 import app.katari.presentation.kit.content.drawingStyle
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -49,19 +50,21 @@ fun StatisticsTypeBars(
         val barBottom = barAreaHeight.toPx()
         val radius = CornerRadius(StatisticsMetrics.rhythmBarCorner.toPx())
         val minHeight = StatisticsMetrics.rhythmBarMinHeight.toPx()
-        bars.forEachIndexed { index, bar ->
-            val left = slot * index + (slot - barWidth) / 2f
-            drawRoundRect(trackColor, Offset(left, 0f), Size(barWidth, barBottom), radius)
-            val total = bar.values.sum()
-            if (total <= 0L) return@forEachIndexed
-            val height = (barBottom * total / maxValue).coerceAtLeast(minHeight)
-            // Each type is drawn from the bottom up to its top, the highest first, so the lower ones cover the rest.
-            var top = barBottom - height
-            colors.entries.reversed().forEach { (type, color) ->
-                val value = bar[type] ?: 0L
-                if (value <= 0L) return@forEach
-                drawRoundRect(color, Offset(left, top), Size(barWidth, barBottom - top), radius)
-                top += height * value / total
+        drawFromStart {
+            bars.forEachIndexed { index, bar ->
+                val left = slot * index + (slot - barWidth) / 2f
+                drawRoundRect(trackColor, Offset(left, 0f), Size(barWidth, barBottom), radius)
+                val total = bar.values.sum()
+                if (total <= 0L) return@forEachIndexed
+                val height = (barBottom * total / maxValue).coerceAtLeast(minHeight)
+                // Each type is drawn from the bottom up to its top, the highest first, so the lower ones cover the rest.
+                var top = barBottom - height
+                colors.entries.reversed().forEach { (type, color) ->
+                    val value = bar[type] ?: 0L
+                    if (value <= 0L) return@forEach
+                    drawRoundRect(color, Offset(left, top), Size(barWidth, barBottom - top), radius)
+                    top += height * value / total
+                }
             }
         }
         drawSlotLabels(labels, slot, barBottom, textMeasurer, labelStyle, labelColor)

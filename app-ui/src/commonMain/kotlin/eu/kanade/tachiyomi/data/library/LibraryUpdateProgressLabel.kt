@@ -6,6 +6,7 @@ import tachiyomi.domain.library.update.model.LibraryUpdateScope
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.pluralStringResource
 import tachiyomi.i18n.platform.stringResource
+import tachiyomi.i18n.text.joinToLine
 
 /** "Updating Reading · 12 / 37 · 3 skipped by rules", worded the same in the library and the shade. */
 fun LibraryUpdateProgress.label(context: PlatformContext): String {
@@ -19,7 +20,7 @@ fun LibraryUpdateProgress.label(context: PlatformContext): String {
         )
     return listOfNotNull(
         if (total > 0) {
-            "$scopeLabel · $completed / $total"
+            joinToLine(scopeLabel, "$completed / $total")
         } else {
             scopeLabel
         },
@@ -27,5 +28,5 @@ fun LibraryUpdateProgress.label(context: PlatformContext): String {
             context.pluralStringResource(MR.plurals.library_update_skipped_by_rules, it, it)
         },
     )
-        .joinToString(" · ")
+        .joinToLine()
 }

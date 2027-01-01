@@ -31,6 +31,7 @@ import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.pluralStringResource
 import tachiyomi.i18n.platform.stringResource
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -77,7 +78,7 @@ fun Screen.sourcesTab(showFilters: Boolean, onShowFiltersChange: (Boolean) -> Un
                                 context.stringResource(MR.strings.source_turned_off_named, source.name),
                                 context.pluralStringResource(MR.plurals.titles_hidden, hiddenTitles, hiddenTitles)
                                     .takeIf { hiddenTitles > 0 },
-                            ).joinToString(" · "),
+                            ).joinToLine(),
                             action = MessageAction(context.stringResource(MR.strings.action_undo)) {
                                 viewModel.turnOn(source)
                             },

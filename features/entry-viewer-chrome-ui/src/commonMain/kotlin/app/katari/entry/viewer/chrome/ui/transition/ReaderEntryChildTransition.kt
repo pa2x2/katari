@@ -49,6 +49,7 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.time.Clock
@@ -63,7 +64,7 @@ data class ReaderEntryChildTransitionItem(
 ) {
     val details: String?
         get() = listOfNotNull(language?.uppercase(), credit?.takeIf(String::isNotBlank))
-            .joinToString(" • ")
+            .joinToLine(" • ")
             .takeIf(String::isNotEmpty)
 }
 

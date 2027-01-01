@@ -20,6 +20,7 @@ import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -48,7 +49,7 @@ internal fun FilterValidationBar(validation: FilterValidation, onShow: () -> Uni
                     text = listOf(
                         pluralStringResource(MR.plurals.filter_problem_count, count, count),
                         first.displayMessage(),
-                    ).joinToString(" · "),
+                    ).joinToLine(),
                     modifier = Modifier.weight(1f),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,

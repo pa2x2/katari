@@ -29,6 +29,7 @@ import tachiyomi.i18n.backup_destination_google_drive
 import tachiyomi.i18n.backup_destination_not_set_up
 import tachiyomi.i18n.google_drive_access_removed
 import tachiyomi.i18n.google_drive_backups_note
+import tachiyomi.i18n.text.joinToLine
 import java.io.IOException
 import java.time.Instant
 
@@ -59,7 +60,7 @@ class GoogleDriveDestination(
                 action = MR.strings.action_sign_in,
             )
             is GoogleDriveState.SignedIn -> BackupDestinationPlace.Ready(
-                "${state.folderName} › ${state.deviceFolderName}",
+                listOf(state.folderName, state.deviceFolderName).joinToLine(" › "),
                 link = state.deviceFolderId.takeIf { it.isNotEmpty() }?.let { "$FOLDER_PAGE$it" },
             )
         }

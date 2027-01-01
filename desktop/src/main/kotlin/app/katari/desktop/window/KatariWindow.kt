@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.shareIn
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -64,7 +65,7 @@ fun ApplicationScope.KatariWindow(
     AppWindowFrame(
         graph = graph,
         state = state,
-        title = screenTitle?.let { "$appName — $it" } ?: appName,
+        title = screenTitle?.let { listOf(appName, it).joinToLine(" — ") } ?: appName,
         onCloseWindow = { if (inTray) graph.mainWindowVisibility.hide() else requestQuit() },
         onQuit = requestQuit,
         uiRoot = { AppUiRoot(graph, it) },

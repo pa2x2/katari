@@ -32,6 +32,8 @@ import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.SearchableSettings
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.core.common.preference.Preference as PreferenceData
@@ -97,7 +99,7 @@ class SettingsOnlineSubtitlesScreen : SearchableSettings() {
                 preferenceItems = listOf(
                     Preference.PreferenceItem.TextPreference(
                         title = stringResource(MR.strings.languages),
-                        subtitle = languages.joinToString { it.displayName() },
+                        subtitle = languages.map { it.displayName() }.joinToNames(),
                         storedPreference = preferences.languages,
                         onClick = { choosingLanguages = true },
                     ),
@@ -142,10 +144,10 @@ private fun serviceRows(
                     platformPresentation.subtitleAccountUnavailableNote?.let { stringResource(it) }
                 SubtitleAccountState.SignedOut ->
                     listOfNotNull(stringResource(MR.strings.pref_subtitle_search_not_signed_in), downloads)
-                        .joinToString(" · ")
+                        .joinToLine()
                 is SubtitleAccountState.SignedIn ->
                     listOfNotNull(stringResource(MR.strings.subtitle_search_signed_in_as, state.username), downloads)
-                        .joinToString(" · ")
+                        .joinToLine()
             },
             visible = searched,
             widget = when (state) {
@@ -219,6 +221,6 @@ internal fun onlineSubtitlesSummary(): String {
         listOfNotNull(
             service.name,
             signedIn?.let { stringResource(MR.strings.subtitle_search_signed_in_as, it.username) },
-        ).joinToString(" · ")
-    }.joinToString(" · ")
+        ).joinToLine()
+    }.joinToLine()
 }

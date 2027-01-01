@@ -14,6 +14,7 @@ import eu.kanade.tachiyomi.ui.video.player.withSelectedServer
 import eu.kanade.tachiyomi.ui.video.player.withSelectedSourceQuality
 import eu.kanade.tachiyomi.ui.video.player.withSelectedStream
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -203,6 +204,6 @@ internal fun VideoSourceRows.playingSummary(draft: PlaybackSelection): String = 
     servers.takeIf { showServers }?.labelOf(draft.serverKey),
     streams.takeIf { showStreams }?.labelOf(draft.streamKey),
     qualities.takeIf { showQualities }?.labelOf(draft.sourceQualityKey),
-).joinToString(" · ")
+).joinToLine()
 
 private fun List<VideoPlaybackOption>.labelOf(key: String?): String? = firstOrNull { it.key == key }?.label

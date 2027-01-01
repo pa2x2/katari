@@ -4,8 +4,10 @@ import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
+import app.katari.presentation.kit.content.alignedInLayout
 
 /**
  * The Material type scale with Expressive's emphasized title. The display, headline and titleLarge slots, which titles
@@ -13,6 +15,9 @@ import androidx.compose.ui.unit.sp
  * App bars and other Material components read titleLarge straight from the theme, so its weight is set here; the other
  * emphasized roles only change in [TextRole.style], where Material's own text fields, tabs and pickers don't see them.
  * Body and label text is set closer than Material's, whose spacing looks stretched beside the titles.
+ *
+ * Each text runs in the direction of its own words, such as an English description in an Arabic app, and by the layout
+ * only where it has no letters. Where its lines start is the layout's all the same: see [alignedInLayout].
  */
 internal fun katariTypography(interfaceFamily: FontFamily?, titleFamily: FontFamily): Typography {
     val typography = Typography().setIn(interfaceFamily, titleFamily)
@@ -20,9 +25,13 @@ internal fun katariTypography(interfaceFamily: FontFamily?, titleFamily: FontFam
 }
 
 private fun Typography.setIn(interfaceFamily: FontFamily?, titleFamily: FontFamily): Typography {
-    fun TextStyle.inTitle() = copy(fontFamily = titleFamily)
+    fun TextStyle.inTitle() = copy(fontFamily = titleFamily, textDirection = TextDirection.Content)
     fun TextStyle.inInterface(spacing: TextUnit = letterSpacing) =
-        copy(fontFamily = interfaceFamily ?: fontFamily, letterSpacing = spacing)
+        copy(
+            fontFamily = interfaceFamily ?: fontFamily,
+            letterSpacing = spacing,
+            textDirection = TextDirection.Content,
+        )
     return Typography(
         displayLarge = displayLarge.inTitle(),
         displayMedium = displayMedium.inTitle(),

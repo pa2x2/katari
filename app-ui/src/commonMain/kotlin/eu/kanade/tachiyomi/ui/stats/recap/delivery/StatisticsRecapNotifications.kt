@@ -11,6 +11,7 @@ import dev.zacsweers.metro.Inject
 import eu.kanade.presentation.more.stats.components.statisticsDurationFormatter
 import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.locale.formatLocale
 import tachiyomi.i18n.platform.pluralStringResource
 import tachiyomi.i18n.platform.stringResource
 import tachiyomi.i18n.statistics_active_day_count
@@ -18,7 +19,6 @@ import tachiyomi.i18n.statistics_recap_notification_title
 import tachiyomi.i18n.statistics_recap_year_so_far
 import tachiyomi.i18n.statistics_year_recap_notification_title
 import java.time.format.TextStyle
-import java.util.Locale
 
 /**
  * The recap notifications: one for the month's recap and one for the year's, each shown in place of the one before it,
@@ -31,7 +31,7 @@ class StatisticsRecapNotifications(private val context: PlatformContext, private
         val onClick = NotificationResponse.Open(HomeDestination.StatisticsRecap(recap.profileId, recap.period))
         when (recap) {
             is DueStatisticsRecap.Month -> {
-                val monthName = recap.period.month.month.getDisplayName(TextStyle.FULL_STANDALONE, Locale.getDefault())
+                val monthName = recap.period.month.month.getDisplayName(TextStyle.FULL_STANDALONE, formatLocale())
                 val activeDays = context.pluralStringResource(
                     MR.plurals.statistics_active_day_count,
                     recap.headline.activeDays,

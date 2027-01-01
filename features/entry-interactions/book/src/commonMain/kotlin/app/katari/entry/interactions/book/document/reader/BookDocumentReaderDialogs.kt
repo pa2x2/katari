@@ -7,6 +7,7 @@ import app.katari.entry.interactions.book.preparation.BookRemoteResourceType
 import app.katari.entry.interactions.runtime.usage.WaitsOnUser
 import app.katari.presentation.kit.dialog.ConfirmDialog
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -43,7 +44,7 @@ internal fun BookRemoteResourceConsentDialog(
                     BookRemoteResourceType.IMAGE -> imageLabel
                     BookRemoteResourceType.FONT -> fontLabel
                 }
-                "• ${request.origin} — $type"
+                "• " + listOf(request.origin, type).joinToLine(" — ")
             },
         confirmLabel = stringResource(MR.strings.action_allow),
         onConfirm = onAllow,

@@ -23,6 +23,8 @@ import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -78,13 +80,13 @@ fun MigrateEntrySelectionItem(
             .map(String::trim)
             .filter(String::isNotEmpty)
             .distinct()
-            .joinToString()
+            .joinToNames()
             .ifBlank { null }
         val sourceTitle = entry.title
             .takeIf { entry.displayName?.isNotBlank() == true && it != entry.displayTitle }
             ?.let { stringResource(MR.strings.migrationEntriesScreen_sourceTitle, it) }
         listOfNotNull(sourceTitle, creator)
-            .joinToString(separator = " • ")
+            .joinToLine(" • ")
             .takeIf(String::isNotEmpty)
             ?.let { identity ->
                 Text(
@@ -104,7 +106,7 @@ fun MigrateEntrySelectionItem(
             if (totalCount > 0) {
                 add(stringResource(MR.strings.migrationEntriesScreen_progress, consumedCount, totalCount))
             }
-        }.joinToString(separator = " • ")
+        }.joinToLine(" • ")
         Text(
             text = metadata,
             role = TextRole.Supporting,

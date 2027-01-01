@@ -34,6 +34,7 @@ import eu.kanade.tachiyomi.ui.entry.chapters.EntryMergeVersion
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryMergeVersionFailure
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -115,7 +116,7 @@ private fun MergeVersionRow(entry: Entry, version: EntryMergeVersion, actions: E
             version.latest?.let { entryChapterShortNumber(entry.type, it) }
                 ?.let { stringResource(MR.strings.merge_version_reaches, it) },
             version.lastNewAt?.let { stringResource(MR.strings.merge_version_new, relativeDateText(it)) },
-        ).joinToString(" · ")
+        ).joinToLine()
     }
     SettingsRow(
         title = version.name,
@@ -156,7 +157,7 @@ internal fun TitleFailureActions(
     }
     IconButton(
         icon = MaterialSymbols.Rounded.Refresh,
-        contentDescription = "${stringResource(MR.strings.action_retry)} · $name",
+        contentDescription = joinToLine(stringResource(MR.strings.action_retry), name),
         onClick = { actions.onRetryTitle(memberId) },
     )
 }
@@ -164,4 +165,4 @@ internal fun TitleFailureActions(
 /** A failed refresh's error and when it happened. */
 @Composable
 internal fun failureText(failure: EntryMergeVersionFailure): String =
-    listOfNotNull(failure.error, relativeDateText(failure.at)).joinToString(" · ")
+    listOfNotNull(failure.error, relativeDateText(failure.at)).joinToLine()

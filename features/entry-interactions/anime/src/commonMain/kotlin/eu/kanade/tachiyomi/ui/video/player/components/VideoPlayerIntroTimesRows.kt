@@ -23,6 +23,7 @@ import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerChapterName
 import tachiyomi.domain.entry.model.IntroTimesSeries
 import tachiyomi.domain.entry.model.MatchedMedia
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -122,7 +123,7 @@ internal fun introTimesSummary(state: VideoPlayerIntroTimesState): String {
         .map { (part, service) ->
             stringResource(MR.strings.provided_by, part, stringResource(service.label))
         }
-    if (parts.isNotEmpty()) return parts.joinToString(" · ")
+    if (parts.isNotEmpty()) return parts.joinToLine()
     val times = listOfNotNull(state.aniSkip, state.theIntroDb, state.introDb)
     return stringResource(
         when {
@@ -188,7 +189,7 @@ private fun foundLine(service: IntroTimesService, found: List<PlaybackMarker>, u
                 stringResource(keptOut.service.label),
             )
         }
-    }.joinToString(" · ")
+    }.joinToLine()
 }
 
 /**
@@ -202,7 +203,7 @@ private fun matchLine(matched: String, asked: IntroTimesAsked?): String {
         asked.season == null -> stringResource(MR.strings.anime_intro_times_episode_number, asked.episode)
         else -> stringResource(MR.strings.anime_intro_times_asked_season_episode, asked.season, asked.episode)
     }
-    return listOfNotNull(matched, asked.series, episode).joinToString(" · ")
+    return listOfNotNull(matched, asked.series, episode).joinToLine()
 }
 
 @Composable

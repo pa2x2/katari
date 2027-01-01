@@ -165,9 +165,9 @@ private fun WhereRoomIsLeft(extra: @Composable () -> Unit, modifier: Modifier, c
         val main = contents.map { it.measure(constraints.copy(minHeight = 0)) }
         val added = extras.map { it.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity)) }
         layout(constraints.maxWidth, constraints.maxHeight) {
-            main.forEach { it.place(0, 0) }
+            main.forEach { it.placeRelative(0, 0) }
             val room = constraints.maxHeight - main.maxOf { it.height }
-            added.filter { it.height <= room }.forEach { it.place(0, constraints.maxHeight - it.height) }
+            added.filter { it.height <= room }.forEach { it.placeRelative(0, constraints.maxHeight - it.height) }
         }
     }
 }

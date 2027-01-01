@@ -340,10 +340,10 @@ private fun ScaffoldLayout(
             // Placing to control drawing order to match default elevation of each placeable
 
             bodyContentPlaceables.fastForEach {
-                it.place(0, 0)
+                it.placeRelative(0, 0)
             }
             topBarPlaceables.fastForEach {
-                it.place(0, 0)
+                it.placeRelative(0, 0)
             }
             snackbarPlaceables.fastForEach {
                 it.place(
@@ -353,7 +353,7 @@ private fun ScaffoldLayout(
             }
             // The bottom bar is always at the bottom of the layout
             bottomBarPlaceables.fastForEach {
-                it.place(0, layoutHeight - (bottomBarHeight ?: 0))
+                it.placeRelative(0, layoutHeight - (bottomBarHeight ?: 0))
             }
             // Explicitly not using placeRelative here as `leftOffset` already accounts for RTL
             fabPlaceables.fastForEach {

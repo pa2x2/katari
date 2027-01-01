@@ -22,6 +22,26 @@ private const val ADAPTIVE_LAYOUT_SKILL = "see .agents/skills/adaptive-layout"
 
 private val KIT_ONLY = listOf(
     KitOnly(
+        "Left and right swap in a language written right to left, so place from start to end. What has sides of " +
+            "its own, such as a timeline or a picture, goes in the kit's MediaDirection, and what opens where the " +
+            "pointer is takes Modifier.atPoint; $UI_KIT_SKILL",
+        setOf(
+            "$COMPOSE.foundation.layout.absoluteOffset",
+            "$COMPOSE.foundation.layout.absolutePadding",
+            "$COMPOSE.foundation.shape.AbsoluteRoundedCornerShape",
+            "$COMPOSE.foundation.layout.Arrangement.Absolute",
+            "$COMPOSE.ui.AbsoluteAlignment",
+            "$COMPOSE.ui.text.style.TextAlign.Left",
+            "$COMPOSE.ui.text.style.TextAlign.Right",
+        ),
+        enginesMay = true,
+    ),
+    KitOnly(
+        "Numbers, dates and names of days are written in formatLocale(), as Arabic countries would get other digits " +
+            "than the rest of the app; $UI_KIT_SKILL",
+        setOf("$COMPOSE.ui.platform.LocalLocale"),
+    ),
+    KitOnly(
         "Only presentation-core depends on Compose Material; use the kit component; $UI_KIT_SKILL",
         setOf("$COMPOSE.material.*", "$COMPOSE.material3.*"),
     ),

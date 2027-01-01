@@ -21,6 +21,7 @@ import eu.kanade.tachiyomi.source.entry.EntryRating
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.library.model.LibraryItem
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -74,7 +75,7 @@ internal fun LanguageBadge(languages: List<String>) {
 
 /** Names up to two languages and counts the rest, so a cross-source merge's badge stays cover-sized. */
 internal fun languageBadgeText(languages: List<String>): String {
-    val shown = languages.take(MAX_BADGE_LANGUAGES).joinToString(" · ") { it.uppercase() }
+    val shown = languages.take(MAX_BADGE_LANGUAGES).map { it.uppercase() }.joinToLine()
     val hidden = languages.size - MAX_BADGE_LANGUAGES
     return if (hidden > 0) "$shown +$hidden" else shown
 }

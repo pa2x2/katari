@@ -23,7 +23,6 @@ import app.katari.text.recognition.ui.picker.pipeline.TextRecognitionPipelineCho
 import app.katari.text.recognition.ui.picker.pipeline.pipelineChoiceModels
 import app.katari.text.recognition.ui.picker.pipeline.pipelineChoices
 import dev.icerock.moko.resources.desc.Resource
-import dev.icerock.moko.resources.desc.ResourceFormatted
 import dev.icerock.moko.resources.desc.StringDesc
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -41,6 +40,8 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.FilledText
+import tachiyomi.i18n.text.joinToLine
 import kotlin.time.TimeSource
 
 /**
@@ -207,7 +208,7 @@ class TextRecognitionSettingsController(
     }
 
     private fun failureText(message: String?): StringDesc? =
-        message?.let { StringDesc.ResourceFormatted(MR.strings.text_recognition_failed, it) }
+        message?.let { FilledText(MR.strings.text_recognition_failed, it) }
 
     private fun setPlayground(playground: TextRecognitionPlaygroundState) {
         mutableState.update { it.copy(playground = playground) }
@@ -231,6 +232,6 @@ internal val LanguageTag.primary: String
 
 /** Components of [pipeline] in pipeline order, for labels. */
 fun TextRecognitionHostActions.componentNames(pipeline: TextRecognitionPipeline): String =
-    pipeline.components.joinToString(" + ") { id ->
-        knownComponents.firstOrNull { it.id == id }?.displayName ?: id.value
-    }
+    pipeline.components
+        .map { id -> knownComponents.firstOrNull { it.id == id }?.displayName ?: id.value }
+        .joinToLine(" + ")

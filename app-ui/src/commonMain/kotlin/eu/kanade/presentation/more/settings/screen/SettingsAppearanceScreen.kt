@@ -24,6 +24,8 @@ import eu.kanade.presentation.more.settings.widget.AppThemePreferenceWidget
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentMapOf
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 
@@ -152,26 +154,24 @@ class SettingsAppearanceScreen : SearchableSettings() {
                 tabOrder = configuration.tabOrder,
             )
         }
-        val homeTabsSubtitle = remember(configuration, resolvedStartupTab, startupScreenTitle, homeTabEntries) {
-            buildString {
-                append(configuration.primaryTabs.joinToString { homeTabEntries.getValue(it) })
-                if (configuration.overflowTabs.isNotEmpty()) {
-                    append(" | ")
-                    append(configuration.overflowTabs.joinToString { homeTabEntries.getValue(it) })
-                }
-                append(" | ")
-                append(startupScreenTitle)
-                append(": ")
-                append(homeTabEntries.getValue(resolvedStartupTab))
-            }
+        val homeTabsSubtitles = remember(configuration, homeTabEntries) {
+            listOfNotNull(
+                configuration.primaryTabs,
+                configuration.overflowTabs.takeIf { it.isNotEmpty() },
+            ).map { tabs -> tabs.map { homeTabEntries.getValue(it) }.joinToNames() }
         }
+        val startupTabSubtitle = stringResource(
+            MR.strings.name_value,
+            startupScreenTitle,
+            homeTabEntries.getValue(resolvedStartupTab),
+        )
 
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.pref_category_home_screen),
             preferenceItems = listOf(
                 Preference.PreferenceItem.TextPreference(
                     title = homeScreenTabsTitle,
-                    subtitle = homeTabsSubtitle,
+                    subtitle = (homeTabsSubtitles + startupTabSubtitle).joinToLine(" | "),
                     storedPreference = customPreferences.homeScreenTabs,
                     opensPage = true,
                     onClick = { navigator.push(HomeNavigationEditorScreen()) },

@@ -21,6 +21,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import tachiyomi.domain.entry.model.AddedSubtitle
 import tachiyomi.domain.entry.repository.AddedSubtitleRepository
+import tachiyomi.i18n.text.joinToLine
 
 /**
  * The subtitles added to episodes, as tracks the player shows beside an episode's own. One whose file hasn't arrived,
@@ -90,7 +91,7 @@ internal class AddedSubtitles(
                 languageName = language,
                 subtitle = VideoSubtitle(
                     request = VideoRequest(file.toPath().toUri().toString()),
-                    label = if (inLanguage.getValue(row.language) > 1) "$language · ${row.release}" else language,
+                    label = if (inLanguage.getValue(row.language) > 1) joinToLine(language, row.release) else language,
                     language = row.language,
                     mimeType = SUBTITLE_MIME_TYPES[row.format],
                     key = addedSubtitleKey(row.service, row.serviceFileId),

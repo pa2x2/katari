@@ -1,6 +1,5 @@
 package app.katari.appupdate.mpvaddon.ui
 
-import android.text.format.Formatter
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -19,6 +18,8 @@ import app.katari.presentation.kit.theme.TextRole
 import app.katari.video.engine.mpv.install.MpvAddonInstallStatus
 import app.katari.video.engine.mpv.install.describe
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
+import tachiyomi.presentation.core.i18n.shortFileSize
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -41,9 +42,9 @@ internal fun MpvAddonUpdateSheet(
         title = stringResource(MR.strings.mpv_addon_update_title),
         summary = listOfNotNull(
             stringResource(MR.strings.app_update_version, release.version),
-            Formatter.formatShortFileSize(context, release.apk.size),
+            shortFileSize(release.apk.size),
             stringResource(MR.strings.mpv_addon_update_required).takeIf { update.required },
-        ).joinToString(" · "),
+        ).joinToLine(),
         detail = when (status) {
             is MpvAddonInstallStatus.Downloading -> UpdateSheetDetail.Progress(
                 status.progress,

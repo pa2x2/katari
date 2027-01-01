@@ -85,13 +85,13 @@ fun AppStateBanners(
 
         layout(constraints.maxWidth, indexingHeight + downloadedOnlyHeight + incognitoHeight) {
             indexingPlaceable.fastForEach {
-                it.place(0, 0)
+                it.placeRelative(0, 0)
             }
             downloadedOnlyPlaceable.fastForEach {
-                it.place(0, indexingHeight)
+                it.placeRelative(0, indexingHeight)
             }
             incognitoPlaceable.fastForEach {
-                it.place(0, indexingHeight + downloadedOnlyHeight)
+                it.placeRelative(0, indexingHeight + downloadedOnlyHeight)
             }
         }
     }

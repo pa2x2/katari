@@ -22,6 +22,7 @@ import app.katari.entry.interactions.catalogue.EntryCatalogueFilterNavigationRes
 import app.katari.entry.interactions.catalogue.EntryCatalogueFilterSuggestionsResult
 import app.katari.presentation.kit.sheet.Sheet
 import eu.kanade.domain.source.model.FilterRestoreIssue
+import eu.kanade.presentation.util.rememberPageSlide
 import eu.kanade.tachiyomi.source.entry.EntryFilter
 import eu.kanade.tachiyomi.source.entry.EntryFilterList
 import eu.kanade.tachiyomi.source.entry.EntryFilterPageItem
@@ -41,8 +42,6 @@ import eu.kanade.tachiyomi.ui.browse.source.browse.filter.validation.LocalFilter
 import eu.kanade.tachiyomi.ui.browse.source.browse.filter.validation.filterApplyBlockedReason
 import eu.kanade.tachiyomi.ui.browse.source.browse.preset.SourceFilterPresetActions
 import eu.kanade.tachiyomi.ui.browse.source.browse.preset.SourceFilterPresetChip
-import soup.compose.material.motion.animation.materialSharedAxisX
-import soup.compose.material.motion.animation.rememberSlideDistance
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -105,7 +104,7 @@ fun SourceFilterDialog(
     val filterValidation = FilterValidation(validation)
     val changes = FilterChanges.of(filters, defaultFilters)
     val isError = error != null
-    val slideDistance = rememberSlideDistance()
+    val pageSlide = rememberPageSlide()
     val leavePagedGroup = { route = SourceFilterRoute.Root }
     val dismissOrLeavePagedGroup = {
         if (dateEditor.editing != null) {
@@ -152,10 +151,7 @@ fun SourceFilterDialog(
                 AnimatedContent(
                     targetState = route,
                     transitionSpec = {
-                        materialSharedAxisX(
-                            forward = targetState is SourceFilterRoute.PagedGroup,
-                            slideDistance = slideDistance,
-                        )
+                        pageSlide(targetState is SourceFilterRoute.PagedGroup)
                     },
                     modifier = if (route is SourceFilterRoute.PagedGroup) Modifier.fillMaxSize() else Modifier,
                     label = "sourceFilterRoute",

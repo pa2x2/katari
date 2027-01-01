@@ -95,6 +95,30 @@ class UiKitBoundaryCheckTest {
     }
 
     @Test
+    fun `what a right-to-left language puts in the wrong order is found, what keeps its order is not`() {
+        val findings = check(
+            SCREEN,
+            """
+            import androidx.compose.ui.AbsoluteAlignment
+            import androidx.compose.ui.text.style.TextAlign
+            val a = listOf(title, author).joinToString(" · ")
+            val b = "${'$'}{chapter.name} · ${'$'}{pages}"
+            val c = NumberFormat.getPercentInstance()
+            val d = "%.1f MB".format(size)
+            val e = TextAlign.Left
+            val f = listOf(title, author).joinToLine()
+            val g = "${'$'}{page} / ${'$'}{count}"
+            val h = NumberFormat.getPercentInstance(formatLocale())
+            val i = "%.1f MB".format(formatLocale(), size)
+            val j = bytes.joinToString("") { "%02x".format(it) }
+            val k = TextAlign.Start
+            """,
+        )
+
+        assertEquals(listOf(1, 3, 4, 5, 6, 7), findings.distinct().sorted())
+    }
+
+    @Test
     fun `a feature's metrics file holds sizes, and a rendering engine also presses and pages by itself`() {
         val code = """
             import androidx.compose.foundation.clickable

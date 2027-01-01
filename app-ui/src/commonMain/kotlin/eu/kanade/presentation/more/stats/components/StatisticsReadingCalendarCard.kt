@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -22,9 +21,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.chartCell
@@ -38,6 +38,8 @@ import eu.kanade.presentation.more.stats.StatisticsMetrics
 import eu.kanade.presentation.more.stats.data.StatsReadingCalendar
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.i18n.*
+import tachiyomi.i18n.locale.formatLocale
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import java.time.LocalDate
@@ -59,7 +61,7 @@ internal fun StatisticsReadingCalendarCard(
     formatDuration: (Long) -> String,
     onOpenDay: (LocalDate) -> Unit,
 ) {
-    val locale = LocalLocale.current.platformLocale
+    val locale = formatLocale()
     val firstDayOfWeek = WeekFields.of(locale).firstDayOfWeek
     val weeks = remember(calendar.startDate, calendar.endDate, firstDayOfWeek) {
         readingCalendarWeeks(calendar.startDate, calendar.endDate, firstDayOfWeek)
@@ -107,13 +109,15 @@ internal fun StatisticsReadingCalendarCard(
                         .horizontalScroll(scrollState),
                     horizontalArrangement = Arrangement.spacedBy(CELL_GAP),
                 ) {
-                    weeks.forEach { week ->
+                    weeks.forEachIndexed { index, week ->
                         Column(verticalArrangement = Arrangement.spacedBy(CELL_GAP)) {
                             Box(Modifier.width(cell).height(MONTH_LABEL_HEIGHT - CELL_GAP)) {
                                 week.startsMonth?.let { month ->
                                     Text(
                                         text = month.format(monthFormatter),
-                                        modifier = Modifier.wrapContentWidth(Alignment.Start, unbounded = true),
+                                        modifier = Modifier.monthLabelWithin(
+                                            (cell + CELL_GAP) * (weeks.size - index) - CELL_GAP,
+                                        ),
                                         role = TextRole.Badge,
                                         tone = ContentTone.Secondary,
                                         maxLines = 1,
@@ -127,7 +131,11 @@ internal fun StatisticsReadingCalendarCard(
                                 }
                                 val duration = durations[day] ?: 0L
                                 val isUntracked = trackingStartDate == null || day.isBefore(trackingStartDate)
-                                val label = "${day.format(dayFormatter)}: ${formatDuration(duration)}"
+                                val label = stringResource(
+                                    MR.strings.name_value,
+                                    day.format(dayFormatter),
+                                    formatDuration(duration),
+                                )
                                 Box(
                                     Modifier
                                         .size(cell)
@@ -166,8 +174,10 @@ internal fun StatisticsReadingCalendarCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = pluralStringResource(MR.plurals.statistics_active_day_count, activeDays, activeDays) +
-                    " · " + formatDuration(durations.values.sum()),
+                text = joinToLine(
+                    pluralStringResource(MR.plurals.statistics_active_day_count, activeDays, activeDays),
+                    formatDuration(durations.values.sum()),
+                ),
                 modifier = Modifier.weight(1f),
                 role = TextRole.Supporting,
             )
@@ -199,6 +209,14 @@ private fun CalendarLegend(color: Color, emptyColor: Color) {
             role = TextRole.Badge,
             tone = ContentTone.Secondary,
         )
+    }
+}
+
+/** Runs past its week over the next ones, [room] wide to the calendar's end, and steps back where that is too little. */
+private fun Modifier.monthLabelWithin(room: Dp): Modifier = layout { measurable, constraints ->
+    val label = measurable.measure(constraints.copy(maxWidth = Constraints.Infinity))
+    layout(constraints.maxWidth, label.height) {
+        label.placeRelative((room.roundToPx() - label.width).coerceAtMost(0), 0)
     }
 }
 

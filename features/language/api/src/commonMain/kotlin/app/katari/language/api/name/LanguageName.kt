@@ -1,6 +1,7 @@
 package app.katari.language.api.name
 
 import app.katari.language.api.tag.LanguageTag
+import tachiyomi.i18n.text.joinToLine
 import java.text.Collator
 import java.util.Locale
 
@@ -55,4 +56,4 @@ fun scriptName(code: String, displayLocale: Locale = Locale.getDefault()): Strin
         .replaceFirstChar { it.titlecase(displayLocale) }
 
 /** The native name and the tag, for a picker's second line where the tag tells apart languages named alike. */
-fun LanguageName.nativeNameAndTag(): String = nativeName?.let { "$it · ${tag.value}" } ?: tag.value
+fun LanguageName.nativeNameAndTag(): String = nativeName?.let { joinToLine(it, tag.value) } ?: tag.value

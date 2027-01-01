@@ -22,6 +22,8 @@ import androidx.compose.ui.zIndex
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Newspaper
 import app.katari.presentation.kit.button.ButtonStyle
+import app.katari.presentation.kit.content.alignedInLayout
+import app.katari.presentation.kit.content.inDirectionOf
 import app.katari.presentation.kit.layout.FramedScrollColumn
 import app.katari.presentation.kit.mascot.Pon
 import app.katari.presentation.kit.mascot.PonCut
@@ -135,14 +137,14 @@ internal fun InfoPage(
             }
             Text(
                 text = headingText,
-                style = MaterialTheme.typography.headlineLarge,
+                style = MaterialTheme.typography.headlineLarge.alignedInLayout().inDirectionOf(headingText),
             )
             if (subtitleText != null) {
                 Text(
                     text = subtitleText,
                     modifier = Modifier.padding(vertical = KatariTheme.spacing.s),
                     color = KatariTheme.colors.onSurfaceVariant,
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.titleSmall.alignedInLayout().inDirectionOf(subtitleText),
                 )
             }
         }

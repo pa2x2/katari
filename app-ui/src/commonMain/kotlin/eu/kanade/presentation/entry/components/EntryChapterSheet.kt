@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.util.system.LocaleHelper
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -69,4 +70,4 @@ internal fun chapterCountsText(counts: ChapterCounts): String? = listOf(
     MR.plurals.like_count to counts.likes,
 ).mapNotNull { (text, count) ->
     count?.let { pluralStringResource(text, it.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), compactCount(it)) }
-}.joinToString(" • ").ifEmpty { null }
+}.joinToLine(" • ").ifEmpty { null }

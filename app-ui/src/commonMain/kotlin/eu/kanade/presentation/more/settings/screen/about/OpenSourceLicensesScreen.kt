@@ -26,6 +26,7 @@ import eu.kanade.presentation.util.Screen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 class OpenSourceLicensesScreen : Screen() {
@@ -70,7 +71,7 @@ class OpenSourceLicensesScreen : Screen() {
         val authors = library.developers.mapNotNull { it.name }.ifEmpty { listOfNotNull(library.organization?.name) }
         SettingsRow(
             title = library.name,
-            subtitle = (authors + library.licenses.map { it.name }).joinToString(" · ").ifEmpty { null },
+            subtitle = (authors + library.licenses.map { it.name }).joinToLine().ifEmpty { null },
             trailing = library.artifactVersion?.let { version ->
                 { Text(version, role = TextRole.Supporting, tone = ContentTone.Secondary) }
             },

@@ -14,6 +14,7 @@ import eu.kanade.presentation.more.settings.screen.data.destination.backupDestin
 import eu.kanade.presentation.more.settings.screen.data.destination.backupHeadline
 import eu.kanade.tachiyomi.data.backup.destination.BackupDestinationPlace
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 
@@ -30,7 +31,7 @@ fun automaticBackupsSummary(interval: Int, states: List<BackupDestinationState>)
     return if (names.isEmpty()) {
         stringResource(MR.strings.automatic_backups_nowhere, every)
     } else {
-        stringResource(MR.strings.automatic_backups_to, every, names.joinToString(", "))
+        stringResource(MR.strings.automatic_backups_to, every, names.joinToNames())
     }
 }
 

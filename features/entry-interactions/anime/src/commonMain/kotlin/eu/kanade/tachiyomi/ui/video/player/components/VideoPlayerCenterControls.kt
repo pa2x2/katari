@@ -20,6 +20,7 @@ import app.katari.icons.materialsymbols.rounded.Replay5
 import app.katari.icons.materialsymbols.roundedfilled.Pause
 import app.katari.icons.materialsymbols.roundedfilled.PlayArrow
 import app.katari.presentation.kit.content.Icon
+import app.katari.presentation.kit.control.MediaDirection
 import app.katari.presentation.kit.focus.firstKeyLandsHere
 import app.katari.presentation.kit.progress.LoadingIndicator
 import app.katari.presentation.kit.surface.OverlayPill
@@ -41,46 +42,48 @@ internal fun VideoPlayerCenterControls(
     modifier: Modifier = Modifier,
 ) {
     val sizes = KatariTheme.sizes
-    Row(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xxl, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        val seekBackward = stringResource(MR.strings.anime_playback_seek_backward, seekStepSeconds)
-        VideoPlayerTransportButton(
-            onClick = onSeekBackward,
-            contentSize = sizes.icon,
-            label = seekBackward,
-            shortcut = VideoPlayerShortcuts.seekBackward(seekStepSeconds),
+    MediaDirection {
+        Row(
+            modifier = modifier,
+            horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xxl, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                imageVector = seekBackwardIcon(seekStepSeconds),
-                contentDescription = seekBackward,
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
-        val playback = stringResource(if (meansToPlay) MR.strings.action_pause else MR.strings.action_play)
-        VideoPlayerTransportButton(
-            onClick = onTogglePlayback,
-            contentSize = sizes.iconLarge,
-            label = playback,
-            modifier = Modifier.firstKeyLandsHere(),
-            shortcut = VideoPlayerShortcuts.PlayPause,
-        ) {
-            PlaybackIcon(meansToPlay = meansToPlay, isLoading = isLoading, contentDescription = playback)
-        }
-        val seekForward = stringResource(MR.strings.anime_playback_seek_forward, seekStepSeconds)
-        VideoPlayerTransportButton(
-            onClick = onSeekForward,
-            contentSize = sizes.icon,
-            label = seekForward,
-            shortcut = VideoPlayerShortcuts.seekForward(seekStepSeconds),
-        ) {
-            Icon(
-                imageVector = seekForwardIcon(seekStepSeconds),
-                contentDescription = seekForward,
-                modifier = Modifier.fillMaxSize(),
-            )
+            val seekBackward = stringResource(MR.strings.anime_playback_seek_backward, seekStepSeconds)
+            VideoPlayerTransportButton(
+                onClick = onSeekBackward,
+                contentSize = sizes.icon,
+                label = seekBackward,
+                shortcut = VideoPlayerShortcuts.seekBackward(seekStepSeconds),
+            ) {
+                Icon(
+                    imageVector = seekBackwardIcon(seekStepSeconds),
+                    contentDescription = seekBackward,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+            val playback = stringResource(if (meansToPlay) MR.strings.action_pause else MR.strings.action_play)
+            VideoPlayerTransportButton(
+                onClick = onTogglePlayback,
+                contentSize = sizes.iconLarge,
+                label = playback,
+                modifier = Modifier.firstKeyLandsHere(),
+                shortcut = VideoPlayerShortcuts.PlayPause,
+            ) {
+                PlaybackIcon(meansToPlay = meansToPlay, isLoading = isLoading, contentDescription = playback)
+            }
+            val seekForward = stringResource(MR.strings.anime_playback_seek_forward, seekStepSeconds)
+            VideoPlayerTransportButton(
+                onClick = onSeekForward,
+                contentSize = sizes.icon,
+                label = seekForward,
+                shortcut = VideoPlayerShortcuts.seekForward(seekStepSeconds),
+            ) {
+                Icon(
+                    imageVector = seekForwardIcon(seekStepSeconds),
+                    contentDescription = seekForward,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
         }
     }
 }

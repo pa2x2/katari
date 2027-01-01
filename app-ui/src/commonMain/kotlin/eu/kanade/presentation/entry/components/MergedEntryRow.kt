@@ -15,6 +15,7 @@ import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.tachiyomi.ui.entry.members.MergedEntrySummary
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -59,7 +60,7 @@ internal fun MergedEntryRow(
                             mergedEntry.titleCount,
                         ),
                         pluralStringResource(childCountPlural, mergedEntry.chapterCount, mergedEntry.chapterCount),
-                    ).joinToString(" · "),
+                    ).joinToLine(),
                     role = TextRole.Supporting,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

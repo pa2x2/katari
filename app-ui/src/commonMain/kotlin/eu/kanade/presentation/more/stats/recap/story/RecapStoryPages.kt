@@ -11,8 +11,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.LayoutDirection
 import app.katari.presentation.kit.theme.StoryPalette
 import app.katari.presentation.kit.window.WindowLayout
 import app.katari.presentation.kit.window.WindowWidth
@@ -42,6 +44,7 @@ internal fun RecapStoryPages(
     around: PaddingValues,
 ) {
     val current = visits.current
+    val isRightToLeft = LocalLayoutDirection.current == LayoutDirection.Rtl
     for (visit in listOfNotNull(visits.leaving, current)) {
         key(visit) {
             // Hiding titles can leave a story with fewer pages than the one that is open.
@@ -53,7 +56,15 @@ internal fun RecapStoryPages(
                     .fillMaxSize()
                     // A screen reader says it as the page is turned to
                     .semantics { paneTitle = place }
-                    .then(if (visit === current) Modifier.turnedIn(visit) else Modifier.givingWay(to = current))
+                    .then(
+                        if (visit ===
+                            current
+                        ) {
+                            Modifier.turnedIn(visit)
+                        } else {
+                            Modifier.givingWay(to = current, isRightToLeft)
+                        },
+                    )
                     .background(palette.background),
             ) {
                 CompositionLocalProvider(
@@ -75,17 +86,18 @@ internal val WindowLayout.isRecapBook: Boolean
 
 private fun Modifier.turnedIn(visit: RecapVisit): Modifier = drawWithContent {
     val covered = size.width * (1f - visit.clock.turned)
+    val fromRight = visit.forward == (layoutDirection == LayoutDirection.Ltr)
     clipRect(
-        left = if (visit.forward) covered else 0f,
-        right = if (visit.forward) size.width else size.width - covered,
+        left = if (fromRight) covered else 0f,
+        right = if (fromRight) size.width else size.width - covered,
     ) {
         this@drawWithContent.drawContent()
     }
 }
 
-private fun Modifier.givingWay(to: RecapVisit): Modifier = graphicsLayer {
+private fun Modifier.givingWay(to: RecapVisit, isRightToLeft: Boolean): Modifier = graphicsLayer {
     val moved = size.width * GIVES_WAY * to.clock.turned
-    translationX = if (to.forward) -moved else moved
+    translationX = if (to.forward == isRightToLeft) moved else -moved
 }
 
 /** How many times as wide as tall a window is from which a page opens as a book. */

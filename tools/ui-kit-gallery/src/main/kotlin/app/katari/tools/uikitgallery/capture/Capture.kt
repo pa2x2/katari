@@ -41,8 +41,16 @@ private val SPECIMEN_SHEETS = listOf(
 )
 
 private val WINDOW_SHEETS = listOf(
-    Sheet("phone", listOf(StageSettings(dark = false), StageSettings(dark = true))),
+    Sheet(
+        "phone",
+        listOf(
+            StageSettings(dark = false),
+            StageSettings(dark = true),
+            StageSettings(dark = false, rightToLeft = true),
+        ),
+    ),
     Sheet("desktop", listOf(StageSettings(size = StageSize.Desktop))),
+    Sheet("desktop-rtl", listOf(StageSettings(size = StageSize.Desktop, rightToLeft = true))),
 )
 
 /**

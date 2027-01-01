@@ -28,7 +28,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.content.drawFromStart
 import app.katari.presentation.kit.content.drawingStyle
+import app.katari.presentation.kit.content.fromStart
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.StoryPalette
@@ -37,6 +39,7 @@ import eu.kanade.presentation.more.stats.recap.StoryMetrics
 import eu.kanade.presentation.more.stats.recap.components.LocalRecapPalette
 import eu.kanade.presentation.more.stats.recap.components.rememberRecapFormats
 import eu.kanade.presentation.more.stats.recap.motion.rememberRecapEntrance
+import tachiyomi.i18n.text.joinToLine
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import java.time.temporal.WeekFields
@@ -81,7 +84,7 @@ internal fun RecapRunCalendar(
                 verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
             ) {
                 layout.weeks.forEachIndexed { index, days ->
-                    layout.labels[index]?.let { months -> MonthLabel(months.joinToString(" – ") { formats.month(it) }) }
+                    layout.labels[index]?.let { months -> MonthLabel(months.map(formats::month).joinToLine(" – ")) }
                     if (index == 0) WeekdayHeader(weekdays)
                     WeekRow(days, marks, height = StoryMetrics.calendarWeekHeight, numberScale = 1f)
                 }
@@ -170,7 +173,7 @@ private fun WeekRow(days: List<LocalDate?>, marks: RunMarks, height: Dp, numberS
             .height(height)
             .drawBehind {
                 with(marks) {
-                    drawWeek(days, numbered = numberScale != null)
+                    drawFromStart { drawWeek(days, numbered = numberScale != null) }
                     if (numberScale != null) drawNumbers(days, numberScale)
                 }
             },
@@ -211,9 +214,10 @@ private class RunMarks(
             drawText(
                 layout,
                 color = numberColor(day),
-                topLeft = Offset(
-                    (column + 0.5f) * cell - layout.size.width / 2f,
-                    (size.height - layout.size.height) / 2f,
+                topLeft = fromStart(
+                    x = (column + 0.5f) * cell - layout.size.width / 2f,
+                    y = (size.height - layout.size.height) / 2f,
+                    width = layout.size.width.toFloat(),
                 ),
             )
         }

@@ -7,6 +7,7 @@ import eu.kanade.presentation.entry.selectionEntryTypePresentation
 import eu.kanade.presentation.filter.filterStateLabel
 import eu.kanade.tachiyomi.ui.library.LibraryFiltering
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /** What the library menu's Filter tab calls the filter. */
@@ -33,4 +34,4 @@ internal fun libraryFilterSummary(filtering: LibraryFiltering): String =
         } else {
             filterStateLabel(state, kind.label(filtering.availability))
         }
-    }.joinToString(" · ")
+    }.joinToLine()

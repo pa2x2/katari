@@ -39,6 +39,7 @@ import eu.kanade.presentation.browse.components.libraryTitlesText
 import eu.kanade.tachiyomi.extension.missing.CantInstall
 import eu.kanade.tachiyomi.extension.model.InstallStep
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -199,7 +200,7 @@ private fun UntrustedRow(
     SettingsRow(
         title = extension.name,
         subtitle = installed.store
-            ?.let { "$titles · ${it.name} · ${installed.versionName}" }
+            ?.let { joinToLine(titles, it.name, installed.versionName) }
             ?: titles,
         leading = { ExtensionItemIcon(installed, InstallStep.Idle) },
         trailing = {
@@ -226,7 +227,7 @@ private fun InstallableRow(
         titlesText(row.extension, state),
         listing.store.name,
         listing.versionName,
-    ).joinToString(" · ")
+    ).joinToLine()
     CheckRow(
         title = row.extension.name,
         checked = row.ticked || row.installed,
@@ -255,7 +256,7 @@ private fun UnavailableRow(
     val opensStores = extension.cantInstall == CantInstall.NOT_LISTED
     SettingsRow(
         title = extension.name,
-        subtitle = "${titlesText(extension, state)} · ${stringResource(reason)}",
+        subtitle = joinToLine(titlesText(extension, state), stringResource(reason)),
         icon = MaterialSymbols.Rounded.Extension.takeIf { listing == null },
         leading = listing?.let { { ExtensionItemIcon(it, InstallStep.Idle) } },
         opensPage = opensStores,

@@ -10,6 +10,7 @@ import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.more.stats.data.StatsActivity
 import eu.kanade.presentation.more.stats.data.StatsType
 import tachiyomi.i18n.*
+import tachiyomi.i18n.locale.formatLocale
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import java.text.NumberFormat
@@ -27,7 +28,7 @@ internal fun StatisticsPeriodTiles(
     formatDuration: (Long) -> String,
     modifier: Modifier = Modifier,
 ) {
-    val numbers = NumberFormat.getIntegerInstance()
+    val numbers = NumberFormat.getIntegerInstance(formatLocale())
     val dash = "—"
     val isLatest = activity?.window?.isLatest != false
     val tracked = activity?.takeIf { it.trackedDayCount > 0 }

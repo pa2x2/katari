@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.ui.browse.source.browse.filter.change.FilterChanges
 import eu.kanade.tachiyomi.ui.browse.source.browse.filter.change.changeLabel
 import eu.kanade.tachiyomi.ui.browse.source.browse.filter.change.displayText
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -48,11 +49,11 @@ internal fun EntryFilter.Group<*>.selectionSummary(changes: FilterChanges): Grou
 @Composable
 internal fun GroupSelectionSummary.spans(): List<TonedSpan> {
     val notText = excluded.takeIf { it.isNotEmpty() }?.let {
-        stringResource(MR.strings.filter_summary_excluded, it.joinToString())
+        stringResource(MR.strings.filter_summary_excluded, it.joinToNames())
     }
     val valueTexts = values.map { it.displayText() }
     return buildList {
-        if (included.isNotEmpty()) add(TonedSpan(included.joinToString(), ContentTone.Primary))
+        if (included.isNotEmpty()) add(TonedSpan(included.joinToNames(), ContentTone.Primary))
         if (notText != null) add(TonedSpan(notText, ContentTone.Error))
         valueTexts.forEach { add(TonedSpan(it)) }
     }

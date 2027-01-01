@@ -33,6 +33,7 @@ import app.katari.translation.ui.presentation.language.TranslationLanguageChipPa
 import app.katari.translation.ui.presentation.language.TranslationLanguageSuggestionChips
 import app.katari.translation.ui.session.language.TranslationLanguageSuggestions
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.setApart
 import tachiyomi.presentation.core.i18n.stringResource
 
 /** What a translation still needs before it can run, such as a language, an engine, a download or consent. */
@@ -82,7 +83,7 @@ internal fun PreparationContent(
             SessionMessage(stringResource(MR.strings.translation_models_required), compact)
             if (!compact) {
                 preparation.models.forEach { model ->
-                    Text("• ${model.displayName}", role = TextRole.Body)
+                    Text("• " + model.displayName.setApart(), role = TextRole.Body)
                 }
             }
             SessionActionButton(

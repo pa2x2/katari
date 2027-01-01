@@ -181,6 +181,7 @@ import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.source.local.LocalSource
 import tachiyomi.source.local.image.LocalCoverManager
 import java.io.File
@@ -841,7 +842,7 @@ internal class ReaderViewModel(
             logcat(LogPriority.ERROR, e)
             val failed = appContext.stringResource(MR.strings.open_failed_named, chapter.chapter.name)
             val canRetry = (e as? ReaderLoadException)?.canRetry ?: true
-            throw ChapterOpenException("$failed · ${e.message}", e, retry.takeIf { canRetry })
+            throw ChapterOpenException(joinToLine(failed, e.message), e, retry.takeIf { canRetry })
         } finally {
             mutableState.update { it.copy(isLoadingAdjacentChapter = false) }
         }

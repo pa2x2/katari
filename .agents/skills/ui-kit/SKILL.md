@@ -42,6 +42,12 @@ For window sizes, panes, lists, grids and folding, also follow the `adaptive-lay
 - **Sheets, dialogs, menus, app bars and empty states** have one kit component each.
 - **A rounded or raised container** is the kit component named for its job (`Card`, `GroupCard`, `NoticeCard`, `OverlayPill`, `OverlayPanel`, `ArtworkTile`, …), not a `Surface` with a chosen shape. A plain `Surface` is for a fill without a shape, such as a full-screen background.
 - **Lines and labels between content**: the kit's plain dividers and section header are internal. Rows are split by their row group and sections by the gap between cards; any other line or label is the kit component named for it (`RowGroupHeader`, `RowGroupSubheader`, `RowGroupSeparator`, `PaneDivider`, `MarkerLine`, `DropdownMenuDivider`, `DialogScrollEdges`, `ButtonGroupDivider`).
+- **Direction**: the app runs right to left in a language such as Arabic, with English titles and numbers in between.
+  - Place from start to end, never by left and right. A drawing isn't mirrored by itself: draw it in `drawFromStart { }` or under `Modifier.drawnFromStart()`. An icon that points along the line, such as an arrow or a chevron, is added only to the icon pack's `autoMirroredRounded` folder.
+  - What has sides of its own, such as a timeline, goes in `MediaDirection`, and what opens where the pointer is takes `Modifier.atPoint`.
+  - Make a line of parts with `joinToLine`, `joinToNames` or `joinToSteps` (`tachiyomi.i18n.text`), and a sentence with a string's placeholders. A part drawn by itself beside others takes `setApart()`.
+  - Write numbers and dates in `formatLocale()`.
+  - Look at the captures that run right to left, and for a drawing of a feature's own, at its screen with the app in such a language.
 - **Pagers** are the kit's `HorizontalPager` and `VerticalPager`, which turn one page per wheel notch or touchpad swipe. Only the readers in `entry-interactions` turn their own pages.
 
 ## 3. Adding to the kit
@@ -59,9 +65,13 @@ When two features need something the kit lacks, or it has to follow the window, 
 The compiler keeps Compose Material and the kit's own colours and shapes out of reach outside `presentation-core`. `checkUiKitBoundaries` covers what it can't, and runs with `spotlessCheck` (not with `spotlessApply` or `verifyTests`, so run `./gradlew spotlessCheck` before committing UI work). Outside `presentation-core` it rejects:
 
 - names only the kit may use: raw `Dialog` and `Popup`, Compose's pagers, `BasicText`, `clickable` and its siblings, and the window reads, lists and grids listed in the `adaptive-layout` skill;
+- placing by left and right (`absoluteOffset`, `AbsoluteAlignment`, `TextAlign.Left`) and `LocalLocale`;
 - sizes and colours typed into a screen: `12.dp`, `Dp(12f)`, `Color(0xFF…)`, `Color.Red`. A feature's `…Metrics.kt` file may hold sizes.
 
-Inside and outside the kit it rejects an animation that names no motion, such as a bare `fadeIn()`, and Compose's own `animateItem`: both would quietly move with Compose's springs instead of the app's.
+Inside and outside the kit it rejects:
+
+- an animation that names no motion, such as a bare `fadeIn()`, and Compose's own `animateItem`: both would quietly move with Compose's springs instead of the app's;
+- a line of parts glued together with `joinToString(" · ")` or `"$title · $author"`, and a number formatted without a locale: both look right until the app runs right to left.
 
 The directories of the rendering engines, listed in `UiKitBoundaryCheck.kt`, may type sizes and colours, page and handle presses themselves.
 

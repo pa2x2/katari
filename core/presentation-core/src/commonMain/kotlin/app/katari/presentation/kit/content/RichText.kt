@@ -1,5 +1,6 @@
 package app.katari.presentation.kit.content
 
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
@@ -19,7 +20,7 @@ fun RichText(
 ) {
     LinkColorEffect(state)
     ProvideTextRole(role) {
-        MaterialRichText(state = state, modifier = modifier)
+        MaterialRichText(state = state, modifier = modifier, style = LocalTextStyle.current.alignedInLayout())
     }
 }
 

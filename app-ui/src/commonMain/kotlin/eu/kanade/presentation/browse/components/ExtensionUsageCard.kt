@@ -7,6 +7,8 @@ import eu.kanade.presentation.components.relativeDateText
 import eu.kanade.tachiyomi.ui.browse.extension.details.ExtensionUsageUiModel
 import eu.kanade.tachiyomi.ui.browse.source.browse.preset.displayName
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -36,7 +38,7 @@ internal fun ExtensionUsageCard(usage: ExtensionUsageUiModel, onShowTitles: (lib
                                 titles[profileId]?.let { titleCountText(it.toInt()) },
                                 pluralStringResource(MR.plurals.browse_feed_count, feedCount, feedCount)
                                     .takeIf { feedCount > 0 },
-                            ).joinToString(" · "),
+                            ).joinToLine(),
                         )
                     }
                 }
@@ -54,7 +56,7 @@ internal fun ExtensionUsageCard(usage: ExtensionUsageUiModel, onShowTitles: (lib
                         subtitle = usage.feeds
                             .map { it.title?.takeIf(String::isNotBlank) ?: it.preset.displayName() }
                             .distinct()
-                            .joinToString(),
+                            .joinToNames(),
                     )
                 }
             }

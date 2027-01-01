@@ -2,13 +2,13 @@ package eu.kanade.presentation.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalLocale
 import app.katari.presentation.kit.list.DayDate
 import eu.kanade.presentation.util.LocalCurrentDate
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.yearMonth
 import tachiyomi.i18n.*
+import tachiyomi.i18n.locale.formatLocale
 import tachiyomi.presentation.core.i18n.stringResource
 import java.time.format.DateTimeFormatter
 
@@ -19,7 +19,7 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun dayDate(date: LocalDate, total: String? = null): DayDate {
     val today = LocalCurrentDate.current
-    val locale = LocalLocale.current.platformLocale
+    val locale = formatLocale()
     val pattern = if (date.yearMonth == today.yearMonth) "ccc" else "LLL"
     val name = remember(date, pattern, locale) {
         DateTimeFormatter.ofPattern(pattern, locale).format(date.toJavaLocalDate())

@@ -21,6 +21,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -70,12 +71,13 @@ fun StoryWords(
                         .semantics { text = AnnotatedString(word) }
                         .drawBehind {
                             // The nearest width there is a face for comes out a little off; the rest is stretched.
-                            scale(setting.stretch, 1f, pivot = Offset.Zero) {
-                                drawText(
-                                    setting.layout,
-                                    color = if (index == 0) lead else rest,
-                                    topLeft = Offset(0f, (setting.lineHeight - setting.layout.size.height) / 2f),
-                                )
+                            val at = fromStart(
+                                x = 0f,
+                                y = (setting.lineHeight - setting.layout.size.height) / 2f,
+                                width = setting.layout.size.width * setting.stretch,
+                            )
+                            scale(setting.stretch, 1f, pivot = Offset(at.x, 0f)) {
+                                drawText(setting.layout, color = if (index == 0) lead else rest, topLeft = at)
                             }
                         },
                 )
@@ -136,7 +138,12 @@ private class StoryWordSetting(
 
     private fun measure(word: String, size: Float, face: FontFamily): TextLayoutResult = measurer.measure(
         withJapaneseIn(japanese, word),
-        TextStyle(fontFamily = face, fontWeight = FontWeight(WEIGHT), fontSize = size.toSp()),
+        TextStyle(
+            fontFamily = face,
+            fontWeight = FontWeight(WEIGHT),
+            fontSize = size.toSp(),
+            textDirection = TextDirection.Content,
+        ),
         softWrap = false,
         maxLines = 1,
         density = density,

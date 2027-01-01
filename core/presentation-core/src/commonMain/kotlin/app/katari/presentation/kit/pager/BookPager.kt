@@ -3,6 +3,7 @@ package app.katari.presentation.kit.pager
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.pager.PagerScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -83,7 +84,7 @@ fun BookPager(
     val painter = remember(showThrough) { PageCurlPainter(showThrough) }
     val paper = pagePaper
     val keyOf: (Int) -> Any = key ?: { it }
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val appDirection = LocalLayoutDirection.current
     val pagerBounds = Rect(Offset.Zero, size.toSize())
     val paperBounds = position?.let { at -> paperInWindow?.translate(-at) }?.let { paper ->
         Rect(
@@ -123,7 +124,7 @@ fun BookPager(
             Modifier
                 .pointerInput(state) { liftedCorners(state, scope) }
                 .pointerInput(state) { leafDrags(state, scope) }
-                .leafTurnActions(state, reverseLayout, rtl, scope)
+                .leafTurnActions(state, reverseLayout, scope)
         } else {
             Modifier
         }
@@ -138,38 +139,37 @@ fun BookPager(
     } else {
         Modifier
     }
-    Box(
-        modifier = modifier
-            .onPlaced {
-                position = it.positionInWindow()
-                size = it.size
+    // The sides pages lie on are the book's, whichever way the app's language runs
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Box(
+            modifier = modifier
+                .onPlaced {
+                    position = it.positionInWindow()
+                    size = it.size
+                }
+                .then(turning),
+            propagateMinConstraints = true,
+        ) {
+            FoundationHorizontalPager(
+                state = state.pager,
+                userScrollEnabled = userScrollEnabled && !leaves,
+                beyondViewportPageCount = 1,
+                reverseLayout = reverseLayout,
+                key = key,
+            ) { page ->
+                RecordedPage(state, keyOf(page), recording = leaves) {
+                    CompositionLocalProvider(LocalLayoutDirection provides appDirection) { pageContent(page) }
+                }
             }
-            .then(turning),
-        propagateMinConstraints = true,
-    ) {
-        FoundationHorizontalPager(
-            state = state.pager,
-            userScrollEnabled = userScrollEnabled && !leaves,
-            beyondViewportPageCount = 1,
-            reverseLayout = reverseLayout,
-            key = key,
-        ) { page ->
-            RecordedPage(state, keyOf(page), recording = leaves) { pageContent(page) }
         }
     }
 }
 
 /**
  * The page actions accessibility services offer, which the pager drops along with its own drags: paging left or right,
- * or scrolling, which pages, turns a leaf toward that side. Leaves lie on screen in the book's order whatever the
- * layout direction, so a service's left and right are the screen's.
+ * or scrolling, which pages, turns a leaf toward that side.
  */
-private fun Modifier.leafTurnActions(
-    state: PageTurnState,
-    reverseLayout: Boolean,
-    rtl: Boolean,
-    scope: CoroutineScope,
-) =
+private fun Modifier.leafTurnActions(state: PageTurnState, reverseLayout: Boolean, scope: CoroutineScope) =
     semantics {
         val pager = state.pager
         fun turnToward(toward: Int): Boolean {
@@ -178,15 +178,12 @@ private fun Modifier.leafTurnActions(
             scope.launch { state.turnTo(page) }
             return true
         }
-        // Counted from the left. A service takes the range to count toward the end of the layout direction unless
-        // reversed, and flips scrolls left and right under a right-to-left one, so reversing it there keeps them on
-        // the screen's sides; scrolling forward goes toward the end, which is the left there
+        // Counted from the left
         horizontalScrollAxisRange = ScrollAxisRange(
             value = {
                 (if (reverseLayout) pager.pageCount - 1 - pager.currentPage else pager.currentPage).toFloat()
             },
             maxValue = { (pager.pageCount - 1).coerceAtLeast(0).toFloat() },
-            reverseScrolling = rtl,
         )
         scrollBy { x, _ ->
             when {

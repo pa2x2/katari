@@ -46,7 +46,7 @@ fun SpineBadge(
             maxLines = 1,
             softWrap = false,
             autoSize = TextAutoSize.StepBased(minFontSize = SMALLEST, maxFontSize = style.fontSize),
-            style = style,
+            style = style.inDirectionOf(text),
         )
     }
 }

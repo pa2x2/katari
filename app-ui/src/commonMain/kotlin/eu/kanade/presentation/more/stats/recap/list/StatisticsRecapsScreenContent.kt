@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLocale
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.AutoStories
 import app.katari.presentation.kit.content.Badge
@@ -30,6 +29,7 @@ import eu.kanade.tachiyomi.ui.stats.recap.list.StatisticsRecapsViewModel
 import eu.kanade.tachiyomi.ui.stats.recap.period.StatisticsRecapPeriod
 import eu.kanade.tachiyomi.ui.stats.recap.recapPeriodTitle
 import tachiyomi.i18n.*
+import tachiyomi.i18n.locale.formatLocale
 import tachiyomi.presentation.core.i18n.stringResource
 import java.time.format.DateTimeFormatter
 
@@ -81,7 +81,7 @@ private fun MonthTiles(
     formatDuration: (Long) -> String,
     onOpen: (StatisticsRecapPeriod) -> Unit,
 ) {
-    val locale = LocalLocale.current.platformLocale
+    val locale = formatLocale()
     val monthName = remember(locale) { DateTimeFormatter.ofPattern("LLL", locale) }
     val busiest = months.maxOf { it.durationMillis }.coerceAtLeast(1L)
     TileGrid(

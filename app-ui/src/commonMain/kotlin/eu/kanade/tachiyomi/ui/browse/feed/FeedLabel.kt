@@ -15,6 +15,7 @@ import eu.kanade.domain.source.model.SourceFeedPreset
 import eu.kanade.tachiyomi.ui.browse.source.browse.preset.displayName
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import tachiyomi.domain.source.model.Source
+import tachiyomi.i18n.text.joinToLine
 
 /**
  * How a feed is named wherever it is shown. [title] is the user's name for the feed or its preset name, and
@@ -39,14 +40,14 @@ internal fun feedLabel(
     return if (customTitle.isNullOrBlank()) {
         FeedLabel(
             title = presetName,
-            subtitle = origin.joinToString(LABEL_SEPARATOR),
-            line = listOf(presetName, sourceName).joinToString(LABEL_SEPARATOR),
+            subtitle = origin.joinToLine(),
+            line = listOf(presetName, sourceName).joinToLine(),
         )
     } else {
         // The preset goes last so that a truncated subtitle loses it before the language.
         FeedLabel(
             title = customTitle,
-            subtitle = (origin + presetName).joinToString(LABEL_SEPARATOR),
+            subtitle = (origin + presetName).joinToLine(),
             line = customTitle,
         )
     }
@@ -93,5 +94,3 @@ internal fun FeedLabelText(
         )
     }
 }
-
-private const val LABEL_SEPARATOR = " · "

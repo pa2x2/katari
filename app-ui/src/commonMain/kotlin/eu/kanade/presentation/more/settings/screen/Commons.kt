@@ -5,6 +5,7 @@ import app.katari.core.platform.currentPlatformContext
 import app.katari.entry.ui.library.visualName
 import tachiyomi.domain.category.model.Category
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -29,7 +30,7 @@ fun getCategoriesLabel(
     val includedItemsText = when {
         // Some selected, but not all
         includedCategories.isNotEmpty() && includedCategories.size != allCategories.size ->
-            includedCategories.joinToString { it.visualName(context) }
+            includedCategories.map { it.visualName(context) }.joinToNames()
         // All explicitly selected
         includedCategories.size == allCategories.size -> stringResource(MR.strings.all)
         allExcluded -> stringResource(MR.strings.none)
@@ -38,7 +39,7 @@ fun getCategoriesLabel(
     val excludedItemsText = when {
         excludedCategories.isEmpty() -> stringResource(MR.strings.none)
         allExcluded -> stringResource(MR.strings.all)
-        else -> excludedCategories.joinToString { it.visualName(context) }
+        else -> excludedCategories.map { it.visualName(context) }.joinToNames()
     }
     return stringResource(MR.strings.include, includedItemsText) + "\n" +
         stringResource(MR.strings.exclude, excludedItemsText)

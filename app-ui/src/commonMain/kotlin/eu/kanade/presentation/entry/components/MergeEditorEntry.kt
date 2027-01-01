@@ -3,6 +3,7 @@ package eu.kanade.presentation.entry.components
 import androidx.compose.runtime.Composable
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 
 /** A title as the merge sheets show it. */
@@ -26,4 +27,4 @@ fun mergeEditorSubtitle(entry: MergeEditorEntry): String = listOfNotNull(
     entry.subtitle,
     pluralStringResource(MR.plurals.merge_target_titles, entry.titleCount, entry.titleCount)
         .takeIf { entry.titleCount > 1 },
-).joinToString(" • ")
+).joinToLine(" • ")

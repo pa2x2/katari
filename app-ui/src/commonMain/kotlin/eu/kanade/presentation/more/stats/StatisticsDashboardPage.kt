@@ -16,7 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
-import app.katari.core.platform.currentPlatformContext
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.layout.CardFlow
 import app.katari.presentation.kit.list.RowGroupGap
@@ -99,7 +98,6 @@ internal fun StatisticsDashboardPage(
     val showToday = visibleActivity?.window?.let { it.range != StatsRange.ALL && !it.isLatest } == true
     // The goal counts every type, so only the Overview of the latest window shows how today went.
     val todayGoal = state.goal?.takeIf { isOverview && visibleActivity?.window?.isLatest != false }
-    val context = currentPlatformContext()
 
     CardFlow(
         firstItemKey = when {
@@ -130,7 +128,7 @@ internal fun StatisticsDashboardPage(
                 DashboardItem {
                     visibleActivity?.window?.let { window ->
                         StatisticsPeriodRow(
-                            period = context.formatStatisticsWindow(window),
+                            period = formatStatisticsWindow(window),
                             showToday = showToday,
                             onToday = onShowToday,
                         )

@@ -24,6 +24,8 @@ import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuDivider
 import app.katari.presentation.kit.menu.DropdownMenuItem
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
+import tachiyomi.i18n.text.setApart
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -50,7 +52,7 @@ internal fun SourceFilterPresetChip(actions: SourceFilterPresetActions, canSave:
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                changedNote?.let { Text(text = " · $it", maxLines = 1) }
+                changedNote?.let { Text(text = " · " + it.setApart(), maxLines = 1) }
             }
         }
         DropdownMenu(
@@ -65,7 +67,7 @@ internal fun SourceFilterPresetChip(actions: SourceFilterPresetActions, canSave:
             actions.presets.forEach { preset ->
                 val isCurrent = preset.id == actions.currentPresetId
                 DropdownMenuItem(
-                    label = listOfNotNull(preset.displayName(), changedNote.takeIf { isCurrent }).joinToString(" · "),
+                    label = listOfNotNull(preset.displayName(), changedNote.takeIf { isCurrent }).joinToLine(),
                     onClick = { closeThen { actions.onApply(preset.id) } },
                     icon = if (isCurrent && !actions.currentPresetChanged) {
                         MaterialSymbols.Rounded.Check

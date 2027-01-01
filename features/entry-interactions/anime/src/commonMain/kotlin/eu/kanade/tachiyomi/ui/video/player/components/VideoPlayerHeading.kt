@@ -20,6 +20,7 @@ import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /** The title and episode a screen of the player names beside its back button, and what pressing the title opens. */
@@ -44,7 +45,7 @@ internal fun videoPlayerEpisodeLine(
     return when {
         memberTitle == null -> episode.orEmpty()
         episode.isNullOrEmpty() -> memberTitle
-        else -> "$memberTitle · $episode"
+        else -> joinToLine(memberTitle, episode)
     }
 }
 
@@ -57,7 +58,7 @@ internal fun videoPlayerWindowTitle(
     episodeNumber: String?,
 ): String {
     val episode = videoPlayerEpisodeLine(series, memberTitle, episodeName, episodeNumber)
-    return if (episode.isEmpty()) series else "$series · $episode"
+    return if (episode.isEmpty()) series else joinToLine(series, episode)
 }
 
 /**

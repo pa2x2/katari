@@ -111,7 +111,7 @@ private fun MarkLabel(text: String, container: SurfaceContainer, at: (width: Flo
     Surface(
         modifier = Modifier.layout { measurable, constraints ->
             val placeable = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
-            layout(placeable.width, placeable.height) {
+            layout(constraints.maxWidth, constraints.maxHeight) {
                 val corner = at(placeable.width.toFloat(), placeable.height.toFloat())
                 placeable.place(corner.x.roundToInt(), corner.y.roundToInt())
             }

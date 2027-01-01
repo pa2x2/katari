@@ -21,6 +21,7 @@ import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.fileSize
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.shortFileSize
@@ -74,7 +75,7 @@ private fun typeRow(
             else -> listOf(
                 stringResource(MR.strings.sync_local_source_type_new_kept),
                 stringResource(MR.strings.sync_local_files_on_server, onServer),
-            ).joinToString(" · ")
+            ).joinToLine()
         }
         ToggleRow(
             title = title,
@@ -115,7 +116,7 @@ private fun SendingRow(sending: LocalSending) {
     val waits = if (sending.waitsForWifi) stringResource(platformPresentation.waitsForUnmeteredLabel) else null
     SettingsRow(
         title = pluralStringResource(MR.plurals.sync_local_source_sending, sending.titles, sending.titles),
-        subtitle = listOfNotNull(amount, waits).joinToString(" · "),
+        subtitle = listOfNotNull(amount, waits).joinToLine(),
         icon = MaterialSymbols.Rounded.CloudUpload,
         showsProgress = true,
         below = {
@@ -147,5 +148,5 @@ private fun row(key: String, content: @Composable () -> Unit) =
 private fun sizeText(size: LocalTitlesSize): String {
     val titles = pluralStringResource(MR.plurals.title_count, size.titles, size.titles)
     val bytes = size.bytes?.takeIf { size.titles > 0 }?.let { fileSize(it) }
-    return listOfNotNull(titles, bytes).joinToString(" · ")
+    return listOfNotNull(titles, bytes).joinToLine()
 }

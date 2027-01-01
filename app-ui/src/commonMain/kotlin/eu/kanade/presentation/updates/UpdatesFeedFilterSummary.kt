@@ -31,6 +31,7 @@ import tachiyomi.core.common.preference.TriState
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.updates.model.UpdatesFeedFilter
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -57,7 +58,7 @@ fun updatesFeedFilterSummary(
         addSelection(filter.types) { stringResource(it.entryTypePresentation().displayNameLabel) }
         addSelection(filter.sources) { sources[it] }
     }
-    return parts.joinToString(" · ")
+    return parts.joinToLine()
 }
 
 /** Names that can't be resolved, such as a source that is no longer installed, are left out of the summary. */
@@ -96,7 +97,7 @@ fun UpdatesFilterSummaryBar(
                 text = listOf(
                     summary,
                     pluralStringResource(MR.plurals.updates_hidden, hiddenByFilters, hiddenByFilters),
-                ).joinToString(" — "),
+                ).joinToLine(" — "),
                 modifier = Modifier.weight(1f),
                 role = TextRole.Label,
                 maxLines = 2,

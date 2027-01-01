@@ -27,6 +27,7 @@ import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.presentation.kit.theme.style
+import tachiyomi.i18n.text.joinToNames
 
 /**
  * A day of a calendar month: its number, or the covers of what comes out that day with the number on them, such as in
@@ -63,7 +64,7 @@ fun CalendarDayCell(
             )
             .aspectRatio(if (titles.isEmpty()) 1f else COVERS_RATIO)
             .clearAndSetSemantics {
-                contentDescription = (listOf(day) + titles.take(shown) + listOfNotNull(more)).joinToString()
+                contentDescription = (listOf(day) + titles.take(shown) + listOfNotNull(more)).joinToNames()
             },
         contentAlignment = Alignment.Center,
     ) {

@@ -18,10 +18,10 @@ import app.katari.entry.ui.cover.EntryCover
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.CallMerge
 import app.katari.icons.materialsymbols.automirroredrounded.OpenInNew
+import app.katari.icons.materialsymbols.automirroredrounded.Undo
 import app.katari.icons.materialsymbols.rounded.Close
 import app.katari.icons.materialsymbols.rounded.Lock
 import app.katari.icons.materialsymbols.rounded.LockOpen
-import app.katari.icons.materialsymbols.rounded.Undo
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Badge
 import app.katari.presentation.kit.content.BadgeTone
@@ -71,6 +71,7 @@ import sh.calvin.reorderable.ReorderableCollectionItemScope
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -250,7 +251,7 @@ private fun RowListScope.mergedEntryCard(edit: MergeEdit, onEditChange: (MergeEd
         RowGroupItem(position = RowGroupPosition.Last) {
             SelectRow(
                 label = stringResource(MR.strings.merge_editor_main_title),
-                options = edit.titles.map { "${it.entry.entry.title} · ${it.entry.subtitle}" },
+                options = edit.titles.map { joinToLine(it.entry.entry.title, it.entry.subtitle) },
                 selectedIndex = edit.titles.indexOfFirst { it.id == edit.mainId },
                 onSelect = { index -> onEditChange(edit.withMain(edit.titles[index].id)) },
                 enabled = !edit.mainLocked,
@@ -326,7 +327,7 @@ private fun ReorderableCollectionItemScope.MergeEditorRow(
     val leaving = mergeTitle.leaving
     val open = onOpenTitle?.takeUnless { isMain }?.let { { it(mergeTitle.id) } }
     val hasMenu = open != null || position != null
-    val removeIcon = if (leaving == null) MaterialSymbols.Rounded.Close else MaterialSymbols.Rounded.Undo
+    val removeIcon = if (leaving == null) MaterialSymbols.Rounded.Close else MaterialSymbols.AutoMirroredRounded.Undo
     val removeLabel = if (leaving == null) MR.strings.merge_editor_remove else MR.strings.merge_editor_keep
     val badge = when {
         isMain -> MR.strings.label_target
@@ -417,7 +418,7 @@ private fun TitleDetails(edit: MergeEdit, mergeTitle: MergeEditTitle) {
     val details = listOfNotNull(
         mergeTitle.entry.subtitle,
         mergeTitle.chapterCount?.let { pluralStringResource(presentation.childCountPlural, it, it) },
-    ).joinToString(" · ")
+    ).joinToLine()
     Row(horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs)) {
         if (mergeTitle.id == edit.readFirstId) {
             Text(
@@ -480,7 +481,7 @@ private fun TakenEntryRow(
                     ),
                     onClick = { onToggleMoveHere(entry.id) },
                     icon = if (movingHere) {
-                        MaterialSymbols.Rounded.Undo
+                        MaterialSymbols.AutoMirroredRounded.Undo
                     } else {
                         MaterialSymbols.AutoMirroredRounded.CallMerge
                     },

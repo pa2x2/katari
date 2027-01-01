@@ -16,6 +16,7 @@ import eu.kanade.tachiyomi.source.entry.PlaybackMarker
 import eu.kanade.tachiyomi.ui.video.player.introtimes.VideoPlayerMatchTimes
 import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerChapterName
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -41,7 +42,7 @@ internal fun VideoPlayerMatchTimesCard(
                 subtitle = when {
                     times !is VideoPlayerMatchTimes.Found -> stringResource(MR.strings.anime_intro_times_looking)
                     markers.isEmpty() -> stringResource(MR.strings.anime_intro_times_none_for_episode)
-                    else -> markers.map { markerRange(it) }.joinToString(" · ")
+                    else -> markers.map { markerRange(it) }.joinToLine()
                 },
                 trailing = if (times is VideoPlayerMatchTimes.Found) {
                     null

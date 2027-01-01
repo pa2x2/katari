@@ -6,13 +6,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalLocale
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.katari.core.platform.currentPlatformContext
 import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.domain.ui.UiPreferences
+import tachiyomi.i18n.locale.formatLocale
 import tachiyomi.presentation.core.util.collectAsState
 import java.time.format.DateTimeFormatter
 
@@ -60,7 +60,7 @@ fun hourInTextSkeleton(is24Hour: Boolean): String = if (is24Hour) "Hmm" else "ha
 @Composable
 fun rememberUses24Hours(): Boolean {
     val graph = LocalAppUiGraph.current
-    val locale = LocalLocale.current.platformLocale
+    val locale = formatLocale()
     val timeFormat by remember { graph.uiPreferences.timeFormat }.collectAsState()
     val is24HourSystem = rememberIs24HourSystem()
     return remember(timeFormat, locale, is24HourSystem) {
@@ -71,7 +71,7 @@ fun rememberUses24Hours(): Boolean {
 @Composable
 fun rememberTimeFormatter(): DateTimeFormatter {
     val graph = LocalAppUiGraph.current
-    val locale = LocalLocale.current.platformLocale
+    val locale = formatLocale()
     val timeFormat by remember { graph.uiPreferences.timeFormat }.collectAsState()
     val is24HourSystem = rememberIs24HourSystem()
     return remember(timeFormat, locale, is24HourSystem) {
@@ -82,7 +82,7 @@ fun rememberTimeFormatter(): DateTimeFormatter {
 @Composable
 fun rememberDateTimeFormatter(): DateTimeFormatter {
     val graph = LocalAppUiGraph.current
-    val locale = LocalLocale.current.platformLocale
+    val locale = formatLocale()
     val uiPreferences = remember { graph.uiPreferences }
     val dateFormat by uiPreferences.dateFormat.collectAsState()
     val timeFormat by uiPreferences.timeFormat.collectAsState()

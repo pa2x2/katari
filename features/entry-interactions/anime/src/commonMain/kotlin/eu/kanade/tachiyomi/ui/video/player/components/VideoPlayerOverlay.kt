@@ -53,6 +53,7 @@ import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsState
 import app.katari.entry.viewer.chrome.ui.tools.arrangingNeedsRoom
 import app.katari.entry.viewer.chrome.ui.tools.viewerToolPlace
 import app.katari.entry.viewer.settings.tools.ViewerToolPlace
+import app.katari.presentation.kit.control.MediaDirection
 import app.katari.presentation.kit.control.MediaTimelineKeys
 import app.katari.presentation.kit.focus.ViewerBarsFocus
 import app.katari.presentation.kit.navigation.ViewerPanelArea
@@ -609,30 +610,32 @@ private fun BoxScope.VideoPlayerControls(
         )
 
         // Over the bottom panel's end
-        ViewerPanelArea(
-            edge = ViewerPanelEdge.Bottom,
-            modifier = Modifier.align(Alignment.BottomCenter).zIndex(2f),
-        ) {
-            AnimatedVisibility(
-                visible = skipVisible,
-                modifier = Modifier.align(Alignment.End),
-                enter = fadeIn(animationSpec = overlayBarsFadeAnimationSpec),
-                exit = fadeOut(animationSpec = overlayBarsFadeAnimationSpec),
+        MediaDirection {
+            ViewerPanelArea(
+                edge = ViewerPanelEdge.Bottom,
+                modifier = Modifier.align(Alignment.BottomCenter).zIndex(2f),
             ) {
-                DisposableEffect(Unit) {
-                    onDispose { placeBottomControl(SKIP, null) }
-                }
-                skipOffer?.let { offer ->
-                    VideoPlayerSkipButton(
-                        offer = offer,
-                        countdown = skipCountdown,
-                        onClick = onSkip,
-                        takesFocus = skipTakesFocus,
-                        bars = bars,
-                        modifier = Modifier
-                            .padding(bottom = skipLift)
-                            .onGloballyPositioned { placeBottomControl(SKIP, it.boundsInWindow()) },
-                    )
+                AnimatedVisibility(
+                    visible = skipVisible,
+                    modifier = Modifier.align(Alignment.End),
+                    enter = fadeIn(animationSpec = overlayBarsFadeAnimationSpec),
+                    exit = fadeOut(animationSpec = overlayBarsFadeAnimationSpec),
+                ) {
+                    DisposableEffect(Unit) {
+                        onDispose { placeBottomControl(SKIP, null) }
+                    }
+                    skipOffer?.let { offer ->
+                        VideoPlayerSkipButton(
+                            offer = offer,
+                            countdown = skipCountdown,
+                            onClick = onSkip,
+                            takesFocus = skipTakesFocus,
+                            bars = bars,
+                            modifier = Modifier
+                                .padding(bottom = skipLift)
+                                .onGloballyPositioned { placeBottomControl(SKIP, it.boundsInWindow()) },
+                        )
+                    }
                 }
             }
         }

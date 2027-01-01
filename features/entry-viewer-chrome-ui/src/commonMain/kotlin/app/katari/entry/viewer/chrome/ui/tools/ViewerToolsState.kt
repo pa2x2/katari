@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.unit.LayoutDirection
 import app.katari.entry.viewer.settings.tools.ViewerToolCatalogue
 import app.katari.entry.viewer.settings.tools.ViewerToolLayout
 import app.katari.entry.viewer.settings.tools.ViewerToolMove
@@ -56,7 +57,7 @@ class ViewerToolsState<T : Enum<T>> internal constructor(
     internal var pointer by mutableStateOf(Offset.Unspecified)
     internal var target by mutableStateOf<ViewerToolDropTarget?>(null)
     internal val toolBounds = mutableStateMapOf<T, Rect>()
-    internal val placeBounds = mutableStateMapOf<ViewerToolPlace, Rect>()
+    internal val placeBounds = mutableStateMapOf<ViewerToolPlace, ViewerToolPlaceBounds>()
 
     /** Set when a drop of Settings out of the bars was refused, until the next drag. */
     internal var refusedBarOnly by mutableStateOf(false)
@@ -172,20 +173,27 @@ class ViewerToolsState<T : Enum<T>> internal constructor(
         }
 
     private fun dropTargetAt(at: Offset): ViewerToolDropTarget? {
-        val place = placeBounds.entries.firstOrNull { it.value.contains(at) }?.key ?: return null
+        val (place, room) = placeBounds.entries.firstOrNull { it.value.bounds.contains(at) } ?: return null
         val tools = layout.tools(place).filter { it in toolBounds }
         // Bars run along a line; the panel's places wrap, so a tool's row counts before its place along it
         val index = tools.indexOfFirst { tool ->
             val bounds = toolBounds.getValue(tool)
+            val isBefore = when (room.direction) {
+                LayoutDirection.Ltr -> at.x < bounds.center.x
+                LayoutDirection.Rtl -> at.x > bounds.center.x
+            }
             when (place) {
-                ViewerToolPlace.TopBar, ViewerToolPlace.BottomRow -> at.x < bounds.center.x
+                ViewerToolPlace.TopBar, ViewerToolPlace.BottomRow -> isBefore
                 ViewerToolPlace.Menu, ViewerToolPlace.NotShown ->
-                    at.y < bounds.top || (at.y < bounds.bottom && at.x < bounds.center.x)
+                    at.y < bounds.top || (at.y < bounds.bottom && isBefore)
             }
         }.let { if (it == -1) layout.tools(place).size else layout.tools(place).indexOf(tools[it]) }
         return ViewerToolDropTarget(place, index)
     }
 }
+
+/** Where a place is in the window and which way its tools run. */
+internal class ViewerToolPlaceBounds(val bounds: Rect, val direction: LayoutDirection)
 
 internal data class ViewerToolDropTarget(val place: ViewerToolPlace, val index: Int)
 

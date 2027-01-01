@@ -22,6 +22,8 @@ import eu.kanade.tachiyomi.ui.video.player.picture.VideoPictureEnhancement
 import eu.kanade.tachiyomi.ui.video.player.picture.VideoShownSize
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
+import tachiyomi.i18n.locale.formatLocale
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 import java.text.NumberFormat
 import kotlin.math.roundToInt
@@ -66,7 +68,7 @@ internal fun VideoPlayerPictureEnhancementRows(
 /** "720p shown at 1080p · ×1.5", or, below the scale the upscaling is made for, a warning that says both. */
 @Composable
 private fun ShownScaleRow(shown: VideoShownSize, madeForScale: Float) {
-    val format = remember { NumberFormat.getNumberInstance().apply { maximumFractionDigits = 1 } }
+    val format = remember { NumberFormat.getNumberInstance(formatLocale()).apply { maximumFractionDigits = 1 } }
     // Rounded as shown, so a scale that reads as the one made for never warns
     val scale = (shown.shownHeight * SCALE_STEPS / shown.videoHeight.toFloat()).roundToInt() / SCALE_STEPS
     val scaleText = "×${format.format(scale)}"
@@ -76,7 +78,10 @@ private fun ShownScaleRow(shown: VideoShownSize, madeForScale: Float) {
         stringResource(MR.strings.video_enhancement_below_made_for_scale, "×${format.format(madeForScale)}", scaleText)
     } else {
         val video = "${shown.videoHeight}p"
-        "${stringResource(MR.strings.video_enhancement_shown_at, video, "${shown.shownHeight}p")} · $scaleText"
+        joinToLine(
+            stringResource(MR.strings.video_enhancement_shown_at, video, "${shown.shownHeight}p"),
+            scaleText,
+        )
     }
     MessageRow(
         message = { Text(text, tone = if (below) ContentTone.Warning else ContentTone.Inherit) },

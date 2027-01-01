@@ -8,7 +8,6 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Rect
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -39,7 +38,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import app.katari.core.common.device.isTv
 import app.katari.core.metro.metroGraph
-import app.katari.entry.interactions.manga.R
 import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBindings
 import app.katari.entry.interactions.manga.reader.text.interaction.MangaReaderTextInteraction
 import app.katari.entry.interactions.manga.reader.text.session.MangaTextProcessAheadPolicy
@@ -67,6 +65,8 @@ import app.katari.entry.viewer.chrome.ui.position.ReaderUnderPages
 import app.katari.entry.viewer.settings.navigation.openViewerSettings
 import app.katari.presentation.kit.dialog.ProgressDialog
 import app.katari.presentation.kit.feedback.ScreenMessagesHost
+import app.katari.presentation.kit.navigation.slideInOverPrevious
+import app.katari.presentation.kit.navigation.slideOutToPrevious
 import app.katari.telemetry.NamedScreen
 import app.katari.tts.ui.playback.ShortFormSpeechFailure
 import com.google.android.material.transition.platform.MaterialContainerTransform
@@ -187,16 +187,7 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
     override fun onCreate(savedInstanceState: Bundle?) {
         val activityGraph = metroGraph<EntryInteractionActivityGraph>()
         registerReaderSecureScreen(activityGraph.readerBasePreferences, activityGraph.securityPreferences)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            overrideActivityTransition(
-                OVERRIDE_TRANSITION_OPEN,
-                R.anim.shared_axis_x_push_enter,
-                R.anim.shared_axis_x_push_exit,
-            )
-        } else {
-            @Suppress("DEPRECATION")
-            overridePendingTransition(R.anim.shared_axis_x_push_enter, R.anim.shared_axis_x_push_exit)
-        }
+        slideInOverPrevious()
 
         enableEdgeToEdge()
         systemBars = ReaderSystemBars(window, lifecycle)
@@ -324,16 +315,7 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
     // The reader slides out the way it slid in
     override fun finish() {
         super.finish()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            overrideActivityTransition(
-                OVERRIDE_TRANSITION_CLOSE,
-                R.anim.shared_axis_x_pop_enter,
-                R.anim.shared_axis_x_pop_exit,
-            )
-        } else {
-            @Suppress("DEPRECATION")
-            overridePendingTransition(R.anim.shared_axis_x_pop_enter, R.anim.shared_axis_x_pop_exit)
-        }
+        slideOutToPrevious()
     }
 
     // Ahead of the views, so the arrows never move focus instead

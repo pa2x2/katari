@@ -3,7 +3,6 @@ package app.katari.presentation.kit.gesture
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,12 +30,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.toSize
 import app.katari.presentation.kit.focus.FocusPlaceKind
 import app.katari.presentation.kit.focus.FocusRoot
 import app.katari.presentation.kit.focus.LocalFocusRoot
 import app.katari.presentation.kit.focus.focusPlace
+import app.katari.presentation.kit.layout.atPoint
 import app.katari.presentation.kit.shortcut.KeyPress
 import app.katari.presentation.kit.theme.KatariTheme
 
@@ -206,7 +205,11 @@ private fun Key.step(): Offset = when (this) {
 private fun PointerArrow(pointer: RemotePointer) {
     val colors = KatariTheme.colors
     val fill = if (pointer.pressed) colors.primary else colors.onMedia
-    Canvas(Modifier.offset { pointer.position.round() }.size(ArrowSize)) {
+    Canvas(
+        Modifier
+            .atPoint { pointer.position }
+            .size(ArrowSize),
+    ) {
         val unit = size.height / ARROW_UNITS
         val arrow = Path().apply {
             ArrowOutline.forEachIndexed { index, (x, y) ->

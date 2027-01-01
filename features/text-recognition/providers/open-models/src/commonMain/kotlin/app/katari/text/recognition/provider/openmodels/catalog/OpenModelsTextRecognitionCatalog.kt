@@ -13,9 +13,9 @@ import app.katari.text.recognition.api.provider.TextRecognitionBuildAvailability
 import app.katari.text.recognition.api.provider.TextRecognitionProviderId
 import app.katari.text.recognition.provider.openmodels.paddle.PaddleOcrScript
 import dev.icerock.moko.resources.desc.Resource
-import dev.icerock.moko.resources.desc.ResourceFormatted
 import dev.icerock.moko.resources.desc.StringDesc
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.FilledText
 
 internal object OpenModelsTextRecognitionCatalog {
     private const val MANGA_OCR = "Manga OCR"
@@ -69,7 +69,7 @@ internal object OpenModelsTextRecognitionCatalog {
             id = TextRecognitionPresetId("open-models.japanese-manga"),
             provider = provider.id,
             displayName = StringDesc.Resource(MR.strings.text_recognition_preset_japanese_manga),
-            description = StringDesc.ResourceFormatted(MR.strings.text_recognition_preset_description, MANGA_OCR),
+            description = FilledText(MR.strings.text_recognition_preset_description, MANGA_OCR),
             languages = setOf(LanguageTag.require("ja")),
             pipeline = TextRecognitionPipeline(comicTextDetector.id, mangaOcr.id),
         ),
@@ -77,8 +77,8 @@ internal object OpenModelsTextRecognitionCatalog {
         TextRecognitionPreset(
             id = TextRecognitionPresetId("open-models.comics-${script.key}"),
             provider = provider.id,
-            displayName = StringDesc.ResourceFormatted(MR.strings.text_recognition_preset_comics, PADDLE_OCR),
-            description = StringDesc.ResourceFormatted(MR.strings.text_recognition_preset_description, PADDLE_OCR),
+            displayName = FilledText(MR.strings.text_recognition_preset_comics, PADDLE_OCR),
+            description = FilledText(MR.strings.text_recognition_preset_description, PADDLE_OCR),
             languages = script.languages,
             pipeline = TextRecognitionPipeline(comicTextDetector.id, paddleOcr.id),
         )

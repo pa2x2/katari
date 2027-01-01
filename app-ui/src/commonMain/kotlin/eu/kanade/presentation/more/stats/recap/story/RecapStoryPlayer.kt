@@ -2,7 +2,6 @@ package eu.kanade.presentation.more.stats.recap.story
 
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -35,7 +34,8 @@ import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -49,6 +49,7 @@ import app.katari.icons.materialsymbols.rounded.VisibilityOff
 import app.katari.presentation.kit.focus.usesScreenReader
 import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.menu.CheckMenuItem
+import app.katari.presentation.kit.menu.ContextMenu
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuItem
 import app.katari.presentation.kit.navigation.FullWindowContent
@@ -64,11 +65,10 @@ import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapStory
 import kotlinx.coroutines.flow.first
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import kotlin.math.roundToInt
 
 /**
  * Plays a recap story: each page enters, stays for as long as there is something to read and moves on by itself, except
- * the year's opening page, which waits for a press. Pressing the left third goes back, elsewhere forward; holding
+ * the year's opening page, which waits for a press. Pressing the third at the start goes back, elsewhere forward; holding
  * pauses, and holding or right-clicking a title offers to hide it; dragging down closes. [RecapStoryKeys] also turn
  * and pause. The story stops on its last page, the summary card. For a screen reader no page moves on, as it reads for
  * longer than a page stays, and buttons turn them. The screen stays awake while the story moves on by itself, and may
@@ -209,14 +209,18 @@ internal fun RecapStoryPlayer(
                 onClose = onClose,
                 modifier = Modifier.fillMaxSize(),
             )
-            HideTitleMenu(
-                offer = hideOffer,
-                onHide = { entryId ->
-                    hideOffer = null
-                    onHide(entryId)
-                },
-                onDismiss = { hideOffer = null },
-            )
+            hideOffer?.let { (entryId, at) ->
+                ContextMenu(position = at, onDismissRequest = { hideOffer = null }) {
+                    DropdownMenuItem(
+                        label = stringResource(MR.strings.statistics_recap_hide_title),
+                        onClick = {
+                            hideOffer = null
+                            onHide(entryId)
+                        },
+                        icon = MaterialSymbols.Rounded.VisibilityOff,
+                    )
+                }
+            }
             Column(Modifier.fillMaxSize().padding(insets)) {
                 if (pages.size > 1) {
                     RecapProgressBars(
@@ -294,6 +298,7 @@ private fun RecapStoryGestures(
 ) {
     var area by remember { mutableStateOf<LayoutCoordinates?>(null) }
     val currentOnTurn by rememberUpdatedState(onTurn)
+    val layoutDirection = LocalLayoutDirection.current
 
     fun offerToHide(at: Offset) {
         val root = area?.localToRoot(at) ?: return
@@ -315,7 +320,7 @@ private fun RecapStoryGestures(
                 )
             }
             .pointerInput(visits) { detectSecondaryClicks(::offerToHide) }
-            .pointerInput(visits) {
+            .pointerInput(visits, layoutDirection) {
                 detectTapGestures(
                     onPress = {
                         onHoldingChange(true)
@@ -323,7 +328,10 @@ private fun RecapStoryGestures(
                         onHoldingChange(false)
                     },
                     onLongPress = ::offerToHide,
-                    onTap = { offset -> currentOnTurn(if (offset.x < size.width / 3f) -1 else 1) },
+                    onTap = { offset ->
+                        val fromStart = if (layoutDirection == LayoutDirection.Rtl) size.width - offset.x else offset.x
+                        currentOnTurn(if (fromStart < size.width / 3f) -1 else 1)
+                    },
                 )
             },
     )
@@ -337,20 +345,5 @@ private suspend fun PointerInputScope.detectSecondaryClicks(onClick: (Offset) ->
         val change = event.changes.first()
         change.consume()
         onClick(change.position)
-    }
-}
-
-/** The menu offered where a title was held or right-clicked. */
-@Composable
-private fun HideTitleMenu(offer: Pair<Long, Offset>?, onHide: (Long) -> Unit, onDismiss: () -> Unit) {
-    val position = offer?.second ?: Offset.Zero
-    Box(Modifier.offset { IntOffset(position.x.roundToInt(), position.y.roundToInt()) }) {
-        DropdownMenu(expanded = offer != null, onDismissRequest = onDismiss) {
-            DropdownMenuItem(
-                label = stringResource(MR.strings.statistics_recap_hide_title),
-                onClick = { offer?.let { onHide(it.first) } },
-                icon = MaterialSymbols.Rounded.VisibilityOff,
-            )
-        }
     }
 }

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import app.katari.model.artifacts.ui.state.modelArtifactFailureLabel
 import app.katari.model.artifacts.ui.state.modelArtifactsSummary
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -17,14 +18,14 @@ fun enhancementPresetSummary(status: EnhancementPresetStatus): String = when (st
         is EnhancementPresetStatus.Unavailable.Missing.Model ->
             stringResource(MR.strings.named_not_on_this_device, missing.name)
         is EnhancementPresetStatus.Unavailable.Missing.ServerUpscaler ->
-            listOf(missing.name, stringResource(MR.strings.engine_status_setup_required)).joinToString(" · ")
+            listOf(missing.name, stringResource(MR.strings.engine_status_setup_required)).joinToLine()
         null -> stringResource(MR.strings.image_enhancement_model_missing)
     }
     is EnhancementPresetStatus.CantRunHere ->
-        listOf(status.preset.listedName(), status.limit.reason()).joinToString(" · ")
+        listOf(status.preset.listedName(), status.limit.reason()).joinToLine()
     is EnhancementPresetStatus.Models -> {
         val waiting = status.failure?.let { modelArtifactFailureLabel(it) }
             ?: modelArtifactsSummary(status.models, status.states)?.takeIf { it.pending }?.text
-        listOfNotNull(status.preset.listedName(), waiting).joinToString(" · ")
+        listOfNotNull(status.preset.listedName(), waiting).joinToLine()
     }
 }

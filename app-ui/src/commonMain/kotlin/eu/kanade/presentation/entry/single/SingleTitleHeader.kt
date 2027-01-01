@@ -42,6 +42,7 @@ import eu.kanade.tachiyomi.source.entry.EntryContentRating
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -230,7 +231,7 @@ private fun SingleTitleStatus(
                 text = listOfNotNull(
                     stringResource(MR.strings.statistics_finished),
                     finishedAt?.let { relativeDateText(it) },
-                ).joinToString(" · "),
+                ).joinToLine(),
             )
         }
     }

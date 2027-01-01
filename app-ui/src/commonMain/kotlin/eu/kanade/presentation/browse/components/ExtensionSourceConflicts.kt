@@ -44,5 +44,7 @@ private fun SourceConflict.reason(): String = providedBy
     ?.let { stringResource(MR.strings.ext_source_provided_by, it) }
     ?: stringResource(MR.strings.ext_source_id_taken)
 
-private fun SourceConflict.sourceLabel(): String =
-    LocaleHelper.getSourceLanguageName(sourceLang)?.let { "$sourceName (${it.name})" } ?: sourceName
+@Composable
+private fun SourceConflict.sourceLabel(): String = LocaleHelper.getSourceLanguageName(sourceLang)
+    ?.let { stringResource(MR.strings.name_with_note, sourceName, it.name) }
+    ?: sourceName

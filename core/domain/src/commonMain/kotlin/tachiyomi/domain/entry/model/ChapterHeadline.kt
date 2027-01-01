@@ -1,6 +1,7 @@
 package tachiyomi.domain.entry.model
 
 import app.katari.core.common.chapter.ChapterNumberText
+import tachiyomi.i18n.text.joinToLine
 
 /**
  * A chapter's name as a list shows it: its [title], and the [number] taken out of it to show in the line under it.
@@ -24,7 +25,7 @@ val EntryChapter.headline: ChapterHeadline
         if (!isOwnNumber) return whole
         val volume = match.groups["volume"]?.value
         val title = checkNotNull(match.groups["title"]).value
-        return ChapterHeadline(listOfNotNull(volume, title).joinToString(" · "), number)
+        return ChapterHeadline(listOfNotNull(volume, title).joinToLine(), number)
     }
 
 /** What stands before the number, as the app itself writes it in each language and as sources shorten it. */

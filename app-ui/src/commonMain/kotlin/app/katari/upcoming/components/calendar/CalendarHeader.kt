@@ -16,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.tooling.preview.Preview
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.KeyboardArrowLeft
@@ -32,6 +31,7 @@ import kotlinx.datetime.toJavaYearMonth
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.yearMonth
 import tachiyomi.i18n.*
+import tachiyomi.i18n.locale.formatLocale
 import tachiyomi.presentation.core.i18n.stringResource
 import java.time.format.DateTimeFormatter
 import kotlin.time.Clock
@@ -91,7 +91,7 @@ private fun AnimatedContentTransitionScope<YearMonth>.getAnimation(): ContentTra
 
 @Composable
 private fun getTitleText(monthYear: YearMonth): String {
-    val locale = LocalLocale.current.platformLocale
+    val locale = formatLocale()
     val formatter = remember(locale) { DateTimeFormatter.ofPattern(bestDateTimePattern(locale, "yMMMM"), locale) }
     // Russian and others write months in lowercase
     return formatter.format(monthYear.toJavaYearMonth()).replaceFirstChar { it.titlecase(locale) }

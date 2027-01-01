@@ -17,7 +17,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
+import app.katari.presentation.kit.content.drawFromStart
 import app.katari.presentation.kit.content.drawingStyle
+import app.katari.presentation.kit.content.fromStart
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.more.stats.StatisticsMetrics
@@ -58,19 +60,26 @@ fun StatisticsRhythmBars(
         val radius = CornerRadius(StatisticsMetrics.rhythmBarCorner.toPx())
         val minHeight = StatisticsMetrics.rhythmBarMinHeight.toPx()
         val trackHeight = if (showsTracks) barBottom else minHeight
-        values.forEachIndexed { index, value ->
-            val left = slot * index + (slot - barWidth) / 2f
-            if (showsTracks || value <= 0L) {
-                drawRoundRect(trackColor, Offset(left, barBottom - trackHeight), Size(barWidth, trackHeight), radius)
-            }
-            if (value > 0L) {
-                val height = (barBottom * value / maxValue).coerceAtLeast(minHeight)
-                drawRoundRect(
-                    color = if (index == highlightIndex) color else mutedColor,
-                    topLeft = Offset(left, barBottom - height),
-                    size = Size(barWidth, height),
-                    cornerRadius = radius,
-                )
+        drawFromStart {
+            values.forEachIndexed { index, value ->
+                val left = slot * index + (slot - barWidth) / 2f
+                if (showsTracks || value <= 0L) {
+                    drawRoundRect(
+                        trackColor,
+                        Offset(left, barBottom - trackHeight),
+                        Size(barWidth, trackHeight),
+                        radius,
+                    )
+                }
+                if (value > 0L) {
+                    val height = (barBottom * value / maxValue).coerceAtLeast(minHeight)
+                    drawRoundRect(
+                        color = if (index == highlightIndex) color else mutedColor,
+                        topLeft = Offset(left, barBottom - height),
+                        size = Size(barWidth, height),
+                        cornerRadius = radius,
+                    )
+                }
             }
         }
         drawSlotLabels(labels, slot, barBottom, textMeasurer, labelStyle, labelColor)
@@ -99,7 +108,11 @@ internal fun DrawScope.drawSlotLabels(
     val widths = named.map { (_, layout) -> layout.size.width.toFloat() }
     val centers = lefts.zip(widths) { left, width -> left + width / 2f }
     slotLabelsThatFit(centers, widths, LABEL_GAP.toPx()).forEach { shown ->
-        drawText(named[shown].second, color = color, topLeft = Offset(lefts[shown], top + LABEL_GAP.toPx()))
+        drawText(
+            textLayoutResult = named[shown].second,
+            color = color,
+            topLeft = fromStart(lefts[shown], top + LABEL_GAP.toPx(), widths[shown]),
+        )
     }
 }
 

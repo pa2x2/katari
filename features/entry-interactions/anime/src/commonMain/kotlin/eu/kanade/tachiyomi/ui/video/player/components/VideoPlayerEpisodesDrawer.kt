@@ -39,6 +39,7 @@ import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryProgressState
 import tachiyomi.domain.entry.model.headline
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.time.Clock
@@ -224,7 +225,7 @@ private fun episodeSummary(sourceName: String?, episodeCount: Int, unwatchedCoun
                 it,
             )
         },
-    ).joinToString(" · ")
+    ).joinToLine()
 }
 
 /** Drops the episodes listed under collapsed member headers, and under collapsed group headers within a member. */

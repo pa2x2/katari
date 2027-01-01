@@ -5,8 +5,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.node.GlobalPositionAwareModifierNode
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.requireLayoutDirection
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import app.katari.entry.viewer.chrome.ui.pointer.mediaControl
@@ -155,4 +159,26 @@ internal fun <T : Enum<T>> Modifier.viewerToolDragSource(
  * anywhere on the bar counts and not only on its tools.
  */
 fun Modifier.viewerToolPlace(state: ViewerToolsState<*>, place: ViewerToolPlace): Modifier =
-    if (state.arranging) onGloballyPositioned { state.placeBounds[place] = it.boundsInRoot() } else this
+    if (state.arranging) this then ViewerToolPlaceElement(state, place) else this
+
+/** A node for the direction the place itself is laid out in, which a player's bar has of its own. */
+private data class ViewerToolPlaceElement(
+    val state: ViewerToolsState<*>,
+    val place: ViewerToolPlace,
+) : ModifierNodeElement<ViewerToolPlaceNode>() {
+    override fun create() = ViewerToolPlaceNode(state, place)
+
+    override fun update(node: ViewerToolPlaceNode) {
+        node.state = state
+        node.place = place
+    }
+}
+
+private class ViewerToolPlaceNode(
+    var state: ViewerToolsState<*>,
+    var place: ViewerToolPlace,
+) : Modifier.Node(), GlobalPositionAwareModifierNode {
+    override fun onGloballyPositioned(coordinates: LayoutCoordinates) {
+        state.placeBounds[place] = ViewerToolPlaceBounds(coordinates.boundsInRoot(), requireLayoutDirection())
+    }
+}

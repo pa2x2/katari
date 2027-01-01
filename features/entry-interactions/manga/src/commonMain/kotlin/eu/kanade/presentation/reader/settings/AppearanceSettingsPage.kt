@@ -22,6 +22,7 @@ import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsScreenModel
 import eu.kanade.tachiyomi.ui.reader.viewer.pageBackground
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
+import tachiyomi.i18n.locale.formatLocale
 import tachiyomi.presentation.core.i18n.stringResource
 import java.text.NumberFormat
 
@@ -110,7 +111,7 @@ private fun ColumnScope.PagedPageAppearance(screenModel: ReaderSettingsScreenMod
 private fun ColumnScope.StripPageAppearance(screenModel: ReaderSettingsScreenModel) {
     val settings = screenModel.settings
     val scope = rememberCoroutineScope()
-    val numberFormat = remember { NumberFormat.getPercentInstance() }
+    val numberFormat = remember { NumberFormat.getPercentInstance(formatLocale()) }
     val webtoonSidePadding by settings.webtoonSidePadding.state.collectAsState()
     val dualPageSplitWebtoon by settings.dualPageSplitWebtoon.state.collectAsState()
     val dualPageRotateToFitWebtoon by settings.dualPageRotateToFitWebtoon.state.collectAsState()

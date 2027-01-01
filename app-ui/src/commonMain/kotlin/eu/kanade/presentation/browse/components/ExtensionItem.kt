@@ -32,6 +32,7 @@ import eu.kanade.tachiyomi.extension.model.ListedDownload
 import eu.kanade.tachiyomi.ui.browse.extension.ExtensionUiModel
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -176,7 +177,7 @@ private fun ExtensionItemDetails(
     ) {
         // One text, so details too long for the line wrap between words instead of leaving a dot at a line's end
         if (details.isNotEmpty()) {
-            Text(text = details.joinToString(" • "), role = TextRole.Supporting, tone = ContentTone.Secondary)
+            Text(text = details.joinToLine(" • "), role = TextRole.Supporting, tone = ContentTone.Secondary)
         }
         warnings.forEach { (label, tone) -> ExtensionWarningPill(stringResource(label), tone) }
     }

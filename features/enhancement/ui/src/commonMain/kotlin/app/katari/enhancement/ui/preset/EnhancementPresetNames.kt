@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import app.katari.enhancement.api.preset.EnhancementPreset
 import app.katari.enhancement.api.preset.EnhancementPresetChoice
 import app.katari.enhancement.api.preset.EnhancementPresetName
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /** The preset's own name, or its group's followed by its options: "Anime4K · A · Small". */
@@ -12,7 +13,7 @@ fun EnhancementPreset.displayName(): String = when (val naming = naming) {
     is EnhancementPresetName -> stringResource(naming.displayName)
     is EnhancementPresetChoice ->
         (listOf(stringResource(naming.group.name)) + naming.options.map { stringResource(it.label) })
-            .joinToString(" · ")
+            .joinToLine()
 }
 
 /**
@@ -27,7 +28,7 @@ fun EnhancementPreset.nameFrom(from: EnhancementPreset): String {
     return choice.options.zip(fromChoice.options)
         .filter { (option, before) -> option != before }
         .map { (option, _) -> stringResource(option.label) }
-        .joinToString(" · ")
+        .joinToLine()
 }
 
 /** The name a list of upscalers gives the preset: its group's, whose rows tell its members apart, or its own. */

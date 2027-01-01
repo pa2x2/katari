@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.content.drawnFromStart
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -51,6 +52,7 @@ internal fun RecapDayTrack(
                 .recapBand(palette.inkFaint)
                 .fillMaxWidth()
                 .height(StoryMetrics.dayTrackHeight)
+                .drawnFromStart()
                 .drawBehind {
                     clipRect(right = size.width * wipe) {
                         sittings.forEach { sitting ->
@@ -91,7 +93,7 @@ internal fun RecapDayTrack(
             layout(constraints.maxWidth, labels.maxOf { it.height }) {
                 labels.forEachIndexed { index, label ->
                     val x = constraints.maxWidth * marked[index] / hours - label.width / 2
-                    label.place(x.coerceIn(0, constraints.maxWidth - label.width), 0)
+                    label.placeRelative(x.coerceIn(0, constraints.maxWidth - label.width), 0)
                 }
             }
         }

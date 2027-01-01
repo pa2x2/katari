@@ -21,6 +21,7 @@ import app.katari.sync.client.localsource.LocalDownloadsSize
 import app.katari.sync.client.localsource.LocalTitlesSize
 import eu.kanade.presentation.more.settings.Preference
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.fileSize
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.shortFileSize
@@ -72,7 +73,7 @@ internal fun filesHereGroup(here: LocalFilesHere, onServer: LocalTitlesSize?, ac
                     checked = here.keepsEverything,
                     onCheckedChange = actions.keepEverything,
                     subtitle = listOf(
-                        sizes.joinToString(" · "),
+                        sizes.joinToLine(),
                         stringResource(MR.strings.sync_local_files_keep_everything_joins),
                     ).filter { it.isNotEmpty() }.joinToString("\n"),
                     icon = MaterialSymbols.Rounded.CloudDownload,
@@ -92,7 +93,7 @@ private fun DownloadedRow(downloads: LocalDownloadsSize, onFreeUpSpace: () -> Un
     )
     SettingsRow(
         title = stringResource(MR.strings.sync_local_files_downloaded),
-        subtitle = if (downloads.files == 0) files else "$files · ${fileSize(downloads.bytes)}",
+        subtitle = if (downloads.files == 0) files else joinToLine(files, fileSize(downloads.bytes)),
         icon = MaterialSymbols.Rounded.Storage,
         trailing = if (downloads.removableFiles == 0) {
             null

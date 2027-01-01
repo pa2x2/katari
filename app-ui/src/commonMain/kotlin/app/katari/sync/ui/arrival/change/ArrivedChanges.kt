@@ -14,6 +14,7 @@ import app.katari.sync.ui.arrival.change.menu.sourcesChanges
 import app.katari.sync.ui.arrival.change.menu.updatesFilterChanges
 import eu.kanade.presentation.more.settings.Preference
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -79,4 +80,4 @@ internal fun List<ChangePart>.line(rowTitle: String?): String = map { part ->
     } else {
         stringResource(MR.strings.name_value, part.name, part.text)
     }
-}.joinToString(" · ")
+}.joinToLine()

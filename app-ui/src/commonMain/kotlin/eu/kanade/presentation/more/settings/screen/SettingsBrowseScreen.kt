@@ -27,6 +27,7 @@ import eu.kanade.tachiyomi.source.entry.EntryContentRating
 import kotlinx.collections.immutable.toImmutableMap
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -112,7 +113,7 @@ class SettingsBrowseScreen : SearchableSettings() {
                     title = stringResource(MR.strings.pref_allowed_content_warnings),
                     subtitleProvider = { value, entries ->
                         remember(value, entries) {
-                            entries.filterKeys { it in value }.values.joinToString()
+                            entries.filterKeys { it in value }.values.joinToNames()
                         }
                             .takeUnless { it.isBlank() }
                             ?: stringResource(MR.strings.none)

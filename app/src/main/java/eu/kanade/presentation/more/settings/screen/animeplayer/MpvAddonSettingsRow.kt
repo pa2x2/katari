@@ -2,7 +2,6 @@ package eu.kanade.presentation.more.settings.screen.animeplayer
 
 import android.content.Context
 import android.content.Intent
-import android.text.format.Formatter
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -35,6 +34,8 @@ import app.katari.video.engine.mpv.install.MpvAddonInstallation
 import app.katari.video.engine.mpv.install.describe
 import eu.kanade.presentation.more.settings.widget.preferenceHighlight
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
+import tachiyomi.presentation.core.i18n.shortFileSize
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -119,7 +120,7 @@ private fun mpvAddonRow(
     purpose: String,
     onRestart: () -> Unit,
 ): RowContent {
-    val downloadSize = install.offer?.let { Formatter.formatShortFileSize(context, it.downloadBytes) }
+    val downloadSize = install.offer?.let { shortFileSize(it.downloadBytes) }
     when (val status = install.status) {
         is MpvAddonInstallStatus.Downloading -> {
             val total = install.offer?.downloadBytes ?: 0L
@@ -127,8 +128,8 @@ private fun mpvAddonRow(
             val subtitle = if (progress != null && total > 0) {
                 stringResource(
                     MR.strings.downloading_amount_of_total,
-                    Formatter.formatShortFileSize(context, (progress * total).toLong()),
-                    Formatter.formatShortFileSize(context, total),
+                    shortFileSize((progress * total).toLong()),
+                    shortFileSize(total),
                 )
             } else {
                 stringResource(MR.strings.download_state_downloading)
@@ -155,7 +156,7 @@ private fun mpvAddonRow(
     return when (addonState) {
         MpvAddonState.Unknown -> RowContent(purpose, null)
         MpvAddonState.NotInstalled -> RowContent(
-            listOfNotNull(purpose, downloadSize).joinToString(" · "),
+            listOfNotNull(purpose, downloadSize).joinToLine(),
             RowAction.Labelled(stringResource(MR.strings.action_install), installation::install),
         )
         is MpvAddonState.Installed -> when {
@@ -172,14 +173,14 @@ private fun mpvAddonRow(
                     install.offer?.let { stringResource(MR.strings.mpv_addon_update_needed, it.version) }
                         ?: stringResource(MR.strings.mpv_addon_update_needed_unknown),
                     downloadSize,
-                ).joinToString(" · "),
+                ).joinToLine(),
                 RowAction.Labelled(stringResource(MR.strings.action_update), installation::install),
             )
             else -> RowContent(
                 stringResource(
                     MR.strings.mpv_addon_installed,
                     addonState.versionName,
-                    Formatter.formatShortFileSize(context, addonState.sizeBytes),
+                    shortFileSize(addonState.sizeBytes),
                 ),
                 RowAction.Uninstall,
             )

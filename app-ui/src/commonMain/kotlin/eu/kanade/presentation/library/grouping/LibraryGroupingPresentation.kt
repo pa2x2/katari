@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import tachiyomi.domain.library.model.LibraryGrouping
 import tachiyomi.domain.library.model.LibraryGroupingDimension
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToSteps
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -11,7 +12,7 @@ fun libraryGroupingSummary(grouping: LibraryGrouping): String {
     if (grouping.dimensions.isEmpty()) return stringResource(MR.strings.library_grouping_ungrouped)
     return grouping.dimensions
         .map { libraryGroupingDimensionLabel(it) }
-        .joinToString(separator = " → ")
+        .joinToSteps()
 }
 
 @Composable

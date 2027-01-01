@@ -2,7 +2,6 @@ package eu.kanade.presentation.more.stats.recap.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalLocale
 import eu.kanade.domain.ui.bestDateTimePattern
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.presentation.util.hourInTextSkeleton
@@ -14,6 +13,7 @@ import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapItems
 import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapTitle
 import tachiyomi.domain.entry.model.formatChapterNumber
 import tachiyomi.i18n.*
+import tachiyomi.i18n.locale.formatLocale
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import java.text.NumberFormat
@@ -64,7 +64,7 @@ internal class RecapFormats(val locale: Locale, is24Hour: Boolean) {
 
 @Composable
 internal fun rememberRecapFormats(): RecapFormats {
-    val locale = LocalLocale.current.platformLocale
+    val locale = formatLocale()
     val is24Hour = rememberUses24Hours()
     return remember(locale, is24Hour) { RecapFormats(locale, is24Hour) }
 }

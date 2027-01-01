@@ -26,6 +26,7 @@ import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.TextRole
 import kotlinx.coroutines.flow.flowOf
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.reflect.KClass
 
@@ -143,7 +144,7 @@ private fun PresetRow(
         below = facts.takeIf { it.isNotEmpty() }?.let {
             {
                 Text(
-                    text = it.joinToString(" · "),
+                    text = it.joinToLine(),
                     role = TextRole.Supporting,
                     tone = if (unavailableReason == null && summary?.pending == true) {
                         ContentTone.Primary

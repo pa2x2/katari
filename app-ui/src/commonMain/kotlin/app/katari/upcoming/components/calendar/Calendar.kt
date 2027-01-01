@@ -12,7 +12,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import app.katari.entry.ui.cover.CoverStrip
@@ -32,6 +31,7 @@ import kotlinx.datetime.YearMonth
 import kotlinx.datetime.minusMonth
 import kotlinx.datetime.plusMonth
 import kotlinx.datetime.toJavaDayOfWeek
+import tachiyomi.i18n.locale.formatLocale
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.time.temporal.WeekFields
@@ -74,7 +74,7 @@ private fun CalendarGrid(
     days: List<UpcomingDay>,
     onClickDay: (day: LocalDate) -> Unit,
 ) {
-    val locale = LocalLocale.current.platformLocale
+    val locale = formatLocale()
     val localeFirstDayOfWeek = WeekFields.of(locale).firstDayOfWeek.value
     val weekDays = remember(locale) {
         (0 until DAYS_OF_WEEK)

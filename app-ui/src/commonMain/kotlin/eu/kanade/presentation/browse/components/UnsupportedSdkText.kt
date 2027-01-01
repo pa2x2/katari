@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import eu.kanade.tachiyomi.extension.kind.LibVersionRange
 import eu.kanade.tachiyomi.extension.kind.UnsupportedSdk
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.presentation.core.i18n.stringResource
 
 /** Which library version the extension was built with and which ones this app loads instead. */
@@ -15,7 +16,7 @@ internal fun unsupportedSdkMessage(extensionName: String, sdk: UnsupportedSdk): 
         sdk.family.library,
         sdk.libVersionName,
         stringResource(sdk.family.title),
-        sdk.family.libVersionRanges.map { libVersionRangeText(it) }.joinToString(),
+        sdk.family.libVersionRanges.map { libVersionRangeText(it) }.joinToNames(),
     )
 }
 

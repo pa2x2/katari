@@ -25,6 +25,7 @@ import app.katari.icons.materialsymbols.automirroredrounded.VolumeUp
 import app.katari.icons.materialsymbols.rounded.Brightness6
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.control.MediaDirection
 import app.katari.presentation.kit.progress.MediaLevelIndicator
 import app.katari.presentation.kit.surface.OverlayPill
 import app.katari.presentation.kit.surface.OverlayStyle
@@ -34,6 +35,7 @@ import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSideGestureFeedbac
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSideGestureType
 import kotlinx.coroutines.delay
 import tachiyomi.i18n.*
+import tachiyomi.i18n.locale.formatLocale
 import tachiyomi.presentation.core.i18n.stringResource
 import java.text.NumberFormat
 
@@ -70,27 +72,30 @@ internal fun VideoPlayerSideGestureFeedback(
         }
     }
 
-    Box(modifier = modifier) {
-        val activeFeedback = displayedFeedback ?: return@Box
-        val alignment = when (activeFeedback.type) {
-            VideoPlayerSideGestureType.Brightness -> Alignment.CenterStart
-            VideoPlayerSideGestureType.Volume -> Alignment.CenterEnd
-        }
-        VideoPlayerChromeContainer(
-            modifier = Modifier
-                .fillMaxSize()
-                .videoPlayerSafeContentPadding(includeTop = true, includeBottom = true),
-            matchParentHeight = true,
-        ) {
-            AnimatedVisibility(
-                visible = visible,
+    // Each level at the side its swipe runs along
+    MediaDirection {
+        Box(modifier = modifier) {
+            val activeFeedback = displayedFeedback ?: return@Box
+            val alignment = when (activeFeedback.type) {
+                VideoPlayerSideGestureType.Brightness -> Alignment.CenterStart
+                VideoPlayerSideGestureType.Volume -> Alignment.CenterEnd
+            }
+            VideoPlayerChromeContainer(
                 modifier = Modifier
-                    .align(alignment)
-                    .padding(horizontal = KatariTheme.spacing.m),
-                enter = fadeIn(animationSpec = tween(100)),
-                exit = fadeOut(animationSpec = tween(120)),
+                    .fillMaxSize()
+                    .videoPlayerSafeContentPadding(includeTop = true, includeBottom = true),
+                matchParentHeight = true,
             ) {
-                VideoPlayerSideGestureFeedbackCard(feedbackState = activeFeedback)
+                AnimatedVisibility(
+                    visible = visible,
+                    modifier = Modifier
+                        .align(alignment)
+                        .padding(horizontal = KatariTheme.spacing.m),
+                    enter = fadeIn(animationSpec = tween(100)),
+                    exit = fadeOut(animationSpec = tween(120)),
+                ) {
+                    VideoPlayerSideGestureFeedbackCard(feedbackState = activeFeedback)
+                }
             }
         }
     }
@@ -112,7 +117,7 @@ private fun VideoPlayerSideGestureFeedbackCard(
             MaterialSymbols.AutoMirroredRounded.VolumeUp
         }
     }
-    val percentFormat = remember { NumberFormat.getPercentInstance() }
+    val percentFormat = remember { NumberFormat.getPercentInstance(formatLocale()) }
     val label = when {
         feedbackState.boostPercent != null -> percentFormat.format(feedbackState.boostPercent / 100f)
         feedbackState.level < feedbackState.normalLevels.first -> stringResource(MR.strings.anime_extra_dim)

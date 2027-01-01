@@ -15,9 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalLocale
 import app.katari.icons.materialsymbols.MaterialSymbols
-import app.katari.icons.materialsymbols.rounded.ChevronRight
+import app.katari.icons.materialsymbols.automirroredrounded.KeyboardArrowRight
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.LegendSwatch
 import app.katari.presentation.kit.content.Text
@@ -29,6 +28,7 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.more.stats.StatisticsMetrics
 import tachiyomi.i18n.*
+import tachiyomi.i18n.locale.formatLocale
 import tachiyomi.presentation.core.i18n.stringResource
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -47,7 +47,7 @@ internal fun StatisticsLifetimeCard(
     formatDuration: (Long) -> String,
     onOpenEarlier: () -> Unit,
 ) {
-    val locale = LocalLocale.current.platformLocale
+    val locale = formatLocale()
     val dateFormatter = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale) }
     val total = trackedDurationMillis + earlierDurationMillis
     val earlierColor = KatariTheme.chart.untracked
@@ -122,7 +122,7 @@ private fun LifetimeRow(
             Text(duration, role = TextRole.Label)
             if (onClick != null) {
                 Icon(
-                    imageVector = MaterialSymbols.Rounded.ChevronRight,
+                    imageVector = MaterialSymbols.AutoMirroredRounded.KeyboardArrowRight,
                     contentDescription = null,
                     modifier = Modifier.padding(start = KatariTheme.spacing.xs).size(KatariTheme.sizes.iconSmall),
                     tone = ContentTone.Secondary,

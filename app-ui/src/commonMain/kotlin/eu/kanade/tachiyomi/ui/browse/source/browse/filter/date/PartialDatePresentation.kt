@@ -1,18 +1,18 @@
 package eu.kanade.tachiyomi.ui.browse.source.browse.filter.date
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalLocale
 import eu.kanade.domain.ui.bestDateTimePattern
 import eu.kanade.tachiyomi.source.entry.filter.EntryDatePrecision
 import eu.kanade.tachiyomi.source.entry.filter.EntryPartialDate
 import tachiyomi.i18n.*
+import tachiyomi.i18n.locale.formatLocale
 import tachiyomi.presentation.core.i18n.stringResource
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 @Composable
-internal fun datePickerLocale(): Locale = LocalLocale.current.platformLocale
+internal fun datePickerLocale(): Locale = formatLocale()
 
 internal fun EntryPartialDate.displayDate(locale: Locale): String {
     val skeleton = when (precision) {

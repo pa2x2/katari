@@ -3,7 +3,6 @@ package eu.kanade.presentation.more.stats.components
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
-import app.katari.core.platform.currentPlatformContext
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.ArrowDownward
 import app.katari.icons.materialsymbols.rounded.ArrowUpward
@@ -38,7 +37,7 @@ internal fun StatisticsPeriodComparison(activity: StatsActivity, formatDuration:
     } else {
         formatDuration(abs(delta))
     }
-    val period = currentPlatformContext().formatStatisticsWindow(previousWindow)
+    val period = formatStatisticsWindow(previousWindow)
     val tone = when {
         delta > 0L -> ContentTone.Primary
         delta < 0L -> ContentTone.Error

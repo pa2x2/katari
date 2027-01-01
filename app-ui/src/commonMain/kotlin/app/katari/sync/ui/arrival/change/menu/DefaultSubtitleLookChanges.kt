@@ -14,6 +14,7 @@ import dev.icerock.moko.resources.StringResource
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.i18n.*
+import tachiyomi.i18n.locale.formatLocale
 import tachiyomi.presentation.core.i18n.stringResource
 import java.text.NumberFormat
 
@@ -55,6 +56,6 @@ private fun colorSetting(name: StringResource, preference: (PreferenceStore) -> 
 
 @Composable
 private fun percentText(percent: Int): String {
-    val format = remember { NumberFormat.getPercentInstance() }
+    val format = remember { NumberFormat.getPercentInstance(formatLocale()) }
     return format.format(percent / 100f)
 }

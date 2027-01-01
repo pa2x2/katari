@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalLocale
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.surface.DashboardCard
 import app.katari.presentation.kit.theme.KatariTheme
@@ -17,6 +16,8 @@ import eu.kanade.presentation.util.hourInTextSkeleton
 import eu.kanade.presentation.util.rememberHourSkeleton
 import eu.kanade.presentation.util.rememberUses24Hours
 import tachiyomi.i18n.*
+import tachiyomi.i18n.locale.formatLocale
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.presentation.core.i18n.stringResource
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -35,7 +36,7 @@ internal fun StatisticsWhenYouReadCard(rhythm: StatsActivityRhythm?, color: Colo
         }
         return
     }
-    val locale = LocalLocale.current.platformLocale
+    val locale = formatLocale()
     // A bare hour, e.g. "9 PM" or "21"
     val hourSkeleton = rememberHourSkeleton()
     val hourFormatter = remember(locale, hourSkeleton) {
@@ -68,7 +69,8 @@ internal fun StatisticsWhenYouReadCard(rhythm: StatsActivityRhythm?, color: Colo
             highlightIndex = usual,
             color = color,
             description = hourly.indices.filter { hourly[it] > 0L }
-                .joinToString { hour -> "${formatHour(hour)}: ${formatDuration(hourly[hour])}" },
+                .map { hour -> stringResource(MR.strings.name_value, formatHour(hour), formatDuration(hourly[hour])) }
+                .joinToNames(),
             barAreaHeight = StatisticsMetrics.rhythmHeight,
         )
         busiestIndex?.let { index ->
@@ -86,12 +88,13 @@ internal fun StatisticsWhenYouReadCard(rhythm: StatsActivityRhythm?, color: Colo
                 labels = orderedDays.map { day -> day.getDisplayName(TextStyle.SHORT, locale) },
                 highlightIndex = index,
                 color = color,
-                description = orderedDays.indices.filter { dayValues[it] > 0L }.joinToString { day ->
-                    "${orderedDays[day].getDisplayName(
-                        TextStyle.FULL_STANDALONE,
-                        locale,
-                    )}: ${formatDuration(dayValues[day])}"
-                },
+                description = orderedDays.indices.filter { dayValues[it] > 0L }.map { day ->
+                    stringResource(
+                        MR.strings.name_value,
+                        orderedDays[day].getDisplayName(TextStyle.FULL_STANDALONE, locale),
+                        formatDuration(dayValues[day]),
+                    )
+                }.joinToNames(),
                 barAreaHeight = StatisticsMetrics.rhythmCompactHeight,
             )
         }

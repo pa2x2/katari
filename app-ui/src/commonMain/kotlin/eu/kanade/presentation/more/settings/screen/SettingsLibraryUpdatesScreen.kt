@@ -41,6 +41,7 @@ import tachiyomi.domain.library.service.LibraryPreferences.Companion.DEVICE_CHAR
 import tachiyomi.domain.library.service.LibraryPreferences.Companion.DEVICE_NETWORK_NOT_METERED
 import tachiyomi.domain.library.service.LibraryPreferences.Companion.DEVICE_ONLY_ON_WIFI
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -169,7 +170,7 @@ class SettingsLibraryUpdatesScreen : SearchableSettings() {
                             add(stringResource(MR.strings.library_updates_own_skip_rules))
                         }
                     }
-                        .joinToString(" · "),
+                        .joinToLine(),
                     isProfileSpecific = true,
                     widget = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -241,7 +242,7 @@ class SettingsLibraryUpdatesScreen : SearchableSettings() {
             detail = listOfNotNull(
                 pluralStringResource(MR.plurals.library_updates_entries, row.entryCount, row.entryCount),
                 row.pausedUntil?.let { sourcePauseStateText(it) },
-            ).joinToString(" · "),
+            ).joinToLine(),
             onClickItem = { viewModel.setSourceChecked(row.source.id, !row.checked) },
             action = { Switch(checked = row.checked, onCheckedChange = null) },
         )

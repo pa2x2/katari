@@ -211,7 +211,6 @@ private fun CollapsibleHeaderContent(
                 TonedText(
                     spans = summary,
                     role = TextRole.Supporting,
-                    separator = " · ",
                     maxLines = summaryLines,
                     overflow = TextOverflow.Ellipsis,
                 )

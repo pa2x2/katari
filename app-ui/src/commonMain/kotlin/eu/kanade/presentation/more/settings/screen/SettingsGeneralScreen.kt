@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalLocale
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -17,6 +16,7 @@ import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toJavaLocalDateTime
 import kotlinx.datetime.toLocalDateTime
 import tachiyomi.i18n.*
+import tachiyomi.i18n.locale.formatLocale
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 import kotlin.time.Clock
@@ -46,7 +46,7 @@ class SettingsGeneralScreen : SearchableSettings() {
     private fun getLanguageAndRegionGroup(uiPreferences: UiPreferences): Preference.PreferenceGroup {
         val navigator = LocalNavigator.currentOrThrow
 
-        val locale = LocalLocale.current.platformLocale
+        val locale = formatLocale()
         val is24HourSystem = rememberIs24HourSystem()
 
         val now = remember {
@@ -71,7 +71,11 @@ class SettingsGeneralScreen : SearchableSettings() {
                     entries = DateFormats
                         .associateWith {
                             val formattedDate = UiPreferences.dateFormat(it, locale).format(now)
-                            "${it.ifEmpty { stringResource(MR.strings.label_default) }} ($formattedDate)"
+                            stringResource(
+                                MR.strings.name_with_note,
+                                it.ifEmpty { stringResource(MR.strings.label_default) },
+                                formattedDate,
+                            )
                         },
                     title = stringResource(MR.strings.pref_date_format),
                 ),
@@ -80,7 +84,11 @@ class SettingsGeneralScreen : SearchableSettings() {
                     entries = TimeFormat.entries
                         .associateWith {
                             val formattedTime = UiPreferences.timeFormat(it, locale, is24HourSystem).format(now)
-                            "${stringResource(it.titleRes)} ($formattedTime)"
+                            stringResource(
+                                MR.strings.name_with_note,
+                                stringResource(it.titleRes),
+                                formattedTime,
+                            )
                         },
                     title = stringResource(MR.strings.pref_time_format),
                 ),

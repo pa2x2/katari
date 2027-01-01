@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.domain.library.model.EntryRuleMode
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -39,7 +40,7 @@ internal fun ownNewChapterChoicesRow(action: EntryNewChapterAction): Preference.
         subtitle = listOfNotNull(
             always.takeIf { it > 0 }?.let { pluralStringResource(MR.plurals.own_choice_always, it, it) },
             never.takeIf { it > 0 }?.let { pluralStringResource(MR.plurals.own_choice_never, it, it) },
-        ).joinToString(" · "),
+        ).joinToLine(),
         visible = modes.isNotEmpty(),
         opensPage = true,
         onClick = {

@@ -48,6 +48,7 @@ import tachiyomi.core.common.preference.Preference
 import tachiyomi.domain.entry.model.PictureFraming
 import tachiyomi.domain.entry.model.PlayerEngineOverride
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /** A section the settings can open at: from the row under the timeline, a notice or a problem screen. */
@@ -326,7 +327,7 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
                         row {
                             SettingsRow(
                                 title = stringResource(MR.strings.anime_chapters),
-                                subtitle = chapters.map { it.name.text() }.joinToString(" · "),
+                                subtitle = chapters.map { it.name.text() }.joinToLine(),
                                 subtitleMaxLines = 2,
                                 opensPage = true,
                                 onClick = { page = VideoPlayerSettingsPage.Chapters },

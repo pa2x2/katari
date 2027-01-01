@@ -22,6 +22,7 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 import java.net.URI
 import java.net.URISyntaxException
@@ -77,7 +78,7 @@ fun ModelArtifactDownloadApprovalDialog(
 private fun ArtifactDisclosure(artifact: ModelArtifactDescriptor) {
     Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xxs)) {
         Text(
-            text = "${artifact.displayName} · ${formatModelArtifactSize(artifact.sizeBytes)}",
+            text = joinToLine(artifact.displayName, formatModelArtifactSize(artifact.sizeBytes)),
             role = TextRole.ItemTitle,
         )
         Text(

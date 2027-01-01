@@ -5,6 +5,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.Dp
+import app.katari.presentation.kit.content.drawFromStart
 import app.katari.presentation.kit.theme.KatariTheme
 
 /**
@@ -17,12 +18,14 @@ fun Modifier.treeStem(x: Dp, stemTop: Dp): Modifier {
     val stroke = KatariTheme.sizes.border
     return drawWithContent {
         drawContent()
-        drawLine(
-            color = color,
-            start = Offset(x.toPx(), size.height / 2 + stemTop.toPx()),
-            end = Offset(x.toPx(), size.height),
-            strokeWidth = stroke.toPx(),
-        )
+        drawFromStart {
+            drawLine(
+                color = color,
+                start = Offset(x.toPx(), size.height / 2 + stemTop.toPx()),
+                end = Offset(x.toPx(), size.height),
+                strokeWidth = stroke.toPx(),
+            )
+        }
     }
 }
 
@@ -39,17 +42,19 @@ fun Modifier.treeBranch(x: Dp, last: Boolean): Modifier {
         drawContent()
         val branchX = x.toPx()
         val branchY = size.height / 2
-        drawLine(
-            color = color,
-            start = Offset(branchX, 0f),
-            end = Offset(branchX, if (last) branchY else size.height),
-            strokeWidth = stroke.toPx(),
-        )
-        drawLine(
-            color = color,
-            start = Offset(branchX, branchY),
-            end = Offset((x + reach).toPx(), branchY),
-            strokeWidth = stroke.toPx(),
-        )
+        drawFromStart {
+            drawLine(
+                color = color,
+                start = Offset(branchX, 0f),
+                end = Offset(branchX, if (last) branchY else size.height),
+                strokeWidth = stroke.toPx(),
+            )
+            drawLine(
+                color = color,
+                start = Offset(branchX, branchY),
+                end = Offset((x + reach).toPx(), branchY),
+                strokeWidth = stroke.toPx(),
+            )
+        }
     }
 }

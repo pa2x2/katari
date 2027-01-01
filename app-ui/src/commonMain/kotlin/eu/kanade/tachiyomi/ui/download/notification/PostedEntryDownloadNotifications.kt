@@ -44,6 +44,7 @@ import tachiyomi.i18n.paused
 import tachiyomi.i18n.platform.pluralStringResource
 import tachiyomi.i18n.platform.stringResource
 import tachiyomi.i18n.queues_remaining
+import tachiyomi.i18n.text.joinToLine
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 
@@ -133,7 +134,7 @@ class PostedEntryDownloadNotifications(
                 body = listOf(
                     context.stringResource(content.waitingFor.label),
                     context.pluralStringResource(MR.plurals.queues_remaining, content.pending, content.pending),
-                ).joinToString(" • "),
+                ).joinToLine(" • "),
                 urgency = NotificationUrgency.Low,
                 onClick = NotificationResponse.Open(HomeDestination.Queues),
                 actions = listOfNotNull(pause(), cancelAll(content.queue)),
@@ -188,7 +189,7 @@ class PostedEntryDownloadNotifications(
                     single == null ->
                         context.pluralStringResource(MR.plurals.downloads_failed, failures.size, failures.size)
                     named.isEmpty() -> downloader()
-                    else -> listOfNotNull(single.title, single.child).joinToString(": ")
+                    else -> listOfNotNull(single.title, single.child).joinToLine(": ")
                 },
                 body = when {
                     single == null -> context.failureLines(

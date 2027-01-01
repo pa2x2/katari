@@ -31,6 +31,7 @@ import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSeekDirection
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSeekFeedbackState
 import kotlinx.coroutines.delay
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.withSign
 import tachiyomi.presentation.core.i18n.stringResource
 
 private const val SEEK_FEEDBACK_VISIBLE_DURATION_MS = 900L
@@ -124,8 +125,8 @@ internal fun VideoPlayerSeekPill(
 private fun seekAmount(seek: VideoPlayerSeekFeedbackState): String? {
     val total = ((seek.totalMs + 500L) / 1_000L).toInt()
     if (total == 0) return null
-    val sign = if (seek.direction == VideoPlayerSeekDirection.Forward) "+" else "−"
+    val sign = if (seek.direction == VideoPlayerSeekDirection.Forward) '+' else '−'
     val minutes = (total / 60).takeIf { it > 0 }?.let { stringResource(MR.strings.minute_short, it) }
     val seconds = (total % 60).takeIf { it > 0 }?.let { stringResource(MR.strings.seconds_short, it) }
-    return sign + listOfNotNull(minutes, seconds).joinToString(" ")
+    return withSign(sign, listOfNotNull(minutes, seconds).joinToString(" "))
 }

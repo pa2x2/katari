@@ -77,7 +77,6 @@ internal fun NewChaptersRow(
                         sourceName?.let { TonedSpan(it) },
                     ),
                     role = TextRole.Supporting,
-                    separator = " · ",
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

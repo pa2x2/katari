@@ -18,6 +18,8 @@ import eu.kanade.presentation.library.update.sourcePauseStateText
 import tachiyomi.domain.library.update.model.EntryUpdateOutcome
 import tachiyomi.domain.library.update.model.SourceUpdatePause
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
+import tachiyomi.i18n.text.joinToNames
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -55,7 +57,7 @@ internal fun PausedSourceGroup(
                 },
                 checkSummary(source.checked),
             )
-                .joinToString(" · "),
+                .joinToLine(),
             onClick = { expanded = !expanded },
             actions = {
                 ActionChips {
@@ -109,7 +111,7 @@ private fun checkSummary(checked: List<LibraryUpdateReport.Item>): String? {
         pluralStringResource(MR.plurals.library_update_report_fine, fine, fine).takeIf { fine > 0 },
         pluralStringResource(MR.plurals.failed_count, failed, failed).takeIf { failed > 0 },
     )
-    return stringResource(MR.strings.library_update_report_checked, counts.joinToString(", "))
+    return stringResource(MR.strings.library_update_report_checked, counts.joinToNames())
 }
 
 /** What checking the entry while its source was paused found, or null when it hasn't been checked. */

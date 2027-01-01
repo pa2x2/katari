@@ -44,6 +44,7 @@ import eu.kanade.tachiyomi.ui.queues.summary
 import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.painterResource
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -135,12 +136,12 @@ private fun rememberQueuesMark(): (@Composable () -> Unit)? {
         val failed = queues.failed.takeIf { it > 0 }?.let { pluralStringResource(MR.plurals.failed_count, it, it) }
         // The whole summary wouldn't fit beside the row's name
         val parts = when (queues.hold) {
-            QueuesState.Hold.Paused -> listOf(stringResource(MR.strings.paused), queues.pending)
-            is QueuesState.Hold.Waiting -> listOf(stringResource(MR.strings.waiting), queues.pending)
-            null -> listOfNotNull(queues.pending.takeIf { it > 0 }, failed)
+            QueuesState.Hold.Paused -> listOf(stringResource(MR.strings.paused), queues.pending.toString())
+            is QueuesState.Hold.Waiting -> listOf(stringResource(MR.strings.waiting), queues.pending.toString())
+            null -> listOfNotNull(queues.pending.takeIf { it > 0 }?.toString(), failed)
         }
         Text(
-            text = parts.joinToString(" · "),
+            text = parts.joinToLine(),
             modifier = Modifier.semantics { contentDescription = description },
             role = TextRole.Caption,
             tone = ContentTone.Secondary,

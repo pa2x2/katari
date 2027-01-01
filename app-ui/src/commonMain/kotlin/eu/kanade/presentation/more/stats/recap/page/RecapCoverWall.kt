@@ -21,6 +21,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.content.CoverLettering
 import app.katari.presentation.kit.theme.KatariTheme
@@ -33,13 +35,14 @@ import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapTitle
 import kotlin.math.ceil
 
 /**
- * The period's covers as tilted rows drifting right to left, each at its own speed, without end. A row repeats its
+ * The period's covers as tilted rows drifting towards the start edge, each at its own speed, without end. A row repeats its
  * covers to fill the width, so a handful of titles still makes a full wall. The wall fades out at its top and bottom
  * into the page's background.
  */
 @Composable
 internal fun RecapCoverWall(covers: List<StatisticsRecapTitle>) {
     val clock = LocalRecapClock.current
+    val isRightToLeft = LocalLayoutDirection.current == LayoutDirection.Rtl
     val form = LocalRecapPageForm.current
     val pageHeight = if (form.isBook) form.size.height + form.below else form.size.height * UPRIGHT_SHARE
     val height = pageHeight + form.above
@@ -91,7 +94,8 @@ internal fun RecapCoverWall(covers: List<StatisticsRecapTitle>) {
                         .graphicsLayer {
                             val travelled = ROW_STARTS[row % ROW_STARTS.size] +
                                 clock.ambientMillis * ROW_SPEEDS[row % ROW_SPEEDS.size] / 1000f
-                            translationX = -(travelled % loop.value).dp.toPx()
+                            val drifted = (travelled % loop.value).dp.toPx()
+                            translationX = if (isRightToLeft) drifted else -drifted
                         },
                 ) {
                     repeat(copies) {
