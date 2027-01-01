@@ -29,4 +29,10 @@ internal object LauncherContract {
      * runs from a folder instead, as a system package installs it, the launcher by the path it was started by.
      */
     const val PROGRAM_PROPERTY = "katari.program"
+
+    /**
+     * The file beside the launcher that only Katari's own Debian package has, holding the app version it installed. The
+     * package manager replaces it with the rest of the package, so a running app sees the version that took its place.
+     */
+    const val DEB_VERSION_FILE_NAME = "deb-version"
 }

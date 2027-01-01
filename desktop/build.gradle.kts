@@ -1,5 +1,5 @@
 import app.katari.gradle.Config
-import app.katari.gradle.appimage.registerDesktopAppImage
+import app.katari.gradle.appimage.registerDesktopPackages
 import app.katari.gradle.desktopicon.GenerateDesktopIconTask
 import app.katari.gradle.desktopicon.GenerateDesktopSplashTask
 import app.katari.gradle.extensions.extensionHostJvmArguments
@@ -168,7 +168,7 @@ compose.desktop.application {
     jvmArgs += extensionHostJvmArguments
 }
 
-registerDesktopAppImage(
+registerDesktopPackages(
     release = Config.desktopRelease,
     icon = generateDesktopIcon.flatMap { it.icon },
     splash = generateDesktopSplash.flatMap { it.splash },
