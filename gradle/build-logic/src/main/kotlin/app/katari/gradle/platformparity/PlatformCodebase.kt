@@ -1,6 +1,7 @@
 package app.katari.gradle.platformparity
 
 import app.katari.gradle.kotlinsource.KotlinSourceFile
+import app.katari.gradle.tasks.withoutComments
 import app.katari.gradle.tasks.withoutCommentsAndStrings
 
 internal data class PlatformSource(val relativePath: String, val content: String)
@@ -8,6 +9,9 @@ internal data class PlatformSource(val relativePath: String, val content: String
 /** One production Kotlin file, with the declarations the platform checks read. */
 internal class PlatformFile(val relativePath: String, val sourceSet: PlatformSourceSet, content: String) {
     val code: String = content.withoutCommentsAndStrings()
+
+    /** What the compiler reads of the file: its words, with neither comments nor layout. */
+    val compiledText: String by lazy { content.withoutComments().split(WHITESPACE).joinToString(" ").trim() }
     private val source = KotlinSourceFile.from(relativePath, content)
     val packageName: String = source.packageName
     val imports = source.imports.filter { it.importedFqName != null }
@@ -217,3 +221,5 @@ private val ANDROID_GENERATED_CLASSES = setOf("R", "BuildConfig")
 private val ANDROID_GENERATED_USE = Regex("""(?<![\w.])(?:R\.[a-z]|BuildConfig\.)""")
 
 private val QUALIFIED_NAME = Regex("""(?<![\w.])(?:[a-z_]\w*\.)+[A-Z]\w*""")
+
+private val WHITESPACE = Regex("""\s+""")

@@ -10,8 +10,10 @@ package app.katari.gradle.platformparity
  *
  * Names declared in the file's own source set don't count by themselves: another platform can't see them only
  * because they sit beside the file, which says nothing about whether they need the platform.
+ *
+ * Without [facilitiesBind], implementing a facility doesn't bind a file either: what is left is what it needs by itself.
  */
-internal class PlatformBinding(private val codebase: PlatformCodebase) {
+internal class PlatformBinding(private val codebase: PlatformCodebase, private val facilitiesBind: Boolean = true) {
 
     private val boundFiles: Set<PlatformFile> = codebase.files.filter { it.platform != null }
         .groupBy { it.platform!! }
@@ -53,7 +55,7 @@ internal class PlatformBinding(private val codebase: PlatformCodebase) {
             .filter { it !== file && it.sourceSet.id == file.sourceSet.id }
 
         if (ACTUAL_DECLARATION.containsMatchIn(file.code)) return true to emptySet()
-        if (file.types.any { file.implementsFacility(it) }) return true to emptySet()
+        if (facilitiesBind && file.types.any { file.implementsFacility(it) }) return true to emptySet()
         if (file.platform == Platform.ANDROID && codebase.usesAndroidGeneratedClasses(file)) return true to emptySet()
         file.imports.forEach { import ->
             val name = import.importedFqName!!

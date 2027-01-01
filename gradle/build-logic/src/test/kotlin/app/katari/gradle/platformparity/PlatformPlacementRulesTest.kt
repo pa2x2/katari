@@ -6,6 +6,44 @@ import org.junit.jupiter.api.Test
 class PlatformPlacementRulesTest {
 
     @Test
+    fun `a file written for two platforms alike is reported, even where it implements a facility`() {
+        fun vibration(sourceSet: String, name: String, note: String) = PlatformSource(
+            "feature/src/$sourceSet/kotlin/feature/$name.kt",
+            """
+                package feature
+
+                /** $note */
+                class SilentVibration : Vibration {
+                    override val name = "$name"
+                }
+            """.trimIndent(),
+        )
+        val findings = checkPlatformPlacement(
+            APP_GRAPHS + listOf(
+                PlatformSource(
+                    "feature/src/commonMain/kotlin/feature/Vibration.kt",
+                    "package feature\n\n@PlatformFacility\ninterface Vibration",
+                ),
+                vibration("androidMain", "Silent", "Android's."),
+                vibration("desktopMain", "Silent", "The desktop's."),
+                // Alike but for what it says
+                vibration("androidMain", "Quiet", "Android's."),
+                vibration("desktopMain", "Still", "The desktop's."),
+            ),
+            buildFiles = APP_BUILD_FILES,
+            apis = platformApis(),
+        )
+
+        assertEquals(
+            listOf("androidMain", "desktopMain").map { sourceSet ->
+                "feature/src/$sourceSet/kotlin/feature/Silent.kt: the same file is written for android and desktop, " +
+                    "and needs nothing of either; keep one in commonMain"
+            },
+            findings.map { "${it.relativePath}: ${it.reason}" },
+        )
+    }
+
+    @Test
     fun `a worker outside the background work engine is reported`() {
         fun worker(path: String, name: String) = PlatformSource(
             path,
