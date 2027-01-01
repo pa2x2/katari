@@ -1270,7 +1270,7 @@
     <string name="missing_extensions_title">Instalar extensões</string>
     <string name="missing_extensions_sheet_title">Extensões para este dispositivo</string>
     <string name="missing_extensions_untrusted">Instaladas, mas não confiáveis aqui</string>
-    <string name="missing_extensions_ready">Prontas para instalar</string>
+    <string name="missing_extensions_needed">Necessárias para seus títulos</string>
     <string name="missing_extensions_unavailable">Não podem ser instaladas aqui</string>
     <string name="missing_extensions_in_profiles">%1$s, em %2$s</string>
     <string name="missing_extensions_also_in_profiles">%1$s, também em %2$s</string>

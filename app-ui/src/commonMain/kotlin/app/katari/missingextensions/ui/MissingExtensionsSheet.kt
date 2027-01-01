@@ -68,23 +68,17 @@ fun MissingExtensionsSheet(onDismissRequest: () -> Unit, onOpenStores: () -> Uni
                         UntrustedRow(extension, current, onTrust = { trustingKey = extension.key })
                     }
                 }
-                // Each moves from Ready to install to Installed as it finishes, keeping its row until the sheet closes
-                val (installed, ready) = current.installable.partition { it.installed }
-                if (ready.isNotEmpty()) {
-                    item(key = "ready") { RowGroupHeader(stringResource(MR.strings.missing_extensions_ready)) }
-                    rowGroupItems(ready, key = { it.extension.key }) { row ->
+                // Named for why its rows are here, not for their state, so each keeps its place as it installs: one that
+                // moved to another group would shift every row below it
+                if (current.installable.isNotEmpty()) {
+                    item(key = "needed") { RowGroupHeader(stringResource(MR.strings.missing_extensions_needed)) }
+                    rowGroupItems(current.installable, key = { it.extension.key }) { row ->
                         InstallableRow(
                             row,
                             current,
                             onTickedChange = { model.setTicked(row.extension.key, it) },
                             onShowPrompt = { row.extension.listing?.let(model::showInstallPrompt) },
                         )
-                    }
-                }
-                if (installed.isNotEmpty()) {
-                    item(key = "installed") { RowGroupHeader(stringResource(MR.strings.extensions_installed)) }
-                    rowGroupItems(installed, key = { it.extension.key }) { row ->
-                        InstallableRow(row, current, onTickedChange = {}, onShowPrompt = {})
                     }
                 }
                 if (current.otherInstalls.isNotEmpty()) {

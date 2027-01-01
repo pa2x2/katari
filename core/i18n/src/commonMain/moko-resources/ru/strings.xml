@@ -1270,7 +1270,7 @@
     <string name="missing_extensions_title">Установить расширения</string>
     <string name="missing_extensions_sheet_title">Расширения для этого устройства</string>
     <string name="missing_extensions_untrusted">Установленные, но недоверенные</string>
-    <string name="missing_extensions_ready">Можно установить</string>
+    <string name="missing_extensions_needed">Нужны тайтлам в библиотеке</string>
     <string name="missing_extensions_unavailable">Нельзя установить здесь</string>
     <string name="missing_extensions_in_profiles">%1$s, в профилях: %2$s</string>
     <string name="missing_extensions_also_in_profiles">%1$s, а также в профилях: %2$s</string>
