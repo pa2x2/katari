@@ -29,6 +29,7 @@ import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerShortcuts
 import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -48,7 +49,8 @@ internal fun VideoPlayerCenterControls(
             horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xxl, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val seekBackward = stringResource(MR.strings.anime_playback_seek_backward, seekStepSeconds)
+            val seekBackward =
+                pluralStringResource(MR.plurals.anime_playback_seek_backward, seekStepSeconds, seekStepSeconds)
             VideoPlayerTransportButton(
                 onClick = onSeekBackward,
                 contentSize = sizes.icon,
@@ -71,7 +73,8 @@ internal fun VideoPlayerCenterControls(
             ) {
                 PlaybackIcon(meansToPlay = meansToPlay, isLoading = isLoading, contentDescription = playback)
             }
-            val seekForward = stringResource(MR.strings.anime_playback_seek_forward, seekStepSeconds)
+            val seekForward =
+                pluralStringResource(MR.plurals.anime_playback_seek_forward, seekStepSeconds, seekStepSeconds)
             VideoPlayerTransportButton(
                 onClick = onSeekForward,
                 contentSize = sizes.icon,

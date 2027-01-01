@@ -196,6 +196,7 @@
     <string name="action_asc">Ascendente</string>
     <string name="action_desc">Descendente</string>
     <string name="action_move">Mover</string>
+    <string name="action_move_in_list">Mover</string>
     <string name="action_move_up">Subir</string>
     <string name="action_move_down">Bajar</string>
     <string name="action_move_to_top">Al principio</string>
@@ -2241,8 +2242,6 @@
     <string name="kilohertz">%1$s kHz</string>
     <string name="megabits_per_second">%1$s Mbit/s</string>
     <string name="kilobits_per_second">%1$s kbit/s</string>
-    <string name="anime_playback_seek_backward">Retroceder %d segundos</string>
-    <string name="anime_playback_seek_forward">Avanzar %d segundos</string>
     <string name="anime_playback_lock_controls">Bloquear los controles</string>
     <string name="anime_playback_unlock_controls">Desbloquear los controles</string>
     <string name="anime_playback_switching_source">Cambiando de fuente…</string>
@@ -2509,7 +2508,7 @@
     <string name="library_update_done">Actualización terminada</string>
     <string name="library_update_failed">No se pudo actualizar</string>
     <string name="library_update_nothing_checked">No se comprobó nada</string>
-    <string name="library_update_check_skipped">Comprobación omitida</string>
+    <string name="library_update_check_skipped">Comprobar los omitidos</string>
     <string name="overlay_header">Indicadores en las portadas</string>
     <string name="library_cover_actions_header">Acciones en las portadas</string>
     <string name="tabs_header">Pestañas</string>

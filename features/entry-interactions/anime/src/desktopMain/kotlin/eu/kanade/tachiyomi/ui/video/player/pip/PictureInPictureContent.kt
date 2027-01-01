@@ -46,6 +46,7 @@ import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerShortcuts
 import eu.kanade.tachiyomi.ui.video.player.surface.VideoSurface
 import tachiyomi.domain.entry.model.PictureFraming
 import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -144,7 +145,7 @@ private fun Controls(scene: VideoPlayerPictureInPictureScene, onReturn: () -> Un
             )
             ControlButton(
                 icon = seekBackwardIcon(seekStep),
-                label = stringResource(MR.strings.anime_playback_seek_backward, seekStep),
+                label = pluralStringResource(MR.plurals.anime_playback_seek_backward, seekStep, seekStep),
                 shortcut = VideoPlayerShortcuts.seekBackward(seekStep),
                 onClick = { input.seekStep(VideoPlayerSeekDirection.Backward) },
             )
@@ -161,7 +162,7 @@ private fun Controls(scene: VideoPlayerPictureInPictureScene, onReturn: () -> Un
             )
             ControlButton(
                 icon = seekForwardIcon(seekStep),
-                label = stringResource(MR.strings.anime_playback_seek_forward, seekStep),
+                label = pluralStringResource(MR.plurals.anime_playback_seek_forward, seekStep, seekStep),
                 shortcut = VideoPlayerShortcuts.seekForward(seekStep),
                 onClick = { input.seekStep(VideoPlayerSeekDirection.Forward) },
             )

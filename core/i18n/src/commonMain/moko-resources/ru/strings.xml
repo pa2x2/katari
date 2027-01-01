@@ -196,6 +196,7 @@
     <string name="action_asc">По возрастанию</string>
     <string name="action_desc">По убыванию</string>
     <string name="action_move">Переместить</string>
+    <string name="action_move_in_list">Переместить</string>
     <string name="action_move_up">Переместить выше</string>
     <string name="action_move_down">Переместить ниже</string>
     <string name="action_move_to_top">В начало</string>
@@ -2241,8 +2242,6 @@
     <string name="kilohertz">%1$s кГц</string>
     <string name="megabits_per_second">%1$s Мбит/с</string>
     <string name="kilobits_per_second">%1$s кбит/с</string>
-    <string name="anime_playback_seek_backward">Назад на %d с</string>
-    <string name="anime_playback_seek_forward">Вперёд на %d с</string>
     <string name="anime_playback_lock_controls">Заблокировать управление</string>
     <string name="anime_playback_unlock_controls">Разблокировать управление</string>
     <string name="anime_playback_switching_source">Смена источника…</string>
@@ -2509,7 +2508,7 @@
     <string name="library_update_done">Обновление завершено</string>
     <string name="library_update_failed">Не удалось обновить</string>
     <string name="library_update_nothing_checked">Ничего не проверено</string>
-    <string name="library_update_check_skipped">Проверка пропущена</string>
+    <string name="library_update_check_skipped">Проверить пропущенные</string>
     <string name="overlay_header">Значки на обложках</string>
     <string name="library_cover_actions_header">Действия на обложках</string>
     <string name="tabs_header">Вкладки</string>

@@ -1199,4 +1199,13 @@
         <item quantity="one">%1$d couldn’t move</item>
         <item quantity="other">%1$d couldn’t move</item>
     </plurals>
+    <!-- The seek buttons of the video player; the step is 5, 10 or 30 seconds -->
+    <plurals name="anime_playback_seek_backward">
+        <item quantity="one">Back %d second</item>
+        <item quantity="other">Back %d seconds</item>
+    </plurals>
+    <plurals name="anime_playback_seek_forward">
+        <item quantity="one">Forward %d second</item>
+        <item quantity="other">Forward %d seconds</item>
+    </plurals>
 </resources>
