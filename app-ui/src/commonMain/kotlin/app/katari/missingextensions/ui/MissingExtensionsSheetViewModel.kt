@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import app.katari.missingextensions.install.MissingExtensionInstalls
 import app.katari.missingextensions.model.MissingExtension
 import app.katari.missingextensions.model.MissingExtensions
-import app.katari.missingextensions.otherdevices.OtherDeviceChanges
 import app.katari.missingextensions.otherdevices.OtherDeviceExtension
 import app.katari.missingextensions.otherdevices.OtherDeviceSuggestions
 import app.katari.profiles.core.ProfileManager
@@ -22,16 +21,19 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /**
  * The sheet of extensions for this device: what the library needs that is installed but not trusted here, what it
  * needs that can be installed, ticked to start with, and what can't with why; then what the account's other devices
  * installed, ticked, and uninstalled, ticked unless titles here use it. An installable row stays once its extension
- * is installed, saying so, until the sheet closes; a trusted or uninstalled one goes once that is done. The model
- * outlives the sheet, with the screen that shows it, so [open] starts each opening afresh.
+ * is installed, saying so, until the sheet closes; a trusted, uninstalled or declined one goes once that is done, and
+ * the sheet with the last of them ([awaitNothingLeft]). The model outlives the sheet, with the screen that shows it, so
+ * [open] starts each opening afresh.
  */
 @Inject
 @ViewModelKey
@@ -53,12 +55,12 @@ class MissingExtensionsSheetViewModel(
         opening,
         combine(profileManager.profiles, profileManager.activeProfile, ::Pair),
     ) { all, otherChanges, steps, opening, (profiles, activeProfile) ->
-        all ?: return@combine null
-        val changes = otherChanges ?: OtherDeviceChanges.NONE
+        // Until both are known, a sheet with rows still to come would look like one with none left
+        if (all == null || otherChanges == null) return@combine null
         val missingKeys = all.mapTo(HashSet()) { it.key }
         all.filter { it.isInstallable }.forEach { opening.shown[it.key] = it }
-        val offeredKeys = changes.installs.mapTo(HashSet()) { it.pkgName }
-        changes.installs.forEach { opening.shownOther[it.pkgName] = it }
+        val offeredKeys = otherChanges.installs.mapTo(HashSet()) { it.pkgName }
+        otherChanges.installs.forEach { opening.shownOther[it.pkgName] = it }
         State(
             untrusted = all.filter { it.untrusted != null },
             installable = opening.shown.values.map { extension ->
@@ -79,7 +81,7 @@ class MissingExtensionsSheetViewModel(
                         steps[extension.pkgName] == InstallStep.Installed,
                 )
             },
-            otherUninstalls = changes.uninstalls.map { extension ->
+            otherUninstalls = otherChanges.uninstalls.map { extension ->
                 UninstallRow(
                     extension = extension,
                     ticked = opening.ticked(UNINSTALL + extension.pkgName, default = extension.titleCount == 0L),
@@ -89,10 +91,16 @@ class MissingExtensionsSheetViewModel(
             profileNames = profiles.associate { it.id to it.name },
         )
     }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), null)
+        // Forgotten with the sheet: what an earlier opening ended on, often no rows, would close the next one at once
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds, replayExpiration = Duration.ZERO), null)
 
     fun open() {
         opening.value = Opening()
+    }
+
+    /** Returns once the sheet has no row to show, such as after its last extension was uninstalled. */
+    suspend fun awaitNothingLeft() {
+        state.first { it?.isEmpty == true }
     }
 
     fun setTicked(key: String, ticked: Boolean) {
@@ -162,6 +170,10 @@ class MissingExtensionsSheetViewModel(
         val openProfileId: Long?,
         val profileNames: Map<Long, String>,
     ) {
+        val isEmpty: Boolean
+            get() = untrusted.isEmpty() && installable.isEmpty() && unavailable.isEmpty() &&
+                otherInstalls.isEmpty() && otherUninstalls.isEmpty()
+
         val toInstall: Int
             get() = installable.count { it.canStart } + otherInstalls.count { it.canStart }
 

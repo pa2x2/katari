@@ -7,6 +7,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -43,13 +44,18 @@ import tachiyomi.presentation.core.i18n.stringResource
 /**
  * Installs the extensions the library's titles need, or trusts those installed on the device but not trusted in this
  * app, and installs and uninstalls what the account's other devices did, from the Library cards, the Sync page,
- * Browse → Extensions or the first-run guide. Installs go on after it closes. [onOpenStores] opens Extension stores,
- * where a store that lists one is added.
+ * Browse → Extensions or the first-run guide. It closes by itself once nothing is left in it; installs go on after it
+ * closes. [onOpenStores] opens Extension stores, where a store that lists one is added.
  */
 @Composable
 fun MissingExtensionsSheet(onDismissRequest: () -> Unit, onOpenStores: () -> Unit) {
     val model = metroViewModel<MissingExtensionsSheetViewModel>()
-    LaunchedEffect(Unit) { model.open() }
+    val currentOnDismissRequest by rememberUpdatedState(onDismissRequest)
+    LaunchedEffect(Unit) {
+        model.open()
+        model.awaitNothingLeft()
+        currentOnDismissRequest()
+    }
     val state by model.state.collectAsStateWithLifecycle()
     val graph = LocalAppUiGraph.current
     val systemPackages = remember { graph.extensionSystemPackages }
