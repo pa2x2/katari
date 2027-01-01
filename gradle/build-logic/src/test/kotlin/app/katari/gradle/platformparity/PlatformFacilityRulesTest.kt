@@ -63,7 +63,6 @@ class PlatformFacilityRulesTest {
             ),
             APP_BUILD_FILES,
             platformApis(desktop = setOf("javax.swing.JFrame")),
-            NO_EXCEPTIONS,
         )
 
         assertEquals(
@@ -100,7 +99,6 @@ class PlatformFacilityRulesTest {
             ),
             APP_BUILD_FILES,
             platformApis(),
-            NO_EXCEPTIONS,
         )
 
         assertEquals(
@@ -174,12 +172,11 @@ class PlatformFacilityRulesTest {
                 android = setOf("sql.Driver"),
                 desktop = setOf("sql.Driver", "javax.swing.JFrame"),
             ),
-            NO_EXCEPTIONS,
         )
 
         assertEquals(
-            listOf("14: desktop binds feature.Cache", "17: desktop binds sql.Driver"),
-            findings.map { "${it.lineNumber}: ${it.subject}" },
+            listOf("14: the desktop graph binds feature.Cache", "17: the desktop graph binds sql.Driver"),
+            findings.map { "${it.lineNumber}: ${it.reason.substringBefore(" alone")}" },
         )
     }
 
@@ -202,10 +199,12 @@ class PlatformFacilityRulesTest {
             ),
             APP_BUILD_FILES,
             platformApis(others = arrayOf(PHONE to emptySet())),
-            NO_EXCEPTIONS,
         )
 
-        assertEquals(listOf("phone lacks BOOK's EntryOpenProcessor"), findings.map { it.subject })
+        assertEquals(
+            listOf("BOOK's EntryOpenProcessor is bound on android, but phone"),
+            findings.map { it.reason.substringBefore(" binds neither") },
+        )
     }
 
     @Test
@@ -240,28 +239,11 @@ class PlatformFacilityRulesTest {
             platformApis(
                 desktop = setOf("java.lang.ClassLoader", "java.lang.String", "java.lang.AutoCloseable"),
             ),
-            NO_EXCEPTIONS,
         )
 
         assertEquals(
             listOf("feature.Folders names java.io.File", "feature.Folders names java.lang.ClassLoader"),
-            findings.map { it.subject },
-        )
-    }
-
-    // A line left behind after its code is fixed would let the same code come back unseen.
-    @Test
-    fun `an exception holds for its finding alone and is reported once nothing needs it`() {
-        val exceptions =
-            PlatformExceptions("exceptions.txt", "# Older than the rule\ndesktop binds A\n\ndesktop binds B\n")
-        val findings = listOf("desktop binds A", "desktop binds C").map { PlatformFinding("Bindings.kt", 1, it, it) }
-
-        assertEquals(
-            listOf(
-                "Bindings.kt:1: desktop binds C",
-                "exceptions.txt:4: \"desktop binds B\" no longer holds; remove the line",
-            ),
-            exceptions.apply(findings).map { "${it.relativePath}:${it.lineNumber}: ${it.reason}" },
+            findings.map { it.reason.substringAfter("@PlatformFacility ").substringBefore(",") },
         )
     }
 

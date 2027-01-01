@@ -15,17 +15,16 @@ internal fun checkPlatformPlacement(
     sources: List<PlatformSource>,
     buildFiles: List<PlatformBuildFile>,
     apis: PlatformApis,
-    exceptions: PlatformExceptions,
 ): List<PlatformFinding> {
     val codebase = PlatformCodebase(sources, buildFiles, apis)
     val binding = PlatformBinding(codebase)
-    val findings = unknownPlacementFindings(codebase) +
-        contractImplementationFindings(codebase, binding) +
-        bindingPlacementFindings(codebase) +
-        workerAdapterFindings(sources) +
-        linuxApiOptInFindings(sources, buildFiles)
-    return exceptions.apply(findings)
-        .sortedWith(compareBy({ it.relativePath }, { it.lineNumber }))
+    return listOf(
+        unknownPlacementFindings(codebase),
+        contractImplementationFindings(codebase, binding),
+        bindingPlacementFindings(codebase),
+        workerAdapterFindings(sources),
+        linuxApiOptInFindings(sources, buildFiles),
+    ).flatten().sortedWith(compareBy({ it.relativePath }, { it.lineNumber }))
 }
 
 private fun unknownPlacementFindings(codebase: PlatformCodebase): List<PlatformFinding> =

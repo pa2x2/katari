@@ -26,16 +26,15 @@ internal fun checkPlatformFacilities(
     sources: List<PlatformSource>,
     buildFiles: List<PlatformBuildFile>,
     apis: PlatformApis,
-    exceptions: PlatformExceptions,
 ): List<PlatformFinding> {
     val codebase = PlatformCodebase(sources, buildFiles, apis)
-    val findings = platformStandInFindings(codebase) +
-        sharedDefaultFindings(codebase) +
-        platformContractFindings(codebase) +
-        entryTypeCoverageFindings(codebase) +
-        portableFacilityFindings(codebase)
-    return exceptions.apply(findings)
-        .sortedWith(compareBy({ it.relativePath }, { it.lineNumber }))
+    return listOf(
+        platformStandInFindings(codebase),
+        sharedDefaultFindings(codebase),
+        platformContractFindings(codebase),
+        entryTypeCoverageFindings(codebase),
+        portableFacilityFindings(codebase),
+    ).flatten().sortedWith(compareBy({ it.relativePath }, { it.lineNumber }))
 }
 
 private fun platformStandInFindings(codebase: PlatformCodebase): List<PlatformFinding> {

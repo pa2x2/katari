@@ -39,5 +39,3 @@ internal fun platformApis(
         .mapValues { (_, classes) -> PlatformApiNames(classes, callables = emptySet()) },
     androidStandIns = PlatformApiNames.EMPTY,
 )
-
-internal val NO_EXCEPTIONS = PlatformExceptions("exceptions.txt", "")

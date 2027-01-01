@@ -26,7 +26,6 @@ internal fun platformContractFindings(codebase: PlatformCodebase): List<Platform
                         lineNumber = file.lineNumberAt(binding.offset),
                         reason = "the ${platform.name} graph binds $bound alone, but nothing says each platform has " +
                             "to; bind it in a shared container, or mark it @PlatformFacility",
-                        subject = "${platform.name} binds $bound",
                     )
                 }
         }

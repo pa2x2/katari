@@ -28,7 +28,6 @@ internal fun entryTypeCoverageFindings(codebase: PlatformCodebase): List<Platfor
                 lineNumber = bound.first().lineNumber,
                 reason = "$type's $registry is bound on ${bound.first().file.platform!!.name}, but ${missing.name} " +
                     "binds neither it nor a stand-in, so what it does is missing there without a word",
-                subject = "${missing.name} lacks $type's $registry",
             )
         }
     }

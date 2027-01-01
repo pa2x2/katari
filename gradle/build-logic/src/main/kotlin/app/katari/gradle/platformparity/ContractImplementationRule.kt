@@ -28,7 +28,6 @@ internal fun contractImplementationFindings(
                     lineNumber = file.lineNumberAt(type.offset),
                     reason = "$name implements the shared ${contract.second.qualifiedName} but needs nothing only " +
                         "${file.platform!!.name} has; move ${file.relativePath.substringAfterLast('/')} to commonMain",
-                    subject = "${file.platform!!.name} keeps ${type.qualifiedName ?: file.relativePath}",
                 )
             }
         }

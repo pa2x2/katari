@@ -1,4 +1,0 @@
-# Code that broke a rule of checkPlatformPlacement before the rule existed. Lines are only ever removed: the
-# check fails on one that nothing needs any more, and new code follows the rule instead of being added here.
-
-# Answers to shared contracts that need nothing of their platform

@@ -77,7 +77,6 @@ class PluginRepositoryChecks : Plugin<Project> {
             group = "verification"
             repositoryRoot.set(repository)
             platformApis.set(platformApiIndex.flatMap { it.index })
-            exceptions.set(layout.projectDirectory.file("exceptions/platform-placement.txt"))
         }
         val platformFacilityCheck = tasks.register<PlatformFacilityCheckTask>("checkPlatformFacilities") {
             description =
@@ -85,7 +84,6 @@ class PluginRepositoryChecks : Plugin<Project> {
             group = "verification"
             repositoryRoot.set(repository)
             platformApis.set(platformApiIndex.flatMap { it.index })
-            exceptions.set(layout.projectDirectory.file("exceptions/platform-facilities.txt"))
         }
         val architectureCheck = tasks.register("checkArchitecture") {
             description = "Checks every rule on where code belongs and what it may use."

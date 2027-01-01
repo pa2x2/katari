@@ -24,11 +24,10 @@ internal fun portableFacilityFindings(codebase: PlatformCodebase): List<Platform
                         lineNumber = file.lineNumberAt(type.offset),
                         reason = "the @PlatformFacility $facility names $jvmType, which only a JVM platform has; " +
                             "use a type of shared code or of a multiplatform library",
-                        subject = "$facility names $jvmType",
                     )
                 }
         }
-    }.distinctBy { it.subject }
+    }.distinctBy { it.reason }
 }
 
 /** The JVM's own type that [name] stands for in [file], or null when it is any other. */

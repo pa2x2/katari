@@ -77,7 +77,6 @@ class PlatformPlacementRulesTest {
             ),
             buildFiles = APP_BUILD_FILES,
             apis = platformApis(),
-            exceptions = NO_EXCEPTIONS,
         )
 
         assertEquals(
@@ -175,7 +174,6 @@ class PlatformPlacementRulesTest {
                 desktop = setOf("java.util.Timer"),
                 PHONE to emptySet(),
             ),
-            exceptions = NO_EXCEPTIONS,
         )
 
         assertEquals(
@@ -239,7 +237,6 @@ class PlatformPlacementRulesTest {
             ),
             buildFiles = APP_BUILD_FILES,
             apis = platformApis(desktop = setOf("javax.swing.JFrame")),
-            exceptions = NO_EXCEPTIONS,
         )
 
         assertEquals(
@@ -304,7 +301,6 @@ class PlatformPlacementRulesTest {
                 ),
             ),
             apis = platformApis(),
-            exceptions = NO_EXCEPTIONS,
         )
 
         assertEquals(
@@ -342,7 +338,6 @@ class PlatformPlacementRulesTest {
                 PlatformBuildFile("phone", "plugins {\n    alias(libs.plugins.phone)\n}"),
             ),
             apis = platformApis(),
-            exceptions = NO_EXCEPTIONS,
         )
 
         assertEquals(
