@@ -90,7 +90,7 @@ private fun DayNumber(date: DayDate, modifier: Modifier = Modifier) {
         modifier = modifier,
         color = date.tone.color(),
         maxLines = 1,
-        style = heavyTitleStyle().copy(fontSize = 26.sp),
+        style = heavyTitleStyle(date.number).copy(fontSize = 26.sp),
     )
 }
 

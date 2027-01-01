@@ -20,7 +20,8 @@ const [beforeImage, afterImage] = await Promise.all(
 const height = Math.round(720 / aspectOf(after, "phone"));
 ---
 
-<figure class="shot compare">
+{/* The line follows the pointer, and the arrows name its two sides, from left to right in every language. */}
+<figure class="shot compare" dir="ltr">
   <div class="frame panel-frame">
     <div class="stack">
       <img src={afterImage!.src} alt={alt} width="720" height={height} loading="lazy" draggable="false" />
@@ -101,16 +102,17 @@ const height = Math.round(720 / aspectOf(after, "phone"));
   .stack::after {
     content: "";
     position: absolute;
-    inset: 0 auto 0 var(--split);
+    inset-block: 0;
+    inset-inline: var(--split) auto;
     width: var(--frame);
-    margin-left: calc(var(--frame) / -2);
+    margin-inline-start: calc(var(--frame) / -2);
     background: var(--text-strong);
   }
 
   .handle {
     position: absolute;
     top: 50%;
-    left: var(--split);
+    inset-inline-start: var(--split);
     z-index: 1;
     display: grid;
     place-items: center;

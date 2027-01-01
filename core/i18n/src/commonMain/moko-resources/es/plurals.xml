@@ -1360,4 +1360,14 @@
         <item quantity="many">%1$d no se pudieron mover</item>
         <item quantity="other">%1$d no se pudieron mover</item>
     </plurals>
+    <plurals name="anime_playback_seek_backward">
+        <item quantity="one">Retroceder %d segundo</item>
+        <item quantity="many">Retroceder %d segundos</item>
+        <item quantity="other">Retroceder %d segundos</item>
+    </plurals>
+    <plurals name="anime_playback_seek_forward">
+        <item quantity="one">Avanzar %d segundo</item>
+        <item quantity="many">Avanzar %d segundos</item>
+        <item quantity="other">Avanzar %d segundos</item>
+    </plurals>
 </resources>

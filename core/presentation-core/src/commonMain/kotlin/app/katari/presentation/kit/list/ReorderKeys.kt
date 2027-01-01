@@ -51,7 +51,7 @@ internal fun ReorderKeys(key: Any, position: ReorderPosition?, content: @Composa
     val mover = remember(list, scope) { RowMover(list, scope) }
     if (position != null && LocalKeyboardShortcuts.current != null) ReorderShortcuts()
     KeysTip(
-        text = stringResource(MR.strings.action_move),
+        text = stringResource(MR.strings.action_move_in_list),
         keys = position?.stepKeys().orEmpty(),
         shown = position != null && LocalRowFocus.current?.focused == true && focusFramesShown(),
     ) {

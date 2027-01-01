@@ -42,10 +42,11 @@ abstract class TranslationsCheckTask : DefaultTask() {
         for ((quantity, text) in translation.forms) {
             // Where the English for one names no number, such as "Yesterday", the translation needn't either
             val allowed = listOfNotNull(english.forms[OTHER], english.forms[quantity]).map(::partsOf)
-            if (partsOf(text) !in
-                allowed
-            ) {
-                add("needs ${allowed.first()} as the English has, but has ${partsOf(text)}: $text")
+            val parts = partsOf(text)
+            val saysNumberInWords = quantity in SINGLE_NUMBERS && quantities.containsAll(SINGLE_NUMBERS) &&
+                allowed.any { full -> full.indices.any { full.filterIndexed { i, _ -> i != it } == parts } }
+            if (parts !in allowed && !saysNumberInWords) {
+                add("needs ${allowed.first()} as the English has, but has $parts: $text")
             }
         }
     }
@@ -53,6 +54,8 @@ abstract class TranslationsCheckTask : DefaultTask() {
     private fun partsOf(text: String): List<String> = partPattern.findAll(text).map { it.value }.sorted().toList()
 
     private companion object {
+        // In a language with all three, such as Arabic, each is for one number only, which its text says in words.
+        val SINGLE_NUMBERS = setOf("zero", "one", "two")
         val partPattern = """%(?:\d+\$)?\d*(?:\.\d+)?[a-zA-Z]|%%|\\n""".toRegex()
     }
 }

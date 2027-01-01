@@ -79,16 +79,20 @@ const panels = await Promise.all(
     const arrows = root.querySelector<HTMLElement>(".arrows")!;
     const [previous, next] = arrows.querySelectorAll("button");
 
+    // A row that runs from right to left starts at 0 as well, and counts down from there.
+    const direction = getComputedStyle(row).direction === "rtl" ? -1 : 1;
+
     const update = () => {
       const end = row.scrollWidth - row.clientWidth;
+      const scrolled = row.scrollLeft * direction;
       arrows.hidden = end <= 1;
-      previous!.disabled = row.scrollLeft <= 1;
-      next!.disabled = row.scrollLeft >= end - 1;
+      previous!.disabled = scrolled <= 1;
+      next!.disabled = scrolled >= end - 1;
     };
     for (const button of [previous!, next!]) {
       button.addEventListener("click", () => {
         const step = row.querySelector("li")!.offsetWidth;
-        row.scrollBy({ left: Number(button.dataset.direction) * step, behavior: calm.matches ? "instant" : "smooth" });
+        row.scrollBy({ left: Number(button.dataset.direction) * direction * step, behavior: calm.matches ? "instant" : "smooth" });
       });
     }
     row.addEventListener("scroll", update, { passive: true });
@@ -108,8 +112,10 @@ const panels = await Promise.all(
     display: flex;
     align-items: center;
     gap: 1.25rem;
-    margin: 0 calc(-1 * var(--gutter)) 0 0;
-    padding: 0.5rem var(--gutter) 0.5rem 0;
+    margin-block: 0;
+    margin-inline: 0 calc(-1 * var(--gutter));
+    padding-block: 0.5rem;
+    padding-inline: 0 var(--gutter);
     overflow-x: auto;
     overscroll-behavior-x: contain;
     list-style: none;
@@ -169,12 +175,16 @@ const panels = await Promise.all(
     stroke-width: 3;
   }
 
+  svg:dir(rtl) {
+    scale: -1 1;
+  }
+
   /* Under the text the row takes the whole width, both edges the page's own. */
   @media (max-width: 60rem) {
     ul {
-      margin-left: calc(-1 * var(--gutter));
-      padding-left: var(--gutter);
-      scroll-padding-left: var(--gutter);
+      margin-inline-start: calc(-1 * var(--gutter));
+      padding-inline-start: var(--gutter);
+      scroll-padding-inline-start: var(--gutter);
     }
   }
 
@@ -196,15 +206,23 @@ const panels = await Promise.all(
     }
 
     /* A panel's width is its aspect's share of the row plus the slants beside the picture, which gives every panel of the
-       row the same height. A slant cuts the panel's top right or bottom left corner. */
+       row the same height. A slant cuts the panel's top right or bottom left corner, and the gutters lean the same way in
+       a row that runs from right to left. */
     li {
       --ink: var(--line);
       --edge: var(--frame);
-      --slant-left: 0px;
-      --slant-right: 0px;
+      --slant-start: 0px;
+      --slant-end: 0px;
+      --slant-left: var(--slant-start);
+      --slant-right: var(--slant-end);
       /* Times 100, because shares adding up to less than 1 would leave part of the row empty. */
       flex: calc(100 * var(--aspect)) 1 calc(var(--slant-left) + var(--slant-right));
       min-width: 0;
+    }
+
+    li:dir(rtl) {
+      --slant-left: var(--slant-end);
+      --slant-right: var(--slant-start);
     }
 
     li,
@@ -216,13 +234,13 @@ const panels = await Promise.all(
     /* Neighbours share a slanted gutter: each reaches into the next by the slant, and the cut corners part them. */
     :is(.strip, .under-text) li + li,
     .under-lead li:nth-child(n + 3) {
-      --slant-left: var(--slant);
-      margin-left: calc(var(--gap) - var(--slant));
+      --slant-start: var(--slant);
+      margin-inline-start: calc(var(--gap) - var(--slant));
     }
 
     :is(.strip, .under-text) li:not(:last-child),
     .under-lead li:nth-child(n + 2):not(:last-child) {
-      --slant-right: var(--slant);
+      --slant-end: var(--slant);
     }
 
     /* A clip's colours change as it plays, and what fills a slant beside it can't follow them. */
@@ -238,7 +256,7 @@ const panels = await Promise.all(
 
     .under-lead.mirrored li:first-child {
       flex-basis: calc(100% - var(--text-width) - var(--gap));
-      margin-right: calc(var(--text-width) + var(--gap));
+      margin-inline-end: calc(var(--text-width) + var(--gap));
     }
 
     /* The frame is the panel's shape filled with ink, and the screenshot the same shape one frame smaller, since a border
@@ -277,7 +295,7 @@ const panels = await Promise.all(
 
     /* The picture stands between the slants, so they cut none of it, and its outermost columns fill them. */
     .phone :global(.shot .panel-frame.frame) {
-      padding: 0 var(--slant-right) 0 var(--slant-left);
+      padding-inline: var(--slant-start) var(--slant-end);
     }
 
     .phone :global(.shot .frame::before),
@@ -290,14 +308,22 @@ const panels = await Promise.all(
     }
 
     .phone :global(.shot .frame::before) {
-      left: 0;
-      width: var(--slant-left);
+      inset-inline-start: 0;
+      width: var(--slant-start);
     }
 
     .phone :global(.shot .frame::after) {
-      right: 0;
-      width: var(--slant-right);
+      inset-inline-end: 0;
+      width: var(--slant-end);
       background-position-x: 100%;
+    }
+
+    .phone:dir(rtl) :global(.shot .frame::before) {
+      background-position-x: 100%;
+    }
+
+    .phone:dir(rtl) :global(.shot .frame::after) {
+      background-position-x: 0;
     }
 
     .phone :global(.shot :is(picture, .stack, .clip-window)) {
@@ -336,19 +362,23 @@ const panels = await Promise.all(
     li :global(.shot figcaption) {
       position: absolute;
       bottom: -1.3rem;
-      left: calc(var(--slant-left) + 0.75rem);
+      inset-inline-start: calc(var(--slant-start) + 0.75rem);
       margin: 0;
       white-space: nowrap;
     }
 
     li :global(.shot.compare figcaption) {
-      right: 0.75rem;
+      inset-inline-end: 0.75rem;
     }
 
-    /* A window's lower left corner holds the profile and its sync state, so the lead's caption hangs on the right. */
+    /* A window's lower left corner holds the profile and its sync state, so the lead's caption hangs on the right, in a
+       page that runs from right to left as well. */
     .under-lead li:first-child :global(.shot figcaption) {
-      right: 0.75rem;
-      left: auto;
+      inset-inline: auto 0.75rem;
+    }
+
+    .under-lead li:first-child:dir(rtl) :global(.shot figcaption) {
+      inset-inline: 0.75rem auto;
     }
   }
 </style>

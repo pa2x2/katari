@@ -28,7 +28,7 @@ internal fun rememberTitleFontFamily(): FontFamily {
     return remember(fonts) { FontFamily(fonts) }
 }
 
-private val TITLE_WEIGHTS =
+internal val TITLE_WEIGHTS =
     listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold, FontWeight.Black)
 
 /** For the heaviest weight, whose letters stand too far apart at the font's own spacing. */

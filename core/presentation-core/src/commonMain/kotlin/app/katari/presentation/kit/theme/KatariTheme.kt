@@ -64,8 +64,13 @@ internal fun KatariTheme(
     val interfaceFamily = rememberInterfaceFontFamily()
     val titleFamily = rememberTitleFontFamily()
     val typography = remember(interfaceFamily, titleFamily) { katariTypography(interfaceFamily, titleFamily) }
+    val arabicFamily = rememberArabicTitleFontFamily()
+    val titleFamilies = remember(titleFamily, arabicFamily) { TitleFamilies(titleFamily, arabicFamily) }
     ProvideWindowLayout(wideLayoutsAllowed = tabletUiMode != TabletUiMode.NEVER) {
-        CompositionLocalProvider(LocalReducedMotion provides rememberSystemReducedMotion()) {
+        CompositionLocalProvider(
+            LocalReducedMotion provides rememberSystemReducedMotion(),
+            LocalTitleFamilies provides titleFamilies,
+        ) {
             BaseKatariTheme(
                 appTheme = appTheme ?: userTheme.appTheme,
                 isAmoled = amoled ?: userTheme.isAmoled,

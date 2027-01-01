@@ -126,7 +126,7 @@ const { sections } = Astro.props;
 
   summary span:not(:empty) {
     flex: 1;
-    text-align: right;
+    text-align: end;
   }
 
   nav {
@@ -149,15 +149,16 @@ const { sections } = Astro.props;
 
   a {
     display: block;
-    padding: 0.32rem 0 0.32rem 0.8rem;
-    border-left: 3px solid var(--rule);
+    padding-block: 0.32rem;
+    padding-inline: 0.8rem 0;
+    border-inline-start: 3px solid var(--rule);
     color: var(--text-muted);
-    line-height: 1.35;
+    line-height: calc(1.35 * var(--line-room));
     text-decoration: none;
   }
 
   li li a {
-    padding-left: 1.7rem;
+    padding-inline-start: 1.7rem;
     font-size: 0.95em;
   }
 
@@ -166,7 +167,7 @@ const { sections } = Astro.props;
   }
 
   a[aria-current="location"] {
-    border-left-color: var(--here);
+    border-inline-start-color: var(--here);
     color: var(--text-strong);
   }
 

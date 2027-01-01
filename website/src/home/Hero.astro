@@ -1,7 +1,7 @@
 ---
 /**
- * The hero is a manga spread: the pitch in the tall panel on the left, and one panel for each kind of story Katari holds
- * on the right, a comic and a book above a film.
+ * The hero is a manga spread: the pitch in the tall panel it starts with, and one panel for each kind of story
+ * Katari holds beside it, a comic and a book above a film.
  */
 import { Picture } from "astro:assets";
 import bookPaper from "../captures/book-paper.png";
@@ -115,6 +115,10 @@ const platforms = await offeredPlatforms();
     clip-path: polygon(0 0, 100% 0, 100% 52%, 0 88%);
   }
 
+  .pitch:dir(rtl)::before {
+    scale: -1 1;
+  }
+
   .pitch > :not(.mascot) {
     position: relative;
   }
@@ -123,7 +127,7 @@ const platforms = await offeredPlatforms();
     margin: 0 0 1.4rem;
     color: var(--text-strong);
     font-size: clamp(2.5rem, 4.3vw, 4rem);
-    line-height: 1.02;
+    line-height: calc(1.02 * var(--line-room));
   }
 
   .lead {
@@ -149,7 +153,7 @@ const platforms = await offeredPlatforms();
     align-items: center;
     gap: 0.9rem 1.25rem;
     margin-top: auto;
-    margin-right: 8rem;
+    margin-inline-end: 8rem;
   }
 
   .get svg {
@@ -170,7 +174,7 @@ const platforms = await offeredPlatforms();
   /* Pon steps out over the panel's frame, the way a character breaks a border at a story's big moment. */
   .mascot {
     position: absolute;
-    right: -2.9rem;
+    inset-inline-end: -2.9rem;
     bottom: -1.4rem;
     z-index: 2;
     width: 11.5rem;
@@ -214,7 +218,7 @@ const platforms = await offeredPlatforms();
   figcaption {
     position: absolute;
     top: 0.6rem;
-    left: 0.6rem;
+    inset-inline-start: 0.6rem;
     z-index: 1;
   }
 
@@ -225,9 +229,9 @@ const platforms = await offeredPlatforms();
 
   .film figcaption {
     top: auto;
-    right: 1rem;
+    inset-inline-end: 1rem;
     bottom: -0.9rem;
-    left: auto;
+    inset-inline-start: auto;
   }
 
   @media (max-width: 60rem) {
@@ -272,11 +276,11 @@ const platforms = await offeredPlatforms();
     }
 
     .get {
-      margin-right: 6rem;
+      margin-inline-end: 6rem;
     }
 
     .mascot {
-      right: -0.9rem;
+      inset-inline-end: -0.9rem;
       bottom: -1.9rem;
       width: 7.5rem;
     }

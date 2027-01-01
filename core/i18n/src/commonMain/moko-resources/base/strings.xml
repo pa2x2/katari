@@ -214,6 +214,8 @@
     <string name="action_asc">Ascending</string>
     <string name="action_desc">Descending</string>
     <string name="action_move">Move</string>
+    <!-- Names the keys that move a row up or down in its list -->
+    <string name="action_move_in_list">Move</string>
     <string name="action_move_up">Move up</string>
     <string name="action_move_down">Move down</string>
     <string name="action_move_to_top">Move to top</string>
@@ -2485,8 +2487,6 @@
     <!-- %1$s is a speed or an amount of data per second: "2.9 Mbit/s", "640 kbit/s" -->
     <string name="megabits_per_second">%1$s Mbit/s</string>
     <string name="kilobits_per_second">%1$s kbit/s</string>
-    <string name="anime_playback_seek_backward">Back %d seconds</string>
-    <string name="anime_playback_seek_forward">Forward %d seconds</string>
     <string name="anime_playback_lock_controls">Lock controls</string>
     <string name="anime_playback_unlock_controls">Unlock controls</string>
     <string name="anime_playback_switching_source">Switching source…</string>
@@ -2785,6 +2785,7 @@
     <!-- Followed by the reason: "Update failed · No Internet connection" -->
     <string name="library_update_failed">Update failed</string>
     <string name="library_update_nothing_checked">Nothing was checked</string>
+    <!-- A button: checks the titles that the update skipped -->
     <string name="library_update_check_skipped">Check skipped</string>
     <!-- For badges/buttons on library covers. -->
     <string name="overlay_header">Cover badges</string>

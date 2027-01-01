@@ -132,6 +132,8 @@ commonMain/plurals/also_delete_downloaded_episodes 57fc8335b9ef
 commonMain/plurals/also_delete_downloaded_items 7e5fdfae5f62
 commonMain/plurals/and_more 0384e074c22c
 commonMain/plurals/anime_num_episodes ea79d630ecc9
+commonMain/plurals/anime_playback_seek_backward 2b3bc313ff52
+commonMain/plurals/anime_playback_seek_forward c4bbea1c11dd
 commonMain/plurals/are_hidden 6a10ab9ee2ae
 commonMain/plurals/asked_uninstalls_notice_store dbfb7ba009eb
 commonMain/plurals/backup_conversion_count_categories d245ca1d938f
@@ -531,6 +533,7 @@ commonMain/string/action_move 155f7098cf4a
 commonMain/string/action_move_category 70e2de56b0b0
 commonMain/string/action_move_down 2d0eab735861
 commonMain/string/action_move_here dfc1404286e7
+commonMain/string/action_move_in_list 155f7098cf4a
 commonMain/string/action_move_to_bottom 92e794134371
 commonMain/string/action_move_to_bottom_all_for_series 752e0fcfe9ac
 commonMain/string/action_move_to_top e247e1ba2aa8
@@ -775,8 +778,6 @@ commonMain/string/anime_playback_previous_episode f78aae7d8dcb
 commonMain/string/anime_playback_quality d80553e1e1e4
 commonMain/string/anime_playback_quality_auto 819f086a512d
 commonMain/string/anime_playback_rotate 94095a961f02
-commonMain/string/anime_playback_seek_backward a4c7e4033be8
-commonMain/string/anime_playback_seek_forward 8ed49d0621a6
 commonMain/string/anime_playback_server_failed eaf6d9f149dc
 commonMain/string/anime_playback_server_fallback 7e9a232a70a3
 commonMain/string/anime_playback_show_controls 467ae043126a

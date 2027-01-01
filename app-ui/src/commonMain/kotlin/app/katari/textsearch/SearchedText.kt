@@ -44,8 +44,9 @@ internal class SearchedText(text: String) {
 }
 
 /**
- * The words a search compares, for the query and the searched text alike: without case, accents and punctuation. Marks
- * other than accents stay, since they are vowels in languages such as Hindi and tell Japanese sounds apart.
+ * The words a search compares, for the query and the searched text alike: without case, accents, punctuation and what
+ * is often left out when typing Arabic, its vowel marks and hamzas. Other marks stay, since they are vowels in languages
+ * such as Hindi and tell Japanese sounds apart.
  */
 internal fun String.searchWords(): List<String> = Normalizer
     .normalize(lowercase(Locale.ROOT), Normalizer.Form.NFKD)
@@ -76,9 +77,11 @@ private const val MIN_LENGTH_FOR_TWO_TYPOS = 8
 /** Counts two swapped letters as one typo. */
 private val typoCounter = OptimalStringAlignment()
 
-private val accents = Regex("[\\u0300-\\u036f]+")
+// Latin accents, then Arabic marks and the stroke that only lengthens an Arabic word
+private val accents = Regex("[\\u0300-\\u036f\\u064b-\\u065f\\u0670\\u0640]+")
 private val wordSeparators = Regex("[^\\p{L}\\p{M}\\p{N}]+")
 
 /** Letters that Unicode doesn't take apart into a plain one and an accent, but that people type as the plain one. */
-private val PLAIN_LETTERS = mapOf("ł" to "l", "đ" to "d", "ø" to "o", "ı" to "i", "ß" to "ss")
+private val PLAIN_LETTERS =
+    mapOf("ł" to "l", "đ" to "d", "ø" to "o", "ı" to "i", "ß" to "ss", "ة" to "ه", "ى" to "ي")
 private val lettersWithoutDecomposition = Regex("[${PLAIN_LETTERS.keys.joinToString("")}]")

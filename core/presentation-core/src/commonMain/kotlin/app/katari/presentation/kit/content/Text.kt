@@ -22,9 +22,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.theme.LocalTitleFamilies
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.presentation.kit.theme.color
 import app.katari.presentation.kit.theme.defaultColor
+import app.katari.presentation.kit.theme.hasArabic
+import app.katari.presentation.kit.theme.inTitleFonts
 import app.katari.presentation.kit.theme.style
 import tachiyomi.i18n.text.runsRightToLeft
 
@@ -64,18 +67,36 @@ fun Text(
         wholeWords -> WholeWords
         else -> null
     }
-    androidx.compose.material3.Text(
-        text = text,
-        modifier = modifier,
-        color = tone.color(fallback = role?.defaultColor() ?: Color.Unspecified),
-        overflow = overflow,
-        softWrap = softWrap,
-        maxLines = if (shrinksOnOneLine) 1 else maxLines,
-        minLines = minLines,
-        onTextLayout = onTextLayout,
-        autoSize = autoSize,
-        style = resolveStyle(role).alignedInLayout(textAlign).inDirectionOf(text),
-    )
+    val style = resolveStyle(role).alignedInLayout(textAlign).inDirectionOf(text)
+    val color = tone.color(fallback = role?.defaultColor() ?: Color.Unspecified)
+    val lines = if (shrinksOnOneLine) 1 else maxLines
+    if (style.fontFamily == LocalTitleFamilies.current?.title && text.hasArabic()) {
+        androidx.compose.material3.Text(
+            text = inTitleFonts(text),
+            modifier = modifier,
+            color = color,
+            overflow = overflow,
+            softWrap = softWrap,
+            maxLines = lines,
+            minLines = minLines,
+            onTextLayout = onTextLayout ?: {},
+            autoSize = autoSize,
+            style = style,
+        )
+    } else {
+        androidx.compose.material3.Text(
+            text = text,
+            modifier = modifier,
+            color = color,
+            overflow = overflow,
+            softWrap = softWrap,
+            maxLines = lines,
+            minLines = minLines,
+            onTextLayout = onTextLayout,
+            autoSize = autoSize,
+            style = style,
+        )
+    }
 }
 
 @Composable
@@ -92,8 +113,9 @@ fun Text(
     inlineContent: Map<String, InlineTextContent> = emptyMap(),
     onTextLayout: (TextLayoutResult) -> Unit = {},
 ) {
+    val style = resolveStyle(role).alignedInLayout(textAlign).inDirectionOf(text)
     androidx.compose.material3.Text(
-        text = text,
+        text = if (style.fontFamily == LocalTitleFamilies.current?.title) inTitleFonts(text) else text,
         modifier = modifier,
         color = tone.color(fallback = role?.defaultColor() ?: Color.Unspecified),
         overflow = overflow,
@@ -102,7 +124,7 @@ fun Text(
         minLines = minLines,
         inlineContent = inlineContent,
         onTextLayout = onTextLayout,
-        style = resolveStyle(role).alignedInLayout(textAlign).inDirectionOf(text),
+        style = style,
     )
 }
 

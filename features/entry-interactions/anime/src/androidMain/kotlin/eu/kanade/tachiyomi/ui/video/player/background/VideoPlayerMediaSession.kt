@@ -17,6 +17,7 @@ import com.google.common.util.concurrent.ListenableFuture
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerActivity
 import eu.kanade.tachiyomi.ui.video.player.mediacontrols.VideoMetadata
 import tachiyomi.i18n.*
+import tachiyomi.i18n.context.pluralStringResource
 import tachiyomi.i18n.context.stringResource
 
 /**
@@ -68,7 +69,11 @@ internal class VideoPlayerMediaSession(
                     CommandButton.Builder(seekIcon(seekStepSeconds, forward = false))
                         .setPlayerCommand(Player.COMMAND_SEEK_BACK)
                         .setDisplayName(
-                            context.stringResource(MR.strings.anime_playback_seek_backward, seekStepSeconds),
+                            context.pluralStringResource(
+                                MR.plurals.anime_playback_seek_backward,
+                                seekStepSeconds,
+                                seekStepSeconds,
+                            ),
                         )
                         .setSlots(CommandButton.SLOT_BACK)
                         .build(),
@@ -76,7 +81,13 @@ internal class VideoPlayerMediaSession(
                 add(
                     CommandButton.Builder(seekIcon(seekStepSeconds, forward = true))
                         .setPlayerCommand(Player.COMMAND_SEEK_FORWARD)
-                        .setDisplayName(context.stringResource(MR.strings.anime_playback_seek_forward, seekStepSeconds))
+                        .setDisplayName(
+                            context.pluralStringResource(
+                                MR.plurals.anime_playback_seek_forward,
+                                seekStepSeconds,
+                                seekStepSeconds,
+                            ),
+                        )
                         .setSlots(CommandButton.SLOT_FORWARD)
                         .build(),
                 )

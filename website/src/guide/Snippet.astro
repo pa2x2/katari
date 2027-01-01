@@ -92,7 +92,8 @@ const flush = lines.map((line) => line.slice(indent)).join("\n");
     justify-content: space-between;
     gap: 1rem;
     min-height: 2.4rem;
-    padding: 0.3rem 0.4rem 0.3rem 1.1rem;
+    padding-block: 0.3rem;
+    padding-inline: 1.1rem 0.4rem;
     border-bottom: 1px solid var(--rule);
     color: var(--text-muted);
     font-family: var(--ui);
@@ -105,7 +106,7 @@ const flush = lines.map((line) => line.slice(indent)).join("\n");
   }
 
   .copy {
-    margin-left: auto;
+    margin-inline-start: auto;
     padding: 0.2rem 0.7rem;
     border: 0;
     background: var(--tint);
@@ -142,7 +143,7 @@ const flush = lines.map((line) => line.slice(indent)).join("\n");
   }
 
   .diff :global(pre) {
-    padding-left: 2rem;
+    padding-inline-start: 2rem;
   }
 
   /* An empty line keeps a line's height, or a removed blank line would collapse and its sign land on the next one. */
@@ -152,8 +153,10 @@ const flush = lines.map((line) => line.slice(indent)).join("\n");
     min-width: calc(100% + 3.1rem);
     min-height: 1lh;
     vertical-align: top;
-    margin: 0 -1.1rem 0 -2rem;
-    padding: 0 1.1rem 0 2rem;
+    margin-block: 0;
+    margin-inline: -2rem -1.1rem;
+    padding-block: 0;
+    padding-inline: 2rem 1.1rem;
   }
 
   .diff :global(.line.removed) {
@@ -167,7 +170,7 @@ const flush = lines.map((line) => line.slice(indent)).join("\n");
   .diff :global(.line.removed::before),
   .diff :global(.line.added::before) {
     position: absolute;
-    left: 0.75rem;
+    inset-inline-start: 0.75rem;
     color: var(--text-muted);
   }
 

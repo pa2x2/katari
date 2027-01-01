@@ -13,7 +13,7 @@ interface Props {
   feature: Feature;
   /** The chapter this feature opens. */
   opens?: Chapter;
-  /** The text stands on the right, so that the features' screenshots change sides down the page. */
+  /** The text stands on the far side, so that the features' screenshots change sides down the page. */
   mirrored: boolean;
 }
 
@@ -56,7 +56,7 @@ const rowAspect = feature.shots.reduce((sum, shot) => sum + panelAspect(shot), 0
     margin: 0 0 0.7rem;
     color: var(--text-strong);
     font-size: clamp(1.4rem, 2.1vw, 1.65rem);
-    line-height: 1.15;
+    line-height: calc(1.15 * var(--line-room));
   }
 
   .text > p {
@@ -95,7 +95,7 @@ const rowAspect = feature.shots.reduce((sum, shot) => sum + panelAspect(shot), 0
   /* As wide as the panel allows for its number of characters; the outline keeps the dots from eating into the strokes. */
   .word {
     position: absolute;
-    right: 1.5rem;
+    inset-inline-end: 1.5rem;
     bottom: calc((var(--ground) - 4.5rem) / 2 + 1.25rem);
     color: var(--text-strong);
     font-family: var(--display);
@@ -108,6 +108,15 @@ const rowAspect = feature.shots.reduce((sum, shot) => sum + panelAspect(shot), 0
     -webkit-text-stroke: 0.14em var(--bg);
     transform: rotate(-7deg);
     transform-origin: 100% 100%;
+  }
+
+  .opener:dir(rtl)::before {
+    scale: -1 1;
+  }
+
+  .word:dir(rtl) {
+    transform: rotate(7deg);
+    transform-origin: 0 100%;
   }
 
   @media (width >= 80rem) {
@@ -166,7 +175,8 @@ const rowAspect = feature.shots.reduce((sum, shot) => sum + panelAspect(shot), 0
 
     /* Across the page's width, the ground stands beside the words instead of under them. */
     .under-text .opener {
-      padding: 1.75rem 36rem 1.75rem 1.75rem;
+      padding-block: 1.75rem;
+      padding-inline: 1.75rem 36rem;
     }
 
     .under-text .opener::before {
@@ -174,7 +184,7 @@ const rowAspect = feature.shots.reduce((sum, shot) => sum + panelAspect(shot), 0
     }
 
     .under-text .word {
-      right: 2.25rem;
+      inset-inline-end: 2.25rem;
       bottom: calc(50% - 1.25rem);
       font-size: 6.5rem;
     }

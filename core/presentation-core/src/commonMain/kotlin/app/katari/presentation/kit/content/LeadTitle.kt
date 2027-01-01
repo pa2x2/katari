@@ -16,6 +16,8 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import app.katari.presentation.kit.theme.HEAVY_LETTER_SPACING
+import app.katari.presentation.kit.theme.inTitleFonts
+import app.katari.presentation.kit.theme.titleLineHeight
 
 /**
  * The name of a work heading its own page, such as a series, film or book, in the heaviest letters the app has. A short
@@ -26,22 +28,22 @@ import app.katari.presentation.kit.theme.HEAVY_LETTER_SPACING
 @Composable
 fun LeadTitle(text: String, modifier: Modifier = Modifier, onCut: (Boolean) -> Unit = {}) {
     androidx.compose.material3.Text(
-        text = text,
+        text = inTitleFonts(text),
         modifier = modifier,
         overflow = TextOverflow.Ellipsis,
         maxLines = MAX_LINES,
         onTextLayout = { onCut(it.hasVisualOverflow) },
         autoSize = LeadTitleSizes,
-        style = heavyTitleStyle().alignedInLayout(),
+        style = heavyTitleStyle(text).alignedInLayout(),
     )
 }
 
-/** The type a work's name is set in where it stands for the work. The size is the caller's. */
+/** The type a work's name, [text], is set in where it stands for the work. The size is the caller's. */
 @Composable
-internal fun heavyTitleStyle(): TextStyle = MaterialTheme.typography.headlineLarge.copy(
+internal fun heavyTitleStyle(text: String): TextStyle = MaterialTheme.typography.headlineLarge.copy(
     fontWeight = FontWeight.Black,
     letterSpacing = HEAVY_LETTER_SPACING,
-    lineHeight = HEAVY_LINE_HEIGHT.em,
+    lineHeight = heavyLineHeight(text).em,
     // Together they hyphenate only a word wider than the line
     hyphens = Hyphens.Auto,
     lineBreak = LineBreak.Simple,
@@ -62,4 +64,4 @@ private const val LINES_WANTED = 4
 private const val MAX_LINES = 6
 
 /** In shares of the letters' size. */
-internal const val HEAVY_LINE_HEIGHT = 1.12f
+internal fun heavyLineHeight(text: CharSequence): Float = titleLineHeight(text, latin = 1.12f)

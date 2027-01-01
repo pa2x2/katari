@@ -126,7 +126,7 @@ const { manual, current } = Astro.props;
   }
 
   .badge {
-    margin-left: auto;
+    margin-inline-start: auto;
     padding: 0.05rem 0.5rem;
     border-radius: 0;
     background: var(--surface);
@@ -155,8 +155,9 @@ const { manual, current } = Astro.props;
 
   a {
     display: block;
-    padding: 0.28rem 0 0.28rem 0.8rem;
-    border-left: 3px solid var(--rule);
+    padding-block: 0.28rem;
+    padding-inline: 0.8rem 0;
+    border-inline-start: 3px solid var(--rule);
     color: var(--text-muted);
     text-decoration: none;
   }
@@ -174,7 +175,7 @@ const { manual, current } = Astro.props;
     align-items: center;
     gap: 0.5rem;
     padding: 0.6rem 0.8rem;
-    border-left: 0;
+    border-inline-start: 0;
     background: var(--tint);
     color: var(--accent);
     font-weight: 700;
@@ -196,13 +197,13 @@ const { manual, current } = Astro.props;
   }
 
   .elsewhere a {
-    padding-left: 0;
-    border-left: 0;
+    padding-inline-start: 0;
+    border-inline-start: 0;
     color: var(--accent);
   }
 
   a[aria-current="page"] {
-    border-left-color: var(--here);
+    border-inline-start-color: var(--here);
     color: var(--text-strong);
     font-weight: 700;
   }

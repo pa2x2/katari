@@ -7,6 +7,7 @@ import app.katari.presentation.kit.shortcut.ScreenShortcuts
 import app.katari.presentation.kit.shortcut.ShortcutGroup
 import app.katari.presentation.kit.shortcut.ShortcutKeys
 import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -33,7 +34,7 @@ internal object VideoPlayerShortcuts {
     @Composable
     fun seekBackward(seekStepSeconds: Int) = shortcut(
         "player.seekBackward",
-        stringResource(MR.strings.anime_playback_seek_backward, seekStepSeconds),
+        pluralStringResource(MR.plurals.anime_playback_seek_backward, seekStepSeconds, seekStepSeconds),
         ShortcutKeys.Chord(Key.DirectionLeft, "←"),
         ShortcutKeys.Chord(Key.J, "J"),
     )
@@ -41,7 +42,7 @@ internal object VideoPlayerShortcuts {
     @Composable
     fun seekForward(seekStepSeconds: Int) = shortcut(
         "player.seekForward",
-        stringResource(MR.strings.anime_playback_seek_forward, seekStepSeconds),
+        pluralStringResource(MR.plurals.anime_playback_seek_forward, seekStepSeconds, seekStepSeconds),
         ShortcutKeys.Chord(Key.DirectionRight, "→"),
         ShortcutKeys.Chord(Key.L, "L"),
     )

@@ -1632,4 +1632,16 @@
         <item quantity="many">не удалось переместить: %1$d</item>
         <item quantity="other">не удалось переместить: %1$d</item>
     </plurals>
+    <plurals name="anime_playback_seek_backward">
+        <item quantity="one">Назад на %d с</item>
+        <item quantity="few">Назад на %d с</item>
+        <item quantity="many">Назад на %d с</item>
+        <item quantity="other">Назад на %d с</item>
+    </plurals>
+    <plurals name="anime_playback_seek_forward">
+        <item quantity="one">Вперёд на %d с</item>
+        <item quantity="few">Вперёд на %d с</item>
+        <item quantity="many">Вперёд на %d с</item>
+        <item quantity="other">Вперёд на %d с</item>
+    </plurals>
 </resources>

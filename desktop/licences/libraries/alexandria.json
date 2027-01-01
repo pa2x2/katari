@@ -1,0 +1,10 @@
+{
+  "uniqueId": "com.gue3bara:alexandria",
+  "artifactVersion": "5.100",
+  "name": "Alexandria",
+  "description": "The typeface Arabic is set in where it stands in titles, headings and figures.",
+  "website": "https://github.com/googlefonts/Alexandria",
+  "licenses": [
+    "alexandria-ofl"
+  ]
+}

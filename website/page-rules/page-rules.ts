@@ -6,6 +6,7 @@ import { parse } from "ultrahtml";
 import { englishPath, siteLanguages } from "../src/languages/site-languages.ts";
 import { untranslatedTexts } from "../src/languages/untranslated.ts";
 import { addressFindings, type BuiltPage } from "./address-rules.ts";
+import { directionFindings } from "./direction-rules.ts";
 import { elements } from "./html.ts";
 import { PAGES_OF_ONE_VERSION, PAGES_WRITTEN_ELSEWHERE } from "./limits.ts";
 import { repeatedTextFindings } from "./repeated-text-rules.ts";
@@ -40,6 +41,7 @@ export function pageRules(): AstroIntegration {
           ...addressFindings(pages, new Set(files.filter((file) => /\.\w+$/.test(file)))),
           ...guides.flatMap(({ path, main }) => textFindings(path, main)),
           ...siteLanguages.flatMap(translationFindings),
+          ...directionFindings(),
           ...repeatedTextFindings(guides.filter(({ path }) => !path.startsWith(PAGES_OF_ONE_VERSION))),
         ];
         for (const language of siteLanguages) {
