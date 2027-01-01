@@ -26,6 +26,8 @@ import app.katari.appupdate.push.ReleaseNotification
 import app.katari.appupdate.push.ReleasePushReceiver
 import app.katari.core.archive.AndroidArchiveOpener
 import app.katari.core.archive.ArchiveOpener
+import app.katari.core.common.network.localnetwork.AndroidLocalNetworkPermission
+import app.katari.core.common.network.localnetwork.LocalNetworkPermission
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.core.metro.AutomaticCheck
 import app.katari.core.pdf.AndroidPdfOpener
@@ -144,6 +146,9 @@ interface AppBindings {
         @SingleIn(AppScope::class)
         fun webViewInterceptorMessages(context: Context): WebViewInterceptorMessages =
             LocalizedWebViewInterceptorMessages(context)
+
+        @Provides
+        fun localNetworkPermission(context: Context): LocalNetworkPermission = AndroidLocalNetworkPermission(context)
 
         @Provides
         fun storageFileResolver(context: Context): StorageFileResolver = UniFileStorageFileResolver(context)
