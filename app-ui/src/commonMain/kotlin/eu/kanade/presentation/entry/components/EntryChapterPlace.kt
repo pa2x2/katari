@@ -17,7 +17,7 @@ import tachiyomi.source.local.server.FilePlace
 fun entryChapterPlace(item: EntryChapterList.Item, downloadProgress: () -> Int): String? =
     when (val place = item.place) {
         null -> null
-        FilePlace.Downloaded -> stringResource(MR.strings.place_on_this_device)
+        is FilePlace.Downloaded -> stringResource(MR.strings.place_on_this_device)
         is FilePlace.Own -> place.sizeOfOther?.let { size ->
             stringResource(MR.strings.local_file_server_has_other) + SEPARATOR + fileSize(size)
         } ?: stringResource(MR.strings.place_on_this_device)

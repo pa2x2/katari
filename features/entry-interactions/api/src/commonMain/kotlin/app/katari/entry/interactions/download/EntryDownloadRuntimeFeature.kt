@@ -49,6 +49,9 @@ interface EntryDownloadRuntimeFeature {
     fun totalDownloadCount(): Int
     fun isDownloaded(entry: Entry, chapter: EntryChapter, skipCache: Boolean = false): Boolean
 
+    /** Returns how many bytes the download of [chapter] of [entry] takes; null when it isn't downloaded. */
+    suspend fun downloadSize(entry: Entry, chapter: EntryChapter): Long?
+
     /** Returns null when the Entry type does not contribute the download runtime. */
     fun status(
         type: EntryType,

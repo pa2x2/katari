@@ -64,7 +64,7 @@ fun EntryChapterSheet(
 }
 
 @Composable
-private fun chapterCountsText(counts: ChapterCounts): String? = listOf(
+internal fun chapterCountsText(counts: ChapterCounts): String? = listOf(
     MR.plurals.view_count to counts.views,
     MR.plurals.like_count to counts.likes,
 ).mapNotNull { (text, count) ->

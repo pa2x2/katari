@@ -15,8 +15,11 @@ import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -128,9 +131,9 @@ internal fun rememberClearOfBars(top: Dp, bottom: Dp): BringIntoViewSpec {
 }
 
 /** Scrolls what is focused into view as Compose does by itself, but clear of the bars over the scrolled content. */
-private class ClearOfBars : BringIntoViewSpec {
-    var top = 0f
-    var bottom = 0f
+internal class ClearOfBars : BringIntoViewSpec {
+    var top by mutableFloatStateOf(0f)
+    var bottom by mutableFloatStateOf(0f)
 
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float =
         super.calculateScrollDistance(offset - top, size, containerSize - top - bottom)

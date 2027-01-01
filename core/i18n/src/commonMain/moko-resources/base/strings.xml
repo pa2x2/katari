@@ -1491,8 +1491,8 @@
     <string name="extension_used_library">In your library</string>
     <!-- A row in Extension info, with what another profile has, such as "2 titles". %1$s: the profile's name, such as Family -->
     <string name="extension_used_profile">In %1$s</string>
-    <!-- A row in Extension info, with the day something from the extension was last read or watched, such as "Yesterday", or "Never" -->
-    <string name="extension_used_last_read">Last read</string>
+    <!-- Before a day, such as "Yesterday". Said of an extension in Extension info, where watching counts too and it can be "Never", and of a selected chapter -->
+    <string name="last_read">Last read</string>
     <string name="browse_filter_content_types">Content types</string>
     <string name="browse_filter_all_content_types">All content types</string>
     <string name="browse_filter_content_types_summary">Any chosen type matches. “Not specified” covers sources that don’t say what they offer.</string>
@@ -3111,6 +3111,18 @@
     <string name="share_page_info">%1$s: %2$s, page %3$d</string>
     <string name="chapter_progress">Page: %1$d</string>
     <string name="book_chapter_progress">%1$d%% read</string>
+    <!-- The lines from here to download_size stand in the bar of a selected chapter or episode, each with its value at the end of the line. Here the day it came out, such as "31 Dec 2026" -->
+    <string name="chapter_released">Released</string>
+    <!-- With an estimate, such as "about 8m" -->
+    <string name="chapter_reading_time">Reading time</string>
+    <!-- With an estimate, such as "about 24m" -->
+    <string name="episode_length">Length</string>
+    <!-- Where the person left a chapter or episode they started, such as "Page 5 of 9", "45%" or "11:32 / 24:10" -->
+    <string name="chapter_stopped_at">Stopped at</string>
+    <!-- With a day, such as "Yesterday". last_read says it for a chapter -->
+    <string name="last_watched">Last watched</string>
+    <!-- With a size, such as "14 MB" -->
+    <string name="download_size">Download size</string>
     <string name="no_next_chapter">Next chapter not found</string>
     <string name="no_next_episode">Next episode not found</string>
     <string name="no_next_item">Next item not found</string>

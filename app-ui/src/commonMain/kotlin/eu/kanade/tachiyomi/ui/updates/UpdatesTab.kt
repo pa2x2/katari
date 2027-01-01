@@ -7,6 +7,9 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.katari.core.common.HomeScreenTabs
@@ -26,6 +29,7 @@ import cafe.adriel.voyager.navigator.tab.TabOptions
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.entry.chapterwork.ChapterRowWork
 import eu.kanade.presentation.entry.components.ChapterDownloadAction
+import eu.kanade.presentation.entry.components.EntryChapterSheet
 import eu.kanade.presentation.filter.HiddenBySourcesScreen
 import eu.kanade.presentation.library.update.rememberLibraryUpdateStarter
 import eu.kanade.presentation.updates.UpdatesBottomBarConfig
@@ -43,6 +47,7 @@ import eu.kanade.presentation.updates.updatesLibraryUpdateItem
 import eu.kanade.presentation.util.Tab
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
+import eu.kanade.tachiyomi.ui.entry.chapters.selected.rememberSelectedChapter
 import eu.kanade.tachiyomi.ui.entry.entrySelectionActionLabels
 import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpenMessages
 import eu.kanade.tachiyomi.ui.home.LocalHomeContentReadiness
@@ -103,6 +108,20 @@ data object UpdatesTab : Tab {
         val openUpdateReport = { navigator.push(LibraryUpdateReportScreen()) }
             .takeIf { libraryUpdateStatus.hasReport }
         val selected = state.selected
+        val onlySelected = selected.singleOrNull()
+        val onlyUpdate = (onlySelected?.update as? UpdateItem.EntryUpdate)?.update
+        val selectedChapter = rememberSelectedChapter(
+            chapterId = onlyUpdate?.chapterId,
+            entryId = onlySelected?.visibleEntryId,
+        )
+        val isSingleTitle = onlyUpdate?.isSingleTitle == true
+        var showsDetails by rememberSaveable { mutableStateOf(false) }
+        val openUpdate = { item: UpdatesItem ->
+            val _ = scope.launch {
+                val result = viewModel.openUpdate(context, item) ?: return@launch
+                openMessages.report(item.update.entryType, result)
+            }
+        }
         val actionLabels = selected.map { it.update.entryType }.entrySelectionActionLabels()
 
         UpdatesScreen(
@@ -155,6 +174,9 @@ data object UpdatesTab : Tab {
                     deletesSeveral = selected.size > 1,
                     downloadElsewhere = updatesDownloadElsewhere(selected),
                     onDownloadElsewhereOpened = { viewModel.toggleAllSelection(false) },
+                    selectedChapter = selectedChapter,
+                    isSingleTitle = isSingleTitle,
+                    onOpenDetails = { showsDetails = true },
                 ),
             ),
             snackbarHostState = viewModel.snackbarHostState,
@@ -226,12 +248,7 @@ data object UpdatesTab : Tab {
                     navigator.push(EntryScreen(item.visibleEntryId))
                 },
                 isOpenApplicable = viewModel::isOpenApplicable,
-                onClickUpdate = { item ->
-                    scope.launch {
-                        val result = viewModel.openUpdate(context, item) ?: return@launch
-                        openMessages.report(item.update.entryType, result)
-                    }
-                },
+                onClickUpdate = openUpdate,
                 onDownloadChapter = viewModel::downloadChapters,
                 workOf = { item ->
                     val chapterId = (item.update as? UpdateItem.EntryUpdate)?.update?.chapterId
@@ -252,6 +269,21 @@ data object UpdatesTab : Tab {
         }
 
         viewModel.chapterWork.Overlays()
+
+        if (showsDetails && selectedChapter != null && onlySelected != null) {
+            EntryChapterSheet(
+                entry = selectedChapter.entry,
+                owner = selectedChapter.owner,
+                chapter = selectedChapter.chapter,
+                lockTime = selectedChapter.lockTime,
+                showLanguage = selectedChapter.showLanguage,
+                isSingleTitle = isSingleTitle,
+                onDismissRequest = { showsDetails = false },
+                onOpen = { openUpdate(onlySelected) }.takeIf { viewModel.isOpenApplicable(onlySelected) },
+                // Only a locked chapter opens there, and those aren't updates until they unlock
+                onOpenInWebView = null,
+            )
+        }
 
         val onDismissDialog = { viewModel.setDialog(null) }
         when (val dialog = state.dialog) {

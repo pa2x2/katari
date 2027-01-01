@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
+import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.repository.EntryChapterRepository
@@ -122,6 +123,11 @@ internal class DefaultEntryDownloadRuntimeFeature(
     override fun isDownloaded(entry: Entry, chapter: EntryChapter, skipCache: Boolean): Boolean {
         if (!isApplicable(entry.type)) return false
         return interaction.isDownloaded(entry, chapter, skipCache)
+    }
+
+    override suspend fun downloadSize(entry: Entry, chapter: EntryChapter): Long? {
+        if (!isDownloaded(entry, chapter)) return null
+        return withIOContext { interaction.getDownloadSize(entry, chapter) }
     }
 
     override fun status(

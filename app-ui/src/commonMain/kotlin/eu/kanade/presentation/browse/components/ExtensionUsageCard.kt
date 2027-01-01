@@ -42,7 +42,7 @@ internal fun ExtensionUsageCard(usage: ExtensionUsageUiModel, onShowTitles: (lib
                 }
             add {
                 SettingsRow(
-                    title = stringResource(MR.strings.extension_used_last_read),
+                    title = stringResource(MR.strings.last_read),
                     subtitle = usage.usage.lastReadAt?.let { relativeDateText(it) }
                         ?: stringResource(MR.strings.relative_time_span_never),
                 )

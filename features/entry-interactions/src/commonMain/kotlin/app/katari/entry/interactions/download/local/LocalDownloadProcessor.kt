@@ -128,7 +128,7 @@ internal class LocalDownloadProcessor(
         if (keptBy(entry) == KeptBy.DEVICE) {
             emptySet()
         } else {
-            chapters.filter { placeOf(entry, it) == FilePlace.Downloaded }.mapTo(HashSet(), EntryChapter::id)
+            chapters.filter { placeOf(entry, it) is FilePlace.Downloaded }.mapTo(HashSet(), EntryChapter::id)
         }
 
     override suspend fun moveDownloads(from: Entry, to: Entry, moves: List<EntryChapterMove>) = Unit
@@ -140,6 +140,9 @@ internal class LocalDownloadProcessor(
         if (skipCache) places.lookAgain(entry.titleKey)
         return placeOf(entry, chapter) !is FilePlace.OnServer
     }
+
+    override fun getDownloadSize(entry: Entry, chapter: EntryChapter): Long? =
+        (placeOf(entry, chapter) as? FilePlace.Downloaded)?.size
 
     override fun getStatus(
         entryType: EntryType,

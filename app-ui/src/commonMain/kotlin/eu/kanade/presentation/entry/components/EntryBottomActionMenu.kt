@@ -1,10 +1,6 @@
 package eu.kanade.presentation.entry.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.icons.custommaterialsymbols.CustomMaterialSymbols
 import app.katari.icons.custommaterialsymbols.rounded.DonePrevious
@@ -19,17 +15,18 @@ import app.katari.icons.materialsymbols.rounded.RemoveDone
 import app.katari.presentation.kit.navigation.SelectionActionBar
 import app.katari.presentation.kit.selection.ItemAction
 import app.katari.presentation.kit.selection.SelectionActions
-import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.sync.ui.download.DownloadElsewhereRequest
 import app.katari.sync.ui.download.LocalDownloadElsewhere
 import app.katari.sync.ui.download.label
 import dev.icerock.moko.resources.StringResource
+import eu.kanade.tachiyomi.ui.entry.chapters.selected.SelectedChapter
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * The bar of actions on selected chapters or episodes, as an entry's chapter list and Updates show it. [overEndPane] says
- * the list is the end one of two panes.
+ * the list is the end one of two panes. [selected] is the one that is selected alone, whose details it shows, and
+ * [onOpenDetails] opens all of them.
  */
 @Composable
 fun EntryBottomActionMenu(
@@ -37,15 +34,17 @@ fun EntryBottomActionMenu(
     actions: SelectionActions,
     modifier: Modifier = Modifier,
     overEndPane: Boolean = false,
+    selected: SelectedChapter? = null,
+    isSingleTitle: Boolean = false,
+    onOpenDetails: () -> Unit = {},
 ) {
-    val motion = KatariTheme.motion
-    AnimatedVisibility(
+    SelectionActionBar(
         visible = visible,
-        enter = expandVertically(motion.move(), expandFrom = Alignment.Bottom),
-        exit = shrinkVertically(motion.move(), shrinkTowards = Alignment.Bottom),
-    ) {
-        SelectionActionBar(actions = actions, modifier = modifier, overEndPane = overEndPane)
-    }
+        actions = actions,
+        modifier = modifier,
+        overEndPane = overEndPane,
+        details = selected?.let { { SelectedChapterDetails(it, isSingleTitle, onOpenDetails) } },
+    )
 }
 
 /**

@@ -40,6 +40,8 @@ internal object MangaEntryTypePresentationProvider : EntryTypePresentationProvid
         fillerChildLabel = MR.strings.chapter_kind_extra,
         openChildLabel = MR.strings.action_read_chapter,
         openChildAgainLabel = MR.strings.action_read_again,
+        childLengthLabel = MR.strings.chapter_reading_time,
+        lastConsumedLabel = MR.strings.last_read,
         childListTitle = MR.strings.chapters,
         childCountPlural = MR.plurals.manga_num_chapters,
         completedChildCountPlural = MR.plurals.activity_completed_chapters,

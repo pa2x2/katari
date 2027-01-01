@@ -207,6 +207,9 @@ internal class EntryDownloadInteractionDispatch(
         return processor.isDownloaded(entry, chapter, skipCache)
     }
 
+    override fun getDownloadSize(entry: Entry, chapter: EntryChapter): Long? =
+        processorOf(entry)?.getDownloadSize(entry, chapter)
+
     override fun getStatus(
         entryType: EntryType,
         chapterId: Long,

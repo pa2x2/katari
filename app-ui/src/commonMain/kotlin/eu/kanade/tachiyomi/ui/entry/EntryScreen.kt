@@ -67,6 +67,7 @@ import eu.kanade.tachiyomi.ui.category.CategoryScreen
 import eu.kanade.tachiyomi.ui.entry.activity.EntryActivityViewModel
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterList
 import eu.kanade.tachiyomi.ui.entry.chapters.rememberChapterSourcePage
+import eu.kanade.tachiyomi.ui.entry.chapters.selected.rememberSelectedChapter
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkStatuses
 import eu.kanade.tachiyomi.ui.entry.cover.EntryCoverViewer
 import eu.kanade.tachiyomi.ui.entry.library.EntryLibraryDialogs
@@ -539,6 +540,10 @@ class EntryScreen(
             onChapterSelected = viewModel.selection::toggle,
             onAllChapterSelected = viewModel.selection::setAll,
             onInvertSelection = viewModel.selection::invert,
+            selectedChapter = rememberSelectedChapter(
+                chapterId = successState.selectedChapters.singleOrNull()?.id,
+                entryId = successState.entry.id,
+            ),
             entryPreviewEnabled = viewModel.preview.isEnabled(successState.entry),
             entryPreviewSize = when (previewConfig.size) {
                 EntryPreviewSize.SMALL -> PreviewSizeUi.SMALL

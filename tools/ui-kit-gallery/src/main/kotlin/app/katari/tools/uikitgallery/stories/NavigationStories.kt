@@ -1,5 +1,6 @@
 package app.katari.tools.uikitgallery.stories
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
@@ -39,6 +40,8 @@ import app.katari.presentation.kit.content.Badge
 import app.katari.presentation.kit.content.BadgeTone
 import app.katari.presentation.kit.content.BadgedBox
 import app.katari.presentation.kit.content.CoverBadges
+import app.katari.presentation.kit.content.FactLines
+import app.katari.presentation.kit.content.Figure
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.NotificationBadge
 import app.katari.presentation.kit.content.Text
@@ -187,7 +190,15 @@ internal val NavigationStories = listOf(
                 IconButton(MaterialSymbols.AutoMirroredRounded.KeyboardArrowRight, "Next", {})
             }
         }
-        Specimen("SelectionActionBar", bleeds = true) { SelectionActionBar(SampleSelection) }
+        Specimen("SelectionActionBar", bleeds = true) { SelectionActionBar(visible = true, SampleSelection) }
+        Specimen("SelectionActionBar with the details of what is selected", bleeds = true) {
+            SelectionActionBar(visible = true, SampleSelection, details = {
+                Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m)) {
+                    Text("The Fifth Branch", role = TextRole.SheetTitle)
+                    FactLines(listOf(Figure("31 Dec 2026", "Released"), Figure("about 8m", "Reading time")))
+                }
+            })
+        }
         Specimen("BottomActionBar", bleeds = true) {
             BottomActionBar(
                 "Unsaved changes",

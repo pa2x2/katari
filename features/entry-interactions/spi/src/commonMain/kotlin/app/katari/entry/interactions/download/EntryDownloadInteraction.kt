@@ -70,6 +70,9 @@ interface EntryDownloadInteraction {
     suspend fun moveDownloads(from: Entry, to: Entry, moves: List<EntryChapterMove>)
     fun getTotalDownloadCount(): Int
     fun isDownloaded(entry: Entry, chapter: EntryChapter, skipCache: Boolean = false): Boolean
+
+    /** Returns the bytes [chapter]'s download takes, read from the storage; null when it has none. */
+    fun getDownloadSize(entry: Entry, chapter: EntryChapter): Long?
     fun getStatus(
         entryType: EntryType,
         chapterId: Long,

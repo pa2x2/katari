@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
+import tachiyomi.core.common.storage.totalLength
 import tachiyomi.domain.entry.interactor.GetEntryWithChapters
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
@@ -151,6 +152,11 @@ internal class BookDownloadProcessor(
         entry.requireBook()
         if (skipCache) manager.invalidateCache()
         return cache.isDownloaded(BookDownloadPackageKey(entry.source, entry.url, chapter.url))
+    }
+
+    override fun getDownloadSize(entry: Entry, chapter: EntryChapter): Long? {
+        entry.requireBook()
+        return cache.packageDirectory(BookDownloadPackageKey(entry.source, entry.url, chapter.url))?.totalLength()
     }
 
     override fun getStatus(

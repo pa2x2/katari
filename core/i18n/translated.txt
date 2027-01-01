@@ -1400,8 +1400,11 @@ commonMain/string/chapter_locked_hint 204f2a3cd66c
 commonMain/string/chapter_not_found d736f965540a
 commonMain/string/chapter_previews_and_summaries 19175e55f25d
 commonMain/string/chapter_progress 05bdfb45bfa1
+commonMain/string/chapter_reading_time 03a4ab687f66
+commonMain/string/chapter_released 212561b74783
 commonMain/string/chapter_settings ce4fc8772cc0
 commonMain/string/chapter_settings_updated db092718e127
+commonMain/string/chapter_stopped_at 62195315284e
 commonMain/string/chapter_transition_hidden 1ae3dfe08ea4
 commonMain/string/chapter_transition_when_needed 9cddf31ef3ed
 commonMain/string/chapter_translation_engine_needs_user a6acbcaab880
@@ -1553,6 +1556,7 @@ commonMain/string/download_notifier_source_not_available ba151ff9cfbf
 commonMain/string/download_notifier_storage_error cf2f6e8775b2
 commonMain/string/download_notifier_stream_not_available 6346f89e8072
 commonMain/string/download_notifier_unknown_error c8df4f4c3765
+commonMain/string/download_size 8fb19adb9d67
 commonMain/string/download_state_downloading 77c66dbd9a88
 commonMain/string/download_state_finalizing 8314b68d6a85
 commonMain/string/download_state_partly_downloaded 22b2d149e341
@@ -1652,6 +1656,7 @@ commonMain/string/entry_updates_why_failed 7bcd99daa9b7
 commonMain/string/entry_updates_why_none c7177bee14ea
 commonMain/string/entry_updates_why_not_checked ccde7e6d79ab
 commonMain/string/entry_updates_why_skipped_category bcfb8d71c5d4
+commonMain/string/episode_length 902462088495
 commonMain/string/episode_not_found 19f49d480aca
 commonMain/string/episode_settings d726464bbf96
 commonMain/string/episode_settings_updated cbbb18d65d56
@@ -1788,7 +1793,6 @@ commonMain/string/extension_settings 938c0e5af809
 commonMain/string/extension_sort_installed 44461160590c
 commonMain/string/extension_sort_titles 6cca5cb27548
 commonMain/string/extension_uninstall_title 3f82dad05185
-commonMain/string/extension_used_last_read c9e85ca3433e
 commonMain/string/extension_used_library 87038e67dc5b
 commonMain/string/extension_used_profile abf6bac41321
 commonMain/string/extensions_installed 377a4638fc6c
@@ -2065,8 +2069,10 @@ commonMain/string/label_upcoming 2f12fdd2a3ab
 commonMain/string/label_warning aa34214eb83a
 commonMain/string/language d3fd2c167e9d
 commonMain/string/languages 3e1044d6f911
+commonMain/string/last_read c9e85ca3433e
 commonMain/string/last_read_chapter c5ae56ed4f32
 commonMain/string/last_used_source bca2e22608a0
+commonMain/string/last_watched 21a2ea1786b0
 commonMain/string/latest da1db687a548
 commonMain/string/left_to_right_viewer 49ecc3fe9829
 commonMain/string/library_cover_actions_header 0c771a99af39

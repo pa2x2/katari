@@ -1375,7 +1375,7 @@
     <string name="extension_sort_installed">Instaladas recentemente</string>
     <string name="extension_used_library">Na biblioteca</string>
     <string name="extension_used_profile">No perfil %1$s</string>
-    <string name="extension_used_last_read">Última leitura</string>
+    <string name="last_read">Última leitura</string>
     <string name="browse_filter_content_types">Tipos de conteúdo</string>
     <string name="browse_filter_all_content_types">Todos os tipos de conteúdo</string>
     <string name="browse_filter_content_types_summary">Vale qualquer um dos tipos escolhidos. “Não informado” é para fontes que não dizem o que oferecem.</string>
@@ -2801,6 +2801,12 @@
     <string name="share_page_info">%1$s: %2$s, página %3$d</string>
     <string name="chapter_progress">Página: %1$d</string>
     <string name="book_chapter_progress">%1$d%% lido</string>
+    <string name="chapter_released">Lançado</string>
+    <string name="chapter_reading_time">Tempo de leitura</string>
+    <string name="episode_length">Duração</string>
+    <string name="chapter_stopped_at">Parou em</string>
+    <string name="last_watched">Assistido pela última vez</string>
+    <string name="download_size">Tamanho do download</string>
     <string name="no_next_chapter">Próximo capítulo não encontrado</string>
     <string name="no_next_episode">Próximo episódio não encontrado</string>
     <string name="no_next_item">Próximo item não encontrado</string>

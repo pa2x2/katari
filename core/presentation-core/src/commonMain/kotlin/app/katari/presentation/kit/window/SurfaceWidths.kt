@@ -24,6 +24,8 @@ internal class SurfaceWidths(
     val popover: Dp,
     /** A floating panel's cap, so short content, such as a translation, doesn't stretch across a tablet. */
     val floatingPanel: Dp,
+    /** The floating selection bar while it holds details, unless its buttons are wider. */
+    val selectionDetails: Dp,
 )
 
 /** The widths of floating surfaces in this window. */
@@ -44,4 +46,5 @@ internal val WindowLayout.surfaceWidths: SurfaceWidths
         dialog = 560.dp,
         popover = 360.dp,
         floatingPanel = 360.dp,
+        selectionDetails = 480.dp,
     )

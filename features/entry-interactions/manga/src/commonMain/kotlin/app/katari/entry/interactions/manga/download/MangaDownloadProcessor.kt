@@ -16,6 +16,7 @@ import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
+import tachiyomi.core.common.storage.totalLength
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.repository.EntryChapterRepository
@@ -25,6 +26,7 @@ import tachiyomi.domain.source.service.SourceManager
 internal class MangaDownloadProcessor(
     private val downloadManager: DownloadManager,
     private val downloadCache: DownloadCache,
+    private val downloadProvider: DownloadProvider,
     private val downloadMover: MangaDownloadMover,
     private val sourceManager: SourceManager,
     private val entryChapterRepository: EntryChapterRepository,
@@ -183,6 +185,17 @@ internal class MangaDownloadProcessor(
             sourceId = entry.source,
             skipCache = skipCache,
         )
+    }
+
+    override fun getDownloadSize(entry: Entry, chapter: EntryChapter): Long? {
+        entry.requireManga()
+        return downloadProvider.findChapterDir(
+            chapterName = chapter.name,
+            chapterScanlator = chapter.scanlator,
+            chapterUrl = chapter.url,
+            entryTitle = entry.downloadFolderTitle,
+            source = sourceManager.getOrStub(entry.source),
+        )?.totalLength()
     }
 
     override fun getStatus(

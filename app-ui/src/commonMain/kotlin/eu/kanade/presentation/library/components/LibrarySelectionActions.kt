@@ -1,11 +1,6 @@
 package eu.kanade.presentation.library.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.Label
 import app.katari.icons.materialsymbols.rounded.Delete
@@ -20,10 +15,8 @@ import app.katari.icons.materialsymbols.rounded.SwapHoriz
 import app.katari.icons.materialsymbols.rounded.Update
 import app.katari.icons.materialsymbols.roundedfilled.Favorite
 import app.katari.icons.materialsymbols.roundedfilled.Keep
-import app.katari.presentation.kit.navigation.SelectionActionBar
 import app.katari.presentation.kit.selection.ItemAction
 import app.katari.presentation.kit.selection.SelectionActions
-import app.katari.presentation.kit.theme.KatariTheme
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.entry.DownloadAction
 import eu.kanade.presentation.entry.EntryTypePresentation
@@ -32,22 +25,6 @@ import eu.kanade.presentation.entry.components.downloadChoices
 import eu.kanade.presentation.entry.entryTypePresentation
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-
-@Composable
-fun LibraryBottomActionMenu(
-    visible: Boolean,
-    actions: SelectionActions,
-    modifier: Modifier = Modifier,
-) {
-    val motion = KatariTheme.motion
-    AnimatedVisibility(
-        visible = visible,
-        enter = expandVertically(motion.move(), expandFrom = Alignment.Bottom),
-        exit = shrinkVertically(motion.move(), shrinkTowards = Alignment.Bottom),
-    ) {
-        SelectionActionBar(actions = actions, modifier = modifier)
-    }
-}
 
 /** The actions on the library's selection, for its bar and for its covers' right-click menus. */
 @Composable

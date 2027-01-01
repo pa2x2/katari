@@ -35,6 +35,10 @@ data class EntryTypePresentation(
     val openChildLabel: StringResource,
     /** Opens one finished child from its beginning, such as Watch again for a film. */
     val openChildAgainLabel: StringResource,
+    /** Names how long one child is expected to take, such as an episode's length. */
+    val childLengthLabel: StringResource,
+    /** Names the day one child was last read or watched. */
+    val lastConsumedLabel: StringResource,
     val childListTitle: StringResource,
     val childCountPlural: PluralsResource,
     val completedChildCountPlural: PluralsResource,
@@ -213,6 +217,8 @@ val genericEntryTypePresentation = EntryTypePresentation(
     fillerChildLabel = MR.strings.chapter_kind_filler,
     openChildLabel = MR.strings.action_open,
     openChildAgainLabel = MR.strings.action_open_again,
+    childLengthLabel = MR.strings.chapter_reading_time,
+    lastConsumedLabel = MR.strings.last_read,
     childListTitle = MR.strings.items,
     childCountPlural = MR.plurals.entry_num_items,
     completedChildCountPlural = MR.plurals.activity_completed_items,

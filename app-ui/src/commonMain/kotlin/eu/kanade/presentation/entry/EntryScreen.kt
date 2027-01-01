@@ -72,6 +72,7 @@ import eu.kanade.presentation.entry.updates.EntryUpdatesLabel
 import eu.kanade.tachiyomi.ui.entry.EntryViewModel
 import eu.kanade.tachiyomi.ui.entry.activity.EntryActivityViewModel
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterList
+import eu.kanade.tachiyomi.ui.entry.chapters.selected.SelectedChapter
 import eu.kanade.tachiyomi.ui.entry.mainaction.EntryMainAction
 import eu.kanade.tachiyomi.ui.entry.preview.EntryPreviewState
 import eu.kanade.tachiyomi.ui.entry.related.RelatedEntriesUi
@@ -159,6 +160,8 @@ fun EntryScreen(
     onChapterSelected: (EntryChapterList.Item, Boolean, Boolean) -> Unit,
     onAllChapterSelected: (Boolean) -> Unit,
     onInvertSelection: () -> Unit,
+    /** The one chapter selected, once looked up; null while none or several are. */
+    selectedChapter: SelectedChapter?,
     entryPreviewEnabled: Boolean,
     entryPreviewSize: PreviewSizeUi,
     entryPreviewState: EntryPreviewState,
@@ -303,6 +306,7 @@ fun EntryScreen(
         active = isAnySelected,
         onSelectAll = { onAllChapterSelected(true) },
         onClear = { onAllChapterSelected(false) },
+        keepsInView = selectedChapter != null,
     )
 
     Scaffold(
@@ -356,6 +360,8 @@ fun EntryScreen(
                 actions = selectionActions,
                 modifier = Modifier.fillMaxWidth(),
                 overEndPane = twoPanes,
+                selected = selectedChapter,
+                onOpenDetails = { previewSheetChapterId = selectedChapter?.chapter?.id },
             )
         },
         snackbarHostState = snackbarHostState,

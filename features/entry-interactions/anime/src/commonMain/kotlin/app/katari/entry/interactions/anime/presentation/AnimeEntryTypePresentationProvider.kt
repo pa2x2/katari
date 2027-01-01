@@ -39,6 +39,8 @@ internal object AnimeEntryTypePresentationProvider : EntryTypePresentationProvid
         fillerChildLabel = MR.strings.chapter_kind_filler,
         openChildLabel = MR.strings.action_play,
         openChildAgainLabel = MR.strings.action_watch_again,
+        childLengthLabel = MR.strings.episode_length,
+        lastConsumedLabel = MR.strings.last_watched,
         childListTitle = MR.strings.episodes,
         childCountPlural = MR.plurals.anime_num_episodes,
         completedChildCountPlural = MR.plurals.activity_completed_episodes,

@@ -39,6 +39,7 @@ import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.entry.components.EntryBottomActionMenu
 import eu.kanade.presentation.entry.components.chapterSelectionActions
 import eu.kanade.presentation.library.update.rememberAwaitingUpdateState
+import eu.kanade.tachiyomi.ui.entry.chapters.selected.SelectedChapter
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.launch
 import tachiyomi.domain.library.update.model.LibraryUpdateState
@@ -102,6 +103,9 @@ fun <T> UpdatesScreen(
                     visible = state.bottomBarConfig.visible,
                     actions = selectionActions,
                     modifier = Modifier.fillMaxWidth(),
+                    selected = state.bottomBarConfig.selectedChapter,
+                    isSingleTitle = state.bottomBarConfig.isSingleTitle,
+                    onOpenDetails = state.bottomBarConfig.onOpenDetails,
                 )
             }
         },
@@ -131,6 +135,7 @@ fun <T> UpdatesScreen(
                                 active = state.selectionMode,
                                 onSelectAll = { onSelectAll(true) },
                                 onClear = { onSelectAll(false) },
+                                keepsInView = state.bottomBarConfig?.selectedChapter != null,
                             ),
                             actions = selectionActions,
                         ) {
@@ -169,6 +174,10 @@ data class UpdatesBottomBarConfig(
     val deletesSeveral: Boolean = false,
     val downloadElsewhere: DownloadElsewhereRequest? = null,
     val onDownloadElsewhereOpened: () -> Unit = {},
+    /** The one update selected, once looked up; null while none or several are. */
+    val selectedChapter: SelectedChapter? = null,
+    val isSingleTitle: Boolean = false,
+    val onOpenDetails: () -> Unit = {},
 )
 
 @Composable

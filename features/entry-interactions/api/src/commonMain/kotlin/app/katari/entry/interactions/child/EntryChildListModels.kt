@@ -51,6 +51,12 @@ sealed interface EntryChildProgressLabel {
             get() = durationMs?.let { (positionMs.toFloat() / it).coerceIn(0f, 1f) }
     }
 
+    /** [page] counts from 1; [pageCount] is null until the child was opened with its pages known. */
+    data class Page(val page: Long, val pageCount: Long?) : EntryChildProgressLabel {
+        override val fraction: Float?
+            get() = pageCount?.let { (page.toFloat() / it).coerceAtMost(1f) }
+    }
+
     data class Resource(
         val resource: StringResource,
         val args: List<Any> = emptyList(),

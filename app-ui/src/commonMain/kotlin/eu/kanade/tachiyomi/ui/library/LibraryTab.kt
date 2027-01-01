@@ -35,6 +35,7 @@ import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.layout.rememberCoverSizing
 import app.katari.presentation.kit.navigation.HideDocksForSelection
 import app.katari.presentation.kit.navigation.Scaffold
+import app.katari.presentation.kit.navigation.SelectionActionBar
 import app.katari.presentation.kit.selection.ItemSelection
 import app.katari.presentation.kit.selection.SelectableItems
 import app.katari.presentation.kit.theme.KatariTheme
@@ -59,7 +60,6 @@ import eu.kanade.presentation.library.LibraryRemovalDialog
 import eu.kanade.presentation.library.MoveEntriesCategoryDialog
 import eu.kanade.presentation.library.MoveEntriesConflictDialog
 import eu.kanade.presentation.library.MoveEntriesProfileDialog
-import eu.kanade.presentation.library.components.LibraryBottomActionMenu
 import eu.kanade.presentation.library.components.LibraryContent
 import eu.kanade.presentation.library.components.LibraryScrollToTopTarget
 import eu.kanade.presentation.library.components.LibraryToolbar
@@ -258,7 +258,7 @@ data object LibraryTab : Tab {
                 )
             },
             bottomBar = {
-                LibraryBottomActionMenu(visible = state.selectionMode, actions = selectionActions)
+                SelectionActionBar(visible = state.selectionMode, actions = selectionActions)
             },
             snackbarHostState = snackbarHostState,
         ) { contentPadding ->

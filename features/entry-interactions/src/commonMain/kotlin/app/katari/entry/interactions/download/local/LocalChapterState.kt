@@ -12,7 +12,7 @@ import tachiyomi.source.local.server.LocalTitlePlaces
 internal fun LocalTitlePlaces.downloadState(type: EntryType, chapterUrl: String): EntryDownloadState =
     when (chapter(type, chapterUrl)) {
         is FilePlace.OnServer -> EntryDownloadState.NOT_DOWNLOADED
-        FilePlace.Downloaded ->
+        is FilePlace.Downloaded ->
             if (titleOf(type, chapterUrl)?.keptBy == null) EntryDownloadState.DOWNLOADED else EntryDownloadState.KEPT
         is FilePlace.Own, null -> EntryDownloadState.KEPT
     }

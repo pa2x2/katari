@@ -27,7 +27,6 @@ import tachiyomi.domain.entry.service.mergedMembersForDisplay
 import tachiyomi.domain.entry.service.missingChaptersCountByGroup
 import tachiyomi.domain.entry.service.sortedForMergedDisplay
 import tachiyomi.domain.entry.service.sortedForReading
-import tachiyomi.i18n.*
 import kotlin.math.floor
 
 internal class MangaChildListProcessor(
@@ -92,11 +91,9 @@ internal class MangaChildListProcessor(
                 if (chapter.read) return@mapNotNull null
                 val progress = progressByChapterId[chapter.id] ?: return@mapNotNull null
                 if (!progress.hasPartialMangaProgress) return@mapNotNull null
-                chapter.id to EntryChildProgressLabel.Resource(
-                    resource = MR.strings.chapter_progress,
-                    args = listOf(progress.pageIndex + 1),
-                    fraction = progress.pageCount.takeIf { it > 0L }
-                        ?.let { ((progress.pageIndex + 1).toFloat() / it).coerceAtMost(1f) },
+                chapter.id to EntryChildProgressLabel.Page(
+                    page = progress.pageIndex + 1,
+                    pageCount = progress.pageCount.takeIf { it > 0L },
                 )
             }.toMap()
         }

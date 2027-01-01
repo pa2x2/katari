@@ -1,9 +1,14 @@
 package app.katari.presentation.kit.selection
 
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -16,7 +21,9 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.unit.center
 import androidx.compose.ui.unit.toOffset
+import app.katari.presentation.kit.focus.ClearOfBars
 import app.katari.presentation.kit.menu.menuKey
+import kotlinx.coroutines.launch
 
 /**
  * Makes this item of the enclosing [SelectableItems] answer the mouse. Ctrl+click runs [onToggle], which adds the item
@@ -36,10 +43,12 @@ fun Modifier.selectableItem(
     onOpen: (() -> Unit)?,
     actions: List<ItemAction> = emptyList(),
 ): Modifier {
-    val items = LocalSelectableItems.current ?: return this
+    val inView = if (selected && LocalKeepsSelectedInView.current) Modifier.keptInView() else Modifier
+    val items = LocalSelectableItems.current ?: return then(inView)
     val pointer by rememberUpdatedState(ItemPointer(selected, onToggle, onSelectRange, onOpen, actions))
     val placement = remember { ItemPlacement() }
-    return onPlaced { placement.coordinates = it }
+    return then(inView)
+        .onPlaced { placement.coordinates = it }
         .menuKey {
             placement.coordinates?.let { items.openMenu(pointer, it, it.size.center.toOffset()) }
         }
@@ -74,6 +83,20 @@ fun Modifier.selectableItem(
                 }
             }
         }
+}
+
+/** Scrolls this into view, and again whenever the bars over its list change, such as one growing over it. */
+@Composable
+private fun Modifier.keptInView(): Modifier {
+    val requester = remember { BringIntoViewRequester() }
+    val bars = LocalBringIntoViewSpec.current as? ClearOfBars
+    LaunchedEffect(requester, bars) {
+        snapshotFlow { bars?.bottom }.collect {
+            // Not awaited: a request joins the scroll under way, where waiting for it would fall behind the bar
+            launch { requester.bringIntoView() }
+        }
+    }
+    return bringIntoViewRequester(requester)
 }
 
 private class ItemPlacement {

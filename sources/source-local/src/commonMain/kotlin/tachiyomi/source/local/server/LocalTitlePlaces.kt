@@ -199,7 +199,7 @@ class LocalTitlePlace(
         val file = byPath[path] ?: return null
         return when {
             !isHere(path) -> FilePlace.OnServer(file.size, file.sender)
-            file.download != null -> FilePlace.Downloaded
+            file.download != null -> FilePlace.Downloaded(file.size)
             else -> FilePlace.Own(sizeOfOther = file.size.takeIf { file.differsHere })
         }
     }
@@ -226,7 +226,7 @@ sealed interface FilePlace {
      */
     data class Own(val sizeOfOther: Long?) : FilePlace
 
-    data object Downloaded : FilePlace
+    data class Downloaded(val size: Long) : FilePlace
 
     /** Only on the server, or on the device [sender] while that one is still sending it. */
     data class OnServer(val size: Long, val sender: String?) : FilePlace

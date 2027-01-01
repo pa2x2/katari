@@ -6,6 +6,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,6 +33,9 @@ import app.katari.presentation.kit.shortcut.ScreenShortcuts
  *
  * [content] is one layout, such as a list or a pager of grids. A touch window gets [content] as it is; the keys only run
  * in a window with keyboard shortcuts.
+ *
+ * While the selection [keeps its item in view][ItemSelection.keepsInView], the selected [selectableItem] scrolls clear of
+ * the bars over the list, also as the selection bar grows over it.
  */
 @Composable
 fun SelectableItems(
@@ -48,8 +52,13 @@ fun SelectableItems(
         )
     }
     val selecting = selection?.active == true
+    val keepsInView = selection?.keepsInView == true
     if (!LocalWindowHasMouse.current) {
-        CompositionLocalProvider(LocalSelectingItems provides selecting, content = content)
+        CompositionLocalProvider(
+            LocalSelectingItems provides selecting,
+            LocalKeepsSelectedInView provides keepsInView,
+            content = content,
+        )
         return
     }
 
@@ -59,6 +68,8 @@ fun SelectableItems(
         CompositionLocalProvider(
             LocalSelectableItems provides state,
             LocalSelectingItems provides selecting,
+            // The list stays where it was under a menu opened at the mouse
+            LocalKeepsSelectedInView provides (keepsInView && state.menu == null),
             content = content,
         )
         val menu = state.menu
@@ -74,12 +85,16 @@ fun SelectableItems(
     }
 }
 
-/** A screen's selection, as [SelectableItems] drives it. [active] while anything is selected. */
+/**
+ * A screen's selection, as [SelectableItems] drives it. [active] while anything is selected. [keepsInView] while the
+ * selection bar shows details of the one selected item, which shouldn't cover it.
+ */
 @Immutable
 class ItemSelection(
     val active: Boolean,
     val onSelectAll: () -> Unit,
     val onClear: () -> Unit,
+    val keepsInView: Boolean = false,
 )
 
 /** What an item does under the mouse, as [selectableItem] was last composed with it. */
@@ -150,3 +165,5 @@ internal class SelectableItemsState {
 }
 
 internal val LocalSelectableItems = staticCompositionLocalOf<SelectableItemsState?> { null }
+
+internal val LocalKeepsSelectedInView = compositionLocalOf { false }

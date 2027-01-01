@@ -7,6 +7,7 @@
 - **Video player:** *Stats for nerds* in the ⋮ menu shows the quality, decoder, dropped frames, connection and buffer over the video.
 - **Sync:** Extensions you uninstall, alone or together with their store, can go from your other devices too.
 - **Browse:** *Unused* in the filter of *Extensions* finds the ones your library and feeds don't need, and holding one selects several to uninstall together.
+- **Entry page:** Selecting one chapter or episode shows its details above the actions, such as its release date, reading time and summary.
 
 ### Changed
 

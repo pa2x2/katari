@@ -40,6 +40,7 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
+import tachiyomi.core.common.storage.totalLength
 import tachiyomi.domain.entry.adapter.toSEntryChapter
 import tachiyomi.domain.entry.model.DownloadPreferences
 import tachiyomi.domain.entry.model.Entry
@@ -291,6 +292,13 @@ internal class AnimeDownloadProcessor(
             sourceId = entry.source,
             skipCache = skipCache,
         )
+    }
+
+    override fun getDownloadSize(entry: Entry, chapter: EntryChapter): Long? {
+        entry.requireAnime()
+        val (_, downloads) =
+            animeDownloadProvider.findEpisodeDirs(listOf(chapter), entry, sourceManager.getOrStub(entry.source))
+        return downloads.firstOrNull()?.totalLength()
     }
 
     override fun getStatus(

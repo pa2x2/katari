@@ -137,6 +137,7 @@ object MangaDownloadBindings {
     ): MangaDownloadProcessor = MangaDownloadProcessor(
         downloadManager = downloadManager,
         downloadCache = downloadCache,
+        downloadProvider = downloadProvider,
         downloadMover = MangaDownloadMover(downloadManager, downloadProvider, downloadCache, sourceManager),
         sourceManager = sourceManager,
         entryRepository = entryRepository,

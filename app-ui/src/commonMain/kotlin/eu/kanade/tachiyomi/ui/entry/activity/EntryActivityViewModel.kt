@@ -13,24 +13,19 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import eu.kanade.tachiyomi.source.entry.EntryType
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flowOf
 import logcat.LogPriority
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.resubscribeOnFailure
 import tachiyomi.core.common.util.system.logcat
-import tachiyomi.domain.entry.model.EntryProgressState
-import tachiyomi.domain.entry.repository.EntryProgressRepository
 import tachiyomi.domain.statistics.entry.EntryActivityRepository
 import tachiyomi.domain.statistics.entry.EntryActivitySummary
 import tachiyomi.domain.statistics.entry.EntryCatchUpEstimate
 import tachiyomi.domain.statistics.entry.EntryChapterDuration
-import tachiyomi.domain.statistics.entry.EntryChapterRuntime
 
 /**
  * What the activity ledger knows about one title: totals for its activity line and sheet, the time each read chapter
@@ -43,7 +38,7 @@ class EntryActivityViewModel(
     @Assisted type: EntryType,
     @Assisted memberIds: List<Long>,
     repository: EntryActivityRepository,
-    progressRepository: EntryProgressRepository,
+    chapterTimes: EntryChapterTimes,
     statisticsFeature: EntryStatisticsFeature,
 ) : ViewModel() {
 
@@ -57,44 +52,25 @@ class EntryActivityViewModel(
     val state: StateFlow<EntryActivityViewModel.State>
         field = MutableStateFlow<EntryActivityViewModel.State>(State())
 
-    private val contribution = statisticsFeature.contribution(type)
-
     /** The type's "Chapters read" wording; null when Statistics doesn't cover the type. */
-    val consumedUnitLabel = contribution?.consumedUnitLabel
+    val consumedUnitLabel = statisticsFeature.contribution(type)?.consumedUnitLabel
 
     init {
         viewModelScope.launchIO {
             combine(
                 repository.subscribeSummary(memberIds),
-                repository.subscribeChapterDurations(memberIds),
-                subscribeChapterRuntimes(progressRepository, memberIds),
-            ) { summary, durations, runtimes ->
+                chapterTimes.subscribe(type, memberIds),
+            ) { summary, times ->
                 State(
                     summary = summary.takeIf { it.totalDurationMillis > 0L },
-                    readChapterDurations = durations
+                    readChapterDurations = times.spent
                         .filter(EntryChapterDuration::read)
                         .associate { it.chapterId to it.durationMillis },
-                    catchUp = EntryCatchUpEstimate.of(runtimes, durations),
+                    catchUp = times.catchUp,
                 )
             }
                 .resubscribeOnFailure(this@EntryActivityViewModel)
                 .collectLatest { state.value = it }
-        }
-    }
-
-    private fun subscribeChapterRuntimes(
-        progressRepository: EntryProgressRepository,
-        memberIds: List<Long>,
-    ): Flow<List<EntryChapterRuntime>> {
-        val reader = contribution?.chapterRuntime ?: return flowOf(emptyList())
-        return combine(memberIds.map(progressRepository::getByEntryIdAsFlow)) { members ->
-            // Nothing keeps a chapter to one saved state; the one played last says the most about it
-            members.asList().flatten()
-                .sortedBy(EntryProgressState::locatorUpdatedAt)
-                .mapNotNull(reader::read)
-                .associateBy(EntryChapterRuntime::chapterId)
-                .values
-                .toList()
         }
     }
 

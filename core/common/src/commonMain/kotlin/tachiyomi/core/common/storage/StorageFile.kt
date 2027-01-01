@@ -87,3 +87,9 @@ val StorageFile.extension: String?
 
 val StorageFile.nameWithoutExtension: String?
     get() = name?.substringBeforeLast('.')
+
+/** The bytes the file takes, or every file in the folder and the folders in it. */
+fun StorageFile.totalLength(): Long {
+    if (!isDirectory) return length()
+    return listWithDetails().sumOf { if (it.isDirectory) it.file.totalLength() else it.length.coerceAtLeast(0L) }
+}
