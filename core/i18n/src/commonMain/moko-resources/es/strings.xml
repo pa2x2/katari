@@ -3272,6 +3272,7 @@
     <string name="statistics_recap_hidden_titles">Títulos ocultos</string>
     <string name="statistics_recap_titles">Títulos de este resumen</string>
     <string name="statistics_recap_titles_text">Un título sin marcar no se muestra, pero su tiempo sigue contando.</string>
+    <string name="statistics_recap_keeps_screen_awake">Resumen en reproducción</string>
     <string name="entry_catch_up_estimate">%1$s: %2$d · aprox. %3$s</string>
     <string name="entry_child_count_so_far">%1$s por ahora</string>
     <string name="older_chapters_loading">Cargando capítulos anteriores</string>

@@ -2,6 +2,7 @@ package app.katari.ui.di
 
 import app.katari.core.platform.clipboard.TextClipboard
 import app.katari.core.platform.link.LinkOpener
+import app.katari.core.platform.power.ScreenIdleInhibitor
 import app.katari.core.platform.share.ImageSharing
 import app.katari.core.platform.share.LinkSharing
 import app.katari.core.platform.share.TextSharing
@@ -95,6 +96,7 @@ interface AppUiGraph :
     val imageSharing: ImageSharing
     val linkSharing: LinkSharing
     val textSharing: TextSharing
+    val screenIdleInhibitor: ScreenIdleInhibitor
     val appBuild: AppBuild
     val sourceRows: SourceRows
     val systemClockFormat: SystemClockFormat

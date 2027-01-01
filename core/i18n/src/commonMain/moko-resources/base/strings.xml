@@ -3626,6 +3626,8 @@
     <string name="statistics_recap_hidden_titles">Hidden titles</string>
     <string name="statistics_recap_titles">Titles in this recap</string>
     <string name="statistics_recap_titles_text">An unticked title isn’t shown. Its time still counts.</string>
+    <!-- Why the screen stays awake, as desktops that list who keeps it awake show -->
+    <string name="statistics_recap_keeps_screen_awake">Playing a recap</string>
     <string name="entry_catch_up_estimate">%1$s: %2$d · about %3$s</string>
     <!-- A chapter count while older chapters are still loading, such as "1,150 chapters so far" -->
     <string name="entry_child_count_so_far">%1$s so far</string>

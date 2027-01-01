@@ -40,6 +40,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
+import app.katari.core.platform.power.ScreenIdleInhibitor
+import app.katari.entry.viewer.chrome.ui.window.KeepScreenAwake
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.FormatListBulleted
 import app.katari.icons.materialsymbols.rounded.Explicit
@@ -69,7 +71,8 @@ import kotlin.math.roundToInt
  * the year's opening page, which waits for a press. Pressing the left third goes back, elsewhere forward; holding
  * pauses, and holding or right-clicking a title offers to hide it; dragging down closes. [RecapStoryKeys] also turn
  * and pause. The story stops on its last page, the summary card. For a screen reader no page moves on, as it reads for
- * longer than a page stays, and buttons turn them.
+ * longer than a page stays, and buttons turn them. The screen stays awake while the story moves on by itself, and may
+ * turn off as usual where it waits or has ended.
  *
  * @param palettes the colours of each of the story's pages.
  * @param bookColors the colours of the books drawn for titles, as ARGB by entry id.
@@ -87,6 +90,7 @@ internal fun RecapStoryPlayer(
     footer: String,
     includeNsfw: Boolean,
     titles: List<RecapListedTitle>,
+    screenIdleInhibitor: ScreenIdleInhibitor,
     onIncludeNsfwChange: (Boolean) -> Unit,
     onHide: (Long) -> Unit,
     onShowAgain: (Long) -> Unit,
@@ -100,6 +104,7 @@ internal fun RecapStoryPlayer(
     val screenReader = usesScreenReader()
     val isOpening = pages[index] is StatisticsRecapPage.Opening
     val waitsForPress = isOpening || screenReader
+    val movesOnByItself = !waitsForPress && index < pages.lastIndex
 
     var holding by remember { mutableStateOf(false) }
     // Paused by its key, until that or a turned page plays on
@@ -132,11 +137,17 @@ internal fun RecapStoryPlayer(
         }
     }
 
-    LaunchedEffect(visit, waitsForPress, pages.lastIndex) {
-        if (waitsForPress || index == pages.lastIndex) return@LaunchedEffect
+    LaunchedEffect(visit, movesOnByItself, pages.lastIndex) {
+        if (!movesOnByItself) return@LaunchedEffect
         snapshotFlow { visit.clock.progress >= 1f }.first { it }
         turn(1)
     }
+
+    KeepScreenAwake(
+        active = movesOnByItself && !paused,
+        reason = stringResource(MR.strings.statistics_recap_keeps_screen_awake),
+        inhibitor = screenIdleInhibitor,
+    )
 
     RecapStoryKeys(
         canGoBack = index > 0,

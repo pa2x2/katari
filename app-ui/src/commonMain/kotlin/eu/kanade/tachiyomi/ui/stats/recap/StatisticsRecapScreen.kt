@@ -37,7 +37,8 @@ data class StatisticsRecapScreen(private val period: StatisticsRecapPeriod) : Sc
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
         val context = currentPlatformContext()
-        val imageSharing = LocalAppUiGraph.current.imageSharing
+        val graph = LocalAppUiGraph.current
+        val imageSharing = graph.imageSharing
         val messages = rememberScreenMessages()
         val viewModel = assistedMetroViewModel<StatisticsRecapViewModel, StatisticsRecapViewModel.Factory> {
             create(period)
@@ -74,6 +75,7 @@ data class StatisticsRecapScreen(private val period: StatisticsRecapPeriod) : Sc
                     footer = footer,
                     includeNsfw = current.includeNsfw,
                     titles = current.titles,
+                    screenIdleInhibitor = graph.screenIdleInhibitor,
                     onIncludeNsfwChange = viewModel::setIncludeNsfw,
                     onHide = viewModel::hide,
                     onShowAgain = viewModel::showAgain,
