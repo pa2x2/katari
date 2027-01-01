@@ -9,19 +9,16 @@ import app.cash.sqldelight.db.SqlDriver
 import com.eygraber.sqldelight.androidx.driver.AndroidxSqliteConcurrencyModel.MultipleReadersSingleWriter
 import com.eygraber.sqldelight.androidx.driver.AndroidxSqliteConfiguration
 import com.eygraber.sqldelight.androidx.driver.AndroidxSqliteConnectionFactory
-import com.eygraber.sqldelight.androidx.driver.AndroidxSqliteDatabaseType
 import com.eygraber.sqldelight.androidx.driver.AndroidxSqliteDriver
 import tachiyomi.data.Database
 
 /**
  * Configured like Room's connection manager: WAL on every device, so a write never blocks reads, and a busy timeout
  * on every connection, so a connection waits for a lock held by another one instead of failing with SQLITE_BUSY.
- * Each reader connection keeps its own page cache, so [readerCount] trades memory for concurrent reads. Every
- * connection carries [temporarySchema]'s statements.
+ * Every connection carries [temporarySchema]'s statements.
  */
-internal fun configuredSqlDriver(
-    databaseType: AndroidxSqliteDatabaseType,
-    readerCount: Int,
+fun createSqlDriver(
+    databaseFile: DatabaseFile,
     databaseRepository: DatabaseRepositoryImpl,
     temporarySchema: TemporarySchema,
 ): SqlDriver {
@@ -36,11 +33,11 @@ internal fun configuredSqlDriver(
                 return ChangedRowsConnection(TemporarySchemaConnection(connection, temporarySchema))
             }
         },
-        databaseType = databaseType,
+        databaseType = databaseFile.type,
         schema = Database.Schema,
         configuration = AndroidxSqliteConfiguration(
             isForeignKeyConstraintsEnabled = true,
-            concurrencyModel = MultipleReadersSingleWriter(isWal = true, walCount = readerCount),
+            concurrencyModel = MultipleReadersSingleWriter(isWal = true, walCount = databaseFile.readerCount),
         ),
         // onConfigure runs before the driver compares the schema version, and onOpen once the schema is ready
         onConfigure = {

@@ -2,23 +2,8 @@
 # check fails on one that nothing needs any more, and new code follows the rule instead of being added here.
 
 # Shared types that each platform's graph still builds itself
-android binds app.cash.sqldelight.db.SqlDriver
-android binds app.katari.model.engine.nets.NcnnNets
-android binds app.katari.profiles.sourcepreferences.SourcePreferenceFiles
-android binds eu.kanade.tachiyomi.data.cache.CoverCache
-android binds eu.kanade.tachiyomi.source.entry.webpage.WebPages
 android binds eu.kanade.tachiyomi.ui.browse.source.preferences.SourcePreferenceHosts
-android binds tachiyomi.domain.storage.service.StorageManager
-android binds tachiyomi.domain.storage.service.StoragePreferences
-desktop binds app.cash.sqldelight.db.SqlDriver
-desktop binds app.katari.model.engine.nets.NcnnNets
-desktop binds app.katari.profiles.sourcepreferences.SourcePreferenceFiles
-desktop binds coil3.PlatformContext
-desktop binds eu.kanade.tachiyomi.data.cache.CoverCache
-desktop binds eu.kanade.tachiyomi.source.entry.webpage.WebPages
 desktop binds eu.kanade.tachiyomi.ui.browse.source.preferences.SourcePreferenceHosts
-desktop binds tachiyomi.domain.storage.service.StorageManager
-desktop binds tachiyomi.domain.storage.service.StoragePreferences
 
 # What an entry type does on one platform only
 desktop lacks ANIME's EntryMediaCacheProvider

@@ -1,9 +1,11 @@
 package app.katari.data.di
 
 import app.cash.sqldelight.db.SqlDriver
+import app.katari.data.database.DatabaseFile
 import app.katari.data.database.DatabaseRepositoryImpl
 import app.katari.data.database.TemporarySchema
 import app.katari.data.database.TemporarySchemaPart
+import app.katari.data.database.createSqlDriver
 import app.katari.domain.database.repository.DatabaseRepository
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
@@ -17,8 +19,7 @@ import tachiyomi.data.DatabaseHandler
 import tachiyomi.data.createDatabase
 
 /**
- * The database every platform opens the same way. Each platform's graph adds the [SqlDriver] for its own database
- * file, built with `createSqlDriver` from the [DatabaseRepositoryImpl] and [TemporarySchema] provided here.
+ * The database every platform opens the same way, from the [DatabaseFile] its graph adds.
  */
 @BindingContainer
 interface DatabaseBindings {
@@ -41,6 +42,14 @@ interface DatabaseBindings {
         @SingleIn(AppScope::class)
         fun temporarySchema(parts: Set<TemporarySchemaPart>): TemporarySchema =
             TemporarySchema(parts.flatMap(TemporarySchemaPart::statements))
+
+        @Provides
+        @SingleIn(AppScope::class)
+        fun sqlDriver(
+            databaseFile: DatabaseFile,
+            databaseRepository: DatabaseRepositoryImpl,
+            temporarySchema: TemporarySchema,
+        ): SqlDriver = createSqlDriver(databaseFile, databaseRepository, temporarySchema)
 
         @Provides
         @SingleIn(AppScope::class)

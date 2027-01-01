@@ -6,6 +6,8 @@ import app.katari.gradle.extensions.desktop
 plugins {
     alias(katari.plugins.kotlin.multiplatform)
     alias(katari.plugins.spotless)
+
+    alias(libs.plugins.metro)
 }
 
 kotlin {
@@ -22,6 +24,8 @@ kotlin {
             dependencies {
                 api(projects.sources.entrySourceApi)
                 implementation(projects.core.common)
+                implementation(projects.core.domain)
+                implementation(projects.core.metro)
             }
         }
         androidMain {

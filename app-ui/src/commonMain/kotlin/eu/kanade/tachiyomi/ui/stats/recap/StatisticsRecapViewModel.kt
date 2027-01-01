@@ -5,14 +5,13 @@ import androidx.lifecycle.viewModelScope
 import app.katari.entry.interactions.statistics.EntryStatisticsFeature
 import app.katari.profiles.core.ProfileStore
 import app.katari.ui.di.AppUiScope
-import coil3.PlatformContext
-import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
+import eu.kanade.tachiyomi.data.coil.ImageLoaderPlatform
 import eu.kanade.tachiyomi.ui.stats.recap.cover.RecapCoverColors
 import eu.kanade.tachiyomi.ui.stats.recap.cover.recapCoverColors
 import eu.kanade.tachiyomi.ui.stats.recap.delivery.editionKey
@@ -54,7 +53,7 @@ import kotlin.time.Duration.Companion.seconds
 @AssistedInject
 class StatisticsRecapViewModel(
     @Assisted private val period: StatisticsRecapPeriod,
-    private val imageContext: PlatformContext,
+    private val imageLoaderPlatform: ImageLoaderPlatform,
     activeProfileProvider: ActiveProfileProvider,
     profileStore: ProfileStore,
     private val recapRepository: StatisticsRecapRepository,
@@ -157,7 +156,7 @@ class StatisticsRecapViewModel(
             coverColorLoads.getOrPut(title.entryId) {
                 viewModelScope.launchIO {
                     val colors = try {
-                        coverColorSlots.withPermit { imageContext.recapCoverColors(title.cover) }
+                        coverColorSlots.withPermit { imageLoaderPlatform.context.recapCoverColors(title.cover) }
                     } catch (error: Exception) {
                         if (error is CancellationException) throw error
                         logcat(LogPriority.WARN, error)

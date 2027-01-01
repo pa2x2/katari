@@ -7,6 +7,7 @@ import app.katari.core.common.platform.ThisDevice
 import app.katari.data.database.DatabaseRepositoryImpl
 import app.katari.data.database.TemporarySchema
 import app.katari.data.database.createSqlDriver
+import app.katari.data.database.desktopDatabaseFile
 import app.katari.profiles.core.ProfileDatabase
 import app.katari.sync.client.apply.HeldRecords
 import app.katari.sync.client.apply.IncomingRecords
@@ -55,7 +56,8 @@ internal class SyncTestDevice(file: File) : AutoCloseable {
     private val temporarySchema = TemporarySchema(
         CaptureTriggers.schemaPart().statements + LocalRowTriggers.schemaPart().statements,
     )
-    val driver: SqlDriver = createSqlDriver(file, DatabaseRepositoryImpl(lazy { driver }), temporarySchema)
+    val driver: SqlDriver =
+        createSqlDriver(desktopDatabaseFile(file), DatabaseRepositoryImpl(lazy { driver }), temporarySchema)
     val database = createDatabase(driver)
     val handler = AndroidDatabaseHandler(database, driver)
     val defaultProfile = object : ActiveProfileProvider {

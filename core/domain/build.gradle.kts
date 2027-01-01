@@ -28,6 +28,7 @@ kotlin {
                 implementation(projects.sources.sourceApi)
                 api(projects.sources.localTitle)
                 implementation(projects.core.common)
+                implementation(projects.core.metro)
                 implementation(projects.features.language.api)
 
                 implementation(libs.kotlinx.coroutines.core)

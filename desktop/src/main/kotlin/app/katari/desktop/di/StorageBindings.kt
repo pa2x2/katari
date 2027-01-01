@@ -4,42 +4,43 @@ import app.katari.core.archive.ArchiveOpener
 import app.katari.core.archive.PathArchiveOpener
 import app.katari.core.common.platform.DesktopOperatingSystem
 import app.katari.core.common.platform.LinuxApi
-import app.katari.core.metro.AppCoroutineScope
 import app.katari.core.pdf.PathPdfOpener
 import app.katari.core.pdf.PdfOpener
 import app.katari.core.platform.storage.AppPrivateDirectories
 import app.katari.core.platform.storage.UserPicturesFolder
+import app.katari.data.database.DatabaseFile
+import app.katari.data.database.desktopDatabaseFile
+import app.katari.desktop.image.DesktopCoverCacheDirectories
 import app.katari.desktop.storage.DesktopAppPrivateDirectories
 import app.katari.desktop.storage.DesktopDirectories
 import app.katari.desktop.storage.DesktopStorageFolderProvider
 import app.katari.desktop.storage.DiskLabels
 import app.katari.desktop.storage.UdevDiskLabels
-import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.Provides
-import dev.zacsweers.metro.SingleIn
-import kotlinx.coroutines.CoroutineScope
-import tachiyomi.core.common.preference.PreferenceStore
+import eu.kanade.tachiyomi.data.cache.CoverCacheDirectories
+import tachiyomi.core.common.storage.FolderProvider
 import tachiyomi.core.common.storage.MediaScanner
 import tachiyomi.core.common.storage.NoMediaScanner
 import tachiyomi.core.common.storage.PathStorageFileResolver
 import tachiyomi.core.common.storage.StorageFileResolver
-import tachiyomi.domain.storage.service.StorageManager
-import tachiyomi.domain.storage.service.StoragePreferences
 
 @BindingContainer
 interface StorageBindings {
     @Binds
     val DesktopAppPrivateDirectories.appPrivateDirectories: AppPrivateDirectories
 
+    @Binds
+    val DesktopStorageFolderProvider.folderProvider: FolderProvider
+
+    @Binds
+    val DesktopCoverCacheDirectories.coverCacheDirectories: CoverCacheDirectories
+
     companion object {
         @Provides
-        @SingleIn(AppScope::class)
-        fun storagePreferences(
-            folderProvider: DesktopStorageFolderProvider,
-            preferenceStore: PreferenceStore,
-        ): StoragePreferences = StoragePreferences(folderProvider = folderProvider, preferenceStore = preferenceStore)
+        fun databaseFile(directories: DesktopDirectories): DatabaseFile =
+            desktopDatabaseFile(directories.database.toFile())
 
         @Provides
         fun storageFileResolver(): StorageFileResolver = PathStorageFileResolver()
@@ -62,16 +63,5 @@ interface StorageBindings {
         internal fun diskLabels(operatingSystem: DesktopOperatingSystem): DiskLabels = when (operatingSystem) {
             DesktopOperatingSystem.LINUX -> UdevDiskLabels
         }
-
-        @Provides
-        @SingleIn(AppScope::class)
-        fun storageManager(
-            storageFiles: StorageFileResolver,
-            mediaScanner: MediaScanner,
-            storagePreferences: StoragePreferences,
-            folderProvider: DesktopStorageFolderProvider,
-            @AppCoroutineScope scope: CoroutineScope,
-        ): StorageManager =
-            StorageManager(storageFiles, mediaScanner, storagePreferences, folderProvider.ownFolder, scope)
     }
 }

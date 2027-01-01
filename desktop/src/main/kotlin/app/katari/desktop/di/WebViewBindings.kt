@@ -3,15 +3,13 @@ package app.katari.desktop.di
 import app.katari.core.common.network.cookie.AppCookieStore
 import app.katari.core.common.web.ChallengePage
 import app.katari.core.common.web.ExtensionPages
-import app.katari.core.metro.AppCoroutineScope
 import app.katari.core.platform.clipboard.TextClipboard
 import app.katari.core.platform.link.LinkOpener
 import app.katari.core.platform.network.WebEngine
 import app.katari.desktop.webview.DesktopJcefHost
 import app.katari.desktop.webview.WindowWebViewDestination
-import app.katari.profiles.core.ProfileStore
 import app.katari.webpages.host.DesktopHostPages
-import app.katari.webpages.keeper.WebPageKeeper
+import app.katari.webpages.host.HostPages
 import app.katari.webpages.keeper.WebPageLimits
 import app.katari.webview.engine.cookie.ChromiumCookieMirror
 import app.katari.webview.engine.data.SiteOrigins
@@ -29,10 +27,8 @@ import dev.zacsweers.metro.SingleIn
 import eu.kanade.presentation.more.settings.screen.advanced.WebViewData
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.interceptor.WebViewInterceptorMessages
-import eu.kanade.tachiyomi.source.entry.webpage.WebPages
 import eu.kanade.tachiyomi.ui.webview.WebViewDestination
 import eu.kanade.tachiyomi.ui.webview.browser.BrowserView
-import kotlinx.coroutines.CoroutineScope
 
 /**
  * The web view, the pages challenges are solved in and the pages extensions' own web views run on Chromium. Whether
@@ -89,20 +85,13 @@ interface WebViewBindings {
             network: Lazy<NetworkHelper>,
         ): ExtensionPages = ChromiumExtensionPages(runtime, cookies) { network.value.defaultUserAgentProvider() }
 
+        @Provides
+        fun hostPages(pages: ExtensionPages, messages: WebViewInterceptorMessages): HostPages =
+            DesktopHostPages(pages, messages)
+
         // A heavy page's renderer peaks near a gigabyte here, so fewer are kept than on a phone
         @Provides
-        @SingleIn(AppScope::class)
-        fun webPages(
-            pages: ExtensionPages,
-            messages: WebViewInterceptorMessages,
-            profiles: ProfileStore,
-            @AppCoroutineScope scope: CoroutineScope,
-        ): WebPages = WebPageKeeper(
-            hostPages = DesktopHostPages(pages, messages),
-            limits = WebPageLimits(perSource = 1, total = 2),
-            activeProfileId = { profiles.currentProfileId },
-            scope = scope,
-        )
+        fun webPageLimits(): WebPageLimits = WebPageLimits(perSource = 1, total = 2)
 
         @Provides
         @SingleIn(AppScope::class)

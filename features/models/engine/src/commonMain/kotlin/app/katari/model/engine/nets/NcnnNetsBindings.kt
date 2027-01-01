@@ -12,10 +12,6 @@ import dev.zacsweers.metro.SingleIn
 object NcnnNetsBindings {
     @Provides
     @SingleIn(AppScope::class)
-    fun nets(compute: ModelComputePolicy): NcnnNets {
-        lateinit var nets: NcnnNets
-        val release = NcnnNetIdleRelease { nets.releaseAll() }
-        nets = NcnnNets(compute, onInUseChanged = release::onInUseChanged)
-        return nets
-    }
+    fun nets(compute: ModelComputePolicy, release: NcnnNetRelease): NcnnNets =
+        NcnnNets(compute, release).also { release.start(it::releaseAll) }
 }

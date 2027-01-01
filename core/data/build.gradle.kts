@@ -26,6 +26,7 @@ kotlin {
                 implementation(projects.sources.sourceApi)
                 implementation(projects.core.domain)
                 implementation(projects.core.common)
+                implementation(projects.core.metro)
 
                 implementation(libs.kotlinx.serialization.json)
                 implementation(libs.kotlinx.serialization.jsonOkio)

@@ -27,6 +27,7 @@ import coil3.request.ImageRequest
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.data.coil.ImageLoaderPlatform
 import eu.kanade.tachiyomi.data.library.label
 import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 import eu.kanade.tachiyomi.util.lang.chop
@@ -48,7 +49,6 @@ import java.text.NumberFormat
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
-import coil3.PlatformContext as ImageContext
 
 /**
  * The notifications of one library update or metadata refresh: the progress, replaced in place and taken away when the
@@ -67,7 +67,7 @@ class LibraryUpdateNotifier(
     private val notificationFeature: EntryLibraryUpdateNotificationFeature,
     private val notificationProfiles: LibraryUpdateNotificationProfiles,
     private val imageLoader: ImageLoader,
-    private val imageContext: ImageContext,
+    private val imageLoaderPlatform: ImageLoaderPlatform,
     private val websiteLinks: WebsiteLinks,
     // The queue and the runner build the updates this serves
     private val queue: Lazy<LibraryUpdateQueue>,
@@ -349,7 +349,7 @@ class LibraryUpdateNotifier(
     fun withdrawUpdates(visibleEntryId: Long) = notifications.withdraw(entryKey(visibleEntryId))
 
     private suspend fun cover(entry: Entry): Image? {
-        val request = ImageRequest.Builder(imageContext)
+        val request = ImageRequest.Builder(imageLoaderPlatform.context)
             .data(entry)
             .size(COVER_SIZE)
             .build()

@@ -2,7 +2,6 @@ package app.katari.android.di
 
 import android.app.Application
 import android.content.Context
-import app.cash.sqldelight.db.SqlDriver
 import app.katari.android.localnetwork.localNetworkAccessDeniedMessage
 import app.katari.android.logging.LogcatLogDestinations
 import app.katari.android.network.AndroidNetworkConnectivity
@@ -36,15 +35,11 @@ import app.katari.core.platform.network.WebEngine
 import app.katari.core.platform.power.PowerSource
 import app.katari.core.platform.power.ScreenIdleInhibitor
 import app.katari.core.platform.storage.AppPrivateDirectories
-import app.katari.data.database.DatabaseRepositoryImpl
-import app.katari.data.database.TemporarySchema
-import app.katari.data.database.createSqlDriver
+import app.katari.data.database.DatabaseFile
+import app.katari.data.database.androidDatabaseFile
 import app.katari.domain.app.AppIdentity
-import app.katari.profiles.core.ProfileDatabase
-import app.katari.profiles.core.ProfileStore
 import app.katari.profiles.sourcepreferences.AndroidSourcePreferenceFileStore
 import app.katari.profiles.sourcepreferences.SourcePreferenceFileStore
-import app.katari.profiles.sourcepreferences.SourcePreferenceFiles
 import app.katari.sourcemigration.work.AndroidSourceMigrationWork
 import app.katari.sourcemigration.work.SourceMigrationWork
 import app.katari.ui.automaticcheck.SleepCountingClock
@@ -60,7 +55,7 @@ import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.data.cache.AndroidCoverCacheDirectories
-import eu.kanade.tachiyomi.data.cache.CoverCache
+import eu.kanade.tachiyomi.data.cache.CoverCacheDirectories
 import eu.kanade.tachiyomi.data.saver.ImageSaver
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.NetworkPreferences
@@ -68,12 +63,10 @@ import eu.kanade.tachiyomi.network.interceptor.WebViewInterceptorMessages
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.serialization.json.Json
 import tachiyomi.core.common.storage.AndroidMediaScanner
+import tachiyomi.core.common.storage.FolderProvider
 import tachiyomi.core.common.storage.MediaScanner
 import tachiyomi.core.common.storage.StorageFileResolver
 import tachiyomi.core.common.storage.UniFileStorageFileResolver
-import tachiyomi.domain.source.identity.SourceIdentityRepository
-import tachiyomi.domain.storage.service.StorageManager
-import tachiyomi.domain.storage.service.StoragePreferences
 import java.io.File
 
 /** Android's process-wide services: database, network, storage, sources and app update. */
@@ -98,6 +91,12 @@ interface AppBindings {
     val ContextAppPrivateDirectories.appPrivateDirectories: AppPrivateDirectories
 
     @Binds
+    val AndroidStorageFolderProvider.folderProvider: FolderProvider
+
+    @Binds
+    val AndroidCoverCacheDirectories.coverCacheDirectories: CoverCacheDirectories
+
+    @Binds
     val AndroidNetworkConnectivity.networkConnectivity: NetworkConnectivity
 
     @Binds
@@ -117,12 +116,7 @@ interface AppBindings {
 
     companion object {
         @Provides
-        @SingleIn(AppScope::class)
-        fun sqlDriver(
-            context: Context,
-            databaseRepository: DatabaseRepositoryImpl,
-            temporarySchema: TemporarySchema,
-        ): SqlDriver = createSqlDriver(context, databaseRepository, temporarySchema)
+        fun databaseFile(context: Context): DatabaseFile = androidDatabaseFile(context)
 
         @Provides
         fun appIdentity(): AppIdentity = AppIdentity(
@@ -131,27 +125,6 @@ interface AppBindings {
             commitSha = BuildConfig.COMMIT_SHA,
             platformName = "Android",
         )
-
-        @Provides
-        @SingleIn(AppScope::class)
-        fun sourcePreferenceFiles(
-            fileStore: SourcePreferenceFileStore,
-            profileStore: ProfileStore,
-            profileDatabase: ProfileDatabase,
-            identities: SourceIdentityRepository,
-            @AppCoroutineScope appScope: CoroutineScope,
-        ): SourcePreferenceFiles = SourcePreferenceFiles(
-            fileStore,
-            profileStore,
-            profileDatabase,
-            identities,
-            appScope,
-        )
-
-        @Provides
-        @SingleIn(AppScope::class)
-        fun coverCache(@AppCoroutineScope scope: CoroutineScope, context: Context): CoverCache =
-            CoverCache(scope, AndroidCoverCacheDirectories(context))
 
         // Not constructor-injected: production validation graphs substitute a controlled network.
         @Provides
@@ -173,12 +146,6 @@ interface AppBindings {
             LocalizedWebViewInterceptorMessages(context)
 
         @Provides
-        @SingleIn(AppScope::class)
-        fun storageFolderProvider(
-            context: Context,
-        ): AndroidStorageFolderProvider = AndroidStorageFolderProvider(context)
-
-        @Provides
         fun storageFileResolver(context: Context): StorageFileResolver = UniFileStorageFileResolver(context)
 
         @Provides
@@ -189,17 +156,6 @@ interface AppBindings {
 
         @Provides
         fun pdfOpener(context: Context): PdfOpener = AndroidPdfOpener(context)
-
-        @Provides
-        @SingleIn(AppScope::class)
-        fun storageManager(
-            storageFiles: StorageFileResolver,
-            mediaScanner: MediaScanner,
-            storagePreferences: StoragePreferences,
-            folderProvider: AndroidStorageFolderProvider,
-            @AppCoroutineScope scope: CoroutineScope,
-        ): StorageManager =
-            StorageManager(storageFiles, mediaScanner, storagePreferences, folderProvider.ownFolder, scope)
 
         @Provides
         @SingleIn(AppScope::class)

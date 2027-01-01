@@ -2,7 +2,6 @@ package app.katari.android.di
 
 import android.app.Application
 import app.katari.android.storage.AndroidPreferenceFiles
-import app.katari.android.storage.AndroidStorageFolderProvider
 import app.katari.appupdate.mpvaddon.MpvAddonUpdatePreferences
 import app.katari.core.metro.BasePreferenceStore
 import app.katari.profiles.core.ProfileAwareStore
@@ -18,7 +17,6 @@ import eu.kanade.domain.base.BasePreferences
 import tachiyomi.core.common.preference.PlatformPreferenceFiles
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.data.ActiveProfileProvider
-import tachiyomi.domain.storage.service.StoragePreferences
 
 /** Android's preference stores, and the preference classes that need more of Android than a store. */
 @BindingContainer
@@ -46,13 +44,6 @@ interface PreferenceBindings {
         internal fun mpvAddonUpdatePreferences(
             @BasePreferenceStore store: PreferenceStore,
         ): MpvAddonUpdatePreferences = MpvAddonUpdatePreferences(store)
-
-        @Provides
-        @SingleIn(AppScope::class)
-        fun storagePreferences(
-            folderProvider: AndroidStorageFolderProvider,
-            preferenceStore: PreferenceStore,
-        ): StoragePreferences = StoragePreferences(folderProvider = folderProvider, preferenceStore = preferenceStore)
 
         @Provides
         @SingleIn(AppScope::class)
