@@ -9,12 +9,14 @@ internal interface VideoStreamResolver {
     /**
      * The episode's playback options and the stream picked from them. The stream may have no link yet when its source
      * resolves links on demand; [resolveLink] fills it in, so that only the stream about to play costs a request.
+     * [onAskSource] is called once the source has to be asked, which an episode on the device never needs.
      */
     suspend operator fun invoke(
         entryId: Long,
         chapterId: Long,
         ownerEntryId: Long = entryId,
         selection: PlaybackSelection? = null,
+        onAskSource: () -> Unit = {},
     ): ResolveVideoStream.Result
 
     /**

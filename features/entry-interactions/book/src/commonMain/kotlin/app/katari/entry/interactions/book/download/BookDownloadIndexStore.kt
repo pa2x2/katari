@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.book.download
 
 import app.katari.core.platform.storage.AppPrivateDirectories
+import app.katari.entry.interactions.download.EntryDownloadState
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromByteArray
@@ -184,7 +185,12 @@ internal data class BookDownloadIndexRestore(
 internal data class IndexedBookDownloadPackage(
     val manifest: BookDownloadIndexManifest,
     val directoryUri: String,
+    /** Some of its files are missing or changed, so it can't be read. */
+    val damaged: Boolean = false,
 ) {
+    val state: EntryDownloadState
+        get() = if (damaged) EntryDownloadState.DAMAGED else EntryDownloadState.DOWNLOADED
+
     companion object {
         fun from(download: VerifiedBookDownloadPackage) = IndexedBookDownloadPackage(
             manifest = BookDownloadIndexManifest.from(download.manifest),

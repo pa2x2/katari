@@ -266,7 +266,10 @@ class EntryChapterDownloads(
 
     fun runBulkAction(action: DownloadAction) {
         scope.launchNonCancellable {
-            val items = bulkCandidates(action) { item -> item.downloadState == EntryDownloadState.NOT_DOWNLOADED }
+            // A failed one waits in the queue for the person to retry or cancel it
+            val items = bulkCandidates(action) {
+                it.downloadState.canDownload && it.downloadState != EntryDownloadState.ERROR
+            }
             if (items.isNotEmpty()) start(items, false)
         }
     }

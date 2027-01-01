@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.book.download
 
+import app.katari.entry.interactions.download.EntryDownloadState
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -21,7 +22,10 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import java.util.concurrent.ConcurrentHashMap
 
-/** Durable BOOK package metadata with lazy content verification and incremental lookup indexes. */
+/**
+ * Durable BOOK package metadata with lazy content verification and incremental lookup indexes. A package whose files
+ * turn out broken stays known as damaged until it is downloaded again or deleted.
+ */
 internal class BookDownloadCache(
     private val provider: BookDownloadProvider,
     private val scope: CoroutineScope,
@@ -120,11 +124,11 @@ internal class BookDownloadCache(
             }
             if (selected) {
                 published++
-                _packageUpdates.tryEmit(BookDownloadPackageUpdate(discovered.manifest, downloaded = true))
+                _packageUpdates.tryEmit(BookDownloadPackageUpdate.of(discovered))
                 if (published >= INITIAL_DISCOVERY_BATCH_SIZE) initialSnapshotReady.complete(Unit)
             }
         }
-        val selected = selectPackages(scan.packages)
+        val selected = selectPackages(scan.packages).mapValues { (_, found) -> found.withKnownDamage() }
         val previouslyVerified = synchronized(stateLock) { verifiedPackages.toMap() }
         val updates = replaceState(selected.values, previouslyVerified)
         initialized = true
@@ -145,7 +149,8 @@ internal class BookDownloadCache(
             reportingInitialization(reportInitialization) {
                 val scan = provider.rebuildPackages()
                 val selected = selectVerifiedPackages(scan.packages)
-                val indexed = selected.mapValues { (_, download) -> IndexedBookDownloadPackage.from(download) }
+                val indexed = selectPackages(scan.damagedPackages) +
+                    selected.mapValues { (_, download) -> IndexedBookDownloadPackage.from(download) }
                 val updates = replaceState(indexed.values, selected)
                 initialized = true
                 initialSnapshotReady.complete(Unit)
@@ -153,7 +158,7 @@ internal class BookDownloadCache(
                 updates.forEach(_packageUpdates::tryEmit)
                 _changes.tryEmit(Unit)
                 BookDownloadCacheRefresh(
-                    packageCount = indexed.size,
+                    packageCount = selected.size,
                     invalidPackageCount = scan.invalidPackageCount,
                     duplicatePackageCount = scan.packages.size - selected.size,
                     cleanedTemporaryPackageCount = scan.cleanedTemporaryPackageCount,
@@ -187,6 +192,7 @@ internal class BookDownloadCache(
             verificationLock.withLock {
                 synchronized(stateLock) { verifiedPackages[packageKey] }?.let { return@withLock it }
                 val current = synchronized(stateLock) { packages[packageKey] } ?: return@withLock null
+                if (current.damaged) return@withLock null
                 val directory = indexStore?.resolveDirectory(current) ?: return@withLock null
                 val verified = withContext(Dispatchers.IO) {
                     provider.readVerifiedPackage(directory)
@@ -195,7 +201,7 @@ internal class BookDownloadCache(
                         it.manifest.createdAt == current.manifest.createdAt
                 }
                 if (verified == null) {
-                    remove(listOf(packageKey))
+                    if (directory.exists()) markDamaged(current) else remove(listOf(packageKey))
                     null
                 } else {
                     synchronized(stateLock) { verifiedPackages[packageKey] = verified }
@@ -214,19 +220,38 @@ internal class BookDownloadCache(
         return try {
             verificationLock.withLock {
                 synchronized(stateLock) { verifiedPackages[packageKey] }?.let { return@withLock it }
-                val verified = withContext(Dispatchers.IO) { provider.findVerifiedPackage(entry, child) }
-                    ?: return@withLock null
+                val scan = withContext(Dispatchers.IO) { provider.scanPackage(entry, child) }
+                val verified = scan.packages.firstOrNull() ?: run {
+                    scan.damagedPackages.firstOrNull()?.let { markDamaged(it) }
+                    return@withLock null
+                }
                 val indexed = IndexedBookDownloadPackage.from(verified)
                 synchronized(stateLock) { putStateLocked(indexed, verified) }
                 if (initialized) {
                     persistMutation { it.upsert(provider.downloadsRootUri(), indexed) }
                 }
-                _packageUpdates.emit(BookDownloadPackageUpdate(indexed.manifest, downloaded = true))
+                _packageUpdates.emit(BookDownloadPackageUpdate.of(indexed))
                 verified
             }
         } finally {
             packageVerificationLocks.remove(packageKey, verificationLock)
         }
+    }
+
+    private suspend fun markDamaged(download: IndexedBookDownloadPackage) {
+        val damaged = download.copy(damaged = true)
+        synchronized(stateLock) {
+            if (packages[damaged.manifest.packageKey] == damaged) return
+            putStateLocked(damaged, verified = null)
+        }
+        if (initialized) persistMutation { it.upsert(provider.downloadsRootUri(), damaged) }
+        _packageUpdates.emit(BookDownloadPackageUpdate.of(damaged))
+    }
+
+    /** A discovery doesn't read the files, so damage found by reading them is kept for the same download. */
+    private fun IndexedBookDownloadPackage.withKnownDamage(): IndexedBookDownloadPackage {
+        val known = synchronized(stateLock) { packages[manifest.packageKey] }
+        return if (known == copy(damaged = true)) known else this
     }
 
     suspend fun upsert(download: VerifiedBookDownloadPackage) {
@@ -241,9 +266,7 @@ internal class BookDownloadCache(
                 }
             }
         }
-        _packageUpdates.emit(
-            BookDownloadPackageUpdate(BookDownloadIndexManifest.from(download.manifest), downloaded = true),
-        )
+        _packageUpdates.emit(BookDownloadPackageUpdate.of(indexed))
     }
 
     suspend fun remove(packageKeys: Collection<BookDownloadPackageKey>) {
@@ -256,7 +279,7 @@ internal class BookDownloadCache(
             persistMutation { it.remove(provider.downloadsRootUri(), packageKeys) }
             removedPackages
         }
-        removed.forEach { _packageUpdates.emit(BookDownloadPackageUpdate(it.manifest, downloaded = false)) }
+        removed.forEach { _packageUpdates.emit(BookDownloadPackageUpdate.gone(it)) }
     }
 
     suspend fun replace(
@@ -278,10 +301,8 @@ internal class BookDownloadCache(
                     store.upsert(provider.downloadsRootUri(), IndexedBookDownloadPackage.from(it))
                 }
             }
-            removed.map { BookDownloadPackageUpdate(it.manifest, downloaded = false) } +
-                replacements.values.map {
-                    BookDownloadPackageUpdate(BookDownloadIndexManifest.from(it.manifest), downloaded = true)
-                }
+            removed.map(BookDownloadPackageUpdate::gone) +
+                replacements.values.map { BookDownloadPackageUpdate.of(IndexedBookDownloadPackage.from(it)) }
         }
         updates.forEach { _packageUpdates.emit(it) }
     }
@@ -294,7 +315,11 @@ internal class BookDownloadCache(
         }
 
     fun isDownloaded(packageKey: BookDownloadPackageKey): Boolean = synchronized(stateLock) {
-        packageKey in packages
+        packages[packageKey]?.damaged == false
+    }
+
+    fun isDamaged(packageKey: BookDownloadPackageKey): Boolean = synchronized(stateLock) {
+        packages[packageKey]?.damaged == true
     }
 
     fun getDownloadCount(sourceId: Long, entryUrl: String): Int = synchronized(stateLock) {
@@ -307,7 +332,7 @@ internal class BookDownloadCache(
         identityMatches.size + idMatches.count { it !in identityMatches }
     }
 
-    fun getTotalDownloadCount(): Int = synchronized(stateLock) { packages.size }
+    fun getTotalDownloadCount(): Int = synchronized(stateLock) { packages.values.count { !it.damaged } }
 
     private fun putStateLocked(
         indexed: IndexedBookDownloadPackage,
@@ -353,15 +378,14 @@ internal class BookDownloadCache(
         packageKeysByChild.clear()
         packageKeysByEntryIdentity.clear()
         packageKeysByEntryId.clear()
-        replacements.forEach { putStateLocked(it, verified[it.manifest.packageKey]) }
+        replacements.forEach { download ->
+            putStateLocked(download, verified[download.manifest.packageKey].takeUnless { download.damaged })
+        }
 
-        val removed = previous.keys.minus(packages.keys).map { key ->
-            BookDownloadPackageUpdate(checkNotNull(previous[key]).manifest, downloaded = false)
-        }
-        val added = packages.keys.minus(previous.keys).map { key ->
-            BookDownloadPackageUpdate(checkNotNull(packages[key]).manifest, downloaded = true)
-        }
-        removed + added
+        val removed = (previous - packages.keys).values.map(BookDownloadPackageUpdate::gone)
+        val changed = packages.filter { (key, download) -> previous[key]?.state != download.state }
+            .values.map(BookDownloadPackageUpdate::of)
+        removed + changed
     }
 
     private fun selectPackages(
@@ -411,8 +435,15 @@ internal class BookDownloadCache(
 
 internal data class BookDownloadPackageUpdate(
     val manifest: BookDownloadIndexManifest,
-    val downloaded: Boolean,
-)
+    val state: EntryDownloadState,
+) {
+    companion object {
+        fun of(download: IndexedBookDownloadPackage) = BookDownloadPackageUpdate(download.manifest, download.state)
+
+        fun gone(download: IndexedBookDownloadPackage) =
+            BookDownloadPackageUpdate(download.manifest, EntryDownloadState.NOT_DOWNLOADED)
+    }
+}
 
 internal data class BookDownloadCacheRefresh(
     val packageCount: Int,

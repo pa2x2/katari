@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.book.runtime
 
 import app.katari.core.platform.PlatformContext
+import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.entry.interactions.book.content.BookMaterializationStore
 import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReaderPreferences
 import app.katari.entry.interactions.book.download.BookDownloadCache
@@ -94,6 +95,7 @@ object BookEntryInteractionBindings {
         preparerRegistry: BookContentPreparerRegistry,
         readerProcessorRegistry: BookReaderProcessorRegistry,
         networkHelper: NetworkHelper,
+        connectivity: NetworkConnectivity,
         files: StorageFileResolver,
         materializationStore: BookMaterializationStore,
         downloadCache: BookDownloadCache,
@@ -111,6 +113,7 @@ object BookEntryInteractionBindings {
         preparerRegistry = preparerRegistry,
         readerProcessorRegistry = readerProcessorRegistry,
         networkHelper = networkHelper,
+        connectivity = connectivity,
         files = files,
         materializationStore = materializationStore,
         downloadCache = downloadCache,

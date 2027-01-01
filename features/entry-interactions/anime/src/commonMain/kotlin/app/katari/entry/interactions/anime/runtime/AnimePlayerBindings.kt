@@ -7,7 +7,7 @@ import app.katari.core.metro.AppCoroutineScope
 import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.entry.interactions.anime.addedsubtitle.AddedSubtitles
 import app.katari.entry.interactions.anime.addedsubtitle.PrivateAddedSubtitleFiles
-import app.katari.entry.interactions.anime.download.AnimeDownloadProvider
+import app.katari.entry.interactions.anime.download.AnimeDownloadCache
 import app.katari.entry.interactions.anime.introtimes.aniskip.AniSkipLookup
 import app.katari.entry.interactions.anime.introtimes.introdb.IntroDbTimes
 import app.katari.entry.interactions.anime.introtimes.theintrodb.MediaTimesLookup
@@ -18,6 +18,7 @@ import app.katari.entry.interactions.anime.mediamatch.MediaMatchLookup
 import app.katari.entry.interactions.anime.onlinesubtitle.SubtitleTargetLookup
 import app.katari.entry.interactions.anime.stream.StreamTypeProbe
 import app.katari.entry.interactions.child.EntryChildListFeature
+import app.katari.entry.interactions.download.EntryDownloadActionFeature
 import app.katari.entry.interactions.download.EntryDownloadRuntimeFeature
 import app.katari.entry.interactions.media.EntryMediaSessionProcessor
 import app.katari.entry.interactions.media.handoff.EntryProgressOffers
@@ -82,7 +83,7 @@ object AnimePlayerBindings {
         entryChapterRepository: EntryChapterRepository,
         playbackPreferencesRepository: PlaybackPreferencesRepository,
         sourceManager: SourceManager,
-        animeDownloadProvider: AnimeDownloadProvider,
+        animeDownloadCache: AnimeDownloadCache,
         streamTypeProbe: StreamTypeProbe,
         networkConnectivity: NetworkConnectivity,
         animePlayerPreferences: AnimePlayerPreferences,
@@ -91,7 +92,7 @@ object AnimePlayerBindings {
         entryChapterRepository = entryChapterRepository,
         playbackPreferencesRepository = playbackPreferencesRepository,
         videoSourceManager = sourceManager,
-        animeDownloadProvider = animeDownloadProvider,
+        animeDownloadCache = animeDownloadCache,
         streamTypeProbe = streamTypeProbe,
         isOnline = { networkConnectivity.current().hasNetwork },
         preferredHeight = { PreferredHeight.ofPlayerSetting(animePlayerPreferences.preferredQualityHeight.get()) },
@@ -147,6 +148,7 @@ object AnimePlayerBindings {
         childUnlocking: EntryChildUnlocking,
         sourceSettingsFeature: EntrySourceSettingsFeature,
         downloadRuntime: EntryDownloadRuntimeFeature,
+        downloadActions: EntryDownloadActionFeature,
         libraryPreferences: LibraryPreferences,
         playerPreferences: AnimePlayerPreferences,
         pictureEnhancement: VideoPictureEnhancement,
@@ -187,6 +189,7 @@ object AnimePlayerBindings {
             childUnlocking = childUnlocking,
             sourceSettingsFeature = sourceSettingsFeature,
             downloadRuntime = downloadRuntime,
+            downloadActions = downloadActions,
             libraryPreferences = libraryPreferences,
             playerPreferences = playerPreferences,
             pictureEnhancement = pictureEnhancement,

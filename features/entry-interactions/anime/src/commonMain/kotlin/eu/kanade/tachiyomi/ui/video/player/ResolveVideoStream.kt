@@ -1,6 +1,6 @@
 package eu.kanade.tachiyomi.ui.video.player
 
-import app.katari.entry.interactions.anime.download.AnimeDownloadProvider
+import app.katari.entry.interactions.anime.download.AnimeDownloadCache
 import app.katari.entry.interactions.anime.download.model.AnimeDownloadManifest
 import app.katari.entry.interactions.anime.download.model.EpisodePackage
 import app.katari.entry.interactions.anime.stream.ResolvedStreamCache
@@ -56,7 +56,7 @@ internal class ResolveVideoStream(
     private val entryChapterRepository: EntryChapterRepository,
     private val playbackPreferencesRepository: PlaybackPreferencesRepository,
     private val videoSourceManager: SourceManager,
-    private val animeDownloadProvider: AnimeDownloadProvider,
+    private val animeDownloadCache: AnimeDownloadCache,
     private val streamTypeProbe: StreamTypeProbe,
     /** Whether the device is on a network now; without one, only episodes on the device can play. */
     private val isOnline: () -> Boolean,
@@ -75,6 +75,7 @@ internal class ResolveVideoStream(
         chapterId: Long,
         ownerEntryId: Long,
         selection: PlaybackSelection?,
+        onAskSource: () -> Unit,
     ): Result {
         val visibleEntry = runCatchingCancellable { videoRepository.getEntryById(entryId) }
             .getOrElse { return Result.Error(Reason.VideoNotFound) }
@@ -92,19 +93,21 @@ internal class ResolveVideoStream(
         val savedPreferences = playbackPreferencesRepository.getByEntryId(ownerEntry.id)
             ?: defaultPlaybackPreferences(ownerEntry.id)
 
-        tryDownloadedPlayback(visibleEntry, ownerEntry, chapter, savedPreferences)?.let { return it }
+        var download = openDownload(visibleEntry, ownerEntry, chapter, savedPreferences)
+        download.playback?.let { return it }
 
         val initialized = withTimeoutOrNull(sourceInitTimeoutMs.milliseconds) {
             videoSourceManager.isInitialized.first { it }
         } == true
 
         if (initialized) {
-            tryDownloadedPlayback(visibleEntry, ownerEntry, chapter, savedPreferences)?.let { return it }
+            download = openDownload(visibleEntry, ownerEntry, chapter, savedPreferences)
+            download.playback?.let { return it }
         }
 
-        // No downloaded episode found — if offline, fail with a clear message. The person's own files are on the device.
+        // No downloaded episode plays — if offline, fail with a clear message. The person's own files are on the device.
         if (ownerEntry.source != LOCAL_SOURCE_ID && !isOnline()) {
-            return Result.Error(Reason.OfflineNoDownload)
+            return Result.Error(if (download.damaged) Reason.OfflineDamagedDownload else Reason.OfflineNoDownload)
         }
 
         // Online path: wait for full source initialization before network requests.
@@ -115,8 +118,14 @@ internal class ResolveVideoStream(
         val source = videoSourceManager.get(ownerEntry.source)
             ?: return Result.Error(Reason.SourceNotFound)
 
-        return videoSourceManager.retryingOnReplacement(source, failed = { it is Result.Error }) { asked ->
+        if (ownerEntry.source != LOCAL_SOURCE_ID) onAskSource()
+        val result = videoSourceManager.retryingOnReplacement(source, failed = { it is Result.Error }) { asked ->
             listStreams(asked, visibleEntry, ownerEntry, chapter, savedPreferences, selection)
+        }
+        return if (download.damaged && result is Result.Success) {
+            result.copy(downloadProblem = DownloadProblem.Damaged)
+        } else {
+            result
         }
     }
 
@@ -297,6 +306,7 @@ internal class ResolveVideoStream(
              * downloaded file, which plays without its source.
              */
             val source: UnifiedSource?,
+            val downloadProblem: DownloadProblem? = null,
         ) : Result {
             /** Plays a downloaded file; its selection is the download's, never saved as the title's. */
             val downloaded: Boolean get() = source == null
@@ -304,6 +314,13 @@ internal class ResolveVideoStream(
 
         /** [playbackData] is the episode's options when the source listed them before the failure, servers included. */
         data class Error(val reason: Reason, val playbackData: PlaybackDescriptor? = null) : Result
+    }
+
+    /** What is wrong with the episode's download, which the episode plays in spite of. */
+    enum class DownloadProblem {
+        /** It can't play, so the episode plays from its source. */
+        Damaged,
+        SubtitlesMissing,
     }
 
     sealed interface Reason {
@@ -325,6 +342,8 @@ internal class ResolveVideoStream(
 
         data object OfflineNoDownload : Reason
 
+        data object OfflineDamagedDownload : Reason
+
         /** The source answered a dub or server the viewer picked with another one: it doesn't offer the pick here. */
         data object PickNotOffered : Reason
 
@@ -334,29 +353,29 @@ internal class ResolveVideoStream(
         data class FileNotHere(val explanation: StringResource) : Reason
     }
 
-    private fun tryDownloadedPlayback(
+    private class OpenedDownload(val playback: Result.Success?, val damaged: Boolean)
+
+    private fun openDownload(
         visibleEntry: Entry,
         ownerEntry: Entry,
         chapter: EntryChapter,
         savedPreferences: PlaybackPreferences,
-    ): Result.Success? {
+    ): OpenedDownload {
         // A download plays without its source, whose extension may be uninstalled or unable to load
         val sourceCandidates = listOf(visibleEntry.source, ownerEntry.source)
             .distinct()
             .map(videoSourceManager::getOrStub)
         val entryCandidates = listOf(visibleEntry, ownerEntry).distinctBy(Entry::id)
 
+        var damaged = false
         for (entry in entryCandidates) {
             for (source in sourceCandidates) {
-                val episodePackage = animeDownloadProvider.findEpisodePackage(
-                    episodeName = chapter.name,
-                    episodeUrl = chapter.url,
-                    animeTitle = entry.downloadFolderTitle,
-                    source = source,
-                ) ?: continue
+                val episodePackage = animeDownloadCache.openEpisode(chapter, entry.downloadFolderTitle, source)
+                if (episodePackage is EpisodePackage.Damaged) damaged = true
+                if (episodePackage !is EpisodePackage.Playable) continue
                 val downloaded = readDownloadedPlayback(episodePackage) ?: continue
 
-                return Result.Success(
+                val playback = Result.Success(
                     visibleEntry = visibleEntry,
                     ownerEntry = ownerEntry,
                     chapter = chapter,
@@ -365,13 +384,15 @@ internal class ResolveVideoStream(
                     rankedStreams = listOf(downloaded.stream),
                     preferences = savedPreferences,
                     source = null,
+                    downloadProblem = DownloadProblem.SubtitlesMissing.takeIf { episodePackage.subtitlesMissing },
                 )
+                return OpenedDownload(playback, damaged = false)
             }
         }
-        return null
+        return OpenedDownload(playback = null, damaged = damaged)
     }
 
-    private fun readDownloadedPlayback(episodePackage: EpisodePackage): DownloadedPlaybackData? {
+    private fun readDownloadedPlayback(episodePackage: EpisodePackage.Playable): DownloadedPlaybackData? {
         val manifest = episodePackage.manifest
         val files = episodePackage.files
 

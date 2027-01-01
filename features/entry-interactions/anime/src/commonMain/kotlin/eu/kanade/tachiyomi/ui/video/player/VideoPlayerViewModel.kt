@@ -23,6 +23,7 @@ import app.katari.entry.interactions.anime.stream.servedOnDevice
 import app.katari.entry.interactions.anime.stream.streamChoiceKey
 import app.katari.entry.interactions.anime.stream.streamDisplayLabel
 import app.katari.entry.interactions.child.EntryChildListFeature
+import app.katari.entry.interactions.download.EntryDownloadActionFeature
 import app.katari.entry.interactions.download.EntryDownloadRuntimeFeature
 import app.katari.entry.interactions.download.EntryDownloadState
 import app.katari.entry.interactions.media.handoff.EntryProgressOffers
@@ -168,6 +169,7 @@ internal class VideoPlayerViewModel(
     internal val childUnlocking: EntryChildUnlocking,
     private val sourceSettingsFeature: EntrySourceSettingsFeature,
     private val downloadRuntime: EntryDownloadRuntimeFeature,
+    private val downloadActions: EntryDownloadActionFeature,
     private val libraryPreferences: LibraryPreferences,
     private val playerPreferences: AnimePlayerPreferences,
     private val pictureEnhancement: VideoPictureEnhancement,
@@ -1029,6 +1031,22 @@ internal class VideoPlayerViewModel(
         mutableState.value = current.copy(serverNotice = null)
     }
 
+    fun dismissDownloadProblem() {
+        val current = mutableState.value as? State.Ready ?: return
+        mutableState.value = current.copy(downloadProblem = null)
+    }
+
+    /** Downloads the playing episode in place of its broken download, as its series was last downloaded. */
+    fun downloadAgain() {
+        val current = mutableState.value as? State.Ready ?: return
+        dismissDownloadProblem()
+        // The player may be closed before the download is queued
+        persistenceScope.launch {
+            val owner = entryRepository.getEntryById(current.ownerEntryId) ?: return@launch
+            val _ = downloadActions.download(owner, listOf(current.childWindow.current), startNow = true)
+        }
+    }
+
     /** Where [reason] is fixed outside the player, when the app has a screen for it. */
     private suspend fun problemAction(reason: ResolveVideoStream.Reason): VideoProblemAction? = when (reason) {
         ResolveVideoStream.Reason.SourceNotFound -> VideoProblemAction.OpenExtensions
@@ -1044,11 +1062,12 @@ internal class VideoPlayerViewModel(
      * Shows on the loading screen, while the stream's link resolves, the server it opens and the options the source
      * listed, which the screen offers to switch to.
      */
-    private fun showListed(playbackData: PlaybackDescriptor, serverNotice: ServerFallbackNotice?) {
+    private fun showListed(listed: ResolveVideoStream.Result.Success, serverNotice: ServerFallbackNotice?) {
         if (mutableState.value !is State.Loading) return
+        val playbackData = listed.playbackData
         loadingState = loadingState.copy(
             step = serverNotice?.let(LoadingStep::FallingBack)
-                ?: LoadingStep.Opening(server = playingServer(playbackData)?.label),
+                ?: LoadingStep.opening(listed.source, playbackData),
             choices = playbackData.takeIf { it.sourceChoice() != null },
             failedServerKeys = serverFallback.tried,
         )
@@ -1169,8 +1188,7 @@ internal class VideoPlayerViewModel(
         nextChapterPreloadJob?.cancel()
         // A move to another server lists that server's streams again, so it says where it goes instead.
         loadingState = loadingState.copy(
-            step = serverNotice?.let(LoadingStep::FallingBack)
-                ?: loadingSourceName?.let(LoadingStep::AskingSource),
+            step = serverNotice?.let(LoadingStep::FallingBack),
             preview = VideoPlaybackPreviewState(),
         )
         mutableState.value = when {
@@ -1198,6 +1216,7 @@ internal class VideoPlayerViewModel(
                 chapterId = targetEpisodeId,
                 ownerEntryId = targetOwnerEntryId,
                 selection = targetSelection,
+                onAskSource = { if (serverNotice == null) showAskingSource() },
             )
         }
         val result = when (listed) {
@@ -1209,7 +1228,7 @@ internal class VideoPlayerViewModel(
                 ) ->
                 ResolveVideoStream.Result.Error(ResolveVideoStream.Reason.PickNotOffered, listed.playbackData)
             is ResolveVideoStream.Result.Success -> {
-                showListed(listed.playbackData, serverNotice)
+                showListed(listed, serverNotice)
                 withContext(resolveDispatcher + sessionReport.sourceWait) {
                     resolveVideoStream.resolveLink(listed, resolvedStreams, explicitStreamPick)
                 }
@@ -1243,6 +1262,12 @@ internal class VideoPlayerViewModel(
                     requestedSubtitle = requestedSubtitle,
                     playbackRevision = (previousReady?.playbackRevision ?: -1L) + 1L,
                     serverNotice = serverNotice,
+                    // Told once an episode, not again each time its server or quality changes
+                    downloadProblem = if (previousReady == null || changingEpisode != null) {
+                        result.downloadProblem
+                    } else {
+                        previousReady.downloadProblem
+                    },
                 )
             }
             is ResolveVideoStream.Result.Error -> {
@@ -1534,6 +1559,11 @@ internal class VideoPlayerViewModel(
         }
     }
 
+    private fun showAskingSource() {
+        val step = loadingSourceName?.let(LoadingStep::AskingSource) ?: return
+        mutableState.update { current -> (current as? State.Loading)?.copy(step = step) ?: current }
+    }
+
     private suspend fun episodeWithOwner(episodeId: Long): Pair<EntryChapter, Entry>? {
         val chapter = runCatching { entryChapterRepository.getChapterById(episodeId) }.getOrNull() ?: return null
         val owner = runCatching { entryRepository.getEntryById(chapter.entryId) }.getOrNull() ?: return null
@@ -1573,6 +1603,7 @@ internal class VideoPlayerViewModel(
         requestedSubtitle: VideoPlayerSubtitleSelection? = null,
         playbackRevision: Long,
         serverNotice: ServerFallbackNotice? = null,
+        downloadProblem: ResolveVideoStream.DownloadProblem? = null,
     ): State.Ready {
         val episodeDrawerData = resolveEpisodeDrawerData(
             entry = result.visibleEntry,
@@ -1673,6 +1704,7 @@ internal class VideoPlayerViewModel(
                 ?.takeIf { result.preferences.playerEngine == null }
                 ?.copy(failures = emptyList()),
             serverNotice = serverNotice,
+            downloadProblem = downloadProblem,
         )
     }
 
@@ -1871,6 +1903,8 @@ internal class VideoPlayerViewModel(
             val engineRun: VideoPlayerEngineRun? = null,
             /** Set when the player moved to this server by itself after another one failed. */
             val serverNotice: ServerFallbackNotice? = null,
+            /** What is wrong with the episode's download, until the viewer was told. */
+            val downloadProblem: ResolveVideoStream.DownloadProblem? = null,
             /** A switch or retry that failed, which the episode played on through. */
             val switchFailure: VideoSwitchFailure? = null,
         ) : State {
@@ -1922,8 +1956,21 @@ internal class VideoPlayerViewModel(
         /** [server] is null when the source lists none. */
         data class Opening(val server: String?) : LoadingStep
 
+        /** Opening a download, or a file of the local source. */
+        data object OpeningFile : LoadingStep
+
         /** Opening the server fallback moved to after the one before failed. */
         data class FallingBack(val notice: ServerFallbackNotice) : LoadingStep
+
+        companion object {
+            /** Opening a stream of [playbackData] that [source] listed; null for a downloaded file. */
+            fun opening(source: UnifiedSource?, playbackData: PlaybackDescriptor): LoadingStep =
+                if (source == null || source.id == LOCAL_SOURCE_ID) {
+                    OpeningFile
+                } else {
+                    Opening(server = playingServer(playbackData)?.label)
+                }
+        }
     }
 
     /** Another episode being opened, or one that couldn't be, over the episode still on screen. */

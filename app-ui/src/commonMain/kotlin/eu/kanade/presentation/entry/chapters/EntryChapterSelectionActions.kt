@@ -77,7 +77,7 @@ internal fun entryChapterSelectionActions(
         onDeleteClicked = {
             onMultiDeleteClicked(selected.toList())
         }.takeIf {
-            selected.fastAny { it.downloadState == EntryDownloadState.DOWNLOADED }
+            selected.fastAny { it.downloadState.canDelete }
         },
         deletesSeveral = selected.size > 1,
         workActions = chapterWork.kinds.mapNotNull { kind ->

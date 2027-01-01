@@ -982,6 +982,10 @@
     <string name="book_opening_restoring">Opening the book…</string>
     <string name="book_opening_preparing">Preparing the book for reading…</string>
     <string name="book_reader_failure_book">Katari can\'t open this book</string>
+    <!-- Message at the bottom of the book reader, beside a button to download the chapter again -->
+    <string name="book_reader_download_damaged">The download is damaged, so this was opened from its source</string>
+    <!-- In the book reader, in place of a chapter that can't be opened without a connection -->
+    <string name="book_reader_offline_download_damaged">This chapter\'s download is damaged. Connect to read it online or to download it again.</string>
     <string name="book_pdf_refused_pictures">This PDF is made of pictures, so there\'s no text to show.</string>
     <string name="book_pdf_refused_unreadable">The text in this PDF can\'t be read.</string>
     <string name="book_pdf_refused_protected">This PDF is protected with a password.</string>
@@ -2488,6 +2492,12 @@
     <string name="anime_playback_switching_source">Switching source…</string>
     <string name="anime_playback_asking_source">Asking %1$s for streams…</string>
     <string name="anime_playback_opening_stream">Opening the stream…</string>
+    <!-- Under the spinner while a downloaded or local episode or film opens, in place of "Opening the stream…" -->
+    <string name="anime_playback_opening_file">Opening from this device…</string>
+    <!-- Notice in the video player, beside a button to download the episode again -->
+    <string name="anime_playback_download_damaged">The download is damaged, so this is streaming</string>
+    <!-- Notice in the video player while a downloaded episode plays, beside a button to download it again -->
+    <string name="anime_playback_download_subtitles_missing">Some of the download\'s subtitles are missing</string>
     <string name="anime_playback_opening_server">Opening %1$s…</string>
     <string name="anime_playback_trying_server">%1$s didn\'t respond · Trying %2$s (%3$d of %4$d)</string>
     <string name="anime_playback_loading_episode">Loading %s…</string>
@@ -2607,6 +2617,8 @@
     <string name="anime_series_format_ona">ONA</string>
     <string name="anime_series_format_music">Music video</string>
     <string name="anime_problem_offline_explanation">This episode isn\'t downloaded. Connect to the internet and retry.</string>
+    <!-- In the video player, under the heading "No Internet connection" -->
+    <string name="anime_problem_offline_damaged_explanation">This episode\'s download is damaged. Connect to stream it or to download it again.</string>
     <string name="anime_problem_unreachable">Can\'t reach the video server</string>
     <string name="anime_problem_unreachable_explanation">Check your connection. If it\'s working, the source may want you to pass a check in WebView.</string>
     <string name="exception_source_timed_out">The source took too long to respond</string>
@@ -2938,6 +2950,10 @@
     <string name="remove_title_from_library">Remove “%1$s” from your library?</string>
     <string name="delete_downloads">Delete downloads</string>
     <string name="action_delete_download">Delete download</string>
+    <!-- Button, and an entry of the menu of a download whose files are damaged -->
+    <string name="action_download_again">Download again</string>
+    <!-- Heading of the menu of a download marked as damaged, in a list of episodes or chapters -->
+    <string name="download_damaged">Some of its files are missing or changed</string>
     <string name="delete_download_of">Delete the download of “%1$s”?</string>
     <string name="delete_translation_of">Delete the translation of “%1$s”?</string>
     <string name="translation_is_deleted_too">Its translation is deleted too.</string>

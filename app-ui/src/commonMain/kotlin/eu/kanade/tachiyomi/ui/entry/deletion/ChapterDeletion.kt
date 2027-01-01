@@ -139,7 +139,7 @@ class ChapterDeletion(
         }
     }
 
-    private fun List<ChapterWorkItem>.downloaded() = filter { it.downloadState == EntryDownloadState.DOWNLOADED }
+    private fun List<ChapterWorkItem>.downloaded() = filter { it.downloadState.canDelete }
 
     private sealed interface Question {
         val chapters: ChaptersToDelete

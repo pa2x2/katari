@@ -176,14 +176,16 @@ private fun swipeAction(
         LibraryPreferences.ChapterSwipeAction.Download -> SwipeAction(
             label = stringResource(
                 when (downloadState) {
-                    EntryDownloadState.NOT_DOWNLOADED, EntryDownloadState.ERROR -> MR.strings.action_download
+                    EntryDownloadState.NOT_DOWNLOADED, EntryDownloadState.ERROR, EntryDownloadState.DAMAGED ->
+                        MR.strings.action_download
                     EntryDownloadState.QUEUE, EntryDownloadState.DOWNLOADING -> MR.strings.action_cancel_download
                     EntryDownloadState.DOWNLOADED -> MR.strings.action_delete
                     EntryDownloadState.KEPT -> return null
                 },
             ),
             icon = when (downloadState) {
-                EntryDownloadState.NOT_DOWNLOADED, EntryDownloadState.ERROR -> MaterialSymbols.Rounded.Download
+                EntryDownloadState.NOT_DOWNLOADED, EntryDownloadState.ERROR, EntryDownloadState.DAMAGED ->
+                    MaterialSymbols.Rounded.Download
                 EntryDownloadState.QUEUE, EntryDownloadState.DOWNLOADING -> MaterialSymbols.Rounded.FileDownloadOff
                 EntryDownloadState.DOWNLOADED -> MaterialSymbols.Rounded.Delete
                 EntryDownloadState.KEPT -> return null

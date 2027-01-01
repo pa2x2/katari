@@ -63,6 +63,9 @@ enum class DownloadIndicatorState {
     /** On this device for good, such as the person's own file: marked as downloaded, without a way to delete it. */
     KEPT,
     ERROR,
+
+    /** Downloaded, but its files broke since: marked as failed, and downloaded again or deleted from its menu. */
+    DAMAGED,
 }
 
 enum class DownloadIndicatorAction {
@@ -82,12 +85,16 @@ data class DownloadedShare(val downloaded: Int, val total: Int, val failed: Int 
     internal val hasRest: Boolean get() = downloaded + failed < total
 }
 
-/** What a failed download's menu calls its actions; [failedShare] says how many of a group failed. */
+/**
+ * What the menu of a failed download calls its actions, and that of a damaged one [downloadAgain]; [failedShare] says
+ * how many of a group failed.
+ */
 @Immutable
 class DownloadFailureTexts(
     val retry: String,
     val cancel: String,
     val downloadRest: String,
+    val downloadAgain: String,
     val failedShare: @Composable (DownloadedShare) -> String,
 )
 
@@ -230,6 +237,16 @@ private fun DownloadIndicatorContent(
             reason = failureReasonProvider(),
             menuItems = notDownloadedMenuItems,
             onClick = onClick,
+        )
+        DownloadIndicatorState.DAMAGED -> ErrorIndicator(
+            enabled = enabled,
+            downloadedShare = downloadedShare,
+            errorContentDescription = errorContentDescription,
+            texts = failureTexts,
+            reason = failureReasonProvider(),
+            menuItems = notDownloadedMenuItems,
+            onClick = onClick,
+            damagedDeleteText = deleteText,
         )
     }
 }
@@ -499,6 +516,8 @@ private fun ErrorIndicator(
     menuItems: List<DownloadIndicatorMenuItem>,
     onClick: (DownloadIndicatorAction) -> Unit,
     modifier: Modifier = Modifier,
+    /** What deleting a damaged download is called; null for one that failed, which is cancelled instead. */
+    damagedDeleteText: String? = null,
 ) {
     var isMenuExpanded by remember { mutableStateOf(false) }
     Box(modifier = modifier) {
@@ -524,7 +543,7 @@ private fun ErrorIndicator(
                 DropdownMenuDivider()
             }
             DropdownMenuItem(
-                label = texts.retry,
+                label = if (damagedDeleteText == null) texts.retry else texts.downloadAgain,
                 onClick = {
                     onClick(DownloadIndicatorAction.RETRY)
                     isMenuExpanded = false
@@ -532,12 +551,22 @@ private fun ErrorIndicator(
                 icon = MaterialSymbols.Rounded.Refresh,
             )
             DropdownMenuItem(
-                label = texts.cancel,
+                label = damagedDeleteText ?: texts.cancel,
                 onClick = {
-                    onClick(DownloadIndicatorAction.CANCEL)
+                    onClick(
+                        if (damagedDeleteText == null) {
+                            DownloadIndicatorAction.CANCEL
+                        } else {
+                            DownloadIndicatorAction.DELETE
+                        },
+                    )
                     isMenuExpanded = false
                 },
-                icon = MaterialSymbols.Rounded.Close,
+                icon = if (damagedDeleteText == null) {
+                    MaterialSymbols.Rounded.Close
+                } else {
+                    MaterialSymbols.Rounded.Delete
+                },
             )
             if (downloadedShare?.hasRest == true) {
                 DropdownMenuItem(

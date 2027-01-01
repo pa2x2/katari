@@ -20,6 +20,8 @@ internal data class PreparedBookReaderRequest(
     val owner: Entry,
     val chapter: EntryChapter,
     val content: PreparedBookContent,
+    /** The chapter has a download, which is too damaged to open in place of the source's. */
+    val downloadDamaged: Boolean = false,
 )
 
 internal sealed interface PreparedBookContent {

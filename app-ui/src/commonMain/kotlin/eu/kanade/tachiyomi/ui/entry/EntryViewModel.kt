@@ -800,6 +800,7 @@ class EntryViewModel(
             LibraryPreferences.ChapterSwipeAction.Download -> {
                 val downloadAction: ChapterDownloadAction = when (chapterItem.downloadState) {
                     EntryDownloadState.ERROR,
+                    EntryDownloadState.DAMAGED,
                     EntryDownloadState.NOT_DOWNLOADED,
                     -> ChapterDownloadAction.START_NOW
                     EntryDownloadState.QUEUE,

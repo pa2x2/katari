@@ -32,6 +32,7 @@ internal class OpenedBookReaderSession(
     val sourceName: String? = null,
     /** Whether the chapter opened from its download rather than from the source. */
     val downloaded: Boolean = false,
+    private var downloadDamaged: Boolean = false,
     /** The reader's text rules the chapter opened with. */
     private val textRules: List<BookTextRule> = emptyList(),
 ) : AutoCloseable {
@@ -47,6 +48,9 @@ internal class OpenedBookReaderSession(
 
     /** Whether the chapter, opened again now that the reader's rules are [rules], would read the same. */
     fun followsTextRules(rules: List<BookTextRule>): Boolean = rules.covering(owner) == textRules
+
+    /** Whether the chapter's download was too damaged to open; true only the first time, as the person is told once. */
+    fun takeDamagedDownload(): Boolean = downloadDamaged.also { downloadDamaged = false }
 
     suspend fun saveLocation(locator: BookLocator, completed: Boolean = false) {
         // Coming back to the place it opened at, or saving it again on leaving, isn't reading: saved now, it would

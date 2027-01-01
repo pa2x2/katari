@@ -115,6 +115,7 @@ internal abstract class BookReaderSessionFixture {
             networkHelper = mockk {
                 every { client } returns mockk<OkHttpClient>()
             },
+            connectivity = mockk(),
             files = mockk(relaxed = true),
             materializationStore = mockk(relaxed = true),
             downloadCache = emptyDownloadCache(),
@@ -133,6 +134,8 @@ internal abstract class BookReaderSessionFixture {
     protected fun emptyDownloadCache(): BookDownloadCache {
         val cache = mockk<BookDownloadCache>()
         coEvery { cache.getVerified(any()) } returns null
+        coEvery { cache.findVerifiedOnDisk(any(), any()) } returns null
+        every { cache.isDamaged(any()) } returns false
         return cache
     }
 }

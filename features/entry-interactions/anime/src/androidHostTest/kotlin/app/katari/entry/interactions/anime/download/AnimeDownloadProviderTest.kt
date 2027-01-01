@@ -3,13 +3,15 @@ package app.katari.entry.interactions.anime.download
 import android.content.Context
 import app.katari.entry.interactions.anime.download.model.AnimeDownloadManifest
 import app.katari.entry.interactions.anime.download.model.DownloadedArtifact
+import app.katari.entry.interactions.anime.download.model.DownloadedSubtitle
 import app.katari.entry.interactions.anime.download.model.DownloadedVideo
+import app.katari.entry.interactions.anime.download.model.EpisodePackage
 import com.hippo.unifile.UniFile
 import eu.kanade.tachiyomi.source.entry.PlaybackSelection
 import eu.kanade.tachiyomi.source.entry.VideoStreamType
-import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.serialization.encodeToString
@@ -39,8 +41,28 @@ class AnimeDownloadProviderTest {
             ),
         )
 
-        provider().readEpisodePackage(packageDirectory(manifest, videoBytes))?.manifest shouldBe manifest
-        provider().readEpisodePackage(packageDirectory(manifest, "truncated".encodeToByteArray())).shouldBeNull()
+        playable(packageDirectory(manifest, videoBytes)).manifest shouldBe manifest
+        val _ = provider().readEpisodePackage(packageDirectory(manifest, "truncated".encodeToByteArray()))
+            .shouldBeInstanceOf<EpisodePackage.Damaged>()
+    }
+
+    @Test
+    fun `an episode whose subtitle file is gone still plays, without that subtitle`() {
+        val videoBytes = "video".encodeToByteArray()
+        val manifest = manifest(
+            artifacts = listOf(
+                DownloadedArtifact("video.mp4", videoBytes.size.toLong()),
+                DownloadedArtifact("en.vtt", 3L),
+                DownloadedArtifact("es.vtt", 3L),
+            ),
+        ).copy(subtitles = listOf(subtitle("en.vtt"), subtitle("es.vtt")))
+        val directory = packageDirectory(manifest, videoBytes).apply { write("en.vtt", "sub".encodeToByteArray()) }
+
+        val read = playable(directory)
+
+        read.subtitlesMissing shouldBe true
+        ("en.vtt" in read.files) shouldBe true
+        ("es.vtt" in read.files) shouldBe false
     }
 
     @Test
@@ -55,7 +77,7 @@ class AnimeDownloadProviderTest {
             "subtitles":[],"artifacts":[{"fileName":"video.mp4","storedSize":5}]}
         """.trimIndent().encodeToByteArray()
 
-        val read = provider().readEpisodePackage(packageDirectory(manifest, "video".encodeToByteArray()))?.manifest
+        val read = playable(packageDirectory(manifest, "video".encodeToByteArray())).manifest
 
         read?.selection shouldBe PlaybackSelection(dubKey = "ja", streamKey = "1080p")
         read?.audioTracks shouldBe emptyList()
@@ -66,7 +88,7 @@ class AnimeDownloadProviderTest {
         val directory = temporaryDirectory()
         directory.write("episode.MKV", "legacy".encodeToByteArray())
 
-        provider().isEpisodePackageValid(directory) shouldBe true
+        val _ = playable(directory)
     }
 
     @Test
@@ -82,9 +104,22 @@ class AnimeDownloadProviderTest {
         provider(root).recoverEpisodePackages(animeDirectory)
 
         val recovered = animeDirectory.findFile("Episode")!!
-        provider(root).isEpisodePackageValid(recovered) shouldBe true
+        val _ = playable(recovered)
         animeDirectory.findFile("Episode" + AnimeDownloadProvider.BACKUP_DIR_SUFFIX) shouldBe null
     }
+
+    private fun subtitle(fileName: String) = DownloadedSubtitle(
+        key = fileName,
+        label = fileName,
+        language = null,
+        mimeType = "text/vtt",
+        fileName = fileName,
+        isDefault = false,
+        isForced = false,
+    )
+
+    private fun playable(directory: StorageFile): EpisodePackage.Playable =
+        provider().readEpisodePackage(directory).shouldBeInstanceOf<EpisodePackage.Playable>()
 
     private fun provider(): AnimeDownloadProvider {
         return provider(downloadsDirectory = null)

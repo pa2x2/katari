@@ -3,9 +3,12 @@ package app.katari.entry.interactions.anime.download
 import app.katari.core.common.storage.replaceAtomically
 import app.katari.core.platform.storage.AppPrivateDirectories
 import app.katari.entry.interactions.anime.download.AnimeDownloadManager.Companion.TMP_DIR_SUFFIX
+import app.katari.entry.interactions.anime.download.model.EpisodePackage
 import app.katari.entry.interactions.catalogue.EntryCatalogueFeature
+import app.katari.entry.interactions.download.EntryDownloadState
 import app.katari.entry.interactions.download.SourceDirNames
 import app.katari.entry.interactions.download.legacySourceDirRenames
+import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -120,27 +123,65 @@ internal class AnimeDownloadCache(
     ): Boolean {
         if (skipCache) {
             val source = sourceManager.getOrStub(sourceId)
-            return provider.findEpisodePackage(episodeName, episodeUrl, animeTitle, source) != null
+            return provider.findEpisodePackage(episodeName, episodeUrl, animeTitle, source) is EpisodePackage.Playable
         }
-
-        renewCache()
-
-        val sourceDir = rootDownloadsDir.sourceDirs[sourceId] ?: return false
-        val animeDir = sourceDir.animeDirs[provider.getAnimeDirName(animeTitle)] ?: return false
-        return provider.getValidEpisodeDirNames(episodeName, episodeUrl).any { it in animeDir.episodeDirs }
+        return getEpisodeState(episodeName, episodeUrl, animeTitle, sourceId) == EntryDownloadState.DOWNLOADED
     }
 
-    /** Returns the ids of the downloaded episodes among [episodes], all of the anime titled [animeTitle]. */
-    fun getDownloadedEpisodeIds(episodes: List<EntryChapter>, animeTitle: String, sourceId: Long): Set<Long> {
+    /** Whether the episode is downloaded, and its download whole; its place in the queue isn't known here. */
+    fun getEpisodeState(
+        episodeName: String,
+        episodeUrl: String,
+        animeTitle: String,
+        sourceId: Long,
+    ): EntryDownloadState {
+        renewCache()
+        return findAnimeDir(animeTitle, sourceId)?.stateOf(episodeName, episodeUrl) ?: EntryDownloadState.NOT_DOWNLOADED
+    }
+
+    /** As [getEpisodeState] for each of [episodes] with a download, by id; all are of the anime titled [animeTitle]. */
+    fun getEpisodeStates(
+        episodes: List<EntryChapter>,
+        animeTitle: String,
+        sourceId: Long,
+    ): Map<Long, EntryDownloadState> {
         renewCache()
 
-        val animeDir = rootDownloadsDir.sourceDirs[sourceId]?.animeDirs?.get(provider.getAnimeDirName(animeTitle))
-        val episodeDirs = animeDir?.episodeDirs
-        if (episodeDirs.isNullOrEmpty()) return emptySet()
+        val animeDir = findAnimeDir(animeTitle, sourceId)?.takeUnless { it.isEmpty } ?: return emptyMap()
+        return buildMap {
+            episodes.forEach { episode -> animeDir.stateOf(episode.name, episode.url)?.let { put(episode.id, it) } }
+        }
+    }
 
-        return episodes
-            .filter { episode -> provider.getValidEpisodeDirNames(episode.name, episode.url).any { it in episodeDirs } }
-            .mapTo(HashSet()) { it.id }
+    private fun findAnimeDir(animeTitle: String, sourceId: Long): AnimeTitleDirectory? =
+        rootDownloadsDir.sourceDirs[sourceId]?.animeDirs?.get(provider.getAnimeDirName(animeTitle))
+
+    private fun AnimeTitleDirectory.stateOf(episodeName: String, episodeUrl: String): EntryDownloadState? {
+        val names = provider.getValidEpisodeDirNames(episodeName, episodeUrl)
+        return when {
+            names.any { it in episodeDirs } -> EntryDownloadState.DOWNLOADED
+            names.any { it in damagedDirs } -> EntryDownloadState.DAMAGED
+            else -> null
+        }
+    }
+
+    /** The episode's download, read from its folder now. One that turns out damaged is known as such from then on. */
+    fun openEpisode(episode: EntryChapter, animeTitle: String, source: UnifiedSource): EpisodePackage? {
+        val found = provider.findEpisodePackage(episode.name, episode.url, animeTitle, source)
+        // Not waited for, since a scan of every download may hold the lock
+        if (found is EpisodePackage.Damaged) scope.launch { markDamaged(found.directoryName, animeTitle, source.id) }
+        return found
+    }
+
+    private suspend fun markDamaged(episodeDirName: String, animeTitle: String, sourceId: Long) {
+        rootDownloadsDirMutex.withLock {
+            val animeDir = findAnimeDir(animeTitle, sourceId) ?: return
+            if (episodeDirName in animeDir.damagedDirs) return
+            animeDir.episodeDirs -= episodeDirName
+            animeDir.damagedDirs += episodeDirName
+        }
+
+        notifyChanges()
     }
 
     fun getTotalDownloadCount(): Int {
@@ -155,7 +196,7 @@ internal class AnimeDownloadCache(
         renewCache()
         val animeDirs = rootDownloadsDir.sourceDirs[anime.source]?.animeDirs
         if (animeDirs.isNullOrEmpty()) return false
-        return !animeDirs[provider.getAnimeDirName(anime.downloadFolderTitle)]?.episodeDirs.isNullOrEmpty()
+        return animeDirs[provider.getAnimeDirName(anime.downloadFolderTitle)]?.isEmpty == false
     }
 
     /** Returns those of [animes] that [hasDownloads]. */
@@ -166,7 +207,7 @@ internal class AnimeDownloadCache(
             val animeDirs = sourceDirs[anime.source]?.animeDirs
             // Building the directory name is the costly part, so it's skipped for sources without downloads
             !animeDirs.isNullOrEmpty() &&
-                !animeDirs[provider.getAnimeDirName(anime.downloadFolderTitle)]?.episodeDirs.isNullOrEmpty()
+                animeDirs[provider.getAnimeDirName(anime.downloadFolderTitle)]?.isEmpty == false
         }
     }
 
@@ -193,6 +234,7 @@ internal class AnimeDownloadCache(
             }
 
             animeDir.episodeDirs += episodeDirNames
+            animeDir.damagedDirs -= episodeDirNames
         }
 
         notifyChanges()
@@ -208,6 +250,7 @@ internal class AnimeDownloadCache(
             val sourceDir = rootDownloadsDir.sourceDirs[anime.source] ?: return
             val animeDir = sourceDir.animeDirs[provider.getAnimeDirName(anime.downloadFolderTitle)] ?: return
             animeDir.episodeDirs -= episodeDirNames
+            animeDir.damagedDirs -= episodeDirNames
         }
 
         notifyChanges()
@@ -308,19 +351,25 @@ internal class AnimeDownloadCache(
             .filter { it.isDirectory && !it.name.isNullOrBlank() }
             .associate { animeFolder ->
                 provider.recoverEpisodePackages(animeFolder)
-                val episodeDirs = animeFolder.listFiles().orEmpty()
-                    .mapNotNull {
-                        when {
-                            it.name?.endsWith(TMP_DIR_SUFFIX) == true -> null
-                            it.name?.endsWith(AnimeDownloadProvider.BACKUP_DIR_SUFFIX) == true -> null
-                            it.isDirectory &&
-                                !it.name.isNullOrBlank() &&
-                                provider.isEpisodePackageValid(it) -> it.name
-                            else -> null
-                        }
+                val episodeDirs = mutableSetOf<String>()
+                val damagedDirs = mutableSetOf<String>()
+                animeFolder.listFiles().orEmpty().forEach {
+                    val name = it.name
+                    if (
+                        name.isNullOrBlank() ||
+                        name.endsWith(TMP_DIR_SUFFIX) ||
+                        name.endsWith(AnimeDownloadProvider.BACKUP_DIR_SUFFIX) ||
+                        !it.isDirectory
+                    ) {
+                        return@forEach
                     }
-                    .toSet()
-                animeFolder.name!! to AnimeTitleDirectory(animeFolder, episodeDirs)
+                    when (provider.readEpisodePackage(it)) {
+                        is EpisodePackage.Playable -> episodeDirs += name
+                        is EpisodePackage.Damaged -> damagedDirs += name
+                        null -> Unit
+                    }
+                }
+                animeFolder.name!! to AnimeTitleDirectory(animeFolder, episodeDirs, damagedDirs)
             }
     }
 
@@ -374,4 +423,8 @@ private class AnimeTitleDirectory(
     // Replaced rather than changed in place, so the lock-free lookups always read a consistent set
     @Volatile
     var episodeDirs: Set<String> = emptySet(),
-)
+    @Volatile
+    var damagedDirs: Set<String> = emptySet(),
+) {
+    val isEmpty: Boolean get() = episodeDirs.isEmpty() && damagedDirs.isEmpty()
+}

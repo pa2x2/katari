@@ -183,6 +183,7 @@ internal class BookDocumentReaderController(
         onSessionActivated = { session ->
             selectionCoordinator?.updateCapabilities(session.readerCapabilities)
             childWebViewResolver.resolve(session)
+            offerDownloadAgain(session)
             val _ = promptForRemoteResources(session) {}
         },
     )
@@ -601,6 +602,27 @@ internal class BookDocumentReaderController(
         chapterCoordinator.startReading()
         chapterCoordinator.prepareNextChapterIfNeeded(progression.toDouble())
         offerTextRuleUndo()
+        offerDownloadAgain(session)
+    }
+
+    private fun offerDownloadAgain(session: OpenedBookReaderSession) {
+        if (!session.takeDamagedDownload()) return
+        scope.launch {
+            val picked = snackbarHostState.showSnackbar(
+                message = host.context.stringResource(MR.strings.book_reader_download_damaged),
+                actionLabel = host.context.stringResource(MR.strings.action_download_again),
+                withDismissAction = true,
+            )
+            if (picked) {
+                scope.launchNonCancellable {
+                    val _ = dependencies.downloadActions.download(
+                        session.owner,
+                        listOf(session.chapter),
+                        startNow = true,
+                    )
+                }
+            }
+        }
     }
 
     private fun promptForRemoteResources(

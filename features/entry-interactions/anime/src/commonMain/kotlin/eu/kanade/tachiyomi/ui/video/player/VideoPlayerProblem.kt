@@ -78,6 +78,10 @@ internal fun ResolveVideoStream.Reason.toProblem(): VideoPlayerProblem = when (t
     ResolveVideoStream.Reason.NoStreams -> VideoPlayerProblem(VideoPlayerProblem.Cause.NoStreams)
     ResolveVideoStream.Reason.TorrentOnly -> VideoPlayerProblem(VideoPlayerProblem.Cause.TorrentOnly)
     ResolveVideoStream.Reason.OfflineNoDownload -> VideoPlayerProblem(VideoPlayerProblem.Cause.Offline)
+    ResolveVideoStream.Reason.OfflineDamagedDownload -> VideoPlayerProblem(
+        VideoPlayerProblem.Cause.Offline,
+        explanation = MR.strings.anime_problem_offline_damaged_explanation,
+    )
     ResolveVideoStream.Reason.PickNotOffered -> VideoPlayerProblem(VideoPlayerProblem.Cause.NotOffered)
     is ResolveVideoStream.Reason.FileNotHere ->
         VideoPlayerProblem(VideoPlayerProblem.Cause.NotDownloaded, explanation = explanation)

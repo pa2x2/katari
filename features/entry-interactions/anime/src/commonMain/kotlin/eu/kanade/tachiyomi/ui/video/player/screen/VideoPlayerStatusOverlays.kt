@@ -18,6 +18,7 @@ import app.katari.entry.interactions.player.PlaybackSpeed
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.viewer.arrival.text
 import app.katari.entry.interactions.viewer.missingsource.missingSourceFix
+import eu.kanade.tachiyomi.ui.video.player.ResolveVideoStream
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerProblem
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
 import eu.kanade.tachiyomi.ui.video.player.components.SourceChoiceAction
@@ -40,7 +41,6 @@ import eu.kanade.tachiyomi.ui.video.player.components.videoPlayerUnderTopBarSlot
 import eu.kanade.tachiyomi.ui.video.player.picture.icon
 import eu.kanade.tachiyomi.ui.video.player.picture.label
 import eu.kanade.tachiyomi.ui.video.player.recovery.sourceChoice
-import eu.kanade.tachiyomi.ui.video.player.server.playingServer
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import tachiyomi.domain.entry.model.PictureFraming
@@ -51,12 +51,11 @@ import tachiyomi.presentation.core.i18n.stringResource
 /**
  * What the watch screen shows over the video about its state: loading until the first frame with the server it opens,
  * the held speed boost, a zoom, episode and source switching (an episode change can be cancelled there), a failed
- * episode change, a move to another server, an automatic skip, a reset of the settings with its Undo, a watched episode
- * that went on from its place with Start over, an upscaling that drops frames with its lighter one, the engine's notices,
- * a playback error, a switch that failed, the subtitle timing and the first-run gesture guide, which waits for a frame
- * and steps aside for a problem screen.
- * [heldPlaybackSpeed] is the speed playing while the viewer holds it, otherwise null. [positionMs] is the playback
- * position now.
+ * episode change, a move to another server, a broken download, an automatic skip, a reset of the settings with its
+ * Undo, a watched episode that went on from its place with Start over, an upscaling that drops frames with its lighter
+ * one, the engine's notices, a playback error, a switch that failed, the subtitle timing and the first-run gesture
+ * guide, which waits for a frame and steps aside for a problem screen. [heldPlaybackSpeed] is the speed playing while
+ * the viewer holds it, otherwise null. [positionMs] is the playback position now.
  */
 @Composable
 internal fun BoxScope.VideoPlayerStatusOverlays(
@@ -88,7 +87,7 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
             onOpenTitle = host.onOpenEntry,
             onBack = host.onClose,
             step = current.serverNotice?.let(VideoPlayerViewModel.LoadingStep::FallingBack)
-                ?: VideoPlayerViewModel.LoadingStep.Opening(server = playingServer(playbackData)?.label),
+                ?: VideoPlayerViewModel.LoadingStep.opening(current.streamSource, playbackData),
             sourceChoice = playbackData.sourceChoice()?.let { choice ->
                 SourceChoiceAction(choice) { actions.openSettings(choice.settingsSection) }
             },
@@ -217,8 +216,30 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
         )
     }
 
+    val downloadProblem = current.downloadProblem?.takeIf { !ui.startupOverlayVisible }
+    val downloadProblemCovered = covered || serverNotice != null
+    if (downloadProblem != null && !downloadProblemCovered) {
+        VideoPlayerNoticeTimeout(downloadProblem, VideoPlayerNoticeStay.Long, viewModel::dismissDownloadProblem)
+    }
+    if (downloadProblem != null && !downloadProblemCovered && noticesDrawn) {
+        VideoPlayerNoticePill(
+            label = stringResource(
+                when (downloadProblem) {
+                    ResolveVideoStream.DownloadProblem.Damaged -> MR.strings.anime_playback_download_damaged
+                    ResolveVideoStream.DownloadProblem.SubtitlesMissing ->
+                        MR.strings.anime_playback_download_subtitles_missing
+                },
+            ),
+            modifier = Modifier.align(Alignment.TopCenter),
+            actionLabel = stringResource(MR.strings.action_download_again),
+            onAction = viewModel::downloadAgain,
+            onDismiss = viewModel::dismissDownloadProblem,
+            failure = true,
+        )
+    }
+
     val skipped = markerSkip.skipped
-    val skippedCovered = covered || serverNotice != null
+    val skippedCovered = downloadProblemCovered || downloadProblem != null
     if (skipped != null && !skippedCovered) {
         VideoPlayerNoticeTimeout(skipped, VideoPlayerNoticeStay.Short, markerSkip::dismissSkipped)
     }
@@ -364,6 +385,7 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
             statusShown = switchingLabel != null ||
                 episodeChange is VideoPlayerViewModel.EpisodeChange.Failed ||
                 serverNotice != null ||
+                downloadProblem != null ||
                 skipped != null ||
                 resetUndo != null ||
                 watchedPlaceMs != null ||
