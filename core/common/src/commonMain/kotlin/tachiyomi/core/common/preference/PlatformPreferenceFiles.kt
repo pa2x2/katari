@@ -32,4 +32,7 @@ enum class PlatformPreferenceFile {
 
     /** Book downloads queued by versions that kept the queue in preferences, before its own file. */
     LEGACY_BOOK_DOWNLOAD_QUEUE,
+
+    /** Whether the user stopped downloads, from versions that kept it in a file of its own. */
+    LEGACY_DOWNLOAD_EXECUTION,
 }

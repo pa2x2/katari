@@ -43,6 +43,7 @@ import kotlin.time.TimeSource
 @Inject
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class, binding = binding<BackupCreationReporter>())
+@ContributesBinding(AppScope::class, binding = binding<BackupRestoreReporter>())
 class BackupNotifier(
     private val context: PlatformContext,
     private val notifications: NotificationPoster,

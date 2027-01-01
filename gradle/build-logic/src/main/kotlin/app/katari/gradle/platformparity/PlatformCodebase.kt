@@ -109,8 +109,9 @@ internal class PlatformCodebase(
         file.candidates(name).flatMap { types[it].orEmpty() }
 
     /**
-     * The shared types [type] extends or implements, directly or through types of platform-only source sets, which
-     * is how a platform class reaches a shared contract through a platform interface of its own.
+     * The shared types [type] extends or implements, directly, through types of platform-only source sets, which is how
+     * a platform class reaches a shared contract through a platform interface of its own, or through a shared abstract
+     * class, whose contracts are for the class extending it to answer.
      */
     fun sharedSupertypes(file: PlatformFile, type: TypeDeclaration): List<Pair<PlatformFile, TypeDeclaration>> {
         val found = mutableListOf<Pair<PlatformFile, TypeDeclaration>>()
@@ -119,7 +120,9 @@ internal class PlatformCodebase(
             declaration.superTypes.flatMap { resolveTypes(declaringFile, it) }.forEach { resolved ->
                 val (resolvedFile, resolvedType) = resolved
                 if (!seen.add(resolvedType.qualifiedName ?: return@forEach)) return@forEach
-                if (resolvedFile.platform == null) found += resolved else visit(resolvedFile, resolvedType)
+                val isShared = resolvedFile.platform == null
+                if (isShared) found += resolved
+                if (!isShared || "abstract" in resolvedType.modifiers) visit(resolvedFile, resolvedType)
             }
         }
         visit(file, type)

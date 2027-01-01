@@ -29,7 +29,7 @@ import app.katari.desktop.webview.DownloadedChromiumRemoval
 import app.katari.desktop.window.MainWindowVisibility
 import app.katari.desktop.window.OpenWindow
 import app.katari.desktop.window.WindowPreferences
-import app.katari.desktop.work.PersistedWorkResume
+import app.katari.desktop.work.DesktopBackgroundWork
 import app.katari.desktop.work.WorkCloseGuard
 import app.katari.entry.interactions.host.AppEntryHostBindings
 import app.katari.extension.runtime.jvm.application.WindowActivity
@@ -53,6 +53,7 @@ import dev.zacsweers.metro.Provides
         NetworkBindings::class,
         PowerBindings::class,
         TrayBindings::class,
+        BackgroundWorkBindings::class,
         LoginStartBindings::class,
         SpeechBindings::class,
         ImageBindings::class,
@@ -71,16 +72,10 @@ import dev.zacsweers.metro.Provides
         RepositoryBindings::class,
         AppEntryHostBindings::class,
         ProfileBindings::class,
-        SourceBindings::class,
         EntryScreenBindings::class,
-        LibraryUpdateBindings::class,
-        StatisticsBindings::class,
-        DownloadWorkBindings::class,
         TranslationBindings::class,
         PickedImageBindings::class,
-        ChapterWorkBindings::class,
         ViewerSettingsBindings::class,
-        MigrationBindings::class,
         WebViewBindings::class,
         PlayerBindings::class,
         ReaderBindings::class,
@@ -113,7 +108,7 @@ interface DesktopGraph : AppUiGraph, AppProcessGraph, ExtensionHostGraph {
     val homeDestinations: HomeDestinations
     val desktopNotifications: DesktopNotifications
     val systemFileChooser: SystemFileChooser
-    val persistedWorkResume: PersistedWorkResume
+    val desktopBackgroundWork: DesktopBackgroundWork
     val jcefRuntime: JcefRuntime
     val downloadedChromiumRemoval: DownloadedChromiumRemoval
     val challengePage: ChallengePage

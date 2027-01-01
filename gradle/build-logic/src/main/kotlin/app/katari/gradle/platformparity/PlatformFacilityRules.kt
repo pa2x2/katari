@@ -15,8 +15,8 @@ package app.katari.gradle.platformparity
  * binding. Exempt are `actual` declarations and the interfaces a `@DependencyGraph` extends.
  *
  * B2: no shared class implements, and no shared binding binds, a facility. A shared default would let a graph go
- * without the platform's own implementation and still compile. Test fixtures' fakes ship in no app, so only the
- * modules the apps ship count.
+ * without the platform's own implementation and still compile. An abstract class is no default: it answers nothing
+ * until a platform extends it. Test fixtures' fakes ship in no app, so only the modules the apps ship count.
  *
  * B3 ([platformContractFindings]), B4 ([entryTypeCoverageFindings]) and B5 ([portableFacilityFindings]) keep the
  * facilities a complete list of what a new platform implements, and one it can implement.
@@ -129,7 +129,7 @@ private fun sharedDefaultFindings(codebase: PlatformCodebase): List<PlatformFind
     val sharedFiles = codebase.files.filter { it.platform == null && it.sourceSet.module.path in codebase.appModules }
     return sharedFiles.flatMap { file ->
         val implementations = file.types
-            .filter { it.kind != TypeKind.INTERFACE && "expect" !in it.modifiers }
+            .filter { it.kind != TypeKind.INTERFACE && "expect" !in it.modifiers && "abstract" !in it.modifiers }
             .flatMap { type ->
                 facilitiesNamed(codebase, file, type.superTypes).map { facility ->
                     PlatformFinding(

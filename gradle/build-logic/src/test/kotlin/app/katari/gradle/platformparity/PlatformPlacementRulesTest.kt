@@ -6,89 +6,32 @@ import org.junit.jupiter.api.Test
 class PlatformPlacementRulesTest {
 
     @Test
-    fun `a worker that holds its own loop or helpers is reported, one that adapts a shared runner is not`() {
+    fun `a worker outside the background work engine is reported`() {
+        fun worker(path: String, name: String) = PlatformSource(
+            path,
+            """
+                class $name(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+                    override suspend fun doWork(): Result = Result.success()
+                }
+            """.trimIndent(),
+        )
         val findings = checkPlatformPlacement(
             listOf(
-                PlatformSource(
-                    "app/src/main/java/app/work/WalkJob.kt",
-                    """
-                        package app.work
-
-                        class WalkJob(private val context: Context, params: WorkerParameters) :
-                            CoroutineWorker(context, params) {
-                            @Inject
-                            private lateinit var walks: WalkRepository
-
-                            override suspend fun doWork(): Result {
-                                walks.getAll().forEach { walk(it) }
-                                return Result.success()
-                            }
-
-                            private suspend fun walk(entry: Entry) {
-                                while (entry.hasMore()) entry.next()
-                            }
-
-                            private companion object {
-                                const val MAX_ATTEMPTS = 8
-                                val running = mutableMapOf<String, Job>()
-                            }
-                        }
-                    """.trimIndent(),
-                ),
-                PlatformSource(
-                    "app/src/main/java/app/work/ThinJob.kt",
-                    """
-                        package app.work
-
-                        /** Runs the shared walk; "for (each) entry" in a comment or string is no loop. */
-                        class ThinJob(private val context: Context, params: WorkerParameters) :
-                            CoroutineWorker(context, params) {
-                            @Inject
-                            private lateinit var walk: WalkPendingChapterLists
-
-                            private val notifier = WalkNotifier(context)
-
-                            init {
-                                context.appGraph.inject(this)
-                            }
-
-                            override suspend fun doWork(): Result {
-                                logcat { "for (each) entry" }
-                                return when (walk.await(runAttemptCount)) {
-                                    WorkOutcome.Done -> Result.success()
-                                    else -> Result.retry()
-                                }
-                            }
-
-                            companion object {
-                                internal const val KEY_PROFILE = "profile"
-                            }
-                        }
-                    """.trimIndent(),
-                ),
-                PlatformSource(
-                    "app/src/test/java/app/work/TestJob.kt",
-                    """
-                        class TestJob(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
-                            private fun helper() = listOf(1).map { it }
-                        }
-                    """.trimIndent(),
-                ),
+                worker("app/src/main/java/app/work/WalkJob.kt", "WalkJob"),
+                worker("app/src/test/java/app/work/TestJob.kt", "TestJob"),
+                worker("core/background-work/src/androidMain/kotlin/work/BackgroundWorkJob.kt", "BackgroundWorkJob"),
             ),
-            buildFiles = APP_BUILD_FILES,
+            buildFiles = APP_BUILD_FILES + PlatformBuildFile(
+                "core/background-work",
+                "plugins {\n    alias(katari.plugins.kotlin.multiplatform)\n}",
+            ),
             apis = platformApis(),
         )
 
         assertEquals(
             listOf(
-                "app/src/main/java/app/work/WalkJob.kt:9: WalkJob loops (forEach); move the loop into the shared " +
-                    "runner the worker calls",
-                "app/src/main/java/app/work/WalkJob.kt:13: WalkJob declares the function walk; move it into the " +
-                    "shared runner the worker calls",
-                "app/src/main/java/app/work/WalkJob.kt:14: WalkJob loops (while); move the loop into the shared " +
-                    "runner the worker calls",
-                "app/src/main/java/app/work/WalkJob.kt:19: WalkJob's companion holds more than const values; keep " +
-                    "state and helpers in shared code",
+                "app/src/main/java/app/work/WalkJob.kt:1: WalkJob is a WorkManager worker, which only Android runs; " +
+                    "make it a BackgroundTask in shared code and enqueue it through BackgroundWork",
             ),
             findings.map { "${it.relativePath}:${it.lineNumber}: ${it.reason}" },
         )

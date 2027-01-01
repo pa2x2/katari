@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.data.backup.restore
 
 import app.katari.core.platform.PlatformContext
+import app.katari.core.work.WorkOutcome
 import app.katari.entry.interactions.download.EntryDownloadMaintenanceFeature
 import app.katari.entry.interactions.persistence.backup.EntryBackupRestoreSession
 import app.katari.entry.interactions.persistence.backup.EntryBackupRestoreSessionId
@@ -52,7 +53,6 @@ import tachiyomi.domain.backup.service.BackupCreateSchedule
 import tachiyomi.domain.library.service.LibraryUpdateSchedule
 import tachiyomi.domain.source.identity.SourceIdentityRepository
 import tachiyomi.domain.storage.DocumentUri
-import tachiyomi.domain.work.WorkOutcome
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
 import java.io.File

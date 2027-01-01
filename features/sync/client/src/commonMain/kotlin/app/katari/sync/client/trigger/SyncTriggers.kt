@@ -56,7 +56,7 @@ import kotlin.time.Duration.Companion.seconds
  *   ([DeviceListFollowing]).
  * - In the background: the platform's periodic work while background sync is on, at the interval the person chose.
  *   With instant updates on as well, the platform keeps the app running and the live channel open
- *   ([SyncBackgroundWork.keepConnected]); the periodic work goes on under it, for when the channel can't.
+ *   ([SyncBackgroundAccess.keepConnected]); the periodic work goes on under it, for when the channel can't.
  * - Syncing resumed, or Wi-Fi reached or mobile data allowed while changes, files or a first download wait for it: a
  *   run, for what waited.
  * - A network back after a run found none ([SyncOutcome.OFFLINE]): a run, even where changes still wait for Wi-Fi, for
@@ -84,6 +84,7 @@ class SyncTriggers(
     private val live: LiveUpdates,
     private val localChanges: LocalChanges,
     private val work: SyncBackgroundWork,
+    private val access: SyncBackgroundAccess,
     private val connection: SyncConnection,
     private val preferences: SyncPreferences,
     private val handler: DatabaseHandler,
@@ -150,7 +151,7 @@ class SyncTriggers(
             }
                 .distinctUntilChanged()
                 // Told again whenever the app opens: a platform may only let the app start it from the front
-                .collect { (connected, _) -> work.keepConnected(connected) }
+                .collect { (connected, _) -> access.keepConnected(connected) }
         }
         scope.launch { runs.ends.collect { outcome -> if (outcome.leavesWork) work.retry() } }
         scope.launch {
@@ -215,7 +216,7 @@ class SyncTriggers(
         isOpen.value = false
     }
 
-    /** The platform keeps the app running for the live channel ([SyncBackgroundWork.keepConnected]), or stopped. */
+    /** The platform keeps the app running for the live channel ([SyncBackgroundAccess.keepConnected]), or stopped. */
     fun connectedInBackground(connected: Boolean) {
         isConnectedInBackground.value = connected
     }

@@ -142,6 +142,7 @@ include(":app", ":app-ui", ":desktop")
 
 include(
     ":core:archive",
+    ":core:background-work",
     ":core:common",
     ":core:core-metadata",
     ":core:data",

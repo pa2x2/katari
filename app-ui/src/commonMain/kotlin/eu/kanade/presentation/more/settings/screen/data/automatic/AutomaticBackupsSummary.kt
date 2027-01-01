@@ -3,7 +3,6 @@ package eu.kanade.presentation.more.settings.screen.data.automatic
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import app.katari.presentation.kit.content.TonedSpan
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.ui.di.LocalAppUiGraph
@@ -69,12 +68,11 @@ fun automaticBackupsState(interval: Int, states: List<BackupDestinationState>): 
 
 /**
  * How automatic backups stand while that needs looking into (a destination that failed or waits to back up), for the
- * row leading to them, such as Settings' Data and storage; null while they are off, not offered or fine.
+ * row leading to them, such as Settings' Data and storage; null while they are off or fine.
  */
 @Composable
 fun rememberAutomaticBackupsAttention(): TonedSpan? {
     val graph = LocalAppUiGraph.current
-    if (!remember(graph) { graph.backupCreateSchedule }.isAutomaticBackupOffered) return null
     val interval by graph.backupPreferences.backupInterval.collectAsState()
     val states by metroViewModel<BackupDestinationsViewModel>().states.collectAsState()
     return automaticBackupsState(interval, states)?.takeIf { it.tone != ContentTone.Inherit }

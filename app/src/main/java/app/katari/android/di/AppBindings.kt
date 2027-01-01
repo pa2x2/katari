@@ -42,8 +42,6 @@ import app.katari.data.database.androidDatabaseFile
 import app.katari.domain.app.AppIdentity
 import app.katari.profiles.sourcepreferences.AndroidSourcePreferenceFileStore
 import app.katari.profiles.sourcepreferences.SourcePreferenceFileStore
-import app.katari.sourcemigration.work.AndroidSourceMigrationWork
-import app.katari.sourcemigration.work.SourceMigrationWork
 import app.katari.ui.automaticcheck.SleepCountingClock
 import app.katari.ui.host.LogDestinations
 import app.katari.video.engine.mpv.addon.MpvAddon
@@ -112,9 +110,6 @@ interface AppBindings {
 
     @Binds
     val AndroidSourcePreferenceFileStore.sourcePreferenceFileStore: SourcePreferenceFileStore
-
-    @Binds
-    val AndroidSourceMigrationWork.sourceMigrationWork: SourceMigrationWork
 
     companion object {
         @Provides

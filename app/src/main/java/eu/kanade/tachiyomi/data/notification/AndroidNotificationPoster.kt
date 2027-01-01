@@ -60,11 +60,18 @@ class AndroidNotificationPoster(
     // What each answer of a shown notification runs, by its request code
     private val answers = ConcurrentHashMap<Int, NotificationResponse>()
 
+    // What was posted in place of a notification a service goes to the foreground with, by id, until settle()
+    private val postedMeanwhile = HashMap<Int, Notification?>()
+
     override val showsImages = true
 
     override fun post(key: NotificationKey, notification: AppNotification) {
         val id = idOf(key)
-        application.notify(id, build(id, notification))
+        val built = build(id, notification)
+        synchronized(postedMeanwhile) {
+            if (id in postedMeanwhile) postedMeanwhile[id] = built
+            application.notify(id, built)
+        }
     }
 
     override fun postGroup(
@@ -88,7 +95,15 @@ class AndroidNotificationPoster(
     /** What has work of [serviceType] run in the foreground, showing [notification] under [key] while it runs. */
     fun foreground(key: NotificationKey, notification: AppNotification, serviceType: Int): ForegroundInfo {
         val id = idOf(key)
+        synchronized(postedMeanwhile) { postedMeanwhile[id] = null }
         return ForegroundInfo(id, build(id, notification), serviceType)
+    }
+
+    /** Shows again what was posted under [info]'s key since [foreground] made it, over which the service posts it. */
+    fun settle(info: ForegroundInfo) {
+        synchronized(postedMeanwhile) {
+            postedMeanwhile.remove(info.notificationId)?.let { application.notify(info.notificationId, it) }
+        }
     }
 
     private fun build(
@@ -247,7 +262,10 @@ class AndroidNotificationPoster(
         val summary = rest.singleOrNull()?.takeIf { it.isSummary }
         listOfNotNull(id, summary?.id).forEach {
             forget(it)
-            manager.cancel(it)
+            synchronized(postedMeanwhile) {
+                if (it in postedMeanwhile) postedMeanwhile[it] = null
+                manager.cancel(it)
+            }
         }
     }
 

@@ -24,7 +24,9 @@ class DesktopPreferenceFiles(
             FilePreferenceStore(directories.data.resolve("manga-chapters-to-delete.json"))
         PlatformPreferenceFile.ANIME_DOWNLOAD_QUEUE ->
             FilePreferenceStore(directories.data.resolve("anime-download-queue.json"))
-        // No desktop version kept the book queue in preferences
-        PlatformPreferenceFile.LEGACY_BOOK_DOWNLOAD_QUEUE -> InMemoryPreferenceStore()
+        // No desktop version kept either in a file of its own
+        PlatformPreferenceFile.LEGACY_BOOK_DOWNLOAD_QUEUE,
+        PlatformPreferenceFile.LEGACY_DOWNLOAD_EXECUTION,
+        -> InMemoryPreferenceStore()
     }
 }

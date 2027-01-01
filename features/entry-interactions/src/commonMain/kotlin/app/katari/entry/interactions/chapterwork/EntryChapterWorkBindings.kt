@@ -4,6 +4,8 @@ import app.katari.core.metro.AppCoroutineScope
 import app.katari.core.metro.StartupWarmup
 import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.core.platform.power.PowerSource
+import app.katari.core.work.BackgroundTask
+import app.katari.core.work.WorkOutcome
 import app.katari.entry.interactions.chapterwork.ahead.EntryChapterWorkAhead
 import app.katari.entry.interactions.chapterwork.download.EntryChapterWorkDownloadChaining
 import app.katari.entry.interactions.chapterwork.download.EntryChapterWorkDownloadRules
@@ -20,9 +22,11 @@ import app.katari.entry.interactions.runtime.EntryInteractions
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
+import dev.zacsweers.metro.IntoMap
 import dev.zacsweers.metro.IntoSet
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
+import dev.zacsweers.metro.StringKey
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -59,6 +63,14 @@ object EntryChapterWorkBindings {
         conditions: EntryChapterWorkConditions,
         notifications: EntryChapterWorkNotificationPresenter,
     ): EntryChapterWorkRun = EntryChapterWorkRun(runner, conditions, notifications)
+
+    @Provides
+    @IntoMap
+    @StringKey(EntryChapterWorkNotificationPresenter.WORK_NAME)
+    internal fun backgroundTask(run: EntryChapterWorkRun): BackgroundTask = BackgroundTask { background ->
+        run.run(onPending = background::goForeground)
+        WorkOutcome.Done
+    }
 
     @Provides
     @SingleIn(AppScope::class)

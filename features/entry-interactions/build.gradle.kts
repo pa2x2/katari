@@ -37,14 +37,6 @@ kotlin {
                 implementation(libs.bundles.serialization)
             }
         }
-        androidMain {
-            dependencies {
-                implementation(projects.sources.sourceCompat)
-                implementation(libs.androidx.core)
-                implementation(libs.androidx.work)
-                implementation(libs.bundles.coil)
-            }
-        }
         commonTest {
             dependencies {
                 implementation(libs.bundles.test)
@@ -52,14 +44,6 @@ kotlin {
                 implementation(libs.kotlinx.coroutines.test)
                 implementation(projects.features.tts.api)
                 runtimeOnly(libs.junit.platform.launcher)
-            }
-        }
-        getByName("androidHostTest") {
-            dependencies {
-                implementation(libs.androidx.work.testing)
-                implementation(libs.junit4)
-                implementation(libs.robolectric)
-                runtimeOnly(libs.junit.vintage)
             }
         }
     }

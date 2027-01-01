@@ -18,10 +18,10 @@ import androidx.work.Configuration
 import app.katari.android.di.AppGraph
 import app.katari.android.localnetwork.LocalNetworkPermissionPrompter
 import app.katari.android.tv.TvScreenMargins
-import app.katari.android.work.RetiredWorkerFactory
 import app.katari.core.common.device.isTv
 import app.katari.core.image.draw.HardwareBitmapLimit
 import app.katari.core.metro.GraphProvider
+import app.katari.core.work.workmanager.BackgroundWorkerFactory
 import app.katari.extension.runtime.injekt.MetroInjektRegistrar
 import app.katari.notification.AppNotificationKind
 import app.katari.profiles.sourcepreferences.extensionPreferenceSourceId
@@ -74,7 +74,7 @@ class App :
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
-            .setWorkerFactory(RetiredWorkerFactory { graph.retiredWorkers })
+            .setWorkerFactory(BackgroundWorkerFactory { graph.workManagerWork })
             .build()
 
     private val basePreferences: BasePreferences by lazy { graph.basePreferences }

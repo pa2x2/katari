@@ -6,7 +6,7 @@ package app.katari.core.common.platform
  * implementation, which answers from these, so the facilities are what supporting a new platform takes.
  *
  * `checkPlatformFacilities` holds both sides to it: a platform implements and binds only facilities and types of its
- * own, and no shared class implements, nor shared binding binds, a facility. So a graph that leaves out a platform's
+ * own, and no shared class but an abstract one implements, nor shared binding binds, a facility. So a graph that leaves out a platform's
  * implementation fails to compile rather than falling back to a shared one. A platform without the service binds a
  * stand-in that reports it as not offered through the contract's own members. A facility names no type that only a
  * JVM has, such as `java.io.File`, so that a platform without one can implement it.

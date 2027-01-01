@@ -92,6 +92,7 @@ import app.katari.sync.client.server.SyncServerClients
 import app.katari.sync.client.status.SyncStatusFlow
 import app.katari.sync.client.trigger.LiveUpdates
 import app.katari.sync.client.trigger.LocalChanges
+import app.katari.sync.client.trigger.SyncBackgroundAccess
 import app.katari.sync.client.trigger.SyncBackgroundWork
 import app.katari.sync.client.trigger.SyncTriggers
 import app.katari.sync.protocol.device.DeviceId
@@ -100,6 +101,7 @@ import app.katari.sync.protocol.message.MessageBody
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import io.mockk.mockk
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -129,7 +131,6 @@ internal class SyncingTestDevice(
 ) : AutoCloseable {
     val local = SyncTestDevice(file)
     val network = Network()
-    val work = RecordedBackgroundWork()
     val clients = SyncServerClients { http }
     private val thisDevice = object : ThisDevice {
         override fun platformName() = file.nameWithoutExtension
@@ -394,7 +395,8 @@ internal class SyncingTestDevice(
         runs,
         live,
         LocalChanges(local.driver),
-        work,
+        SyncBackgroundWork(mockk(relaxed = true)),
+        FreeBackgroundAccess,
         connection,
         preferences,
         local.handler,
@@ -551,30 +553,8 @@ internal class SyncingTestDevice(
         override val tellsWifiApart = true
     }
 
-    class RecordedBackgroundWork : SyncBackgroundWork {
-        @Volatile
-        var periodic = false
-            private set
-
+    object FreeBackgroundAccess : SyncBackgroundAccess {
         override fun keepConnected(connected: Boolean) = Unit
-
-        override suspend fun schedulePeriodic(enabled: Boolean, every: Duration) {
-            periodic = enabled
-        }
-
-        override fun handOff() = Unit
-
-        override fun handOffOnWifi() = Unit
-
-        override fun retry() = Unit
-
-        override fun longRun(onMetered: Boolean) = Unit
-
-        override fun dropLongRun() = Unit
-
-        override fun sendLocalTitles() = Unit
-
-        override fun dropLocalTitles() = Unit
 
         override fun allowsBackgroundSync() = true
     }

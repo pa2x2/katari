@@ -22,6 +22,7 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
+                api(projects.core.backgroundWork)
                 api(projects.core.i18n)
 
                 implementation(projects.sources.entrySourceApi)

@@ -23,7 +23,7 @@ import tachiyomi.presentation.core.i18n.stringResource
  */
 @Inject
 @SingleIn(AppScope::class)
-class WorkCloseGuard(private val work: InProcessWork) {
+class WorkCloseGuard(private val work: DesktopBackgroundWork) {
     private val asking = MutableStateFlow(false)
 
     /** Whether the question is showing. */

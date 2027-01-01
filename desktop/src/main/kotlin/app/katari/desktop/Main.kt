@@ -118,9 +118,8 @@ private fun startApp(graph: DesktopGraph, instance: InstanceClaim.Running, launc
     graph.startExtensionHost()
     // As Android takes away a dead process's ongoing notifications: work an earlier run left showing ended with it
     graph.desktopNotifications.resume()
-    // Desktop's counterpart of WorkManager, which Android starts before the app's own start-up: the pending work
-    // reads the profile and its sources, so it resumes once both are ready, before the first window opens
-    graph.persistedWorkResume.start()
+    // Work reads the profile and its sources, so it runs once both are ready, before the first window opens
+    graph.desktopBackgroundWork.start()
     graph.profileRelock.start()
     // The warmups build the source manager, which needs the extension host. On a thread of their own, as the window
     // thread would hold back the window and every frame after it until they are done

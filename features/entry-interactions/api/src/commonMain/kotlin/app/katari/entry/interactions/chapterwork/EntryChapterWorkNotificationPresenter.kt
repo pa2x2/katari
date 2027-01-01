@@ -1,8 +1,9 @@
 package app.katari.entry.interactions.chapterwork
 
 /**
- * Shows background chapter work's notifications: its progress while the worker runs, replaced in place, and for each kind
- * a notice while it is paused with chapters left and one of the chapters that failed. The app implements it, as notifications are posted from there.
+ * Shows background chapter work's notifications: its progress while it runs, replaced in place, and for each kind a
+ * notice while it is paused with chapters left and one of the chapters that failed. The app implements it, as
+ * notifications are posted from there.
  */
 interface EntryChapterWorkNotificationPresenter {
     /**
@@ -27,6 +28,14 @@ interface EntryChapterWorkNotificationPresenter {
     suspend fun showFailures(kind: EntryChapterWorkKind, failures: List<EntryChapterWorkFailureNotificationChapter>)
 
     fun withdrawFailures(kind: EntryChapterWorkKind)
+
+    companion object {
+        /**
+         * The background work that shows its progress here. Work queued under this name stays queued across app
+         * updates, so it keeps the name translation's work had.
+         */
+        const val WORK_NAME = "EntryTranslator"
+    }
 }
 
 data class EntryChapterWorkNotificationChapter(

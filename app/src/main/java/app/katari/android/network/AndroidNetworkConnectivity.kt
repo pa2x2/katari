@@ -8,6 +8,7 @@ import android.net.NetworkCapabilities
 import androidx.core.content.getSystemService
 import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.core.platform.network.NetworkState
+import app.katari.core.platform.network.countsAsWifi
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow

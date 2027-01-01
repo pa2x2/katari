@@ -89,6 +89,8 @@ class PlatformFacilityRulesTest {
 
                         class SilentVibration : Vibration
 
+                        abstract class TimedVibration : Vibration
+
                         @BindingContainer
                         interface VibrationBindings {
                             @Binds
@@ -105,7 +107,7 @@ class PlatformFacilityRulesTest {
             listOf(
                 "feature/src/commonMain/kotlin/feature/SilentVibration.kt:3: SilentVibration implements the " +
                     "@PlatformFacility feature.Vibration in shared code; each platform implements a facility itself",
-                "feature/src/commonMain/kotlin/feature/SilentVibration.kt:7: a shared binding binds the " +
+                "feature/src/commonMain/kotlin/feature/SilentVibration.kt:9: a shared binding binds the " +
                     "@PlatformFacility feature.Vibration; bind it in each platform's graph",
             ),
             findings.map { "${it.relativePath}:${it.lineNumber}: ${it.reason}" },

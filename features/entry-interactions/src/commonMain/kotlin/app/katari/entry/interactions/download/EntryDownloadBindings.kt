@@ -3,6 +3,9 @@ package app.katari.entry.interactions.download
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.core.metro.StartupWarmup
 import app.katari.core.platform.network.NetworkConnectivity
+import app.katari.core.work.BackgroundTask
+import app.katari.core.work.BackgroundWork
+import app.katari.core.work.WorkOutcome
 import app.katari.entry.interactions.download.configuration.backup.DefaultEntryDownloadConfigurationBackupFeature
 import app.katari.entry.interactions.download.configuration.backup.EntryDownloadConfigurationBackupFeature
 import app.katari.entry.interactions.download.configuration.backup.EntryDownloadConfigurationBackupParticipant
@@ -23,13 +26,17 @@ import app.katari.entry.interactions.state.EntryBookmarkProcessor
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
+import dev.zacsweers.metro.IntoMap
 import dev.zacsweers.metro.IntoSet
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
+import dev.zacsweers.metro.StringKey
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.plus
+import tachiyomi.core.common.preference.PlatformPreferenceFiles
+import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.download.service.DownloadPreferences
 import tachiyomi.domain.entry.interactor.GetEntryWithChapters
@@ -44,6 +51,14 @@ import tachiyomi.source.local.server.LocalTitlePlaces
 @ContributesTo(AppScope::class)
 @BindingContainer
 object EntryDownloadBindings {
+    @Provides
+    @SingleIn(AppScope::class)
+    fun workController(
+        work: BackgroundWork,
+        preferenceStore: PreferenceStore,
+        preferenceFiles: PlatformPreferenceFiles,
+    ): EntryDownloadWorkController = WorkEntryDownloadWorkController(work, preferenceStore, preferenceFiles)
+
     @Provides
     @SingleIn(AppScope::class)
     internal fun conditions(
@@ -109,6 +124,14 @@ object EntryDownloadBindings {
         downloads = downloads,
         conditions = conditions,
     )
+
+    @Provides
+    @IntoMap
+    @StringKey(EntryDownloadWorkController.WORK_NAME)
+    internal fun backgroundTask(run: EntryDownloadRun): BackgroundTask = BackgroundTask { background ->
+        run.run(onPending = background::goForeground)
+        WorkOutcome.Done
+    }
 
     @Provides
     @SingleIn(AppScope::class)

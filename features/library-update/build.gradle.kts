@@ -1,8 +1,8 @@
 import app.katari.gradle.extensions.desktop
 
 // Library updates as both platforms run them: which entries an update checks, the pass that checks them, the queue
-// that runs every profile's updates one after another, and the metadata refresh. Each platform supplies the work chain
-// the queue runs on and the notifications; the screens that start and show updates stay in app-ui.
+// that runs every profile's updates one after another, and the metadata refresh. The notifications and
+// the screens that start and show updates stay in app-ui.
 plugins {
     alias(katari.plugins.kotlin.multiplatform)
     alias(katari.plugins.spotless)

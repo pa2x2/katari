@@ -259,6 +259,7 @@ dependencies {
     implementation(dependencies.project(mapOf("path" to projects.core.i18n.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.libraryUpdate.path)))
     implementation(dependencies.project(mapOf("path" to projects.core.archive.path)))
+    implementation(dependencies.project(mapOf("path" to projects.core.backgroundWork.path)))
     implementation(dependencies.project(mapOf("path" to projects.core.common.path)))
     implementation(dependencies.project(mapOf("path" to projects.core.image.path)))
     implementation(dependencies.project(mapOf("path" to projects.core.metro.path)))

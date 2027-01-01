@@ -13,6 +13,7 @@ import dev.zacsweers.metro.SingleIn
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import eu.kanade.tachiyomi.data.backup.destination.BackupBeforeChange
+import eu.kanade.tachiyomi.ui.stats.recap.delivery.StatisticsRecapSchedule
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,7 +27,6 @@ import kotlinx.coroutines.plus
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.domain.library.service.LibraryUpdateQueue
 import tachiyomi.domain.library.service.LibraryUpdateSchedule
-import tachiyomi.domain.statistics.service.StatisticsRecapSchedule
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 

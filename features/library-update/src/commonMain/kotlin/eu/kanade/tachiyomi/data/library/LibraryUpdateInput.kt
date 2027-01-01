@@ -19,7 +19,7 @@ data class LibraryUpdateInput(
     val selectionName: String? = null,
     val skippedOfLatest: Boolean = false,
 ) {
-    /** This input as text, the form the work chain keeps it in until the update runs. */
+    /** This input as text; updates queued with it stay queued across app updates, so the keys never change. */
     fun encode(): Map<String, String> = buildMap {
         put(KEY_PROFILE, profileId.toString())
         if (automatic) put(KEY_AUTOMATIC, true.toString())
@@ -34,9 +34,9 @@ data class LibraryUpdateInput(
         /** The profile an [encode]d input runs for, or null when it names none. */
         fun profileIdOf(encoded: Map<String, String>): Long? = encoded[KEY_PROFILE]?.toLongOrNull()
 
-        /** The input [encode] gave [encoded], running for [profileId]. */
-        fun decode(encoded: Map<String, String>, profileId: Long) = LibraryUpdateInput(
-            profileId = profileId,
+        /** The input [encode] gave [encoded], or null when it names no profile. */
+        fun decode(encoded: Map<String, String>): LibraryUpdateInput? = LibraryUpdateInput(
+            profileId = profileIdOf(encoded) ?: return null,
             automatic = encoded[KEY_AUTOMATIC].toBoolean(),
             categoryId = encoded[KEY_CATEGORY]?.toLongOrNull(),
             sourceId = encoded[KEY_SOURCE]?.toLongOrNull(),

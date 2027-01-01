@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.data.library
 
+import app.katari.core.work.WorkOutcome
 import app.katari.entry.interactions.merge.EntryMergeMetadataRefreshFeature
 import app.katari.entry.interactions.source.EntrySourceRefreshFailure
 import app.katari.entry.interactions.source.EntrySourceRefreshFeature
@@ -24,7 +25,6 @@ import tachiyomi.domain.entry.interactor.GetLibraryEntries
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.library.model.LibraryItem
-import tachiyomi.domain.work.WorkOutcome
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
