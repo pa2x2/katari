@@ -1347,7 +1347,7 @@
     <string name="ext_app_info">Información de la aplicación</string>
     <string name="ext_trust_named_title">¿Confiar en “%1$s”?</string>
     <string name="untrusted_extension_message">Una extensión puede leer los inicios de sesión guardados de los sitios y ejecutar su propio código. Confía en ella solo si sabes de dónde viene.</string>
-    <string name="obsolete_extension_message">Ningún repositorio tiene esta extensión, así que no recibirá actualizaciones. Puede dejar de funcionar cuando cambie su sitio.</string>
+    <string name="obsolete_extension_message">Ningún repositorio tiene esta extensión, así que no recibirá actualizaciones y puede dejar de funcionar.</string>
     <string name="action_clear_data">Borrar datos</string>
     <string name="extension_clear_data_title">¿Borrar los datos de %1$s?</string>
     <string name="extension_clear_data_text">Se eliminan sus ajustes, inicios de sesión y datos guardados en el perfil %1$s. Los demás perfiles conservan los suyos.</string>
@@ -2721,7 +2721,7 @@
     <string name="chapter_locked">Bloqueado</string>
     <string name="chapter_unlocks_at">Se desbloquea hoy: %1$s</string>
     <string name="chapter_unlocks_on">Se desbloquea el %1$s</string>
-    <string name="chapter_locked_hint">Desbloquéalo en su sitio web y vuelve aquí.</string>
+    <string name="chapter_locked_hint">Desbloquéalo en WebView y vuelve aquí.</string>
     <string name="action_read_chapter">Leer</string>
     <string name="show_chapter_number">Número de capítulo</string>
     <string name="show_episode_number">Número de episodio</string>
@@ -2996,7 +2996,7 @@
     <string name="information_no_manga_group">El grupo está vacío</string>
     <string name="getting_started_guide">Guía de inicio</string>
     <string name="information_empty_category_dialog">Aún no hay categorías.</string>
-    <string name="information_cloudflare_bypass_failure">No se pudo superar la protección de Cloudflare</string>
+    <string name="information_cloudflare_check_incomplete">No se completó la verificación de Cloudflare</string>
     <string name="information_webview_required">La aplicación necesita WebView para funcionar</string>
     <string name="information_webview_outdated">Actualiza la aplicación WebView para mejorar la compatibilidad</string>
     <string name="information_webview_crashed">WebView dejó de funcionar y la página se cerró</string>
@@ -3032,11 +3032,11 @@
     <string name="action_next_page">Página siguiente</string>
     <string name="appwidget_updates_description">Títulos de la biblioteca con capítulos recientes</string>
     <string name="appwidget_unavailable_locked">El widget no está disponible con el bloqueo de la aplicación activado</string>
-    <string name="exception_http">HTTP %d, revisa el sitio web en WebView</string>
+    <string name="exception_http">HTTP %d, revisa la fuente en WebView</string>
     <string name="exception_offline">Sin conexión a internet</string>
     <string name="exception_unknown_host">No se pudo conectar con %s</string>
     <string name="exception_host_timed_out">%s tardó demasiado en responder</string>
-    <string name="exception_site_unreachable">No se pudo conectar con el sitio</string>
+    <string name="exception_server_unreachable">No se pudo conectar con el servidor</string>
     <string name="exception_source_stopped">La fuente dejó de responder</string>
     <string name="exception_source_load_failed">No se pudo cargar la fuente</string>
     <string name="exception_source_code_failed">No se pudo ejecutar el código de la fuente (%1$s)</string>

@@ -1449,7 +1449,7 @@
     <string name="ext_app_info">App info</string>
     <string name="ext_trust_named_title">Trust “%1$s”?</string>
     <string name="untrusted_extension_message">An extension can read your saved site logins and run its own code. Trust it only if you know where it comes from.</string>
-    <string name="obsolete_extension_message">No store lists this extension, so it won\'t get updates. It may stop working when its site changes.</string>
+    <string name="obsolete_extension_message">No store lists this extension, so it won\'t get updates and may stop working.</string>
     <string name="action_clear_data">Clear data</string>
     <string name="extension_clear_data_title">Clear %1$s’s data?</string>
     <string name="extension_clear_data_text">Its settings, stored logins and saved data in the profile %1$s are deleted. Other profiles keep theirs.</string>
@@ -2998,13 +2998,13 @@
     <string name="chapter_previews_and_summaries">Previews and summaries</string>
     <string name="chapter_kind_filler">Filler</string>
     <string name="chapter_kind_extra">Extra</string>
-    <!-- A chapter or episode its source keeps locked, such as one bought on the site -->
+    <!-- A chapter or episode its source keeps locked, such as one that has to be bought -->
     <string name="chapter_locked">Locked</string>
     <!-- %1$s is a time later today, such as "6:00 PM" -->
     <string name="chapter_unlocks_at">Unlocks at %1$s</string>
     <!-- %1$s is a date, such as "12/30/26" -->
     <string name="chapter_unlocks_on">Unlocks %1$s</string>
-    <string name="chapter_locked_hint">Unlock it on its site, then come back to it.</string>
+    <string name="chapter_locked_hint">Unlock it in WebView, then come back to it.</string>
     <string name="action_read_chapter">Read</string>
     <string name="show_chapter_number">Chapter number</string>
     <string name="show_episode_number">Episode number</string>
@@ -3327,7 +3327,7 @@
     <string name="information_no_manga_group">Group is empty</string>
     <string name="getting_started_guide">Getting started guide</string>
     <string name="information_empty_category_dialog">You don\'t have any categories yet.</string>
-    <string name="information_cloudflare_bypass_failure">Failed to bypass Cloudflare</string>
+    <string name="information_cloudflare_check_incomplete">Cloudflare\'s check wasn\'t completed</string>
     <!-- Do not translate "WebView" -->
     <string name="information_webview_required">WebView is required for the app to function</string>
     <!-- Do not translate "WebView" -->
@@ -3378,11 +3378,11 @@
 
     <!-- Common exceptions -->
     <!-- Do not translate "WebView" -->
-    <string name="exception_http">HTTP %d, check website in WebView</string>
+    <string name="exception_http">HTTP %d, check the source in WebView</string>
     <string name="exception_offline">No Internet connection</string>
     <string name="exception_unknown_host">Couldn\'t reach %s</string>
     <string name="exception_host_timed_out">%s took too long to respond</string>
-    <string name="exception_site_unreachable">Couldn\'t reach the site</string>
+    <string name="exception_server_unreachable">Couldn\'t reach the server</string>
     <string name="exception_source_stopped">The source stopped responding</string>
     <string name="exception_source_load_failed">The source couldn\'t be loaded</string>
     <!-- %1$s is the runtime's name for the error, such as VerifyError or NoSuchMethodError -->
@@ -3635,7 +3635,7 @@
     <!-- A chapter count while older chapters are still loading, such as "1,150 chapters so far" -->
     <string name="entry_child_count_so_far">%1$s so far</string>
     <string name="older_chapters_loading">Loading older chapters</string>
-    <!-- Pages of the site's chapter list read so far, of all its pages -->
+    <!-- Pages of the source's chapter list read so far, of all its pages -->
     <string name="older_chapters_loading_pages">Loading older chapters · %1$d of %2$d pages</string>
     <string name="older_chapters_stopped">Older chapters stopped loading</string>
 

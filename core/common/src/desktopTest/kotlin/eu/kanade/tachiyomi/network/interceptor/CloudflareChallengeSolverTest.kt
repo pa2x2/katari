@@ -226,7 +226,7 @@ class CloudflareChallengeSolverTest {
 
         override fun webViewOutdated() = "web view outdated"
 
-        override fun cloudflareBypassFailed() = "bypass failed"
+        override fun cloudflareCheckIncomplete() = "check incomplete"
     }
 
     companion object {

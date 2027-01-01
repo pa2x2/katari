@@ -1347,7 +1347,7 @@
     <string name="ext_app_info">Сведения о приложении</string>
     <string name="ext_trust_named_title">Доверять «%1$s»?</string>
     <string name="untrusted_extension_message">Расширение может читать сохранённые логины сайтов и выполнять свой код. Доверяйте ему, только если знаете, откуда оно.</string>
-    <string name="obsolete_extension_message">Этого расширения нет ни в одном репозитории, поэтому обновлений не будет. Оно может перестать работать, когда изменится сайт.</string>
+    <string name="obsolete_extension_message">Этого расширения нет ни в одном репозитории, поэтому обновлений не будет и оно может перестать работать.</string>
     <string name="action_clear_data">Очистить данные</string>
     <string name="extension_clear_data_title">Очистить данные %1$s?</string>
     <string name="extension_clear_data_text">Настройки, логины и сохранённые данные расширения в профиле «%1$s» удалятся. В других профилях они останутся.</string>
@@ -2721,7 +2721,7 @@
     <string name="chapter_locked">Закрыто</string>
     <string name="chapter_unlocks_at">Откроется в %1$s</string>
     <string name="chapter_unlocks_on">Откроется %1$s</string>
-    <string name="chapter_locked_hint">Откройте доступ на сайте и вернитесь.</string>
+    <string name="chapter_locked_hint">Откройте доступ в WebView и вернитесь.</string>
     <string name="action_read_chapter">Читать</string>
     <string name="show_chapter_number">Номер главы</string>
     <string name="show_episode_number">Номер серии</string>
@@ -2996,7 +2996,7 @@
     <string name="information_no_manga_group">Группа пуста</string>
     <string name="getting_started_guide">Руководство для начинающих</string>
     <string name="information_empty_category_dialog">Категорий пока нет.</string>
-    <string name="information_cloudflare_bypass_failure">Не удалось обойти защиту Cloudflare</string>
+    <string name="information_cloudflare_check_incomplete">Проверка Cloudflare не пройдена</string>
     <string name="information_webview_required">Для работы приложения нужен WebView</string>
     <string name="information_webview_outdated">Обновите приложение WebView, чтобы всё работало правильно</string>
     <string name="information_webview_crashed">WebView перестал работать, поэтому страница закрыта</string>
@@ -3032,11 +3032,11 @@
     <string name="action_next_page">Следующая страница</string>
     <string name="appwidget_updates_description">Недавно обновлённые тайтлы из библиотеки</string>
     <string name="appwidget_unavailable_locked">Виджет недоступен, пока включена блокировка приложения</string>
-    <string name="exception_http">HTTP %d, проверьте сайт в WebView</string>
+    <string name="exception_http">HTTP %d, проверьте источник в WebView</string>
     <string name="exception_offline">Нет подключения к интернету</string>
     <string name="exception_unknown_host">Нет связи с %s</string>
     <string name="exception_host_timed_out">%s не отвечает слишком долго</string>
-    <string name="exception_site_unreachable">Не удалось открыть сайт</string>
+    <string name="exception_server_unreachable">Не удалось связаться с сервером</string>
     <string name="exception_source_stopped">Источник перестал отвечать</string>
     <string name="exception_source_load_failed">Не удалось загрузить источник</string>
     <string name="exception_source_code_failed">Не удалось выполнить код источника (%1$s)</string>

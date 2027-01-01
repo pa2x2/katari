@@ -1390,7 +1390,7 @@ commonMain/string/chapter_group_select_items ba73ca81c8e4
 commonMain/string/chapter_kind_extra e29f67589351
 commonMain/string/chapter_kind_filler 08d432170f4f
 commonMain/string/chapter_locked 04ac7b5630d0
-commonMain/string/chapter_locked_hint f908928d9ef2
+commonMain/string/chapter_locked_hint 204f2a3cd66c
 commonMain/string/chapter_not_found d736f965540a
 commonMain/string/chapter_previews_and_summaries 19175e55f25d
 commonMain/string/chapter_progress 05bdfb45bfa1
@@ -1659,9 +1659,9 @@ commonMain/string/error_sharing_picture 3132587720d4
 commonMain/string/error_user_agent_string_invalid 7712e6acc07b
 commonMain/string/everything e359c21c8c98
 commonMain/string/exception_host_timed_out c55e679c214a
-commonMain/string/exception_http 24c1a14dd60d
+commonMain/string/exception_http 39c8b7460a19
 commonMain/string/exception_offline c89978cf084e
-commonMain/string/exception_site_unreachable f57a05d49586
+commonMain/string/exception_server_unreachable 2bcbfce632f8
 commonMain/string/exception_source_code_failed b834eca013b3
 commonMain/string/exception_source_load_failed 6c68068b5f80
 commonMain/string/exception_source_stopped dbc79a49e9cc
@@ -1950,7 +1950,7 @@ commonMain/string/image_scaling_standard d80e8b6a5400
 commonMain/string/in_entry abf6bac41321
 commonMain/string/in_library b17857049470
 commonMain/string/include 0b3f492c47d5
-commonMain/string/information_cloudflare_bypass_failure a1c84166a927
+commonMain/string/information_cloudflare_check_incomplete 9dfac80adc7c
 commonMain/string/information_empty_category_dialog b48167cd5e20
 commonMain/string/information_empty_library 7924c9ae7e2a
 commonMain/string/information_empty_library_hint a108d147059f
@@ -2477,7 +2477,7 @@ commonMain/string/notification_kinds_other 747f705c124f
 commonMain/string/notification_library_update_next 24abbda00144
 commonMain/string/notification_new_items 2e8854d85b36
 commonMain/string/notification_updating_progress 15b2fee3b325
-commonMain/string/obsolete_extension_message ca3dfed9b79a
+commonMain/string/obsolete_extension_message e57704291a6f
 commonMain/string/off 5d9e3bab11ec
 commonMain/string/older_chapters_loading 5cba0b9c3111
 commonMain/string/older_chapters_loading_pages 40f31c02d430

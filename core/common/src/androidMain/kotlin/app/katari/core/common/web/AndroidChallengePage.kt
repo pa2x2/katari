@@ -122,7 +122,7 @@ class AndroidChallengePage(
                 override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
                     // Not handling it kills the app, failing the bypass is enough
                     logcat(LogPriority.ERROR) {
-                        "WebView renderer gone during Cloudflare bypass: crashed=${detail.didCrash()}, " +
+                        "WebView renderer gone during Cloudflare check: crashed=${detail.didCrash()}, " +
                             "priority=${detail.rendererPriorityAtExit()}, url=$challengeUrl"
                     }
                     isRenderProcessGone = true

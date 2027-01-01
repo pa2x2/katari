@@ -98,7 +98,7 @@ internal fun ColumnScope.VideoPlayerMatchList(
 @Composable
 internal fun VideoPlayerMatchFailedRow(onRetry: () -> Unit) {
     SettingsRow(
-        title = stringResource(MR.strings.exception_site_unreachable),
+        title = stringResource(MR.strings.exception_server_unreachable),
         trailing = { VideoPlayerRowButton(stringResource(MR.strings.action_retry), onRetry) },
     )
 }

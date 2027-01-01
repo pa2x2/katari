@@ -25,7 +25,7 @@ import kotlin.time.Duration.Companion.seconds
  *
  * OkHttp's interceptors can't wait asynchronously, so the request's thread blocks for up to [CHALLENGE_TIME_LIMIT].
  * A challenge that needs a person, fails or isn't found ends the wait early, and the request fails with
- * [WebViewInterceptorMessages.cloudflareBypassFailed], which screens follow with the offer to open the site in the
+ * [WebViewInterceptorMessages.cloudflareCheckIncomplete], which screens follow with the offer to open the site in the
  * web view.
  */
 internal class CloudflareChallengeSolver(
@@ -71,7 +71,7 @@ internal class CloudflareChallengeSolver(
         // Because OkHttp's enqueue only handles IOExceptions, wrap the exception so that
         // we don't crash the entire app
         catch (e: ChallengeUnsolvedException) {
-            throw IOException(messages.cloudflareBypassFailed(), e)
+            throw IOException(messages.cloudflareCheckIncomplete(), e)
         } catch (e: InterruptedException) {
             Thread.currentThread().interrupt()
             throw IOException(e)
@@ -106,12 +106,12 @@ internal class CloudflareChallengeSolver(
         var outcome = ChallengeOutcome.INTERRUPTED
         try {
             wait.await()
-            outcome = if (wait.bypassed) ChallengeOutcome.SOLVED else ChallengeOutcome.UNSOLVED
+            outcome = if (wait.solved) ChallengeOutcome.SOLVED else ChallengeOutcome.UNSOLVED
         } finally {
             session.close(outcome)
         }
 
-        if (!wait.bypassed) {
+        if (!wait.solved) {
             // A clearance from a failed challenge would only be rejected again, and requests waiting on this
             // challenge would take it for a fresh one
             cookieJar.remove(originalRequest.url, COOKIE_NAMES, 0)
@@ -128,7 +128,7 @@ internal class CloudflareChallengeSolver(
         private val latch = CountDownLatch(1)
 
         @Volatile
-        var bypassed = false
+        var solved = false
             private set
 
         // The first reason the page gave up for; until then, the time running out
@@ -151,7 +151,7 @@ internal class CloudflareChallengeSolver(
             if (loadChallenged.getAndSet(false)) return
             val clearance = cookieJar.cloudflareClearance(this.url)
             if (!challengeFailed && clearance != null && clearance != oldCookie) {
-                bypassed = true
+                solved = true
                 latch.countDown()
             }
         }
