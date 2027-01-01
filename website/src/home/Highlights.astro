@@ -19,14 +19,15 @@ const { items, html = false } = Astro.props;
 
   li {
     position: relative;
-    padding: 0.45rem 0 0.45rem 1.5rem;
+    padding-block: 0.45rem;
+    padding-inline: 1.5rem 0;
   }
 
   li::before {
     content: "";
     position: absolute;
     top: 1.05rem;
-    left: 0.3rem;
+    inset-inline-start: 0.3rem;
     width: 0.4rem;
     height: 0.4rem;
     background: var(--text-strong);

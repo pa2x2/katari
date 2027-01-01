@@ -32,7 +32,7 @@ const abiHints: Record<string, string> = {
   <main id="content" class:list={{ both: desktop }} data-pagefind-body data-section="Download" data-pagefind-filter="section[data-section]">
     <h1>Download Katari</h1>
     <p id="languages" class="languages">
-      {appLanguages.map(({ tag, name }, index) => <>{index > 0 && " · "}<span lang={tag}>{name}</span></>)}
+      {appLanguages.map(({ tag, name }, index) => <>{index > 0 && " · "}<span lang={tag} dir="auto">{name}</span></>)}
     </p>
 
     <div class="apps">
@@ -303,7 +303,7 @@ const abiHints: Record<string, string> = {
     color: var(--text-muted);
     font-size: 0.85rem;
     font-weight: 600;
-    text-align: left;
+    text-align: start;
   }
 
   td {
@@ -314,7 +314,7 @@ const abiHints: Record<string, string> = {
 
   th + th,
   td + td {
-    padding-left: 1rem;
+    padding-inline-start: 1rem;
   }
 
   .abi {

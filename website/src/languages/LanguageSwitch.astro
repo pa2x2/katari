@@ -122,7 +122,7 @@ const current = choices.find((choice) => choice.current)!;
   .language-switch:not(.labelled) ul {
     position: absolute;
     top: calc(100% + 0.6rem);
-    right: 0;
+    inset-inline-end: 0;
     min-width: 12rem;
     padding: 0.5rem;
     border: 1px solid var(--border);
@@ -139,7 +139,8 @@ const current = choices.find((choice) => choice.current)!;
   }
 
   .labelled a {
-    padding: 0.45rem 0 0.45rem 1.85rem;
+    padding-block: 0.45rem;
+    padding-inline: 1.85rem 0;
     font-size: 1rem;
   }
 </style>

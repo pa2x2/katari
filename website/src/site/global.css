@@ -57,6 +57,9 @@
   --body: "Literata Variable", Georgia, serif;
   --mono: "JetBrains Mono Variable", ui-monospace, monospace;
   --body-weight: 400;
+  /* What tight lines, such as a heading's, are multiplied by: Arabic letters reach further above and below the line. */
+  --line-room: 1;
+  --heading-spacing: -0.01em;
   --page-width: 100rem;
   --gutter: 1.5rem;
   /* The sticky header's height, which anchors scroll past. */
@@ -90,8 +93,26 @@
   }
 }
 
+/* Neither Murecho nor Literata has Arabic letters, so Alexandria and Noto Naskh Arabic bring them.
+   Arabic letters are joined, which spacing would pull apart, and smaller than Latin ones of the same size. */
+:root:lang(ar) {
+  --display: "Murecho", "Alexandria Variable", sans-serif;
+  --ui: "Murecho", "Alexandria Variable", sans-serif;
+  --body: "Literata Variable", "Noto Naskh Arabic Variable", serif;
+  font-size: 106.25%;
+  --line-room: 1.35;
+  --heading-spacing: 0;
+}
+
 body {
   margin: 0;
+}
+
+/* Code, keys and quoted English run from the left in any language, or their signs would jump to the other end. A whole
+   row or cell in English isn't among them, since it lines up with the others. */
+:dir(rtl) :where(pre, code, kbd, :is(span, strong)[lang="en"]) {
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
 a {
@@ -109,8 +130,8 @@ h2,
 h3 {
   font-family: var(--display);
   font-weight: 800;
-  letter-spacing: -0.01em;
-  line-height: 1.1;
+  letter-spacing: var(--heading-spacing);
+  line-height: calc(1.1 * var(--line-room));
 }
 
 /* A button is a flat field of the accent with no outline, so it never reads as a panel. */

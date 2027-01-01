@@ -167,7 +167,7 @@ const links: { label: string; href: string; section?: SiteSection; external?: bo
   /* Stands before the links rather than at the end: while the page's own download buttons hide it, its space joins the
      empty middle of the row instead of leaving a hole at the edge. */
   .download {
-    margin-left: auto;
+    margin-inline-start: auto;
     padding: 0.4rem 1rem;
   }
 
@@ -229,8 +229,8 @@ const links: { label: string; href: string; section?: SiteSection; external?: bo
       display: none;
       position: absolute;
       top: var(--header-height);
-      right: 0;
-      left: 0;
+      inset-inline-end: 0;
+      inset-inline-start: 0;
       flex-direction: column;
       gap: 0;
       padding: 0.5rem var(--gutter) 1rem;

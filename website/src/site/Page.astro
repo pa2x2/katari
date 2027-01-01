@@ -3,8 +3,10 @@ import "@fontsource/murecho/500.css";
 import "@fontsource/murecho/latin-700.css";
 import "@fontsource/murecho/cyrillic-700.css";
 import "@fontsource/murecho/800.css";
+import "@fontsource-variable/alexandria";
 import "@fontsource-variable/literata/opsz.css";
 import "@fontsource-variable/literata/opsz-italic.css";
+import "@fontsource-variable/noto-naskh-arabic";
 import "./global.css";
 import LanguageOffer from "../languages/LanguageOffer.astro";
 import LanguageRequest from "../languages/LanguageRequest.astro";
@@ -29,7 +31,7 @@ const address = (tag: string) => new URL(addressIn(tag, `/${path}`), Astro.site)
 ---
 
 <!doctype html>
-<html lang={language}>
+<html lang={language} dir={new Intl.Locale(language).getTextInfo().direction}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -75,7 +77,7 @@ const address = (tag: string) => new URL(addressIn(tag, `/${path}`), Astro.site)
   .skip {
     position: fixed;
     top: 0.6rem;
-    left: var(--gutter);
+    inset-inline-start: var(--gutter);
     z-index: 20;
     padding: 0.4rem 1rem;
     border: var(--frame) solid var(--line);

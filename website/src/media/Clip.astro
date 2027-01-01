@@ -77,15 +77,14 @@ const posterImage = await getImage({ src: poster, width: 540, format: "webp" });
 
   .play {
     position: absolute;
-    top: 50%;
-    left: 50%;
+    inset: 0;
     width: 3.5rem;
     height: 3.5rem;
+    margin: auto;
     padding: 0.8rem;
     border-radius: 50%;
     background: #0009;
     fill: var(--on-device);
-    transform: translate(-50%, -50%);
     transition: opacity 0.2s;
   }
 

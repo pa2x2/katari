@@ -142,6 +142,8 @@ you add or change in the same commit, as the `translations` skill describes; *Ch
 - Changing a role changes the whole site: check that text keeps a contrast of at least 4.5:1 in both themes wherever the role is used.
 - Running text keeps its column width at any window size. Only tables, code and pictures use the full column.
 - Change a shared component or style for everyone rather than overriding it in one place, then look at the other kinds of page that use it.
+- Pages in Arabic run from right to left. Styles place by start and end (`margin-inline-start`, `inset-inline-end`, `text-align: start`), which the
+  build checks. What a shape, a turn, an arrow or a script does with left and right is for you to mirror, under `:dir(rtl)`, and to look at in Arabic.
 - Everything works by keyboard, in both themes, with reduced motion, and from phones to wide windows.
 
 ## 6. Keep addresses alive

@@ -73,8 +73,9 @@
   });
   viewer.addEventListener("keydown", (event) => {
     if (shots.length < 2) return;
-    if (event.key === "ArrowLeft") show(index - 1);
-    if (event.key === "ArrowRight") show(index + 1);
+    const [back, ahead] = viewer.matches(":dir(rtl)") ? ["ArrowRight", "ArrowLeft"] : ["ArrowLeft", "ArrowRight"];
+    if (event.key === back) show(index - 1);
+    if (event.key === ahead) show(index + 1);
   });
 </script>
 
@@ -150,16 +151,16 @@
   }
 
   .previous {
-    left: 1.5rem;
+    inset-inline-start: 1.5rem;
   }
 
   .next {
-    right: 1.5rem;
+    inset-inline-end: 1.5rem;
   }
 
   .close {
     top: 1.25rem;
-    right: 1.5rem;
+    inset-inline-end: 1.5rem;
     width: 2.6rem;
     height: 2.6rem;
     font-size: 1.1rem;

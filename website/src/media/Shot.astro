@@ -118,7 +118,7 @@ const Frame = enlarged ? "button" : "div";
 
   .title-bar svg {
     position: absolute;
-    right: 0.6rem;
+    inset-inline-end: 0.6rem;
     width: 2.6rem;
     fill: none;
     stroke: currentColor;
@@ -139,7 +139,7 @@ const Frame = enlarged ? "button" : "div";
 
   .address {
     flex: 1;
-    margin-left: 0.5rem;
+    margin-inline-start: 0.5rem;
     padding: 0.2rem 0.6rem;
     border-radius: 0;
     background: color-mix(in srgb, var(--on-device) 10%, transparent);
@@ -155,7 +155,7 @@ const Frame = enlarged ? "button" : "div";
   /* Says that the screenshot opens larger, on the caption so that it covers nothing the screenshot shows. */
   .enlarge {
     width: 0.8em;
-    margin-left: 0.3em;
+    margin-inline-start: 0.3em;
     fill: none;
     stroke: currentColor;
     stroke-width: 2.6;

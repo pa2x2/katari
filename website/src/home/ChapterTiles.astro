@@ -39,7 +39,7 @@ import { chapters } from "./chapters.ts";
   }
 
   a:first-child {
-    padding-left: 0;
+    padding-inline-start: 0;
   }
 
   /* The Japanese word moves to a line of its own rather than break in the middle, and lines up with the name there. */
@@ -52,7 +52,7 @@ import { chapters } from "./chapters.ts";
     font-family: var(--display);
     font-size: 1.25rem;
     font-weight: 800;
-    line-height: 1.15;
+    line-height: calc(1.15 * var(--line-room));
   }
 
   a:hover strong {
@@ -78,7 +78,7 @@ import { chapters } from "./chapters.ts";
 
   @media (width > 60rem) {
     a + a {
-      border-left: 2px solid var(--line);
+      border-inline-start: 2px solid var(--line);
     }
   }
 
@@ -93,11 +93,11 @@ import { chapters } from "./chapters.ts";
     }
 
     a:nth-child(odd) {
-      padding-left: 0;
+      padding-inline-start: 0;
     }
 
     a:nth-child(even) {
-      border-left: 2px solid var(--line);
+      border-inline-start: 2px solid var(--line);
     }
 
     a:nth-child(n + 3) {

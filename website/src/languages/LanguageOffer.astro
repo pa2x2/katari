@@ -16,7 +16,7 @@ const offers = Astro.props.languages.map((language) => ({ ...language, ...offerI
 <aside class="language-offer" hidden data-pagefind-ignore>
   {
     offers.map(({ tag, text, open, close, address }) => (
-      <p lang={tag} data-offers={tag.split("-")[0]} hidden>
+      <p lang={tag} dir="auto" data-offers={tag.split("-")[0]} hidden>
         <span>
           {text} <a href={address} hreflang={tag}>{open}</a>
         </span>
@@ -106,7 +106,7 @@ const offers = Astro.props.languages.map((language) => ({ ...language, ...offerI
 
   @media (max-width: 44rem) {
     span {
-      text-align: left;
+      text-align: start;
     }
   }
 </style>
