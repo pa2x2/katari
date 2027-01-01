@@ -8,6 +8,7 @@
 - **Sync:** Extensions you uninstall, alone or together with their store, can go from your other devices too.
 - **Browse:** *Unused* in the filter of *Extensions* finds the ones your library and feeds don't need, and holding one selects several to uninstall together.
 - **Entry page:** Selecting one chapter or episode shows its details above the actions, such as its release date, reading time and summary.
+- **App:** A sideways swipe goes to the next tab of the bottom bar, after the categories of *Library* and the tabs of *Browse*.
 
 ### Changed
 

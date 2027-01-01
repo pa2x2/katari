@@ -1,8 +1,8 @@
 package eu.kanade.tachiyomi.ui.more
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.katari.presentation.kit.shortcut.LocalKeyboardShortcuts
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.Navigator
@@ -35,8 +35,8 @@ data object MoreTab : Tab {
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
         val viewModel = metroViewModel<MoreViewModel>()
-        val queuesState by viewModel.queuesState.collectAsState()
-        val hasNewRecap by viewModel.hasNewRecap.collectAsState()
+        val queuesState by viewModel.queuesState.collectAsStateWithLifecycle()
+        val hasNewRecap by viewModel.hasNewRecap.collectAsStateWithLifecycle()
         MoreScreen(
             queuesStateProvider = { queuesState },
             downloadedOnly = viewModel.downloadedOnly,

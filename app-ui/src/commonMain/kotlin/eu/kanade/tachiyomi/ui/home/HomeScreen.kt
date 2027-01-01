@@ -1,7 +1,5 @@
 package eu.kanade.tachiyomi.ui.home
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -20,6 +18,9 @@ import app.katari.core.common.CustomPreferences
 import app.katari.core.common.HomeScreenTabs
 import app.katari.core.common.resolveHomeScreenTab
 import app.katari.core.common.toHomeScreenTabs
+import app.katari.presentation.kit.pager.ScreenPager
+import app.katari.presentation.kit.pager.rememberScreenPagerState
+import app.katari.presentation.kit.window.currentWindowLayout
 import app.katari.profiles.ui.switcher.LocalProfileSwitcher
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
@@ -45,8 +46,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
-import soup.compose.material.motion.animation.materialFadeThroughIn
-import soup.compose.material.motion.animation.materialFadeThroughOut
 import cafe.adriel.voyager.navigator.tab.Tab as VoyagerTab
 
 object HomeScreen : Screen() {
@@ -56,9 +55,6 @@ object HomeScreen : Screen() {
     // Kept until the home has opened it: a switch to a profile with another theme recreates the Android activity, and
     // with it everything that would be waiting to hand the tab over.
     private val requestedTab = MutableStateFlow<Tab?>(null)
-
-    @Suppress("ConstPropertyName")
-    private const val TabFadeDuration = 200
 
     @Suppress("ConstPropertyName")
     private const val TabNavigatorKey = "HomeTabs"
@@ -101,32 +97,37 @@ object HomeScreen : Screen() {
                         }
                     }
             }
-            // Provide usable navigator to content screen
-            CompositionLocalProvider(LocalNavigator provides navigator) {
-                HomeTabDock(selectedTab = selectedTab) {
-                    AnimatedContent(
-                        targetState = tabNavigator.current,
-                        transitionSpec = {
-                            materialFadeThroughIn(initialScale = 1f, durationMillis = TabFadeDuration)
-                                .togetherWith(materialFadeThroughOut(durationMillis = TabFadeDuration))
-                        },
-                        label = "tabContent",
-                        contentKey = { it.key },
-                    ) {
-                        tabNavigator.saveableState(key = "currentTab", it) {
-                            it.Content()
-                        }
-                    }
-                }
-            }
-
             val goToFallbackTab = { tabNavigator.current = fallbackTab }
 
+            // Ahead of the tabs, as the handler registered last wins: an open tab's own, such as one ending a
+            // selection, comes before leaving the tab
             NavigationBackHandler(
                 state = rememberNavigationEventState(NavigationEventInfo.None),
                 isBackEnabled = tabNavigator.current != fallbackTab,
                 onBackCompleted = goToFallbackTab,
             )
+
+            val pager = rememberScreenPagerState(contentTabs, selectedTab)
+            // Provide usable navigator to content screen
+            CompositionLocalProvider(LocalNavigator provides navigator) {
+                HomeTabDock(selectedTab = pager.markedScreen) {
+                    ScreenPager(
+                        state = pager,
+                        selected = selectedTab,
+                        onSwipedTo = {
+                            homeNavigation.onSwiped()
+                            tabNavigator.current = it.content()
+                        },
+                        // In a wide window the tabs are beside the page, one above another
+                        swipeable = !currentWindowLayout().usesSideNavigation,
+                    ) { homeTab, presence ->
+                        val tab = homeTab.content()
+                        tabNavigator.saveableState(key = "currentTab", tab) {
+                            HomeTabPresence(presence) { tab.Content() }
+                        }
+                    }
+                }
+            }
 
             var previousProfileId by rememberSaveable { mutableStateOf<Long?>(null) }
 
@@ -150,6 +151,8 @@ object HomeScreen : Screen() {
                     showProfilesTab = tabSettings.showProfilesTab,
                 ).content()
 
+                // The previous profile's
+                pager.forgetScreens()
                 if (tabNavigator.current::class != profileLaunchTab::class) {
                     tabNavigator.current = profileLaunchTab
                 }
@@ -182,6 +185,7 @@ object HomeScreen : Screen() {
             LaunchedEffect(contentTabs, enabledTabs, configuredTabOrder, fallbackTab) {
                 launch {
                     librarySearchEvent.receiveAsFlow().collectLatest {
+                        pager.forgetScreens()
                         if (HomeScreenTabs.Library in contentTabs) {
                             tabNavigator.current = HomeScreenTabs.Library.content()
                             LibraryTab.search(it)
@@ -193,6 +197,7 @@ object HomeScreen : Screen() {
                 launch {
                     requestedTab.filterNotNull().collect {
                         requestedTab.compareAndSet(it, null)
+                        pager.forgetScreens()
                         if (it == Tab.Profiles) {
                             val switcher = profileSwitcher
                             if (switcher != null && switcher.canSwitch) {

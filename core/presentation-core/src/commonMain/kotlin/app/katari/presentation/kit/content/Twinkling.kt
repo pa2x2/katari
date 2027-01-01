@@ -1,11 +1,5 @@
 package app.katari.presentation.kit.content
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LocalContentColor
@@ -70,12 +64,7 @@ internal fun TwinklingIcon(
  * icon without recomposing it, which accessibility services would hear as a change each frame.
  */
 @Composable
-internal fun rememberTwinkle(): State<Float> = rememberInfiniteTransition(label = "twinkle").animateFloat(
-    initialValue = 0f,
-    targetValue = 1f,
-    animationSpec = infiniteRepeatable(tween(TWINKLE_MILLIS, easing = LinearEasing), RepeatMode.Restart),
-    label = "twinkle-progress",
-)
+internal fun rememberTwinkle(): State<Float> = endlessProgress(1f, TWINKLE_MILLIS, label = "twinkle")
 
 /**
  * Draws [shapes] in [color], each scaled about its centre by where [twinkle] stands for it, or at full size without

@@ -130,6 +130,7 @@ fun TabbedScreen(
                     // A sideways drag would end the selection along with its tab
                     userScrollEnabled = selection == null || selection.count == 0,
                     verticalAlignment = Alignment.Top,
+                    handsSwipesOn = true,
                 ) { page ->
                     // The pager composes neighbouring pages ahead of showing them
                     KeyboardShortcutScope(active = page == state.currentPage) {

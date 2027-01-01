@@ -8,6 +8,7 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import app.katari.presentation.kit.layout.ApartFromScreen
+import app.katari.presentation.kit.pager.LocalScreenOpen
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.window.currentWindowLayout
 import app.katari.presentation.kit.window.surfaceWidths
@@ -24,6 +25,7 @@ fun FloatingPanel(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
+    if (!LocalScreenOpen.current) return
     Popup(popupPositionProvider = positionProvider, properties = floatingPanelProperties) {
         androidx.compose.material3.Surface(
             modifier = Modifier

@@ -1,13 +1,7 @@
 package app.katari.presentation.kit.progress
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -28,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import app.katari.presentation.kit.content.endlessProgress
 import app.katari.presentation.kit.content.turningAsDrawn
 import app.katari.presentation.kit.progress.LoadingIndicator
 import app.katari.presentation.kit.theme.KatariTheme
@@ -57,16 +52,7 @@ fun CombinedCircularProgressIndicator(
         if (indeterminate) {
             LoadingIndicator()
         } else {
-            val infiniteTransition = rememberInfiniteTransition(label = "infiniteRotation")
-            val rotation = infiniteTransition.animateFloat(
-                initialValue = 0f,
-                targetValue = 360f,
-                animationSpec = infiniteRepeatable(
-                    animation = tween(2000, easing = LinearEasing),
-                    repeatMode = RepeatMode.Restart,
-                ),
-                label = "rotation",
-            )
+            val rotation = endlessProgress(360f, 2000, label = "rotation")
             val animatedProgress by animateFloatAsState(
                 targetValue = progress(),
                 animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,

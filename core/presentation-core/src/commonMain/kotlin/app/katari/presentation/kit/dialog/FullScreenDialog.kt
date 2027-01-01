@@ -9,6 +9,7 @@ import androidx.compose.ui.window.Dialog
 import app.katari.presentation.kit.layout.ApartFromScreen
 import app.katari.presentation.kit.navigation.DockClearance
 import app.katari.presentation.kit.navigation.LocalDockOnScreen
+import app.katari.presentation.kit.pager.LocalScreenOpen
 import app.katari.presentation.kit.shortcut.KeyboardShortcutLayer
 import app.katari.presentation.kit.surface.MediaBackdrop
 
@@ -22,6 +23,7 @@ fun FullScreenDialog(
     onDismissRequest: () -> Unit,
     content: @Composable () -> Unit,
 ) {
+    if (!LocalScreenOpen.current) return
     Dialog(
         onDismissRequest = onDismissRequest,
         properties = kitDialogProperties(fitsSystemWindows = false),

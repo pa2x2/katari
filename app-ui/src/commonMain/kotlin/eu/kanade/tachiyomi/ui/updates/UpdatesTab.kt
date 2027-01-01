@@ -3,14 +3,13 @@ package eu.kanade.tachiyomi.ui.updates
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.katari.core.common.HomeScreenTabs
 import app.katari.core.platform.currentPlatformContext
@@ -93,7 +92,9 @@ data object UpdatesTab : Tab {
         val state by viewModel.state.collectAsStateWithLifecycle()
         val workStatuses by viewModel.workStatuses.collectAsStateWithLifecycle()
 
-        val categories by settingsViewModel.getCategories.subscribe().collectAsState(initial = emptyList())
+        val categories by settingsViewModel.getCategories.subscribe().collectAsStateWithLifecycle(
+            initialValue = emptyList(),
+        )
         val feed = state.feed
         val filterSummary = updatesFeedFilterSummary(feed.filter, categories, feed.sources)
 
@@ -239,7 +240,7 @@ data object UpdatesTab : Tab {
                 onCancel = viewModel::cancelLibraryUpdate,
             )
             unifiedUpdatesUiItems(
-                uiModels = state.getUiModel(),
+                uiModels = state.list.uiModels,
                 selectionMode = state.selectionMode,
                 onUpdateSelected = viewModel::toggleSelection,
                 onGroupSelected = viewModel::setGroupSelection,
@@ -306,10 +307,10 @@ data object UpdatesTab : Tab {
                 contentReadiness.onContentReady()
             }
         }
-        DisposableEffect(Unit) {
+        LifecycleResumeEffect(viewModel) {
             viewModel.resetNewUpdatesCount()
 
-            onDispose {
+            onPauseOrDispose {
                 viewModel.resetNewUpdatesCount()
             }
         }

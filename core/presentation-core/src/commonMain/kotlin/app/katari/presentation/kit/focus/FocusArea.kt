@@ -40,6 +40,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.katari.presentation.kit.pager.LocalScreenOpen
 import app.katari.presentation.kit.shortcut.toKeyPress
 
 /**
@@ -69,7 +70,7 @@ internal fun FocusArea(
     area.oneStop = oneStop
     area.isBesidePage = besidePage
     area.isPageContent = scroller != null && !nested
-    if (root != null) {
+    if (root != null && LocalScreenOpen.current) {
         DisposableEffect(root, area) {
             root.add(area)
             onDispose { root.remove(area) }
