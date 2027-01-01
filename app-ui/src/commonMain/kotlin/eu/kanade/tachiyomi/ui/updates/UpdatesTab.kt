@@ -149,7 +149,7 @@ data object UpdatesTab : Tab {
                     }.takeIf {
                         viewModel.canUseDownloadActions(selected) && selected.any {
                             it.update is UpdateItem.EntryUpdate &&
-                                it.downloadStateProvider() == EntryDownloadState.DOWNLOADED
+                                it.downloadStateProvider().canDelete
                         }
                     },
                     deletesSeveral = selected.size > 1,

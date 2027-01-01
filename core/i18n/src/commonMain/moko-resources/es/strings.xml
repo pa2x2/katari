@@ -913,6 +913,8 @@
     <string name="book_opening_restoring">Abriendo el libro…</string>
     <string name="book_opening_preparing">Preparando el libro para leer…</string>
     <string name="book_reader_failure_book">Katari no puede abrir este libro</string>
+    <string name="book_reader_download_damaged">La descarga está dañada, así que el capítulo se abrió desde la fuente</string>
+    <string name="book_reader_offline_download_damaged">La descarga de este capítulo está dañada. Conéctate para leerlo en línea o volver a descargarlo.</string>
     <string name="book_pdf_refused_pictures">Este PDF está hecho de imágenes, así que no hay texto que mostrar.</string>
     <string name="book_pdf_refused_unreadable">No se puede leer el texto de este PDF.</string>
     <string name="book_pdf_refused_protected">Este PDF está protegido con contraseña.</string>
@@ -2245,6 +2247,8 @@
     <string name="anime_playback_asking_source">Pidiendo transmisiones a %1$s…</string>
     <string name="anime_playback_opening_stream">Abriendo la transmisión…</string>
     <string name="anime_playback_opening_file">Abriendo el archivo de este dispositivo…</string>
+    <string name="anime_playback_download_damaged">La descarga está dañada, así que el video se reproduce en línea</string>
+    <string name="anime_playback_download_subtitles_missing">Faltan algunos subtítulos en la descarga</string>
     <string name="anime_playback_opening_server">Abriendo %1$s…</string>
     <string name="anime_playback_trying_server">%1$s no respondió · Probando %2$s (%3$d de %4$d)</string>
     <string name="anime_playback_loading_episode">Cargando: %s…</string>
@@ -2351,6 +2355,7 @@
     <string name="anime_series_format_ona">ONA</string>
     <string name="anime_series_format_music">Video musical</string>
     <string name="anime_problem_offline_explanation">Este episodio no está descargado. Conéctate a internet y reinténtalo.</string>
+    <string name="anime_problem_offline_damaged_explanation">La descarga de este episodio está dañada. Conéctate para verlo en línea o volver a descargarlo.</string>
     <string name="anime_problem_unreachable">No se pudo conectar con el servidor de video</string>
     <string name="anime_problem_unreachable_explanation">Comprueba la conexión. Si funciona, puede que la fuente pida pasar una verificación en WebView.</string>
     <string name="exception_source_timed_out">La fuente tardó demasiado en responder</string>
@@ -2648,6 +2653,8 @@
     <string name="remove_title_from_library">¿Quitar “%1$s” de la biblioteca?</string>
     <string name="delete_downloads">Eliminar descargas</string>
     <string name="action_delete_download">Eliminar descarga</string>
+    <string name="action_download_again">Volver a descargar</string>
+    <string name="download_damaged">Hay archivos que faltan o han cambiado</string>
     <string name="delete_download_of">¿Eliminar la descarga de “%1$s”?</string>
     <string name="delete_translation_of">¿Eliminar la traducción de “%1$s”?</string>
     <string name="translation_is_deleted_too">También se elimina su traducción.</string>

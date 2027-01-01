@@ -164,13 +164,14 @@ internal class BookDownloadProvider(
             ?.findFile(sourceDirectoryName(sourceName))?.takeIf(StorageFile::isDirectory)
             ?.findFile(entryDirectoryName(entry))?.takeIf(StorageFile::isDirectory)
 
-    /** Resolves one known package without waiting for a whole-library discovery pass. */
-    fun findVerifiedPackage(entry: Entry, child: EntryChapter): VerifiedBookDownloadPackage? {
-        val root = downloadsDirectory() ?: return null
+    /** As [scanPackages] for one known package, without waiting for a whole-library discovery pass. */
+    fun scanPackage(entry: Entry, child: EntryChapter): BookDownloadPackageScan {
+        val root = downloadsDirectory() ?: return BookDownloadPackageScan(emptyList(), 0)
         val packageKey = BookDownloadPackageKey(entry.source, entry.url, child.url)
         val entryDirectoryName = entryDirectoryName(entry)
         val childDirectoryName = childDirectoryName(child)
-        return root.listFiles().orEmpty()
+        val damaged = mutableListOf<IndexedBookDownloadPackage>()
+        val verified = root.listFiles().orEmpty()
             .asSequence()
             .filter { it.isDirectory && it.name?.endsWith(SOURCE_DIRECTORY_SUFFIX) == true }
             .mapNotNull { sourceDirectory ->
@@ -179,8 +180,13 @@ internal class BookDownloadProvider(
             .mapNotNull { entryDirectory ->
                 entryDirectory.findFile(childDirectoryName)?.takeIf(StorageFile::isDirectory)
             }
-            .mapNotNull(::readVerifiedPackage)
+            .mapNotNull { readVerifiedPackage(it, it.listWithDetails(), damaged::add) }
             .firstOrNull { it.manifest.packageKey == packageKey }
+        return BookDownloadPackageScan(
+            packages = listOfNotNull(verified),
+            invalidPackageCount = damaged.size,
+            damagedPackages = damaged.filter { it.manifest.packageKey == packageKey },
+        )
     }
 
     private fun scanSourceDirectories(sourceDirectories: Collection<StorageFile>): BookDownloadPackageScan {
@@ -195,12 +201,18 @@ internal class BookDownloadProvider(
         entryDirectories: Collection<StorageFile>,
         cleanupTemporaryPackages: Boolean = false,
     ): BookDownloadPackageScan {
+        val damaged = mutableListOf<IndexedBookDownloadPackage>()
         val scan = scanEntryDirectories(
             entryDirectories = entryDirectories,
             cleanupTemporaryPackages = cleanupTemporaryPackages,
-            readPackage = ::readVerifiedPackage,
+            readPackage = { directory, contents -> readVerifiedPackage(directory, contents, damaged::add) },
         )
-        return BookDownloadPackageScan(scan.packages, scan.invalidPackageCount, scan.cleanedTemporaryPackageCount)
+        return BookDownloadPackageScan(
+            packages = scan.packages,
+            invalidPackageCount = scan.invalidPackageCount,
+            cleanedTemporaryPackageCount = scan.cleanedTemporaryPackageCount,
+            damagedPackages = damaged,
+        )
     }
 
     private fun <Package> scanEntryDirectories(
@@ -296,24 +308,35 @@ internal class BookDownloadProvider(
     internal fun readVerifiedPackage(directory: StorageFile): VerifiedBookDownloadPackage? =
         readVerifiedPackage(directory, directory.listWithDetails())
 
+    /** [onDamaged] gets a package whose manifest is there but whose files aren't the ones it names. */
     private fun readVerifiedPackage(
         directory: StorageFile,
         contents: List<ListedStorageFile>,
-    ): VerifiedBookDownloadPackage? = runCatching {
-        val manifest = readManifest(contents)
-        val resources = verifyResources(contents, manifest)
-        VerifiedBookDownloadPackage(directory, manifest, resources)
-    }.getOrNull()
+        onDamaged: (IndexedBookDownloadPackage) -> Unit = {},
+    ): VerifiedBookDownloadPackage? {
+        val manifest = runCatching { readManifest(contents) }.getOrElse { return null }
+        val resources = runCatching { verifyResources(contents, manifest) }.getOrElse { error ->
+            logcat(LogPriority.WARN, error) { "The book download in ${directory.displayablePath} is damaged" }
+            onDamaged(manifest.indexed(directory, damaged = true))
+            return null
+        }
+        return VerifiedBookDownloadPackage(directory, manifest, resources)
+    }
 
     private fun readIndexedPackage(
         directory: StorageFile,
         contents: List<ListedStorageFile>,
     ): IndexedBookDownloadPackage? = runCatching {
-        IndexedBookDownloadPackage(
-            manifest = BookDownloadIndexManifest.from(readManifest(contents)),
-            directoryUri = directory.uri,
-        )
+        val manifest = readManifest(contents)
+        // Reading every file would take long here; a change that keeps a file's size shows once the chapter opens
+        manifest.indexed(directory, damaged = runCatching { storedResources(contents, manifest) }.isFailure)
     }.getOrNull()
+
+    private fun BookDownloadManifest.indexed(directory: StorageFile, damaged: Boolean) = IndexedBookDownloadPackage(
+        manifest = BookDownloadIndexManifest.from(this),
+        directoryUri = directory.uri,
+        damaged = damaged,
+    )
 
     private fun readManifest(contents: List<ListedStorageFile>): BookDownloadManifest {
         val manifestEntry = contents.firstOrNull { it.name == MANIFEST_FILE_NAME && !it.isDirectory }
@@ -328,22 +351,30 @@ internal class BookDownloadProvider(
     private fun verifyResources(
         contents: List<ListedStorageFile>,
         manifest: BookDownloadManifest,
-    ): Map<String, StorageFile> {
+    ): Map<String, StorageFile> = storedResources(contents, manifest).entries.associate { (resource, file) ->
+        val digest = file.openInputStream().use(InputStream::sha256)
+        require(digest == resource.sha256) {
+            "Downloaded BOOK resource ${resource.id} failed integrity verification"
+        }
+        resource.id to file
+    }
+
+    /** The files of [manifest]'s resources, each of them there and of its size. */
+    private fun storedResources(
+        contents: List<ListedStorageFile>,
+        manifest: BookDownloadManifest,
+    ): Map<BookDownloadedResource, StorageFile> {
         val filesByName = contents.filterNot(
             ListedStorageFile::isDirectory,
         ).associateBy(ListedStorageFile::name)
-        return manifest.resources.associate { resource ->
+        return manifest.resources.associateWith { resource ->
             val entry = filesByName[resource.fileName]
                 ?: throw IOException("Downloaded BOOK resource ${resource.id} is missing")
             val storedSize = entry.length.takeIf { it >= 0L } ?: entry.file.length()
             require(storedSize == resource.storedSize) {
                 "Downloaded BOOK resource ${resource.id} has the wrong size"
             }
-            val digest = entry.file.openInputStream().use(InputStream::sha256)
-            require(digest == resource.sha256) {
-                "Downloaded BOOK resource ${resource.id} failed integrity verification"
-            }
-            resource.id to entry.file
+            entry.file
         }
     }
 
@@ -398,6 +429,8 @@ internal data class BookDownloadPackageScan(
     val packages: List<VerifiedBookDownloadPackage>,
     val invalidPackageCount: Int,
     val cleanedTemporaryPackageCount: Int = 0,
+    /** The invalid packages whose manifest still says what they are of. */
+    val damagedPackages: List<IndexedBookDownloadPackage> = emptyList(),
 )
 
 internal data class BookDownloadIndexScan(

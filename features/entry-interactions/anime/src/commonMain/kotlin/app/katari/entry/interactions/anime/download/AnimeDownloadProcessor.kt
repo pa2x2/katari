@@ -307,36 +307,26 @@ internal class AnimeDownloadProcessor(
             ?: EntryDownloadStatus(
                 entryType = EntryType.ANIME,
                 chapterId = chapterId,
-                state = if (
-                    animeDownloadManager.isEpisodeDownloaded(
-                        episodeName = chapterName,
-                        episodeUrl = chapterUrl,
-                        animeTitle = entryTitle,
-                        sourceId = sourceId,
-                    )
-                ) {
-                    EntryDownloadState.DOWNLOADED
-                } else {
-                    EntryDownloadState.NOT_DOWNLOADED
-                },
+                state = animeDownloadManager.getEpisodeState(
+                    episodeName = chapterName,
+                    episodeUrl = chapterUrl,
+                    animeTitle = entryTitle,
+                    sourceId = sourceId,
+                ),
             )
     }
 
     override fun getStatuses(entry: Entry, chapters: List<EntryChapter>): Map<Long, EntryDownloadStatus> {
         entry.requireAnime()
         val queuedDownloads = animeDownloadManager.getQueuedDownloadsByEpisodeId()
-        val downloadedEpisodeIds = animeDownloadManager.getDownloadedEpisodeIds(chapters, entry)
+        val states = animeDownloadManager.getEpisodeStates(chapters, entry)
         return chapters.associate { episode ->
             episode.id to (
                 queuedDownloads[episode.id]?.toEntryDownloadStatus()
                     ?: EntryDownloadStatus(
                         entryType = EntryType.ANIME,
                         chapterId = episode.id,
-                        state = if (episode.id in downloadedEpisodeIds) {
-                            EntryDownloadState.DOWNLOADED
-                        } else {
-                            EntryDownloadState.NOT_DOWNLOADED
-                        },
+                        state = states[episode.id] ?: EntryDownloadState.NOT_DOWNLOADED,
                     )
                 )
         }

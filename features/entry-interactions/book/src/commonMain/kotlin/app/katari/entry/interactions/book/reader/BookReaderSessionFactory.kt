@@ -1,6 +1,9 @@
 package app.katari.entry.interactions.book.reader
 
 import app.katari.core.platform.PlatformContext
+import app.katari.core.platform.network.ConnectionProblem
+import app.katari.core.platform.network.NetworkConnectivity
+import app.katari.core.platform.network.connectionProblem
 import app.katari.entry.interactions.book.content.AppBookExternalResourceResolver
 import app.katari.entry.interactions.book.content.BookContentSession
 import app.katari.entry.interactions.book.content.BookMaterializationStore
@@ -51,6 +54,7 @@ import tachiyomi.domain.entry.repository.EntryProgressRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.source.service.SourceErrorMessages
 import tachiyomi.domain.source.service.SourceManager
+import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
 import tachiyomi.source.local.server.ServerFileException
 
@@ -62,6 +66,7 @@ internal class BookReaderSessionFactory(
     private val preparerRegistry: BookContentPreparerRegistry,
     private val readerProcessorRegistry: BookReaderProcessorRegistry,
     private val networkHelper: NetworkHelper,
+    private val connectivity: NetworkConnectivity,
     private val files: StorageFileResolver,
     private val materializationStore: BookMaterializationStore,
     private val downloadCache: BookDownloadCache,
@@ -141,9 +146,11 @@ internal class BookReaderSessionFactory(
         if (owner.type != EntryType.BOOK) {
             return prepareFailure(BookFailureReason.MALFORMED_CONTENT, "The selected item does not belong to a book.")
         }
-        resolveDownloadedContent(owner, chapter)?.let { downloaded ->
+        val packageKey = downloadKey(owner, chapter)
+        packageKey?.let { openDownload(it, owner, chapter) }?.let { downloaded ->
             return preparedSuccess(request, visibleEntry, owner, chapter, downloaded)
         }
+        val downloadDamaged = packageKey != null && downloadCache.isDamaged(packageKey)
         if (downloadedOnly) {
             return prepareFailure(BookFailureReason.CONTENT_UNAVAILABLE, "The book item is not downloaded.")
         }
@@ -184,7 +191,10 @@ internal class BookReaderSessionFactory(
             throw error
         } catch (error: Exception) {
             return BookReaderPrepareResult.Failure(
-                BookFailure(BookFailureReason.CONTENT_UNAVAILABLE, sourceErrors.message(context, error, owner.source)),
+                BookFailure(
+                    BookFailureReason.CONTENT_UNAVAILABLE,
+                    sourceFailureMessage(error, owner, downloadDamaged),
+                ),
                 canRetry = true,
                 sourceChapter = SourceChapter(
                     owner = owner,
@@ -204,6 +214,7 @@ internal class BookReaderSessionFactory(
             owner = owner,
             chapter = chapter,
             content = PreparedBookContent.Source(source, media),
+            downloadDamaged = downloadDamaged,
         )
     }
 
@@ -266,7 +277,7 @@ internal class BookReaderSessionFactory(
             }
             is BookPreparationResult.Unavailable -> {
                 closeAfterFailure(contentSession)
-                content.unavailable(preparedPublication.error, owner, chapter)
+                content.unavailable(preparedPublication.error, owner, chapter, prepared.downloadDamaged)
             }
             is BookPreparationResult.Success -> {
                 val rules = textRules().covering(owner)
@@ -319,6 +330,7 @@ internal class BookReaderSessionFactory(
                             readerCapabilities = readerProcessor.readerCapabilities(publication.model),
                             sourceName = sourceManager.get(owner.source)?.name,
                             downloaded = contentSession is DownloadedBookContentSession,
+                            downloadDamaged = prepared.downloadDamaged,
                             textRules = rules,
                         ),
                     )
@@ -353,10 +365,11 @@ internal class BookReaderSessionFactory(
         error: Throwable,
         owner: Entry,
         chapter: EntryChapter,
+        downloadDamaged: Boolean,
     ): BookReaderOpenResult.Failure = BookReaderOpenResult.Failure(
         failure = BookFailure(
             BookFailureReason.CONTENT_UNAVAILABLE,
-            sourceErrors.message(context, error, owner.source),
+            sourceFailureMessage(error, owner, downloadDamaged),
         ),
         canRetry = this is PreparedBookContent.Source,
         sourceChapter = (this as? PreparedBookContent.Source)?.let {
@@ -369,6 +382,14 @@ internal class BookReaderSessionFactory(
             )
         },
     )
+
+    /** Without a network, a damaged download is why the chapter has to be asked for at all. */
+    private fun sourceFailureMessage(error: Throwable, owner: Entry, downloadDamaged: Boolean): String =
+        if (downloadDamaged && connectivity.connectionProblem(error) == ConnectionProblem.Offline) {
+            context.stringResource(MR.strings.book_reader_offline_download_damaged)
+        } else {
+            sourceErrors.message(context, error, owner.source)
+        }
 
     private fun failure(
         reason: BookFailureReason,
@@ -386,23 +407,23 @@ internal class BookReaderSessionFactory(
         return BookReaderPrepareResult.Failure(BookFailure(reason, message), canRetry)
     }
 
-    private suspend fun resolveDownloadedContent(
+    private fun downloadKey(owner: Entry, chapter: EntryChapter): BookDownloadPackageKey? = try {
+        BookDownloadPackageKey(owner.source, owner.url, chapter.url)
+    } catch (_: IllegalArgumentException) {
+        null
+    }
+
+    private suspend fun openDownload(
+        packageKey: BookDownloadPackageKey,
         owner: Entry,
         chapter: EntryChapter,
-    ): PreparedBookContent.Downloaded? {
-        val packageKey = try {
-            BookDownloadPackageKey(owner.source, owner.url, chapter.url)
-        } catch (_: IllegalArgumentException) {
-            return null
-        }
-        return try {
-            (downloadCache.getVerified(packageKey) ?: downloadCache.findVerifiedOnDisk(owner, chapter))
-                ?.let(PreparedBookContent::Downloaded)
-        } catch (error: CancellationException) {
-            throw error
-        } catch (_: Exception) {
-            null
-        }
+    ): PreparedBookContent.Downloaded? = try {
+        (downloadCache.getVerified(packageKey) ?: downloadCache.findVerifiedOnDisk(owner, chapter))
+            ?.let(PreparedBookContent::Downloaded)
+    } catch (error: CancellationException) {
+        throw error
+    } catch (_: Exception) {
+        null
     }
 
     private fun preparedSuccess(
@@ -411,6 +432,7 @@ internal class BookReaderSessionFactory(
         owner: Entry,
         chapter: EntryChapter,
         content: PreparedBookContent,
+        downloadDamaged: Boolean = false,
     ): BookReaderPrepareResult.Success = BookReaderPrepareResult.Success(
         PreparedBookReaderRequest(
             request = request,
@@ -418,6 +440,7 @@ internal class BookReaderSessionFactory(
             owner = owner,
             chapter = chapter,
             content = content,
+            downloadDamaged = downloadDamaged,
         ),
     )
 

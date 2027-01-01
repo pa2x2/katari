@@ -23,6 +23,7 @@ import app.katari.entry.interactions.anime.stream.servedOnDevice
 import app.katari.entry.interactions.anime.stream.streamChoiceKey
 import app.katari.entry.interactions.anime.stream.streamDisplayLabel
 import app.katari.entry.interactions.child.EntryChildListFeature
+import app.katari.entry.interactions.download.EntryDownloadActionFeature
 import app.katari.entry.interactions.download.EntryDownloadRuntimeFeature
 import app.katari.entry.interactions.download.EntryDownloadState
 import app.katari.entry.interactions.media.handoff.EntryProgressOffers
@@ -168,6 +169,7 @@ internal class VideoPlayerViewModel(
     internal val childUnlocking: EntryChildUnlocking,
     private val sourceSettingsFeature: EntrySourceSettingsFeature,
     private val downloadRuntime: EntryDownloadRuntimeFeature,
+    private val downloadActions: EntryDownloadActionFeature,
     private val libraryPreferences: LibraryPreferences,
     private val playerPreferences: AnimePlayerPreferences,
     private val pictureEnhancement: VideoPictureEnhancement,
@@ -1029,6 +1031,22 @@ internal class VideoPlayerViewModel(
         mutableState.value = current.copy(serverNotice = null)
     }
 
+    fun dismissDownloadProblem() {
+        val current = mutableState.value as? State.Ready ?: return
+        mutableState.value = current.copy(downloadProblem = null)
+    }
+
+    /** Downloads the playing episode in place of its broken download, as its series was last downloaded. */
+    fun downloadAgain() {
+        val current = mutableState.value as? State.Ready ?: return
+        dismissDownloadProblem()
+        // The player may be closed before the download is queued
+        persistenceScope.launch {
+            val owner = entryRepository.getEntryById(current.ownerEntryId) ?: return@launch
+            val _ = downloadActions.download(owner, listOf(current.childWindow.current), startNow = true)
+        }
+    }
+
     /** Where [reason] is fixed outside the player, when the app has a screen for it. */
     private suspend fun problemAction(reason: ResolveVideoStream.Reason): VideoProblemAction? = when (reason) {
         ResolveVideoStream.Reason.SourceNotFound -> VideoProblemAction.OpenExtensions
@@ -1244,6 +1262,12 @@ internal class VideoPlayerViewModel(
                     requestedSubtitle = requestedSubtitle,
                     playbackRevision = (previousReady?.playbackRevision ?: -1L) + 1L,
                     serverNotice = serverNotice,
+                    // Told once an episode, not again each time its server or quality changes
+                    downloadProblem = if (previousReady == null || changingEpisode != null) {
+                        result.downloadProblem
+                    } else {
+                        previousReady.downloadProblem
+                    },
                 )
             }
             is ResolveVideoStream.Result.Error -> {
@@ -1579,6 +1603,7 @@ internal class VideoPlayerViewModel(
         requestedSubtitle: VideoPlayerSubtitleSelection? = null,
         playbackRevision: Long,
         serverNotice: ServerFallbackNotice? = null,
+        downloadProblem: ResolveVideoStream.DownloadProblem? = null,
     ): State.Ready {
         val episodeDrawerData = resolveEpisodeDrawerData(
             entry = result.visibleEntry,
@@ -1679,6 +1704,7 @@ internal class VideoPlayerViewModel(
                 ?.takeIf { result.preferences.playerEngine == null }
                 ?.copy(failures = emptyList()),
             serverNotice = serverNotice,
+            downloadProblem = downloadProblem,
         )
     }
 
@@ -1877,6 +1903,8 @@ internal class VideoPlayerViewModel(
             val engineRun: VideoPlayerEngineRun? = null,
             /** Set when the player moved to this server by itself after another one failed. */
             val serverNotice: ServerFallbackNotice? = null,
+            /** What is wrong with the episode's download, until the viewer was told. */
+            val downloadProblem: ResolveVideoStream.DownloadProblem? = null,
             /** A switch or retry that failed, which the episode played on through. */
             val switchFailure: VideoSwitchFailure? = null,
         ) : State {

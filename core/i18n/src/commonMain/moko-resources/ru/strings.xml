@@ -913,6 +913,8 @@
     <string name="book_opening_restoring">Открытие книги…</string>
     <string name="book_opening_preparing">Подготовка книги к чтению…</string>
     <string name="book_reader_failure_book">Katari не может открыть эту книгу</string>
+    <string name="book_reader_download_damaged">Загруженный файл повреждён, поэтому глава открыта из источника</string>
+    <string name="book_reader_offline_download_damaged">Загруженный файл этой главы повреждён. Подключитесь к интернету, чтобы прочитать её онлайн или скачать снова.</string>
     <string name="book_pdf_refused_pictures">Этот PDF состоит из картинок, текста в нём нет.</string>
     <string name="book_pdf_refused_unreadable">Текст в этом PDF не читается.</string>
     <string name="book_pdf_refused_protected">Этот PDF защищён паролем.</string>
@@ -2245,6 +2247,8 @@
     <string name="anime_playback_asking_source">Запрос потоков у %1$s…</string>
     <string name="anime_playback_opening_stream">Открытие потока…</string>
     <string name="anime_playback_opening_file">Открытие файла с этого устройства…</string>
+    <string name="anime_playback_download_damaged">Загруженный файл повреждён, поэтому видео идёт из сети</string>
+    <string name="anime_playback_download_subtitles_missing">Часть загруженных субтитров пропала</string>
     <string name="anime_playback_opening_server">Открытие %1$s…</string>
     <string name="anime_playback_trying_server">%1$s не отвечает · Подключение к %2$s (%3$d из %4$d)</string>
     <string name="anime_playback_loading_episode">Загрузка: %s…</string>
@@ -2351,6 +2355,7 @@
     <string name="anime_series_format_ona">ONA</string>
     <string name="anime_series_format_music">Клип</string>
     <string name="anime_problem_offline_explanation">Эта серия не скачана. Подключитесь к интернету и повторите.</string>
+    <string name="anime_problem_offline_damaged_explanation">Загруженный файл этой серии повреждён. Подключитесь к интернету, чтобы посмотреть её онлайн или скачать снова.</string>
     <string name="anime_problem_unreachable">Нет связи с видеосервером</string>
     <string name="anime_problem_unreachable_explanation">Проверьте подключение. Если оно работает, возможно, источник просит пройти проверку в WebView.</string>
     <string name="exception_source_timed_out">Источник не отвечает слишком долго</string>
@@ -2648,6 +2653,8 @@
     <string name="remove_title_from_library">Убрать «%1$s» из библиотеки?</string>
     <string name="delete_downloads">Удалить загруженное</string>
     <string name="action_delete_download">Удалить загруженное</string>
+    <string name="action_download_again">Скачать снова</string>
+    <string name="download_damaged">Часть файлов пропала или изменилась</string>
     <string name="delete_download_of">Удалить загруженное для «%1$s»?</string>
     <string name="delete_translation_of">Удалить перевод «%1$s»?</string>
     <string name="translation_is_deleted_too">Перевод тоже удалится.</string>

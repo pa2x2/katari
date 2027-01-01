@@ -124,7 +124,8 @@ internal fun UpdatesGroupUiItem(
                     onClick = { action ->
                         val targets = when (action) {
                             ChapterDownloadAction.START -> items.filter {
-                                it.downloadStateProvider() == EntryDownloadState.NOT_DOWNLOADED
+                                val state = it.downloadStateProvider()
+                                state.canDownload && state != EntryDownloadState.ERROR
                             }
                             ChapterDownloadAction.RETRY -> items.filter {
                                 it.downloadStateProvider() == EntryDownloadState.ERROR
@@ -133,7 +134,7 @@ internal fun UpdatesGroupUiItem(
                                 !it.downloadStateProvider().isOnDevice
                             }
                             ChapterDownloadAction.DELETE -> items.filter {
-                                it.downloadStateProvider() == EntryDownloadState.DOWNLOADED
+                                it.downloadStateProvider().canDelete
                             }
                             ChapterDownloadAction.CANCEL -> items
                         }

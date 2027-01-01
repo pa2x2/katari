@@ -364,6 +364,7 @@ private fun SampleDownload(state: DownloadIndicatorState, enabled: Boolean = tru
             retry = "Retry",
             cancel = "Cancel download",
             downloadRest = "Download the rest",
+            downloadAgain = "Download again",
             failedShare = { "${it.failed} of ${it.total} failed" },
         ),
         failureReasonProvider = { "No Internet connection" },

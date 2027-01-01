@@ -24,6 +24,7 @@ import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
 import java.io.IOException
 import java.io.InputStream
+import java.util.SortedMap
 import java.util.TreeMap
 
 internal class AnimeDownloadProvider(
@@ -93,9 +94,15 @@ internal class AnimeDownloadProvider(
         source: UnifiedSource,
     ): EpisodePackage? {
         val animeDir = findAnimeDir(animeTitle, source) ?: return null
-        return getValidEpisodeDirNames(episodeName, episodeUrl).asSequence()
-            .mapNotNull(animeDir::findFile)
-            .firstNotNullOfOrNull(::readEpisodePackage)
+        var damaged: EpisodePackage? = null
+        getValidEpisodeDirNames(episodeName, episodeUrl).forEach { name ->
+            when (val found = animeDir.findFile(name)?.let(::readEpisodePackage)) {
+                is EpisodePackage.Playable -> return found
+                is EpisodePackage.Damaged -> damaged = found
+                null -> Unit
+            }
+        }
+        return damaged
     }
 
     fun findEpisodeDirs(
@@ -157,9 +164,9 @@ internal class AnimeDownloadProvider(
     }
 
     /**
-     * The downloaded episode in [directory], read from one listing of it, or null when the folder isn't one or is
-     * broken: a package with a manifest must hold every file the manifest names, each at the size it was downloaded
-     * with, so a package missing a segment isn't played as if it were whole.
+     * The downloaded episode in [directory], read from one listing of it, or null when the folder isn't one. A package
+     * with a manifest must hold every file the manifest names, each at the size it was downloaded with, so a package
+     * missing a segment isn't played as if it were whole. Only its subtitles may be broken: the video plays without.
      */
     fun readEpisodePackage(directory: StorageFile): EpisodePackage? {
         val files = listFilesByName(directory)
@@ -168,56 +175,62 @@ internal class AnimeDownloadProvider(
             val hasLegacyVideo = files.keys.any { name ->
                 LEGACY_VIDEO_EXTENSIONS.any { name.endsWith(it, ignoreCase = true) }
             }
-            return EpisodePackage(manifest = null, files = files).takeIf { hasLegacyVideo }
+            return EpisodePackage.Playable(manifest = null, files = files).takeIf { hasLegacyVideo }
         }
-        return readValidManifest(manifestFile, files)?.let { EpisodePackage(it, files) }
+        return readPackage(manifestFile, files) ?: EpisodePackage.Damaged(checkNotNull(directory.name))
     }
 
     /** Files by name, matched regardless of case as shared storage matches them. */
-    private fun listFilesByName(directory: StorageFile): Map<String, ListedStorageFile> {
+    private fun listFilesByName(directory: StorageFile): SortedMap<String, ListedStorageFile> {
         return directory.listWithDetails()
             .filter { !it.isDirectory && it.name != null }
             .associateByTo(TreeMap(String.CASE_INSENSITIVE_ORDER)) { checkNotNull(it.name) }
     }
 
-    private fun readValidManifest(
+    private fun readPackage(
         manifestFile: ListedStorageFile,
-        files: Map<String, ListedStorageFile>,
-    ): AnimeDownloadManifest? = runCatching {
+        files: SortedMap<String, ListedStorageFile>,
+    ): EpisodePackage.Playable? = runCatching {
         require(manifestFile.length != 0L)
         val manifest = manifestFile.file.openInputStream().use {
             json.decodeFromString<AnimeDownloadManifest>(it.readBoundedText(MAX_MANIFEST_BYTES))
         }
-        fun requireReferencedArtifact(fileName: String): ListedStorageFile {
-            require(fileName.isSafeArtifactName())
-            return files[fileName]?.takeIf { it.length != 0L }
-                ?: throw IOException("Downloaded anime artifact $fileName is missing or empty")
+        val storedSizes = manifest.artifacts.associate { it.fileName to it.storedSize }
+        require(storedSizes.size == manifest.artifacts.size)
+        val subtitleNames = manifest.subtitles.mapTo(mutableSetOf()) { it.fileName }
+        val playedNames = manifest.audioTracks.mapTo(mutableSetOf(manifest.video.fileName)) { it.fileName }
+        val referencedNames = playedNames + subtitleNames
+        require((referencedNames + storedSizes.keys).all(String::isSafeArtifactName))
+        if (storedSizes.isNotEmpty()) require(storedSizes.keys.containsAll(referencedNames))
+
+        fun isIntact(fileName: String): Boolean {
+            val length = files[fileName]?.length ?: return false
+            return length != 0L && (storedSizes.isEmpty() || length == storedSizes[fileName])
         }
-        val _ = requireReferencedArtifact(manifest.video.fileName)
-        manifest.subtitles.forEach { val _ = requireReferencedArtifact(it.fileName) }
-        manifest.audioTracks.forEach { val _ = requireReferencedArtifact(it.fileName) }
-        val referencedNames = buildSet {
-            add(manifest.video.fileName)
-            manifest.subtitles.mapTo(this) { it.fileName }
-            manifest.audioTracks.mapTo(this) { it.fileName }
+        val brokenNames = (referencedNames + storedSizes.keys).filterNotTo(mutableSetOf(), ::isIntact)
+        require(subtitleNames.containsAll(brokenNames)) {
+            "Downloaded anime files are missing or changed: $brokenNames"
         }
-        val artifactNames = manifest.artifacts.map { it.fileName }
-        require(artifactNames.distinct().size == artifactNames.size)
-        if (artifactNames.isNotEmpty()) require(artifactNames.containsAll(referencedNames))
-        manifest.artifacts.forEach { artifact ->
-            require(requireReferencedArtifact(artifact.fileName).length == artifact.storedSize)
-        }
-        manifest
+        EpisodePackage.Playable(
+            manifest = manifest,
+            files = TreeMap(files).apply { brokenNames.forEach(::remove) },
+            subtitlesMissing = brokenNames.isNotEmpty(),
+        )
+    }.onFailure { error ->
+        logcat(LogPriority.WARN, error) { "The anime download in ${manifestFile.file.displayablePath} is damaged" }
     }.getOrNull()
 
-    fun isEpisodePackageValid(directory: StorageFile): Boolean = readEpisodePackage(directory) != null
+    private fun isWholePackage(directory: StorageFile): Boolean {
+        val found = readEpisodePackage(directory) as? EpisodePackage.Playable ?: return false
+        return found.manifest != null && !found.subtitlesMissing
+    }
 
     fun publishEpisodePackage(
         animeDirectory: StorageFile,
         stagingDirectory: StorageFile,
         finalDirectoryName: String,
     ): Result<StorageFile> = runCatching {
-        require(readEpisodePackage(stagingDirectory)?.manifest != null) { "Anime staging package failed validation" }
+        require(isWholePackage(stagingDirectory)) { "Anime staging package failed validation" }
         val backupName = finalDirectoryName + BACKUP_DIR_SUFFIX
         animeDirectory.findFile(backupName)?.delete()
         val existing = animeDirectory.findFile(finalDirectoryName)
@@ -229,7 +242,7 @@ internal class AnimeDownloadProvider(
             animeDirectory.findFile(backupName)?.renameTo(finalDirectoryName)
             throw IOException("Unable to publish the anime download")
         }
-        if (readEpisodePackage(published)?.manifest == null) {
+        if (!isWholePackage(published)) {
             published.delete()
             animeDirectory.findFile(backupName)?.renameTo(finalDirectoryName)
             throw IOException("Published anime download failed validation")
@@ -305,7 +318,7 @@ internal class AnimeDownloadProvider(
     private fun recoverEpisodePackage(animeDirectory: StorageFile, finalDirectoryName: String) {
         val backup = animeDirectory.findFile(finalDirectoryName + BACKUP_DIR_SUFFIX) ?: return
         val published = animeDirectory.findFile(finalDirectoryName)
-        if (published != null && isEpisodePackageValid(published)) {
+        if (published != null && readEpisodePackage(published) is EpisodePackage.Playable) {
             backup.delete()
             return
         }

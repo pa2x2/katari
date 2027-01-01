@@ -1,6 +1,6 @@
 package eu.kanade.tachiyomi.ui.video.player
 
-import app.katari.entry.interactions.anime.download.AnimeDownloadProvider
+import app.katari.entry.interactions.anime.download.AnimeDownloadCache
 import app.katari.entry.interactions.anime.download.model.AnimeDownloadManifest
 import app.katari.entry.interactions.anime.download.model.DownloadedSubtitle
 import app.katari.entry.interactions.anime.download.model.DownloadedVideo
@@ -81,11 +81,9 @@ class ResolveVideoStreamTest {
             ),
         )
         val files = listOf(videoFile, subtitleFile).associateBy { checkNotNull(it.name) }
-        val provider = mockk<AnimeDownloadProvider> {
-            every { findEpisodePackage(any(), any(), any(), any()) } returns null
-            every {
-                findEpisodePackage(episode.name, episode.url, "Visible", ownerSource)
-            } returns EpisodePackage(manifest, files)
+        val downloads = mockk<AnimeDownloadCache> {
+            every { openEpisode(any(), any(), any()) } returns null
+            every { openEpisode(episode, "Visible", ownerSource) } returns EpisodePackage.Playable(manifest, files)
         }
         val sourceManager = sourceManager(
             initialized = false,
@@ -97,7 +95,7 @@ class ResolveVideoStreamTest {
             ownerEntry = ownerEntry,
             episode = episode,
             sourceManager = sourceManager,
-            provider = provider,
+            downloads = downloads,
             isOnline = false,
             playbackPreferences = playbackPreferences(OWNER_ENTRY_ID).copy(
                 subtitleKey = "en",
@@ -131,7 +129,7 @@ class ResolveVideoStreamTest {
                 initialized = true,
                 LOCAL_SOURCE_ID to TestSource(sourceId = LOCAL_SOURCE_ID),
             ),
-            provider = mockk { every { findEpisodePackage(any(), any(), any(), any()) } returns null },
+            downloads = mockk { every { openEpisode(any(), any(), any()) } returns null },
             isOnline = false,
         )
 
@@ -149,8 +147,8 @@ class ResolveVideoStreamTest {
         )
         val direct =
             VideoStream(request = VideoRequest("https://cdn.example.com/episode.m3u8"), label = "720p", key = "hls")
-        val provider = mockk<AnimeDownloadProvider> {
-            every { findEpisodePackage(any(), any(), any(), any()) } returns null
+        val downloads = mockk<AnimeDownloadCache> {
+            every { openEpisode(any(), any(), any()) } returns null
         }
         fun resolve(vararg streams: VideoStream) = resolver(
             visibleEntry = entry(ENTRY_ID),
@@ -162,7 +160,7 @@ class ResolveVideoStreamTest {
                     PlaybackDescriptor(selection = PlaybackSelection(), streams = streams.toList()),
                 ),
             ),
-            provider = provider,
+            downloads = downloads,
             isOnline = true,
         )
 
@@ -178,7 +176,7 @@ class ResolveVideoStreamTest {
         ownerEntry: Entry,
         episode: EntryChapter,
         sourceManager: SourceManager,
-        provider: AnimeDownloadProvider,
+        downloads: AnimeDownloadCache,
         isOnline: Boolean,
         playbackPreferences: PlaybackPreferences? = null,
     ): ResolveVideoStream {
@@ -187,7 +185,7 @@ class ResolveVideoStreamTest {
             entryChapterRepository = chapterRepository(episode),
             playbackPreferencesRepository = playbackPreferencesRepository(playbackPreferences),
             videoSourceManager = sourceManager,
-            animeDownloadProvider = provider,
+            animeDownloadCache = downloads,
             streamTypeProbe = StreamTypeProbe(OkHttpClient(), defaultUserAgent = { "test" }),
             isOnline = { isOnline },
         )

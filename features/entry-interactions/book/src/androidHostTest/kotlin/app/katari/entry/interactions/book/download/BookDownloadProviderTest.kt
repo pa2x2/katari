@@ -19,7 +19,7 @@ import kotlin.test.assertTrue
 @RunWith(RobolectricTestRunner::class)
 class BookDownloadProviderTest {
     @Test
-    fun `failed lazy verification evicts and persists the stale package`() = runTest {
+    fun `a download found damaged on opening stays damaged after a restart and a discovery`() = runTest {
         val fixture = fixture()
         val completed = fixture.complete(content = "offline chapter")
         val store = BookDownloadIndexStore(
@@ -37,8 +37,11 @@ class BookDownloadProviderTest {
         assertNull(restoredCache.getVerified(fixture.packageKey))
 
         assertEquals(0, restoredCache.getTotalDownloadCount())
+        // Has the next start list the folders again, without reading the files
+        fixture.root.resolve("book-index.reconcile").writeText("1")
         val nextCache = BookDownloadCache(spyk(fixture.provider), backgroundScope, store)
         nextCache.ensureInitialized()
+        assertTrue(nextCache.isDamaged(fixture.packageKey))
         assertEquals(0, nextCache.getTotalDownloadCount())
     }
 

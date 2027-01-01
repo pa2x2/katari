@@ -136,7 +136,7 @@ internal class BookDownloadProcessor(
     override fun getDownloadedChapterIds(entry: Entry, chapters: List<EntryChapter>): Set<Long> {
         entry.requireBook()
         return chapters
-            .filter { cache.find(entry.source, it.url, entry.title) != null }
+            .filter { cache.find(entry.source, it.url, entry.title)?.damaged == false }
             .mapTo(HashSet(), EntryChapter::id)
     }
 
@@ -167,11 +167,7 @@ internal class BookDownloadProcessor(
         ?: EntryDownloadStatus(
             entryType = EntryType.BOOK,
             chapterId = chapterId,
-            state = if (cache.find(sourceId, chapterUrl, entryTitle) != null) {
-                EntryDownloadState.DOWNLOADED
-            } else {
-                EntryDownloadState.NOT_DOWNLOADED
-            },
+            state = cache.find(sourceId, chapterUrl, entryTitle)?.state ?: EntryDownloadState.NOT_DOWNLOADED,
         )
 
     override fun cancelQueuedDownload(chapterId: Long): EntryDownloadStatus? {
@@ -201,7 +197,7 @@ internal class BookDownloadProcessor(
 private fun BookDownloadPackageUpdate.toEntryDownloadStatus() = EntryDownloadStatus(
     entryType = EntryType.BOOK,
     chapterId = manifest.childId,
-    state = if (downloaded) EntryDownloadState.DOWNLOADED else EntryDownloadState.NOT_DOWNLOADED,
+    state = state,
     entryId = manifest.entryId,
     sourceId = manifest.sourceId,
     persistedContentChanged = true,

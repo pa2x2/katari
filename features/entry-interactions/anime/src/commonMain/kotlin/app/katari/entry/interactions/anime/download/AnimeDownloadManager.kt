@@ -2,6 +2,7 @@ package app.katari.entry.interactions.anime.download
 import app.katari.entry.interactions.anime.download.model.AnimeDownload
 import app.katari.entry.interactions.anime.download.model.AnimeDownloadFailure
 import app.katari.entry.interactions.download.EntryDownloadQueuePolicy
+import app.katari.entry.interactions.download.EntryDownloadState
 import app.katari.entry.interactions.download.EntryDownloadWorkController
 import app.katari.entry.interactions.download.observeEntryDownloadStatuses
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
@@ -265,7 +266,22 @@ internal class AnimeDownloadManager(
 
     /** Returns the ids of the downloaded episodes among [episodes], all of [anime]. */
     fun getDownloadedEpisodeIds(episodes: List<EntryChapter>, anime: Entry): Set<Long> {
-        return cache.getDownloadedEpisodeIds(episodes, anime.downloadFolderTitle, anime.source)
+        return getEpisodeStates(episodes, anime).filterValues { it == EntryDownloadState.DOWNLOADED }.keys
+    }
+
+    /** See [AnimeDownloadCache.getEpisodeStates]. */
+    fun getEpisodeStates(episodes: List<EntryChapter>, anime: Entry): Map<Long, EntryDownloadState> {
+        return cache.getEpisodeStates(episodes, anime.downloadFolderTitle, anime.source)
+    }
+
+    /** See [AnimeDownloadCache.getEpisodeState]. */
+    fun getEpisodeState(
+        episodeName: String,
+        episodeUrl: String,
+        animeTitle: String,
+        sourceId: Long,
+    ): EntryDownloadState {
+        return cache.getEpisodeState(episodeName, episodeUrl, animeTitle, sourceId)
     }
 
     // Episode lists look each of their episodes up in the same queue

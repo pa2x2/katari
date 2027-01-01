@@ -102,7 +102,7 @@ internal class EntryChapterWorkDownloadChaining(
                 EntryDownloadState.ERROR -> if (waiting) {
                     repository.fail(item.workKind, item.chapterId, EntryChapterWorkFailure.DownloadFailed)
                 }
-                EntryDownloadState.NOT_DOWNLOADED -> if (waiting) {
+                EntryDownloadState.NOT_DOWNLOADED, EntryDownloadState.DAMAGED -> if (waiting) {
                     repository.fail(item.workKind, item.chapterId, EntryChapterWorkFailure.DownloadMissing)
                 }
                 // A chapter that failed for want of its download is worked on once the user gets it downloaded.

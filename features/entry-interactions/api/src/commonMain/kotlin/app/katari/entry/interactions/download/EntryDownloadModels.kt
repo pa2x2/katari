@@ -18,12 +18,18 @@ enum class EntryDownloadState(val value: Int) {
      * files of its title.
      */
     KEPT(5),
+
+    /** Downloaded, but its files are no longer whole: it opens from its source until downloaded again. */
+    DAMAGED(6),
     ;
 
     /** Whether the chapter opens without its source. */
     val isOnDevice: Boolean get() = this == DOWNLOADED || this == KEPT
 
-    val canDownload: Boolean get() = this == NOT_DOWNLOADED || this == ERROR
+    val canDownload: Boolean get() = this == NOT_DOWNLOADED || this == ERROR || this == DAMAGED
+
+    /** Whether there are downloaded files the person may delete. */
+    val canDelete: Boolean get() = this == DOWNLOADED || this == DAMAGED
 }
 
 data class EntryDownloadStatus(
@@ -125,7 +131,7 @@ enum class EntryDownloadPhase {
     ;
 
     internal fun accepts(state: EntryDownloadState): Boolean = when (state) {
-        EntryDownloadState.NOT_DOWNLOADED -> this == IDLE
+        EntryDownloadState.NOT_DOWNLOADED, EntryDownloadState.DAMAGED -> this == IDLE
         EntryDownloadState.QUEUE -> this == QUEUED
         EntryDownloadState.DOWNLOADING -> this == RESOLVING || this == TRANSFERRING || this == FINALIZING
         EntryDownloadState.DOWNLOADED, EntryDownloadState.KEPT -> this == COMPLETED
@@ -163,7 +169,7 @@ data class EntryDownloadPresentation(
     companion object {
         fun forState(state: EntryDownloadState): EntryDownloadPresentation = EntryDownloadPresentation(
             phase = when (state) {
-                EntryDownloadState.NOT_DOWNLOADED -> EntryDownloadPhase.IDLE
+                EntryDownloadState.NOT_DOWNLOADED, EntryDownloadState.DAMAGED -> EntryDownloadPhase.IDLE
                 EntryDownloadState.QUEUE -> EntryDownloadPhase.QUEUED
                 EntryDownloadState.DOWNLOADING -> EntryDownloadPhase.TRANSFERRING
                 EntryDownloadState.DOWNLOADED, EntryDownloadState.KEPT -> EntryDownloadPhase.COMPLETED

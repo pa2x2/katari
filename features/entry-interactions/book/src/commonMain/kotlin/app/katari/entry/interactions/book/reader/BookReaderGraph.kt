@@ -10,6 +10,7 @@ import app.katari.entry.interactions.book.document.resource.BookRemoteResourceCo
 import app.katari.entry.interactions.book.navigation.BookChapterNavigationResolver
 import app.katari.entry.interactions.book.reader.failure.BookReaderChapterHeadingLoader
 import app.katari.entry.interactions.child.EntryChildListFeature
+import app.katari.entry.interactions.download.EntryDownloadActionFeature
 import app.katari.entry.interactions.media.handoff.EntryProgressOffers
 import app.katari.entry.interactions.reader.eink.EInkPanel
 import app.katari.entry.interactions.reader.eink.ReaderEInkPreferences
@@ -83,6 +84,7 @@ class BookReaderDependencies internal constructor(
     progressOffers: Lazy<EntryProgressOffers>,
     readingSessionReports: Lazy<ReadingSessionReports>,
     singleTitles: Lazy<ViewedSingleTitles>,
+    downloadActions: Lazy<EntryDownloadActionFeature>,
 ) {
     internal val hostResolver by hostResolver
     internal val sessionFactory by sessionFactory
@@ -117,4 +119,5 @@ class BookReaderDependencies internal constructor(
     internal val progressOffers by progressOffers
     internal val readingSessionReports by readingSessionReports
     internal val singleTitles by singleTitles
+    internal val downloadActions by downloadActions
 }

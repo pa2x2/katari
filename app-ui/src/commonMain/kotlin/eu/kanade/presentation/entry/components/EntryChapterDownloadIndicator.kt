@@ -69,6 +69,7 @@ fun EntryChapterDownloadIndicator(
         },
     )
     val menuItems = workMenuItems + elsewhereMenuItems
+    val damagedReason = stringResource(MR.strings.download_damaged)
     DownloadIndicator(
         enabled = enabled,
         modifier = modifier.popoverAnchor(anchor),
@@ -82,11 +83,14 @@ fun EntryChapterDownloadIndicator(
                 EntryDownloadState.DOWNLOADED -> DownloadIndicatorState.DOWNLOADED
                 EntryDownloadState.ERROR -> DownloadIndicatorState.ERROR
                 EntryDownloadState.KEPT -> DownloadIndicatorState.KEPT
+                EntryDownloadState.DAMAGED -> DownloadIndicatorState.DAMAGED
             }
         },
         downloadProgressProvider = downloadProgressProvider,
         downloadedShareProvider = downloadedShareProvider,
-        failureReasonProvider = downloadFailureProvider,
+        failureReasonProvider = {
+            if (downloadStateProvider() == EntryDownloadState.DAMAGED) damagedReason else downloadFailureProvider()
+        },
         failureTexts = downloadFailureTexts(isGroup = downloadedShareProvider() != null),
         startContentDescription = stringResource(MR.strings.action_download),
         errorContentDescription = stringResource(MR.strings.error),
@@ -122,5 +126,6 @@ private fun downloadFailureTexts(isGroup: Boolean) = DownloadFailureTexts(
     retry = stringResource(if (isGroup) MR.strings.action_retry_failed else MR.strings.action_retry),
     cancel = stringResource(if (isGroup) MR.strings.action_cancel_failed else MR.strings.action_cancel_download),
     downloadRest = stringResource(MR.strings.action_download_rest),
+    downloadAgain = stringResource(MR.strings.action_download_again),
     failedShare = { share -> stringResource(MR.strings.download_state_partly_failed, share.failed, share.total) },
 )
