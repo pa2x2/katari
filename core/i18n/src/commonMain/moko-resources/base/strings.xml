@@ -1392,6 +1392,8 @@
     <string name="other_device_extensions_dont_suggest">Don\'t suggest unchecked</string>
     <string name="other_device_extensions_your_devices">Your other devices</string>
     <string name="other_device_extensions_card">%1$s changed extensions. Review them here?</string>
+    <!-- A notice in Library and Extensions, with Keep and Uninstall. %1$s: one extension or several, such as MangaDex, Comick -->
+    <string name="asked_uninstalls_notice">Uninstall %1$s here too? You chose this for all your devices.</string>
     <string name="restore_extensions_missed">Not listed by the store they came from any more, or failed to install: %1$s</string>
     <string name="ext_replace_title">Replace %1$s?</string>
     <string name="ext_replace_message">%1$s is installed from %2$s (%3$s). Install %4$s\'s %5$s instead? Updates will come from %4$s. Your library, settings and logins stay.</string>
@@ -1456,6 +1458,8 @@
     <string name="extension_clear_data_restart">Settings a source copied when it loaded, such as a base URL, keep their old value until the app restarts.</string>
     <string name="extension_data_cleared">Data cleared</string>
     <string name="remove_private_extension_message">Do you really want to remove \"%s\" extension?</string>
+    <!-- A checkbox when removing one extension; the names of the other devices stand under it -->
+    <string name="ext_remove_other_devices">Remove from your other devices too</string>
     <string name="extension_api_error">Failed to fetch available extensions</string>
     <string name="ext_content_warning_safe">Safe</string>
     <string name="ext_content_warning_mixed">Mixed</string>

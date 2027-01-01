@@ -2,6 +2,8 @@ package app.katari.missingextensions.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.katari.missingextensions.otherdevices.AskedUninstall
+import app.katari.missingextensions.otherdevices.AskedUninstalls
 import app.katari.missingextensions.otherdevices.OtherDeviceChanges
 import app.katari.missingextensions.otherdevices.OtherDeviceSuggestions
 import app.katari.ui.di.AppUiScope
@@ -19,7 +21,10 @@ import kotlin.time.Duration.Companion.seconds
 @Inject
 @ViewModelKey
 @ContributesIntoMap(AppUiScope::class)
-class OtherDeviceExtensionsNoticeViewModel(private val suggestions: OtherDeviceSuggestions) : ViewModel() {
+class OtherDeviceExtensionsNoticeViewModel(
+    private val suggestions: OtherDeviceSuggestions,
+    private val askedUninstalls: AskedUninstalls,
+) : ViewModel() {
     val offered: StateFlow<OtherDeviceChanges> = suggestions.changes
         .map { it ?: OtherDeviceChanges.NONE }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), OtherDeviceChanges.NONE)
@@ -29,5 +34,16 @@ class OtherDeviceExtensionsNoticeViewModel(private val suggestions: OtherDeviceS
 
     fun answerLibraryCard() {
         suggestions.answered(libraryCard.value)
+    }
+
+    val asked: StateFlow<List<AskedUninstall>> = askedUninstalls.waiting
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), emptyList())
+
+    fun uninstallAsked() {
+        askedUninstalls.uninstall(asked.value)
+    }
+
+    fun keepAsked() {
+        askedUninstalls.keep(asked.value)
     }
 }

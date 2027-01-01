@@ -16,6 +16,7 @@ import eu.kanade.domain.source.model.CATALOGUE_POPULAR_QUERY
 import eu.kanade.presentation.browse.ExtensionDetailsScreen
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.ui.browse.catalog.CatalogScreen
+import eu.kanade.tachiyomi.ui.browse.extension.uninstall.ExtensionUninstallDialog
 import tachiyomi.i18n.*
 
 data class ExtensionDetailsScreen(
@@ -55,6 +56,14 @@ data class ExtensionDetailsScreen(
                     onClickUseForSource = viewModel::useForSource,
                     onClickIncognito = viewModel::toggleIncognito,
                 )
+                val uninstallQuestion by viewModel.uninstallQuestion.collectAsStateWithLifecycle()
+                uninstallQuestion?.let { question ->
+                    ExtensionUninstallDialog(
+                        question = question,
+                        onUninstall = { viewModel.uninstallExtension(question, everywhere = it) },
+                        onDismissRequest = viewModel::dismissUninstall,
+                    )
+                }
             }
         }
     }

@@ -14,6 +14,7 @@ import app.katari.core.platform.currentPlatformContext
 import app.katari.entry.ui.extension.ExtensionTrustDialog
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Settings
+import app.katari.missingextensions.ui.AskedUninstallsNotice
 import app.katari.missingextensions.ui.MissingExtensionsNotice
 import app.katari.missingextensions.ui.OtherDeviceExtensionsNotice
 import app.katari.platform.presentation.platformPresentation
@@ -252,6 +253,10 @@ private fun ExtensionContent(
                 onReview = onReviewMissingExtensions,
                 modifier = Modifier.padding(vertical = KatariTheme.spacing.s),
             )
+        }
+
+        item(key = "asked-uninstalls") {
+            AskedUninstallsNotice(modifier = Modifier.padding(vertical = KatariTheme.spacing.s))
         }
 
         item(key = "other-device-extensions") {

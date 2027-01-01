@@ -1362,6 +1362,18 @@
         <item quantity="many">Удалить и их</item>
         <item quantity="other">Удалить и их</item>
     </plurals>
+    <plurals name="extension_store_delete_uninstall_everywhere">
+        <item quantity="one">Удалить их на всех устройствах</item>
+        <item quantity="few">Удалить их на всех устройствах</item>
+        <item quantity="many">Удалить их на всех устройствах</item>
+        <item quantity="other">Удалить их на всех устройствах</item>
+    </plurals>
+    <plurals name="extension_store_delete_titles">
+        <item quantity="one">В библиотеке %d тайтл из этого репозитория</item>
+        <item quantity="few">В библиотеке %d тайтла из этого репозитория</item>
+        <item quantity="many">В библиотеке %d тайтлов из этого репозитория</item>
+        <item quantity="other">В библиотеке %d тайтлов из этого репозитория</item>
+    </plurals>
     <plurals name="local_source_loose_files">
         <item quantity="one">Не показан %d файл: ему нужна своя папка</item>
         <item quantity="few">Не показаны %d файла: каждому нужна своя папка</item>
@@ -1439,6 +1451,12 @@
         <item quantity="few">Удалить (%d)</item>
         <item quantity="many">Удалить (%d)</item>
         <item quantity="other">Удалить (%d)</item>
+    </plurals>
+    <plurals name="asked_uninstalls_notice_store">
+        <item quantity="one">Репозиторий «%1$s» удалён. Удалить и здесь расширения из него (%2$d)?</item>
+        <item quantity="few">Репозиторий «%1$s» удалён. Удалить и здесь расширения из него (%2$d)?</item>
+        <item quantity="many">Репозиторий «%1$s» удалён. Удалить и здесь расширения из него (%2$d)?</item>
+        <item quantity="other">Репозиторий «%1$s» удалён. Удалить и здесь расширения из него (%2$d)?</item>
     </plurals>
     <plurals name="backup_conversion_entries_so_far">
         <item quantity="one">пока %d тайтл</item>

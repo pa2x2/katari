@@ -31,6 +31,8 @@ import eu.kanade.tachiyomi.extension.model.InstallStep
 import eu.kanade.tachiyomi.extension.model.ListedDownload
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.browse.BrowseContentTypeFilterController
+import eu.kanade.tachiyomi.ui.browse.extension.uninstall.ExtensionUninstalls
+import eu.kanade.tachiyomi.ui.browse.extension.uninstall.UninstallQuestion
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -73,6 +75,7 @@ class ExtensionsViewModel(
     private val catalogueFeature: EntryCatalogueFeature,
     private val contentTypeFilterController: BrowseContentTypeFilterController,
     private val storeFilterController: ExtensionStoreFilterController,
+    private val uninstalls: ExtensionUninstalls,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -336,8 +339,19 @@ class ExtensionsViewModel(
         this
             .firstOrNull { it.isCompleted() }
 
-    fun uninstallExtension(extension: Extension.Installed) {
-        extensions.uninstall(extension)
+    val uninstallQuestion: StateFlow<UninstallQuestion?> = uninstalls.question
+
+    /** [confirm] as for [ExtensionUninstalls.start]. */
+    fun uninstallExtension(extension: Extension.Installed, confirm: Boolean) {
+        viewModelScope.launchIO { uninstalls.start(extension, confirm) }
+    }
+
+    fun uninstallExtension(question: UninstallQuestion, everywhere: Boolean) {
+        viewModelScope.launchIO { uninstalls.uninstall(question, everywhere) }
+    }
+
+    fun dismissUninstall() {
+        uninstalls.dismiss()
     }
 
     fun findAvailableExtensions() {

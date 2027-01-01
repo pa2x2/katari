@@ -26,6 +26,7 @@
   "Open <span>Browse › Extensions › ⋮ › Extension stores</span> and select the delete button next to the store.": "Abre <span>Explorar › Extensiones › ⋮ › Repositorios de extensiones</span> y selecciona el botón de eliminar que está junto al repositorio.",
   "If you also want to remove the extensions you installed from it, tick <strong>Uninstall them too</strong>.": "Si también quieres quitar las extensiones que instalaste desde él, marca <strong>Desinstalarlas también</strong>.",
   "Confirm.": "Confirma.",
+  "If you sync your devices, the store is removed from all of them. The checkbox is then called <strong>Uninstall them on all your devices</strong>, and the other devices uninstall the store's extensions too.": "Si sincronizas tus dispositivos, el repositorio se elimina de todos. En ese caso la casilla se llama <strong>Desinstalarlas en todos tus dispositivos</strong> y las extensiones del repositorio se desinstalan también en los demás.",
   "If you keep the extensions, they still work but don't get updates. They're marked <strong>No updates</strong>.": "Si conservas las extensiones, seguirán funcionando, pero ya no se actualizarán. Llevarán la marca <strong>Sin actualizaciones</strong>.",
   "Publish an extension store": "Publicar un repositorio de extensiones",
   "Put your extensions where people add them once and get every update.": "Cómo reunir tus extensiones en un repositorio que la gente añade una sola vez para recibir todas las actualizaciones."

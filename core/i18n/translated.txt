@@ -133,6 +133,7 @@ commonMain/plurals/also_delete_downloaded_items 7e5fdfae5f62
 commonMain/plurals/and_more 0384e074c22c
 commonMain/plurals/anime_num_episodes ea79d630ecc9
 commonMain/plurals/are_hidden 6a10ab9ee2ae
+commonMain/plurals/asked_uninstalls_notice_store dbfb7ba009eb
 commonMain/plurals/backup_conversion_count_categories d245ca1d938f
 commonMain/plurals/backup_conversion_count_entries 09ec295b5d62
 commonMain/plurals/backup_conversion_count_extensions 3dc952ddc33f
@@ -194,7 +195,9 @@ commonMain/plurals/extension_auto_update_notification_updated e539bca5e636
 commonMain/plurals/extension_filter_languages_count f80cf8927b84
 commonMain/plurals/extension_filter_stores_count 84e52e7153f5
 commonMain/plurals/extension_store_delete_kept 05b9aebf4daf
+commonMain/plurals/extension_store_delete_titles 385c91912594
 commonMain/plurals/extension_store_delete_uninstall 29aed589c9e8
+commonMain/plurals/extension_store_delete_uninstall_everywhere 13d54b58cd7e
 commonMain/plurals/failed_count 04afceeb95b2
 commonMain/plurals/files_count 5c0268ded761
 commonMain/plurals/filter_fix_problems_to_apply 3f437d9b5be2
@@ -973,6 +976,7 @@ commonMain/string/appwidget_unavailable_locked cdcd4724e935
 commonMain/string/appwidget_updates_description 3a0b6b981720
 commonMain/string/are_you_sure ffad3b3edae6
 commonMain/string/artist 86b6509f006e
+commonMain/string/asked_uninstalls_notice 110dd0e9186f
 commonMain/string/author db8e01872ce5
 commonMain/string/auto_download_while_reading f050c4139b3f
 commonMain/string/auto_scroll_speed_faster 85f868c59b76
@@ -1720,6 +1724,7 @@ commonMain/string/ext_obsolete 98fe6bf66781
 commonMain/string/ext_pending 960c20151182
 commonMain/string/ext_provided_by_other_extensions 039e0959a4e1
 commonMain/string/ext_reinstall 5d04dc8cc688
+commonMain/string/ext_remove_other_devices 9b43ca157ddd
 commonMain/string/ext_replace_message 478b7a88c695
 commonMain/string/ext_replace_message_no_store 7e1de2bfe224
 commonMain/string/ext_replace_title af2ffc51ff13

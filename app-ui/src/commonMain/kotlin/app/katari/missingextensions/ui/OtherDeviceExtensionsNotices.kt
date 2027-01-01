@@ -11,6 +11,7 @@ import app.katari.presentation.kit.surface.NoticeCard
 import app.katari.presentation.kit.surface.NoticeTone
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -50,6 +51,32 @@ fun OtherDeviceExtensionsNotice(onReview: () -> Unit, modifier: Modifier = Modif
         icon = MaterialSymbols.Rounded.Devices,
         actionLabel = stringResource(MR.strings.action_review),
         onAction = onReview,
+    )
+}
+
+/**
+ * What the person chose to uninstall on all their devices that the system asks about here, in the Library and in
+ * Browse → Extensions until they uninstall or keep it.
+ */
+@Composable
+fun AskedUninstallsNotice(modifier: Modifier = Modifier) {
+    val model = metroViewModel<OtherDeviceExtensionsNoticeViewModel>()
+    val asked by model.asked.collectAsStateWithLifecycle()
+    if (asked.isEmpty()) return
+    val store = asked.map { it.storeName }.distinct().singleOrNull()
+    NoticeCard(
+        text = if (store == null) {
+            stringResource(MR.strings.asked_uninstalls_notice, asked.joinToString { it.extension.name })
+        } else {
+            pluralStringResource(MR.plurals.asked_uninstalls_notice_store, asked.size, store, asked.size)
+        },
+        tone = NoticeTone.Info,
+        modifier = modifier,
+        icon = MaterialSymbols.Rounded.Devices,
+        actionLabel = stringResource(MR.strings.action_uninstall),
+        onAction = model::uninstallAsked,
+        dismissLabel = stringResource(MR.strings.action_keep),
+        onDismiss = model::keepAsked,
     )
 }
 

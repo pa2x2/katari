@@ -15,7 +15,8 @@ import app.katari.sync.records.RecordKeys
 
 /**
  * Which devices of the account have an extension installed, keyed by package name, so each can be offered what the
- * others installed and uninstalled. Local ref: `[pkg_name]`, this device's row of `extension_installs`, which
+ * others installed and uninstalled, and uninstalls what the person uninstalled on all of them. Local ref:
+ * `[pkg_name]`, this device's row of `extension_installs`, which
  * [app.katari.sync.client.extension.InstalledExtensionLog] keeps as extensions come and go.
  *
  * Each device writes only its own share of the record, from its own row; the other devices' shares stay in the
@@ -49,7 +50,7 @@ object InstalledExtensionKind : SyncedKind<InstalledExtensionPayload>(
         return LocalRead.Found(RecordKeys.derive(name, row.pkg_name)) { previous, _ ->
             // This device's row is its share as it is now, even when its clock has since gone back
             val others = previous?.devices.orEmpty().filter { it.device != own.device }
-            InstalledExtensionPayload(row.pkg_name, (others + own).sortedBy { it.device.value })
+            InstalledExtensionPayload(row.pkg_name, (others + own).sortedBy { it.device.value }, previous?.removal)
         }
     }
 
@@ -58,6 +59,7 @@ object InstalledExtensionKind : SyncedKind<InstalledExtensionPayload>(
             .groupBy { it.device }
             .map { (_, shares) -> shares.maxWith(DeviceInstall.ORDER) }
             .sortedBy { it.device.value },
+        removal = listOfNotNull(local.removal, incoming.removal).maxWithOrNull(ExtensionRemoval.ORDER),
     )
 
     // Nothing is written: this device's share is its own row, and the other devices' have no rows here to go to

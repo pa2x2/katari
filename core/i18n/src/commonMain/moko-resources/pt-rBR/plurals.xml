@@ -1135,6 +1135,16 @@
         <item quantity="many">Desinstalar também</item>
         <item quantity="other">Desinstalar também</item>
     </plurals>
+    <plurals name="extension_store_delete_uninstall_everywhere">
+        <item quantity="one">Desinstalar em todos os seus dispositivos</item>
+        <item quantity="many">Desinstalar em todos os seus dispositivos</item>
+        <item quantity="other">Desinstalar em todos os seus dispositivos</item>
+    </plurals>
+    <plurals name="extension_store_delete_titles">
+        <item quantity="one">A biblioteca tem %d título deste repositório</item>
+        <item quantity="many">A biblioteca tem %d títulos deste repositório</item>
+        <item quantity="other">A biblioteca tem %d títulos deste repositório</item>
+    </plurals>
     <plurals name="local_source_loose_files">
         <item quantity="one">%d arquivo não aparece: precisa de uma pasta própria</item>
         <item quantity="many">%d arquivos não aparecem: cada um precisa de uma pasta própria</item>
@@ -1199,6 +1209,11 @@
         <item quantity="one">Desinstalar %d</item>
         <item quantity="many">Desinstalar %d</item>
         <item quantity="other">Desinstalar %d</item>
+    </plurals>
+    <plurals name="asked_uninstalls_notice_store">
+        <item quantity="one">O repositório %1$s foi removido. Desinstalar a extensão dele aqui também?</item>
+        <item quantity="many">O repositório %1$s foi removido. Desinstalar as %2$d extensões dele aqui também?</item>
+        <item quantity="other">O repositório %1$s foi removido. Desinstalar as %2$d extensões dele aqui também?</item>
     </plurals>
     <plurals name="backup_conversion_entries_so_far">
         <item quantity="one">%d título até agora</item>

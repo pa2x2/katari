@@ -11,13 +11,11 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import app.katari.icons.materialsymbols.MaterialSymbols
-import app.katari.icons.materialsymbols.rounded.Delete
 import app.katari.icons.materialsymbols.rounded.FilterList
 import app.katari.icons.materialsymbols.rounded.Info
 import app.katari.icons.materialsymbols.rounded.Store
 import app.katari.missingextensions.ui.MissingExtensionsSheet
 import app.katari.presentation.kit.button.ButtonBadge
-import app.katari.presentation.kit.dialog.ConfirmDialog
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.refresh.refreshAppBarAction
 import app.katari.ui.di.LocalAppUiGraph
@@ -31,6 +29,7 @@ import eu.kanade.presentation.components.TabContent
 import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoresScreen
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.ui.browse.extension.details.ExtensionDetailsScreen
+import eu.kanade.tachiyomi.ui.browse.extension.uninstall.ExtensionUninstallDialog
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -46,7 +45,6 @@ fun extensionsTab(
 
     val updatesCount by extensionsViewModel.updatesCount.collectAsStateWithLifecycle()
     val filter by extensionsViewModel.filter.collectAsStateWithLifecycle()
-    var privateExtensionToUninstall by remember { mutableStateOf<Extension.Installed?>(null) }
     var showFilters by rememberSaveable { mutableStateOf(false) }
     var showCompatibility by rememberSaveable { mutableStateOf(false) }
     var showMissingExtensions by rememberSaveable { mutableStateOf(false) }
@@ -93,13 +91,10 @@ fun extensionsTab(
                 onLongClickItem = { extension ->
                     when (extension) {
                         is Extension.Available -> extensionsViewModel.installExtension(extension)
-                        is Extension.Installed -> {
-                            if (systemPackages.asksBeforeUninstall(extension)) {
-                                extensionsViewModel.uninstallExtension(extension)
-                            } else {
-                                privateExtensionToUninstall = extension
-                            }
-                        }
+                        is Extension.Installed -> extensionsViewModel.uninstallExtension(
+                            extension,
+                            confirm = !systemPackages.asksBeforeUninstall(extension),
+                        )
                     }
                 },
                 onClickItemCancel = extensionsViewModel::cancelInstallUpdateExtension,
@@ -124,7 +119,7 @@ fun extensionsTab(
                     navigator.push(ExtensionDetailsScreen(extension.pkgName))
                 },
                 onTrustExtension = { extensionsViewModel.trustExtension(it) },
-                onUninstallExtension = { extensionsViewModel.uninstallExtension(it) },
+                onUninstallExtension = { extensionsViewModel.uninstallExtension(it, confirm = false) },
                 onReinstallExtension = { extensionsViewModel.reinstallExtension(it) },
                 onUpdateExtension = { extension ->
                     extensionsViewModel.updateExtension(extension)
@@ -176,37 +171,14 @@ fun extensionsTab(
                 )
             }
 
-            privateExtensionToUninstall?.let { extension ->
-                ExtensionUninstallConfirmation(
-                    extensionName = extension.name,
-                    onClickConfirm = {
-                        extensionsViewModel.uninstallExtension(extension)
-                    },
-                    onDismissRequest = {
-                        privateExtensionToUninstall = null
-                    },
+            val uninstallQuestion by extensionsViewModel.uninstallQuestion.collectAsStateWithLifecycle()
+            uninstallQuestion?.let { question ->
+                ExtensionUninstallDialog(
+                    question = question,
+                    onUninstall = { extensionsViewModel.uninstallExtension(question, everywhere = it) },
+                    onDismissRequest = extensionsViewModel::dismissUninstall,
                 )
             }
         },
-    )
-}
-
-@Composable
-private fun ExtensionUninstallConfirmation(
-    extensionName: String,
-    onClickConfirm: () -> Unit,
-    onDismissRequest: () -> Unit,
-) {
-    ConfirmDialog(
-        title = stringResource(MR.strings.ext_confirm_remove),
-        text = stringResource(MR.strings.remove_private_extension_message, extensionName),
-        confirmLabel = stringResource(MR.strings.action_remove),
-        onConfirm = {
-            onClickConfirm()
-            onDismissRequest()
-        },
-        onDismissRequest = onDismissRequest,
-        destructive = true,
-        icon = MaterialSymbols.Rounded.Delete,
     )
 }

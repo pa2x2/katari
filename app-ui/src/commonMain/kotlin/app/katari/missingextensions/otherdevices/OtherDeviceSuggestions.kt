@@ -29,13 +29,15 @@ import kotlin.time.Duration.Companion.seconds
  * What the account's other devices installed or uninstalled that this device is offered to do too
  * ([OtherDeviceExtensions]): installs of extensions an added store lists in a version this device can run, and
  * uninstalls of extensions installed here. An extension the library's titles need, or that is installed here but not
- * trusted while titles use it, is the missing-extensions sheet's own, so it isn't offered twice. The Library card
- * shows each change once, and not while a first sync downloads the library.
+ * trusted while titles use it, is the missing-extensions sheet's own, so it isn't offered twice, and what the person
+ * already chose to uninstall everywhere is [AskedUninstalls]'. The Library card shows each change once, and not while
+ * a first sync downloads the library.
  */
 @Inject
 @SingleIn(AppScope::class)
 class OtherDeviceSuggestions(
     otherDevices: OtherDeviceExtensions,
+    askedUninstalls: AskedUninstalls,
     private val extensions: ExtensionManagement,
     private val compatibility: ExtensionCompatibility,
     missing: MissingExtensions,
@@ -62,10 +64,11 @@ class OtherDeviceSuggestions(
         installedHere,
         extensions.available,
         missing.all,
-        combine(sourceRepository.getLibraryCountsBySource(), declined, ::Pair),
-    ) { changes, here, available, missingNow, (counts, declinedNow) ->
+        combine(sourceRepository.getLibraryCountsBySource(), declined, askedUninstalls.pending, ::Triple),
+    ) { changes, here, available, missingNow, (counts, declinedNow, asked) ->
         val missingKeys = missingNow.orEmpty().mapTo(HashSet()) { it.key }
         val offered = changes.filter { it.pkgName !in missingKeys }
+        val askedNames = asked.mapTo(HashSet()) { it.extension.pkgName }
         val listings = available.groupBy { it.pkgName }
         OtherDeviceChanges(
             installs = offered
@@ -80,10 +83,16 @@ class OtherDeviceSuggestions(
                 }
                 .sortedBy { it.name },
             uninstalls = offered
-                .filter { !it.installed && it.pkgName !in declinedNow.uninstalls }
+                .filter { !it.installed && it.pkgName !in declinedNow.uninstalls && it.pkgName !in askedNames }
                 .mapNotNull { change ->
                     val installed = here[change.pkgName] ?: return@mapNotNull null
-                    OtherDeviceExtension(change, installed.name, listing = null, installed, countsOf(installed, counts))
+                    OtherDeviceExtension(
+                        change,
+                        installed.name,
+                        listing = null,
+                        installed,
+                        installed.libraryCountsByProfile(counts),
+                    )
                 }
                 .sortedBy { it.name },
         )
@@ -118,14 +127,6 @@ class OtherDeviceSuggestions(
     fun uninstall(uninstalls: List<OtherDeviceExtension>) {
         uninstalls.mapNotNull { it.installed }.forEach(extensions::uninstall)
     }
-
-    // An extension that isn't loaded provides no sources, so none of its titles are known
-    private fun countsOf(installed: Extension.Installed, counts: Map<Long, Map<Long, Long>>): Map<Long, Long> =
-        (installed as? Extension.Loaded)?.sources.orEmpty()
-            .mapNotNull { counts[it.id] }
-            .flatMap { it.entries }
-            .groupingBy { it.key }
-            .fold(0L) { total, entry -> total + entry.value }
 
     private class Declined(val installs: Set<String>, val uninstalls: Set<String>)
 }

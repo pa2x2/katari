@@ -1294,6 +1294,7 @@
     <string name="other_device_extensions_dont_suggest">Не предлагать неотмеченные</string>
     <string name="other_device_extensions_your_devices">Ваши другие устройства</string>
     <string name="other_device_extensions_card">%1$s: расширения изменились. Просмотреть их здесь?</string>
+    <string name="asked_uninstalls_notice">Удалить %1$s и на этом устройстве? Вы выбрали удаление на всех устройствах.</string>
     <string name="restore_extensions_missed">Больше нет в своём репозитории или не удалось установить: %1$s</string>
     <string name="ext_replace_title">Заменить %1$s?</string>
     <string name="ext_replace_message">%1$s установлено из %2$s (%3$s). Установить вместо него %5$s из %4$s? Обновления будут приходить из %4$s. Библиотека, настройки и логины останутся.</string>
@@ -1354,6 +1355,7 @@
     <string name="extension_clear_data_restart">Настройки, которые источник прочитал при загрузке, например адрес сайта, останутся прежними до перезапуска приложения.</string>
     <string name="extension_data_cleared">Данные очищены</string>
     <string name="remove_private_extension_message">Удалить расширение «%s»?</string>
+    <string name="ext_remove_other_devices">Удалить и с других устройств</string>
     <string name="extension_api_error">Не удалось получить список расширений</string>
     <string name="ext_content_warning_safe">Безопасное</string>
     <string name="ext_content_warning_mixed">Смешанное</string>

@@ -23,6 +23,8 @@ import eu.kanade.tachiyomi.extension.ExtensionManagement
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.InstalledForm
 import eu.kanade.tachiyomi.network.NetworkHelper
+import eu.kanade.tachiyomi.ui.browse.extension.uninstall.ExtensionUninstalls
+import eu.kanade.tachiyomi.ui.browse.extension.uninstall.UninstallQuestion
 import eu.kanade.tachiyomi.ui.browse.source.preferences.SourcePreferencesDestination
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import kotlinx.collections.immutable.ImmutableList
@@ -66,6 +68,7 @@ class ExtensionDetailsViewModel(
     private val sourceHomeFeature: EntrySourceHomeFeature,
     private val sourcePreferencesDestination: SourcePreferencesDestination,
     private val profileManager: ProfileManager,
+    private val uninstalls: ExtensionUninstalls,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -191,7 +194,17 @@ class ExtensionDetailsViewModel(
 
     fun uninstallExtension() {
         val extension = loadedExtension ?: return
-        extensions.uninstall(extension)
+        viewModelScope.launchIO { uninstalls.start(extension, confirm = false) }
+    }
+
+    val uninstallQuestion: StateFlow<UninstallQuestion?> = uninstalls.question
+
+    fun uninstallExtension(question: UninstallQuestion, everywhere: Boolean) {
+        viewModelScope.launchIO { uninstalls.uninstall(question, everywhere) }
+    }
+
+    fun dismissUninstall() {
+        uninstalls.dismiss()
     }
 
     fun useForSource(sourceKey: Long) {

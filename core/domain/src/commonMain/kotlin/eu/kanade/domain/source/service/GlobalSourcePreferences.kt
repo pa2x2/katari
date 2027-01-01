@@ -59,4 +59,13 @@ class GlobalSourcePreferences(
         Preference.appStateKey("declined_other_device_uninstalls"),
         emptySet(),
     )
+
+    /**
+     * The uninstalls asked of every device that were done or refused here, each as its package name and when it was
+     * asked, so none is done or brought up twice.
+     */
+    val answeredExtensionRemovals = preferenceStore.getStringSet(
+        Preference.appStateKey("answered_extension_removals"),
+        emptySet(),
+    )
 }

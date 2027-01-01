@@ -26,6 +26,7 @@
   "Open <span>Browse › Extensions › ⋮ › Extension stores</span> and select the delete button next to the store.": "Откройте <span>Каталог › Расширения › ⋮ › Репозитории расширений</span> и нажмите кнопку удаления рядом с репозиторием.",
   "If you also want to remove the extensions you installed from it, tick <strong>Uninstall them too</strong>.": "Чтобы удалить и установленные из него расширения, отметьте <strong>Удалить и их</strong>.",
   "Confirm.": "Подтвердите удаление.",
+  "If you sync your devices, the store is removed from all of them. The checkbox is then called <strong>Uninstall them on all your devices</strong>, and the other devices uninstall the store's extensions too.": "Если устройства синхронизируются, репозиторий удаляется на всех. Тогда этот пункт называется <strong>Удалить их на всех устройствах</strong>, и расширения из репозитория удаляются и на остальных устройствах.",
   "If you keep the extensions, they still work but don't get updates. They're marked <strong>No updates</strong>.": "Если оставить расширения, они продолжат работать, но обновляться не будут. У них появится пометка <strong>Без обновлений</strong>.",
   "Publish an extension store": "Публикация репозитория расширений",
   "Put your extensions where people add them once and get every update.": "Как выложить расширения в репозиторий, который достаточно добавить один раз, чтобы получать все обновления."

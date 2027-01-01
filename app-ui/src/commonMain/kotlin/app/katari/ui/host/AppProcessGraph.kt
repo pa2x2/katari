@@ -2,6 +2,7 @@ package app.katari.ui.host
 
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.core.metro.StartupWarmup
+import app.katari.missingextensions.otherdevices.AskedUninstalls
 import app.katari.sync.client.capture.SyncCapture
 import app.katari.sync.client.extension.InstalledExtensionLog
 import app.katari.sync.client.restore.RestoreStamping
@@ -46,6 +47,7 @@ interface AppProcessGraph : MigrationGraph {
     val openedYearRecapNotice: OpenedYearRecapNotice
     val automaticChecks: AutomaticChecks
     val installedExtensionLog: InstalledExtensionLog
+    val askedUninstalls: AskedUninstalls
     val appStateReader: AppStateReader
     val sourceLanguageRecord: SourceLanguageRecord
 

@@ -86,6 +86,8 @@ fun ExtensionStoreDeleteDialog(
     onDelete: (uninstallExtensions: Boolean) -> Unit,
     storeName: String,
     extensionCount: Int,
+    titleCount: Int,
+    everywhere: Boolean,
 ) {
     var uninstallExtensions by rememberSaveable { mutableStateOf(false) }
     Dialog(
@@ -108,9 +110,21 @@ fun ExtensionStoreDeleteDialog(
                 Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
                     Text(pluralStringResource(MR.plurals.extension_store_delete_kept, extensionCount, extensionCount))
                     CheckRow(
-                        title = pluralStringResource(MR.plurals.extension_store_delete_uninstall, extensionCount),
+                        title = pluralStringResource(
+                            if (everywhere) {
+                                MR.plurals.extension_store_delete_uninstall_everywhere
+                            } else {
+                                MR.plurals.extension_store_delete_uninstall
+                            },
+                            extensionCount,
+                        ),
                         checked = uninstallExtensions,
                         onCheckedChange = { uninstallExtensions = it },
+                        subtitle = if (titleCount == 0) {
+                            null
+                        } else {
+                            pluralStringResource(MR.plurals.extension_store_delete_titles, titleCount, titleCount)
+                        },
                     )
                 }
             }

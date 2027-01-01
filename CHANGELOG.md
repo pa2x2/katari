@@ -5,6 +5,7 @@
 ### Added
 
 - **Video player:** *Stats for nerds* in the ⋮ menu shows the quality, decoder, dropped frames, connection and buffer over the video.
+- **Sync:** Extensions you uninstall, alone or together with their store, can go from your other devices too.
 
 ### Changed
 

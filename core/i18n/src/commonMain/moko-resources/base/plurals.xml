@@ -1006,6 +1006,16 @@
         <item quantity="one">Uninstall it too</item>
         <item quantity="other">Uninstall them too</item>
     </plurals>
+    <!-- The same checkbox when the store is removed on the person's other devices too; counts the extensions -->
+    <plurals name="extension_store_delete_uninstall_everywhere">
+        <item quantity="one">Uninstall it on all your devices</item>
+        <item quantity="other">Uninstall them on all your devices</item>
+    </plurals>
+    <!-- Under either checkbox: the titles of the store's extensions -->
+    <plurals name="extension_store_delete_titles">
+        <item quantity="one">Your library has %d title from this store</item>
+        <item quantity="other">Your library has %d titles from this store</item>
+    </plurals>
     <plurals name="local_source_loose_files">
         <item quantity="one">%d file doesn’t show: it needs a folder of its own</item>
         <item quantity="other">%d files don’t show: each needs a folder of its own</item>
@@ -1057,6 +1067,11 @@
     <plurals name="other_device_extensions_uninstall">
         <item quantity="one">Uninstall %d</item>
         <item quantity="other">Uninstall %d</item>
+    </plurals>
+    <!-- A notice with Keep and Uninstall, after the person removed a store and its extensions on another device. %1$s: the store, such as Keiyoushi; %2$d: its extensions installed here -->
+    <plurals name="asked_uninstalls_notice_store">
+        <item quantity="one">%1$s was removed. Uninstall its extension here too?</item>
+        <item quantity="other">%1$s was removed. Uninstall its %2$d extensions here too?</item>
     </plurals>
     <plurals name="backup_conversion_entries_so_far">
         <item quantity="one">%d entry so far</item>

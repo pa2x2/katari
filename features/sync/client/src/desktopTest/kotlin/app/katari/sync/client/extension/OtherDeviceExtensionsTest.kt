@@ -2,6 +2,7 @@ package app.katari.sync.client.extension
 
 import app.katari.sync.client.SyncingTestDevice
 import app.katari.sync.client.TestSyncServer
+import app.katari.sync.client.kind.extension.RemovedStore
 import app.katari.sync.client.part.DataGroup
 import app.katari.sync.client.run.SyncOutcome
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -58,6 +59,50 @@ class OtherDeviceExtensionsTest {
         }
     }
 
+    @Test
+    fun `an uninstall asked of every device spares extensions installed since and devices that joined since`(): Unit =
+        runBlocking {
+            TestSyncServer(directory, pageSize = 500).use { server ->
+                val account = server.account("reader")
+                SyncingTestDevice(directory.resolve("a.db")).use { a ->
+                    SyncingTestDevice(directory.resolve("b.db")).use { b ->
+                        SyncingTestDevice(directory.resolve("c.db")).use { c ->
+                            a.sql(install("show", installed = true, changedAt = 1000))
+                            b.sql(install("show", installed = true, changedAt = 1000))
+                            b.sql(install("only-here", installed = true, changedAt = 1000))
+                            c.sql(install("show", installed = true, changedAt = 1000))
+                            a.join(server, account)
+                            a.sync() shouldBe SyncOutcome.SYNCED
+                            b.join(server, account)
+                            b.sync() shouldBe SyncOutcome.SYNCED
+                            a.sync() shouldBe SyncOutcome.SYNCED
+                            a.otherDeviceExtensions.devicesWith("show") shouldBe listOf("b")
+
+                            a.otherDeviceExtensions.removeEverywhere(listOf("show"), STORE)
+                            a.sync() shouldBe SyncOutcome.SYNCED
+                            b.sync() shouldBe SyncOutcome.SYNCED
+                            a.asked().shouldBeEmpty()
+                            b.asked().single().let {
+                                it.store shouldBe STORE
+                                it.pkgNames shouldBe setOf("show", "only-here")
+                            }
+
+                            c.join(server, account)
+                            c.sync() shouldBe SyncOutcome.SYNCED
+                            c.asked().shouldBeEmpty()
+
+                            // Uninstalled, then installed again by hand
+                            b.sql(install("show", installed = false, changedAt = Long.MAX_VALUE - 1))
+                            b.asked().single().pkgNames shouldBe setOf("only-here")
+                            b.sql(install("show", installed = true, changedAt = Long.MAX_VALUE))
+                            b.sync() shouldBe SyncOutcome.SYNCED
+                            b.asked().single().pkgNames shouldBe setOf("only-here")
+                        }
+                    }
+                }
+            }
+        }
+
     private fun install(pkgName: String, installed: Boolean, changedAt: Long) =
         """
         INSERT INTO extension_installs(pkg_name, installed, changed_at)
@@ -65,5 +110,11 @@ class OtherDeviceExtensionsTest {
         ON CONFLICT(pkg_name) DO UPDATE SET installed = excluded.installed, changed_at = excluded.changed_at
         """
 
+    private suspend fun SyncingTestDevice.asked() = otherDeviceExtensions.askedRemovals().first()
+
     private suspend fun SyncingTestDevice.offers() = otherDeviceExtensions.subscribe().first()
+
+    private companion object {
+        val STORE = RemovedStore("https://repo/index.min.json", "Repo", "key")
+    }
 }

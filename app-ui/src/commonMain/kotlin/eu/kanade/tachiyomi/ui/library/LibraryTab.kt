@@ -24,6 +24,7 @@ import app.katari.core.platform.currentPlatformContext
 import app.katari.coverlayout.rememberCoverLayoutAction
 import app.katari.entry.ui.library.ChangeCategoryDialog
 import app.katari.library.search.namesOnlySource
+import app.katari.missingextensions.ui.AskedUninstallsNotice
 import app.katari.missingextensions.ui.MissingExtensionsLibraryNotice
 import app.katari.missingextensions.ui.MissingExtensionsSheet
 import app.katari.missingextensions.ui.OtherDeviceExtensionsLibraryNotice
@@ -369,6 +370,7 @@ data object LibraryTab : Tab {
                                 onReview = { showMissingExtensions = true },
                                 modifier = Modifier.padding(vertical = KatariTheme.spacing.s),
                             )
+                            AskedUninstallsNotice(modifier = Modifier.padding(vertical = KatariTheme.spacing.s))
                             OtherDeviceExtensionsLibraryNotice(
                                 onReview = { showMissingExtensions = true },
                                 modifier = Modifier.padding(vertical = KatariTheme.spacing.s),

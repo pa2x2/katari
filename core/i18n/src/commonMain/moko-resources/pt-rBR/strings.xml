@@ -1294,6 +1294,7 @@
     <string name="other_device_extensions_dont_suggest">Não sugerir as desmarcadas</string>
     <string name="other_device_extensions_your_devices">Seus outros dispositivos</string>
     <string name="other_device_extensions_card">%1$s: as extensões mudaram. Revisar aqui?</string>
+    <string name="asked_uninstalls_notice">Desinstalar %1$s aqui também? Você escolheu fazer isso em todos os seus dispositivos.</string>
     <string name="restore_extensions_missed">Fora do repositório de origem ou com falha na instalação: %1$s</string>
     <string name="ext_replace_title">Substituir %1$s?</string>
     <string name="ext_replace_message">%1$s foi instalada de %2$s (%3$s). Instalar no lugar a versão %5$s de %4$s? As atualizações virão de %4$s. Biblioteca, configurações e logins continuam.</string>
@@ -1354,6 +1355,7 @@
     <string name="extension_clear_data_restart">Configurações que uma fonte copiou ao carregar, como a URL base, mantêm o valor antigo até o aplicativo reiniciar.</string>
     <string name="extension_data_cleared">Dados limpos</string>
     <string name="remove_private_extension_message">Remover a extensão “%s”?</string>
+    <string name="ext_remove_other_devices">Remover também dos seus outros dispositivos</string>
     <string name="extension_api_error">Não foi possível obter a lista de extensões</string>
     <string name="ext_content_warning_safe">Seguro</string>
     <string name="ext_content_warning_mixed">Misto</string>

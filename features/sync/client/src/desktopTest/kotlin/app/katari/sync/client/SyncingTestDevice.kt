@@ -161,7 +161,6 @@ internal class SyncingTestDevice(
         backupBeforeChange = { true },
     )
     val preferences = local.syncPreferences
-    val otherDeviceExtensions = OtherDeviceExtensions(local.handler, connection, directory, preferences)
     private val continuity = ServerContinuity(local.handler, connection)
     private val fileRule = FileTransferRule(network, preferences)
     private val changeRule = ChangeTransferRule(network, preferences)
@@ -241,6 +240,15 @@ internal class SyncingTestDevice(
             lazyOf(setOf(DownloadRequestRetry(downloadRequestInbox))),
         ),
         steps,
+    )
+    val otherDeviceExtensions = OtherDeviceExtensions(
+        local.handler,
+        connection,
+        directory,
+        deviceChoices,
+        preferences,
+        local.writing,
+        runs,
     )
     val restoreStamping = RestoreStamping(
         local.handler,

@@ -69,6 +69,8 @@ class ExtensionStoresScreen(
                     onDelete = { viewModel.delete(dialog, uninstallExtensions = it) },
                     storeName = dialog.store.name,
                     extensionCount = dialog.extensions.size,
+                    titleCount = dialog.titleCount.toInt(),
+                    everywhere = dialog.everywhere,
                 )
             }
             is ExtensionStoreDialog.ConfirmUnsigned -> {
