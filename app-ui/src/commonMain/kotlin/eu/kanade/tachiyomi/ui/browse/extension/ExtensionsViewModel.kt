@@ -10,6 +10,8 @@ import app.katari.domain.extension.model.ExtensionStore
 import app.katari.entry.interactions.catalogue.EntryCatalogueFeature
 import app.katari.entry.interactions.source.EntrySourceHomeFeature
 import app.katari.entry.interactions.source.EntrySourceHomeResolution
+import app.katari.profiles.core.ProfileManager
+import app.katari.sync.client.extension.InstalledExtensionLog
 import app.katari.ui.di.AppUiScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
@@ -19,8 +21,15 @@ import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import eu.kanade.domain.extension.interactor.GetExtensionLanguages
 import eu.kanade.domain.extension.interactor.GetExtensionsByType
+import eu.kanade.domain.extension.interactor.LoadedExtensionOrder
+import eu.kanade.domain.extension.model.InstalledExtensionSort
+import eu.kanade.domain.extension.usage.GetSourceUsages
+import eu.kanade.domain.extension.usage.SourceUsages
 import eu.kanade.domain.source.interactor.GetEnabledCatalogSources
+import eu.kanade.domain.source.interactor.ToggleIncognito
 import eu.kanade.domain.source.interactor.ToggleLanguage
+import eu.kanade.domain.source.interactor.ToggleSource
+import eu.kanade.domain.source.interactor.TurnedOffSource
 import eu.kanade.domain.source.language.SourceLanguages
 import eu.kanade.domain.source.language.sourceLanguageKey
 import eu.kanade.domain.source.service.SourcePreferences
@@ -50,6 +59,7 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import logcat.LogPriority
@@ -76,6 +86,11 @@ class ExtensionsViewModel(
     private val contentTypeFilterController: BrowseContentTypeFilterController,
     private val storeFilterController: ExtensionStoreFilterController,
     private val uninstalls: ExtensionUninstalls,
+    private val toggleSource: ToggleSource,
+    private val toggleIncognito: ToggleIncognito,
+    getSourceUsages: GetSourceUsages,
+    installedExtensions: InstalledExtensionLog,
+    profileManager: ProfileManager,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -100,17 +115,22 @@ class ExtensionsViewModel(
     }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), 0)
 
+    // Kept with the screen like the search: one left on for good would hide what the stores offer
+    private val unusedOnly = savedState.getStateFlow(UNUSED_ONLY_KEY, false)
+
     val filter: StateFlow<ExtensionFilterState> = combine(
         getExtensionLanguages.subscribe(),
         preferences.enabledLanguages.changes(),
         contentTypeFilterController.changes(),
         storeFilterController.changes(),
-    ) { languages, enabledLanguages, contentTypes, stores ->
+        unusedOnly,
+    ) { languages, enabledLanguages, contentTypes, stores, unusedOnly ->
         ExtensionFilterState(
             languages = languages,
             enabledLanguages = SourceLanguages(enabledLanguages).keys,
             contentTypes = contentTypes,
             stores = stores,
+            unusedOnly = unusedOnly,
         )
     }
         .resubscribeOnFailure(this@ExtensionsViewModel)
@@ -122,64 +142,121 @@ class ExtensionsViewModel(
     private val _replacement = MutableStateFlow<ExtensionReplacement?>(null)
     val replacement: StateFlow<ExtensionReplacement?> = _replacement.asStateFlow()
 
+    private val _selection = MutableStateFlow(emptySet<String>())
+
+    /** The keys of the installed extensions picked for an action, all of them listed. */
+    val selection: StateFlow<Set<String>> = _selection.asStateFlow()
+
+    /** What a range starts from. */
+    private var lastSelected: String? = null
+
     private fun extensionMapper(
         steps: Map<String, InstallStep>,
-        turnedOffSources: Set<Long>,
+        turnedOffSources: Map<Long, TurnedOffSource>,
+        incognito: Set<String>,
+        usages: SourceUsages,
     ): (Extension) -> ExtensionUiModel.Item = { extension ->
+        val loaded = extension as? Extension.Loaded
+        val turnedOff = loaded?.sources.orEmpty().map { turnedOffSources[it.id] }
         ExtensionUiModel.Item(
             extension = extension,
             installStep = steps[extension.pkgName] ?: InstallStep.Idle,
-            sourcesTurnedOff = extension is Extension.Loaded && extension.sources.all { it.id in turnedOffSources },
+            usage = loaded?.let(usages::of),
+            sourcesTurnedOff = loaded != null && turnedOff.all { it != null },
+            canTurnOn = turnedOff.any { it != null && !it.languageOff },
+            isIncognito = loaded != null && loaded.pkgName in incognito,
         )
+    }
+
+    private class Filters(
+        val unusedOnly: Boolean,
+        val matches: (ExtensionUiModel.Item) -> Boolean,
+    )
+
+    private val filters: Flow<Filters> = combine(
+        contentTypeFilterController.changes(),
+        storeFilterController.changes(),
+        unusedOnly,
+    ) { contentTypes, stores, unusedOnly ->
+        Filters(unusedOnly) { item ->
+            contentTypes.matches(item.extension, catalogueFeature) && stores.matches(item.extension) &&
+                (!unusedOnly || item.usage?.isUsed == false)
+        }
+    }
+
+    private val installedOrder: Flow<Comparator<ExtensionUiModel.Item>> = combine(
+        preferences.installedExtensionSort.changes(),
+        installedExtensions.installTimes(),
+    ) { sort, installTimes ->
+        val byName = compareBy(LoadedExtensionOrder) { it: ExtensionUiModel.Item -> it.extension as Extension.Loaded }
+        when (sort) {
+            InstalledExtensionSort.NAME -> byName
+            InstalledExtensionSort.LIBRARY_TITLES ->
+                compareByDescending<ExtensionUiModel.Item> { it.usage?.titleCount ?: 0L }.then(byName)
+            InstalledExtensionSort.LAST_READ ->
+                compareByDescending<ExtensionUiModel.Item> { it.usage?.lastReadAt ?: 0L }.then(byName)
+            InstalledExtensionSort.INSTALL_TIME ->
+                compareByDescending<ExtensionUiModel.Item> { installTimes[it.extension.pkgName] ?: 0L }.then(byName)
+        }
     }
 
     private val items = combine(
         _searchQuery
             .debounce(0.25.seconds)
             .map { searchQueryPredicate(it ?: "") },
-        contentTypeFilterController.changes(),
-        storeFilterController.changes(),
+        filters,
+        installedOrder,
         combine(
             extensions.installSteps,
-            getEnabledCatalogSources.subscribeTurnedOff().map { it.mapTo(HashSet()) { off -> off.source.id } },
+            getEnabledCatalogSources.subscribeTurnedOff().map { it.associateBy { off -> off.source.id } },
+            preferences.incognitoExtensions.changes(),
+            getSourceUsages.subscribe(),
             ::extensionMapper,
         ),
         getExtensions.subscribe(),
-    ) { searchPredicate, contentTypeFilter, storeFilter, toItem, extensions ->
+    ) { searchPredicate, filters, installedOrder, toItem, extensions ->
         val (_updates, _loaded, _available, _notLoaded) = extensions
-        val predicate: (Extension) -> Boolean = {
-            searchPredicate(it) && contentTypeFilter.matches(it, catalogueFeature) && storeFilter.matches(it)
-        }
+        fun List<Extension>.shown() = filter(searchPredicate).map(toItem).filter(filters.matches)
         buildMap {
-            // Filters don't hide updates: the tab's badge and Update all count every one of them
-            val updates = _updates.filter(searchPredicate).map(toItem)
+            // Filters don't hide updates: the tab's badge and Update all count every one of them. The unused ones are
+            // listed with the rest of the unused, so that group has them all.
+            val (unused, updates) = _updates
+                .filter(searchPredicate)
+                .map(toItem)
+                .map { it.copy(matchesFilters = filters.matches(it)) }
+                .partition { filters.unusedOnly && it.matchesFilters }
             if (updates.isNotEmpty()) {
                 put(ExtensionUiModel.Header.Resource(MR.strings.ext_updates_pending), updates)
             }
 
-            val notLoaded = _notLoaded.filter(predicate).map(toItem)
+            val notLoaded = _notLoaded.shown()
             if (notLoaded.isNotEmpty()) {
                 put(ExtensionUiModel.Header.Resource(MR.strings.extensions_not_loaded), notLoaded)
             }
 
-            val loaded = _loaded.filter(predicate).map(toItem)
+            val loaded = (unused + _loaded.shown()).sortedWith(installedOrder)
             if (loaded.isNotEmpty()) {
                 put(ExtensionUiModel.Header.Resource(MR.strings.extensions_installed), loaded)
             }
 
             val languagesWithExtensions = _available
-                .filter(predicate)
-                .groupBy { sourceLanguageKey(it.lang) }
+                .shown()
+                .groupBy { sourceLanguageKey((it.extension as Extension.Available).lang) }
                 .toSortedMap(LocaleHelper.comparator)
-                .map { (lang, exts) ->
-                    ExtensionUiModel.Header.Text(lang, LocaleHelper.getSourceDisplayName(lang, context)) to
-                        exts.map(toItem)
+                .mapKeys { (lang, _) ->
+                    ExtensionUiModel.Header.Text(lang, LocaleHelper.getSourceDisplayName(lang, context))
                 }
             if (languagesWithExtensions.isNotEmpty()) {
                 putAll(languagesWithExtensions)
             }
         }
     }
+        .onEach { groups ->
+            val listed = groups.values.asSequence().flatten().mapTo(HashSet()) { it.key }
+            _selection.update { keys ->
+                if (listed.containsAll(keys)) keys else keys.filterTo(HashSet(), listed::contains)
+            }
+        }
         .flowOn(Dispatchers.IO)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), null)
 
@@ -188,7 +265,13 @@ class ExtensionsViewModel(
         _searchQuery,
         filter,
         combine(isRefreshing, updatesCount, ::Pair),
-    ) { items, searchQuery, filter, (isRefreshing, updates) ->
+        combine(
+            preferences.installedExtensionSort.changes(),
+            profileManager.profiles,
+            profileManager.activeProfile,
+            ::Triple,
+        ),
+    ) { items, searchQuery, filter, (isRefreshing, updates), (sort, profiles, activeProfile) ->
         ExtensionListState(
             isLoading = items == null,
             isRefreshing = isRefreshing,
@@ -196,6 +279,9 @@ class ExtensionsViewModel(
             updates = updates,
             searchQuery = searchQuery,
             filter = filter,
+            sort = sort,
+            openProfileId = activeProfile?.id,
+            profileNames = profiles.associate { it.id to it.name },
         )
     }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), ExtensionListState())
@@ -275,9 +361,61 @@ class ExtensionsViewModel(
         storeFilterController.showAll()
     }
 
+    fun setUnusedOnly(unusedOnly: Boolean) {
+        savedState[UNUSED_ONLY_KEY] = unusedOnly
+    }
+
     fun resetFilters() {
         showAllContentTypes()
         showAllStores()
+        setUnusedOnly(false)
+    }
+
+    fun sortInstalled(sort: InstalledExtensionSort) {
+        preferences.installedExtensionSort.set(sort)
+    }
+
+    fun toggleSelection(item: ExtensionUiModel.Item) {
+        _selection.update { keys -> if (item.key in keys) keys - item.key else keys + item.key }
+        lastSelected = item.key.takeIf { it in _selection.value }
+    }
+
+    /** Selects from the extension selected last up to and including [item], or [item] alone after no other. */
+    fun selectRange(item: ExtensionUiModel.Item) {
+        val keys = state.value.installed.map { it.key }
+        val from = keys.indexOf(lastSelected?.takeIf { it in _selection.value })
+        val to = keys.indexOf(item.key)
+        if (to == -1) return
+        _selection.update {
+            it + if (from == -1) setOf(item.key) else keys.subList(minOf(from, to), maxOf(from, to) + 1)
+        }
+        lastSelected = item.key
+    }
+
+    /** Selects what the filters list, which leaves out an update shown in spite of them. */
+    fun selectAll() {
+        lastSelected = null
+        _selection.value = state.value.installed.filter { it.matchesFilters }.mapTo(HashSet()) { it.key }
+    }
+
+    fun clearSelection() {
+        lastSelected = null
+        _selection.value = emptySet()
+    }
+
+    fun update(selected: ExtensionSelection) {
+        clearSelection()
+        selected.updates.forEach(::updateExtension)
+    }
+
+    fun turnSources(selected: ExtensionSelection, on: Boolean) {
+        clearSelection()
+        toggleSource.await(selected.loaded.flatMap { it.sources }.map { it.id }, enable = on)
+    }
+
+    fun setIncognito(selected: ExtensionSelection, incognito: Boolean) {
+        clearSelection()
+        selected.loaded.forEach { toggleIncognito.await(it.pkgName, incognito) }
     }
 
     fun updateAllExtensions() {
@@ -341,12 +479,13 @@ class ExtensionsViewModel(
 
     val uninstallQuestion: StateFlow<UninstallQuestion?> = uninstalls.question
 
-    /** [confirm] as for [ExtensionUninstalls.start]. */
-    fun uninstallExtension(extension: Extension.Installed, confirm: Boolean) {
-        viewModelScope.launchIO { uninstalls.start(extension, confirm) }
+    /** [agreed] as for [ExtensionUninstalls.start]. */
+    fun uninstallExtensions(chosen: List<Extension.Installed>, agreed: Boolean = false) {
+        viewModelScope.launchIO { uninstalls.start(chosen, agreed) }
     }
 
-    fun uninstallExtension(question: UninstallQuestion, everywhere: Boolean) {
+    fun uninstallExtensions(question: UninstallQuestion, everywhere: Boolean) {
+        clearSelection()
         viewModelScope.launchIO { uninstalls.uninstall(question, everywhere) }
     }
 
@@ -373,3 +512,4 @@ class ExtensionsViewModel(
 }
 
 private const val SEARCH_QUERY_KEY = "searchQuery"
+private const val UNUSED_ONLY_KEY = "unusedOnly"

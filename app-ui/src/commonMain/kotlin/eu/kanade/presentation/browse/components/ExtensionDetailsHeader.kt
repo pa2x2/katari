@@ -40,7 +40,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * The top of an extension's details: its identity (tapping it copies debug information), version, language and
- * content warning as tiles, the uninstall and app info or website actions, and its incognito switch in a card. A file
+ * content warning as tiles, what uses it ([usage]), the uninstall and app info or website actions, and its incognito switch in a card. A file
  * extension also says in a card that nobody signed it and how its file is checked instead.
  */
 @Composable
@@ -53,6 +53,7 @@ internal fun ExtensionDetailsHeader(
     onClickAppInfo: (() -> Unit)?,
     onClickWebsite: (() -> Unit)?,
     onExtIncognitoChange: (Boolean) -> Unit,
+    usage: @Composable () -> Unit,
 ) {
     val context = currentPlatformContext()
     val graph = LocalAppUiGraph.current
@@ -104,6 +105,8 @@ internal fun ExtensionDetailsHeader(
                 )
             }
         }
+
+        usage()
 
         Row(
             modifier = Modifier.padding(horizontal = spacing.m),

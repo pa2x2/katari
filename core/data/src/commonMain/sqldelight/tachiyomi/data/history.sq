@@ -113,6 +113,15 @@ SELECT coalesce(sum(time_read), 0)
 FROM history
 WHERE entry_id IN (SELECT _id FROM entries WHERE profile_id = :profileId);
 
+-- When something from each source was last read, in any profile. A title taken off the History list has last_read 0.
+lastReadBySource:
+SELECT entries.source, max(history.last_read) AS lastRead
+FROM history
+JOIN entries
+ON entries._id = history.entry_id
+WHERE history.last_read > 0
+GROUP BY entries.source;
+
 deleteByProfile:
 DELETE FROM history
 WHERE entry_id IN (SELECT _id FROM entries WHERE profile_id = :profileId);

@@ -1372,6 +1372,8 @@
     <string name="missing_extensions_unavailable">Can\'t install here</string>
     <string name="missing_extensions_in_profiles">%1$s, in %2$s</string>
     <string name="missing_extensions_also_in_profiles">%1$s, also in %2$s</string>
+    <!-- On an installed extension's row, where others say "38 titles": nothing in the library comes from it -->
+    <string name="extension_no_titles">No titles</string>
     <string name="missing_extensions_not_listed">No store you added lists it</string>
     <string name="missing_extensions_stores_unreadable">Couldn\'t check the stores</string>
     <string name="restore_status_running">Restoring your library · %1$d of %2$d</string>
@@ -1447,7 +1449,10 @@
     <string name="ext_source_provided_by">Provided by %1$s</string>
     <string name="ext_source_id_taken">Another source already uses its ID</string>
     <string name="ext_use_this_extension">Use this one</string>
-    <string name="ext_confirm_remove">Remove Extension?</string>
+    <!-- %1$s: the extension's name, such as MangaDex -->
+    <string name="extension_uninstall_title">Uninstall %1$s?</string>
+    <!-- A button in the question before uninstalling: moves the titles to another source first -->
+    <string name="extension_migrate_titles">Migrate titles</string>
     <string name="ext_app_info">App info</string>
     <string name="ext_trust_named_title">Trust “%1$s”?</string>
     <string name="untrusted_extension_message">An extension can read your saved site logins and run its own code. Trust it only if you know where it comes from.</string>
@@ -1457,8 +1462,7 @@
     <string name="extension_clear_data_text">Its settings, stored logins and saved data in the profile %1$s are deleted. Other profiles keep theirs.</string>
     <string name="extension_clear_data_restart">Settings a source copied when it loaded, such as a base URL, keep their old value until the app restarts.</string>
     <string name="extension_data_cleared">Data cleared</string>
-    <string name="remove_private_extension_message">Do you really want to remove \"%s\" extension?</string>
-    <!-- A checkbox when removing one extension; the names of the other devices stand under it -->
+    <!-- A checkbox when uninstalling one extension or several; the names of the other devices stand under it -->
     <string name="ext_remove_other_devices">Remove from your other devices too</string>
     <string name="extension_api_error">Failed to fetch available extensions</string>
     <string name="ext_content_warning_safe">Safe</string>
@@ -1478,6 +1482,18 @@
     <!-- On an extension in the list: it is installed inside Katari, not as an app of its own -->
     <string name="extension_private">Private</string>
     <string name="extension_filter_title">Filter extensions</string>
+    <!-- A chip beside "All", under "Installed extensions": only those with no library title and no feed in any profile -->
+    <string name="extension_filter_unused">Unused</string>
+    <!-- An order of the installed extensions: the one with the most titles first -->
+    <string name="extension_sort_titles">Titles in library</string>
+    <!-- An order of the installed extensions: the one installed last first -->
+    <string name="extension_sort_installed">Recently installed</string>
+    <!-- A row in Extension info, with a count such as "38 titles" -->
+    <string name="extension_used_library">In your library</string>
+    <!-- A row in Extension info, with what another profile has, such as "2 titles". %1$s: the profile's name, such as Family -->
+    <string name="extension_used_profile">In %1$s</string>
+    <!-- A row in Extension info, with the day something from the extension was last read or watched, such as "Yesterday", or "Never" -->
+    <string name="extension_used_last_read">Last read</string>
     <string name="browse_filter_content_types">Content types</string>
     <string name="browse_filter_all_content_types">All content types</string>
     <string name="browse_filter_content_types_summary">Any chosen type matches. “Not specified” covers sources that don’t say what they offer.</string>
@@ -2948,6 +2964,10 @@
     <string name="sources_turned_off">Turned off</string>
     <string name="sources_turned_off_in_profile">In this profile</string>
     <string name="ext_sources_turned_off">Turned off</string>
+    <!-- On an extension's row, and the button that turns it on for the selected extensions: what is read from it isn't saved in History -->
+    <string name="extension_incognito">Incognito</string>
+    <!-- The same button while every selected extension has it on -->
+    <string name="extension_incognito_turn_off">Turn off incognito</string>
     <string name="snack_add_to_library">Add to library?</string>
     <string name="description_placeholder">No description</string>
 

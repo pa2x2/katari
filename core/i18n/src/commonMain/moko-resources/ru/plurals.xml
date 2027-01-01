@@ -1374,6 +1374,24 @@
         <item quantity="many">В библиотеке %d тайтлов из этого репозитория</item>
         <item quantity="other">В библиотеке %d тайтлов из этого репозитория</item>
     </plurals>
+    <plurals name="extension_uninstall_titles">
+        <item quantity="one">%d тайтл из него останется в библиотеке, но не будет обновляться, пока вы не установите расширение снова.</item>
+        <item quantity="few">%d тайтла из него останутся в библиотеке, но не будут обновляться, пока вы не установите расширение снова.</item>
+        <item quantity="many">%d тайтлов из него останутся в библиотеке, но не будут обновляться, пока вы не установите расширение снова.</item>
+        <item quantity="other">%d тайтлов из него останутся в библиотеке, но не будут обновляться, пока вы не установите расширение снова.</item>
+    </plurals>
+    <plurals name="extensions_uninstall_title">
+        <item quantity="one">Удалить %d расширение?</item>
+        <item quantity="few">Удалить %d расширения?</item>
+        <item quantity="many">Удалить %d расширений?</item>
+        <item quantity="other">Удалить %d расширений?</item>
+    </plurals>
+    <plurals name="extensions_uninstall_titles">
+        <item quantity="one">%d тайтл из них останется в библиотеке, но не будет обновляться, пока вы не установите расширения снова.</item>
+        <item quantity="few">%d тайтла из них останутся в библиотеке, но не будут обновляться, пока вы не установите расширения снова.</item>
+        <item quantity="many">%d тайтлов из них останутся в библиотеке, но не будут обновляться, пока вы не установите расширения снова.</item>
+        <item quantity="other">%d тайтлов из них останутся в библиотеке, но не будут обновляться, пока вы не установите расширения снова.</item>
+    </plurals>
     <plurals name="local_source_loose_files">
         <item quantity="one">Не показан %d файл: ему нужна своя папка</item>
         <item quantity="few">Не показаны %d файла: каждому нужна своя папка</item>

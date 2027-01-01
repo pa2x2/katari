@@ -15,6 +15,9 @@ interface HistoryRepository {
 
     suspend fun getTotalReadDuration(): Long
 
+    /** When something from each source was last read in any profile, in epoch milliseconds by source key. */
+    fun getLastReadBySource(): Flow<Map<Long, Long>>
+
     suspend fun getHistoryByEntryId(entryId: Long): List<History>
 
     suspend fun resetHistoryByEntryId(entryId: Long)

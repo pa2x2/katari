@@ -2,6 +2,8 @@ package eu.kanade.tachiyomi.ui.browse.extension
 
 import androidx.compose.runtime.Immutable
 import dev.icerock.moko.resources.StringResource
+import eu.kanade.domain.extension.model.InstalledExtensionSort
+import eu.kanade.domain.extension.usage.ExtensionUsage
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.InstallStep
 import eu.kanade.tachiyomi.source.entry.EntryType
@@ -25,8 +27,16 @@ object ExtensionUiModel {
     data class Item(
         val extension: Extension,
         val installStep: InstallStep,
+        /** What the profiles have from it; null for one that isn't loaded, whose sources aren't known. */
+        val usage: ExtensionUsage? = null,
         /** Whether every source of the installed extension is turned off in the open profile. */
         val sourcesTurnedOff: Boolean = false,
+        /** Whether turning its sources on lists any: not while the languages of all of them are off too. */
+        val canTurnOn: Boolean = false,
+        /** Whether the open profile keeps nothing read from it in History. */
+        val isIncognito: Boolean = false,
+        /** False for an update that is listed although a filter leaves it out. */
+        val matchesFilters: Boolean = true,
     ) {
         val key: String
             get() = when (extension) {
@@ -54,8 +64,16 @@ data class ExtensionListState(
     val updates: Int = 0,
     val searchQuery: String? = null,
     val filter: ExtensionFilterState = ExtensionFilterState(),
+    val sort: InstalledExtensionSort = InstalledExtensionSort.NAME,
+    val openProfileId: Long? = null,
+    val profileNames: Map<Long, String> = emptyMap(),
 ) {
     val isEmpty = items.isEmpty()
+
+    /** The rows that can be selected, in their order. */
+    val installed: List<ExtensionUiModel.Item> by lazy {
+        items.values.flatten().filter { it.extension is Extension.Installed }
+    }
 }
 
 @Immutable
@@ -64,13 +82,15 @@ data class ExtensionFilterState(
     val enabledLanguages: Set<String> = emptySet(),
     val contentTypes: ContentTypeFilter = ContentTypeFilter(),
     val stores: ExtensionStoreFilter = ExtensionStoreFilter(),
+    /** Only the installed extensions no profile uses. */
+    val unusedOnly: Boolean = false,
 ) {
     val enabledLanguageCount: Int
         get() = languages.count(enabledLanguages::contains)
 
     // The languages are the ones the person reads, shared with Sources and global search, not a narrowing of this list
     val activeFilterCount: Int
-        get() = (if (contentTypes.isActive) 1 else 0) + (if (stores.isActive) 1 else 0)
+        get() = listOf(contentTypes.isActive, stores.isActive, unusedOnly).count { it }
 
     val selectedEntryTypes: Set<EntryType>
         get() = contentTypes.entryTypes

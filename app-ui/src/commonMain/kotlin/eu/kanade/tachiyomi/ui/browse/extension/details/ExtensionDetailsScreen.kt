@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.LoadingScreen
@@ -17,6 +18,8 @@ import eu.kanade.presentation.browse.ExtensionDetailsScreen
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.ui.browse.catalog.CatalogScreen
 import eu.kanade.tachiyomi.ui.browse.extension.uninstall.ExtensionUninstallDialog
+import eu.kanade.tachiyomi.ui.main.destination.searchLibrary
+import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
 
 data class ExtensionDetailsScreen(
@@ -34,6 +37,7 @@ data class ExtensionDetailsScreen(
         val graph = LocalAppUiGraph.current
         val sourcePreferencesDestination = remember { graph.sourcePreferencesDestination }
         val messages = rememberScreenMessages()
+        val scope = rememberCoroutineScope()
 
         when (val state = state) {
             ExtensionDetailsState.Loading -> LoadingScreen()
@@ -51,6 +55,7 @@ data class ExtensionDetailsScreen(
                     onClickClearCookies = viewModel::clearCookies,
                     onClickClearData = { viewModel.clearData { messages.show(MR.strings.extension_data_cleared) } },
                     onClickUninstall = viewModel::uninstallExtension,
+                    onShowTitles = { query -> scope.launch { navigator.searchLibrary(query) } },
                     onOpenSource = { navigator.push(CatalogScreen(it, CATALOGUE_POPULAR_QUERY)) },
                     onToggleSource = viewModel::toggleSource,
                     onClickUseForSource = viewModel::useForSource,

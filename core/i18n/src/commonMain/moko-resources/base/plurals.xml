@@ -1016,6 +1016,21 @@
         <item quantity="one">Your library has %d title from this store</item>
         <item quantity="other">Your library has %d titles from this store</item>
     </plurals>
+    <!-- Under "Uninstall MangaDex?". Counts the titles -->
+    <plurals name="extension_uninstall_titles">
+        <item quantity="one">%d title in your library comes from it. It stays there, but gets nothing new until you install the extension again.</item>
+        <item quantity="other">%d titles in your library come from it. They stay there, but get nothing new until you install it again.</item>
+    </plurals>
+    <!-- A question; counts the selected extensions -->
+    <plurals name="extensions_uninstall_title">
+        <item quantity="one">Uninstall %d extension?</item>
+        <item quantity="other">Uninstall %d extensions?</item>
+    </plurals>
+    <!-- Under "Uninstall 3 extensions?" and their names. Counts the titles that come from them -->
+    <plurals name="extensions_uninstall_titles">
+        <item quantity="one">%d title in your library comes from them. It stays there, but gets nothing new until you install its extension again.</item>
+        <item quantity="other">%d titles in your library come from them. They stay there, but get nothing new until you install the extensions again.</item>
+    </plurals>
     <plurals name="local_source_loose_files">
         <item quantity="one">%d file doesn’t show: it needs a folder of its own</item>
         <item quantity="other">%d files don’t show: each needs a folder of its own</item>

@@ -53,6 +53,7 @@ data object BrowseTab : Tab {
         /** The sheet over the sources in which they are turned on and off. */
         SourceFilters(0),
         Extensions(1),
+        Migration(2),
     }
 
     private val switchToPageChannel = Channel<Page>(1, BufferOverflow.DROP_OLDEST)

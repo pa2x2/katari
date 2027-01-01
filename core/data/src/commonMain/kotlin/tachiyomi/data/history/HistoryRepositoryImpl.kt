@@ -5,6 +5,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.ActiveProfileProvider
@@ -42,6 +43,10 @@ class HistoryRepositoryImpl(
     override suspend fun getTotalReadDuration(): Long {
         return handler.awaitOne { historyQueries.getReadDuration(profileProvider.activeProfileId) }
     }
+
+    override fun getLastReadBySource(): Flow<Map<Long, Long>> = handler
+        .subscribeToList { historyQueries.lastReadBySource() }
+        .map { rows -> rows.mapNotNull { row -> row.lastRead?.let { row.source to it.time } }.toMap() }
 
     override suspend fun getHistoryByEntryId(entryId: Long): List<History> {
         return handler.awaitList {

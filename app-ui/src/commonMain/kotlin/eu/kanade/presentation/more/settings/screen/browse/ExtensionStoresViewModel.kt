@@ -13,7 +13,6 @@ import app.katari.domain.extension.interactor.GetExtensionStores
 import app.katari.domain.extension.interactor.RemoveExtensionStore
 import app.katari.domain.extension.interactor.UpdateExtensionStores
 import app.katari.domain.extension.model.ExtensionStore
-import app.katari.missingextensions.otherdevices.libraryCountsByProfile
 import app.katari.sync.client.extension.OtherDeviceExtensions
 import app.katari.sync.client.kind.extension.RemovedStore
 import app.katari.ui.di.AppUiScope
@@ -21,6 +20,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import eu.kanade.domain.extension.usage.libraryCountsByProfile
 import eu.kanade.tachiyomi.extension.ExtensionManagement
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.store.isServedBy

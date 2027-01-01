@@ -1,6 +1,7 @@
 package eu.kanade.domain.source.service
 
 import app.katari.domain.extension.model.ContentWarning
+import eu.kanade.domain.extension.model.InstalledExtensionSort
 import eu.kanade.domain.source.interactor.SetMigrateSorting
 import eu.kanade.domain.source.model.SourceFeed
 import eu.kanade.domain.source.model.SourceFeedPreset
@@ -185,6 +186,11 @@ class SourcePreferences(
     val disabledExtensionStores: Preference<Set<String>> = preferenceStore.getStringSet(
         Preference.appStateKey("disabled_extension_stores"),
         emptySet(),
+    )
+
+    val installedExtensionSort: Preference<InstalledExtensionSort> = preferenceStore.getEnum(
+        Preference.appStateKey("installed_extension_sort"),
+        InstalledExtensionSort.NAME,
     )
 
     val disabledSources: Preference<Set<String>> = preferenceStore.getStringSet(HIDDEN_SOURCES_KEY, emptySet())

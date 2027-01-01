@@ -1145,6 +1145,21 @@
         <item quantity="many">La biblioteca tiene %d títulos de este repositorio</item>
         <item quantity="other">La biblioteca tiene %d títulos de este repositorio</item>
     </plurals>
+    <plurals name="extension_uninstall_titles">
+        <item quantity="one">%d título de tu biblioteca viene de esta extensión. Se queda ahí, pero no recibirá nada nuevo hasta que la vuelvas a instalar.</item>
+        <item quantity="many">%d títulos de tu biblioteca vienen de esta extensión. Se quedan ahí, pero no recibirán nada nuevo hasta que la vuelvas a instalar.</item>
+        <item quantity="other">%d títulos de tu biblioteca vienen de esta extensión. Se quedan ahí, pero no recibirán nada nuevo hasta que la vuelvas a instalar.</item>
+    </plurals>
+    <plurals name="extensions_uninstall_title">
+        <item quantity="one">¿Desinstalar %d extensión?</item>
+        <item quantity="many">¿Desinstalar %d extensiones?</item>
+        <item quantity="other">¿Desinstalar %d extensiones?</item>
+    </plurals>
+    <plurals name="extensions_uninstall_titles">
+        <item quantity="one">%d título de tu biblioteca viene de estas extensiones. Se queda ahí, pero no recibirá nada nuevo hasta que las vuelvas a instalar.</item>
+        <item quantity="many">%d títulos de tu biblioteca vienen de estas extensiones. Se quedan ahí, pero no recibirán nada nuevo hasta que las vuelvas a instalar.</item>
+        <item quantity="other">%d títulos de tu biblioteca vienen de estas extensiones. Se quedan ahí, pero no recibirán nada nuevo hasta que las vuelvas a instalar.</item>
+    </plurals>
     <plurals name="local_source_loose_files">
         <item quantity="one">%d archivo no se muestra: necesita su propia carpeta</item>
         <item quantity="many">%d archivos no se muestran: cada uno necesita su propia carpeta</item>

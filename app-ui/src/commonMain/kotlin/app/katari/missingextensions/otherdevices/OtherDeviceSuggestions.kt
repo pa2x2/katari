@@ -7,6 +7,7 @@ import app.katari.sync.client.extension.OtherDeviceExtensions
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.domain.extension.usage.libraryCountsByProfile
 import eu.kanade.domain.source.service.GlobalSourcePreferences
 import eu.kanade.tachiyomi.extension.ExtensionManagement
 import eu.kanade.tachiyomi.extension.kind.ExtensionCompatibility

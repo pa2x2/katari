@@ -30,11 +30,13 @@ import eu.kanade.presentation.browse.components.ContentWarningDialog
 import eu.kanade.presentation.browse.components.ExtensionDetailsHeader
 import eu.kanade.presentation.browse.components.ExtensionSourceConflictRow
 import eu.kanade.presentation.browse.components.ExtensionSourceRow
+import eu.kanade.presentation.browse.components.ExtensionUsageCard
 import eu.kanade.presentation.browse.components.label
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.InstalledForm
 import eu.kanade.tachiyomi.ui.browse.extension.details.ExtensionDetailsSourceUiModel
 import eu.kanade.tachiyomi.ui.browse.extension.details.ExtensionDetailsState
+import eu.kanade.tachiyomi.ui.browse.extension.details.ExtensionUsageUiModel
 import kotlinx.collections.immutable.ImmutableList
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -49,6 +51,7 @@ fun ExtensionDetailsScreen(
     onClickClearCookies: () -> Unit,
     onClickClearData: () -> Unit,
     onClickUninstall: () -> Unit,
+    onShowTitles: (librarySearch: String) -> Unit,
     onOpenSource: (sourceId: Long) -> Unit,
     onToggleSource: (sourceId: Long) -> Unit,
     onClickUseForSource: (sourceKey: Long) -> Unit,
@@ -112,9 +115,11 @@ fun ExtensionDetailsScreen(
                 ?.takeIf { it.isNotBlank() }
                 ?.let { website -> { uriHandler.openUri(website) } },
             sources = state.sources,
+            usage = state.usage,
             incognitoMode = state.isIncognito,
             onClickSourcePreferences = onClickSourcePreferences,
             onClickUninstall = onClickUninstall,
+            onShowTitles = onShowTitles,
             onOpenSource = onOpenSource,
             onToggleSource = onToggleSource,
             onClickUseForSource = onClickUseForSource,
@@ -157,9 +162,11 @@ private fun ExtensionDetails(
     website: String?,
     onClickStore: (() -> Unit)?,
     sources: ImmutableList<ExtensionDetailsSourceUiModel>,
+    usage: ExtensionUsageUiModel,
     incognitoMode: Boolean,
     onClickSourcePreferences: (sourceId: Long) -> Unit,
     onClickUninstall: () -> Unit,
+    onShowTitles: (librarySearch: String) -> Unit,
     onOpenSource: (sourceId: Long) -> Unit,
     onToggleSource: (sourceId: Long) -> Unit,
     onClickUseForSource: (sourceKey: Long) -> Unit,
@@ -198,6 +205,7 @@ private fun ExtensionDetails(
                     showContentWarning = true
                 },
                 onExtIncognitoChange = onClickIncognito,
+                usage = { ExtensionUsageCard(usage = usage, onShowTitles = onShowTitles) },
             )
         }
 

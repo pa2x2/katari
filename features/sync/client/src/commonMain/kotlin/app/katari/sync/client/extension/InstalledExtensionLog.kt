@@ -13,9 +13,11 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tachiyomi.data.DatabaseHandler
@@ -46,6 +48,14 @@ class InstalledExtensionLog(
             if (following == null) following = scope.launch { follow() }
         }
     }
+
+    /**
+     * When each installed extension was installed, in epoch milliseconds by package name. Leaves out those installed at a
+     * time this device doesn't know.
+     */
+    fun installTimes(): Flow<Map<String, Long>> = handler
+        .subscribeToList { extension_installsQueries.all() }
+        .map { rows -> rows.filter { it.installed && it.changed_at > 0L }.associate { it.pkg_name to it.changed_at } }
 
     private suspend fun follow() {
         combine(extensions.loaded, extensions.notLoaded) { loaded, notLoaded ->

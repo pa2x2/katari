@@ -63,6 +63,9 @@ fun Navigator.openHomeDestination(destination: HomeDestination) {
 
 fun Navigator.openBrowse(page: BrowseTab.Page) = fromRoot { HomeScreen.openTab(HomeScreen.Tab.Browse(page)) }
 
+/** Shows what [query] finds in the library. */
+suspend fun Navigator.searchLibrary(query: String) = fromRoot { HomeScreen.searchLibrary(query) }
+
 /** Shows the details page of the title a viewer over this navigator's screens left, unless it opened from that page. */
 fun Navigator.showViewedEntry(entryId: Long) {
     if ((lastItem as? EntryScreen)?.entryId != entryId) push(EntryScreen(entryId))
@@ -74,6 +77,8 @@ fun Navigator.showRelatedEntry(entryId: Long) {
 }
 
 private inline fun Navigator.fromRoot(open: Navigator.() -> Unit) {
-    popUntilRoot()
-    open()
+    // The home is in the outermost navigator; a page opened from Settings has one of its own
+    val home = generateSequence(this) { it.parent }.last()
+    home.popUntilRoot()
+    home.open()
 }

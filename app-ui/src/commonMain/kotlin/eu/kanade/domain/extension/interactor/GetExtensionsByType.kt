@@ -11,6 +11,11 @@ import eu.kanade.tachiyomi.extension.store.isServedBy
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
+private val byName = compareBy<Extension, String>(String.CASE_INSENSITIVE_ORDER) { it.name }
+
+/** By name, after the ones no store lists any more. */
+val LoadedExtensionOrder: Comparator<Extension.Loaded> = compareBy<Extension.Loaded> { !it.isObsolete }.then(byName)
+
 @Inject
 class GetExtensionsByType(
     private val preferences: SourcePreferences,
@@ -25,7 +30,6 @@ class GetExtensionsByType(
             extensions.notLoaded,
             extensions.available,
         ) { enabledLanguages, enabledContentWarnings, _loaded, _notLoaded, _available ->
-            val byName = compareBy<Extension, String>(String.CASE_INSENSITIVE_ORDER) { it.name }
             val languages = SourceLanguages(enabledLanguages)
 
             val (loadedUpdates, loaded) = _loaded.partition { it.hasUpdate }
@@ -62,7 +66,7 @@ class GetExtensionsByType(
 
             Extensions(
                 updates = updates,
-                loaded = loaded.sortedWith(compareBy<Extension.Loaded> { !it.isObsolete }.then(byName)),
+                loaded = loaded.sortedWith(LoadedExtensionOrder),
                 available = available,
                 notLoaded = notLoaded.sortedWith(byName),
             )

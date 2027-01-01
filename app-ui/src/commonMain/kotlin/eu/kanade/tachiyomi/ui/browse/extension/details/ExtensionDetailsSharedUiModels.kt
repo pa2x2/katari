@@ -1,6 +1,8 @@
 package eu.kanade.tachiyomi.ui.browse.extension.details
 
 import androidx.compose.runtime.Immutable
+import eu.kanade.domain.extension.usage.ExtensionUsage
+import eu.kanade.domain.source.model.SourceFeedPreset
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.collections.immutable.ImmutableList
@@ -22,6 +24,23 @@ data class ExtensionDetailsSourceUiModel(
     val supportedEntryTypes: Set<EntryType>?,
 )
 
+@Immutable
+data class ExtensionUsageUiModel(
+    val usage: ExtensionUsage,
+    val openProfileId: Long?,
+    val profileNames: Map<Long, String>,
+    /** Finds the open profile's titles from the extension in the library; null while it has none. */
+    val librarySearch: String?,
+    /** The open profile's feeds from the extension. */
+    val feeds: List<Feed>,
+) {
+    data class Feed(
+        /** The name the person gave it, shown instead of the preset's. */
+        val title: String?,
+        val preset: SourceFeedPreset,
+    )
+}
+
 sealed interface ExtensionDetailsState {
 
     @Immutable
@@ -35,6 +54,7 @@ sealed interface ExtensionDetailsState {
         val extension: Extension.Loaded,
         val isIncognito: Boolean,
         val sources: ImmutableList<ExtensionDetailsSourceUiModel>,
+        val usage: ExtensionUsageUiModel,
         /** A file extension's site, which Extension info offers where an apk has App info; `null` for an apk. */
         val website: String? = null,
         /** The profile whose settings Clear data deletes. */

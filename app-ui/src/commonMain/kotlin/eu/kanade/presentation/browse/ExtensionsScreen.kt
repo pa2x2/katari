@@ -1,5 +1,6 @@
 package eu.kanade.presentation.browse
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,15 +11,23 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import app.katari.core.platform.currentPlatformContext
 import app.katari.entry.ui.extension.ExtensionTrustDialog
 import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.automirroredrounded.Sort
+import app.katari.icons.materialsymbols.rounded.Download
+import app.katari.icons.materialsymbols.rounded.Info
 import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.missingextensions.ui.AskedUninstallsNotice
 import app.katari.missingextensions.ui.MissingExtensionsNotice
 import app.katari.missingextensions.ui.OtherDeviceExtensionsNotice
 import app.katari.platform.presentation.platformPresentation
 import app.katari.presentation.kit.button.Button
+import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.EmptyScreenAction
@@ -30,22 +39,30 @@ import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.list.rowGroupItems
-import app.katari.presentation.kit.menu.ContextMenuBox
+import app.katari.presentation.kit.menu.DropdownMenu
+import app.katari.presentation.kit.menu.RadioMenuItem
 import app.katari.presentation.kit.refresh.PullRefresh
+import app.katari.presentation.kit.selection.ItemAction
+import app.katari.presentation.kit.selection.ItemSelection
+import app.katari.presentation.kit.selection.SelectableItems
+import app.katari.presentation.kit.selection.SelectionActions
+import app.katari.presentation.kit.selection.selectableItem
 import app.katari.presentation.kit.surface.NoticeCard
 import app.katari.presentation.kit.surface.NoticeTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import dev.icerock.moko.resources.StringResource
+import eu.kanade.domain.extension.model.InstalledExtensionSort
 import eu.kanade.presentation.browse.components.ContentTypeFilterSummary
 import eu.kanade.presentation.browse.components.ExtensionInstallErrorDialog
 import eu.kanade.presentation.browse.components.ExtensionItem
-import eu.kanade.presentation.browse.components.ExtensionMenuItems
 import eu.kanade.presentation.browse.components.ExtensionNotLoadedDialog
 import eu.kanade.presentation.browse.components.ExtensionTorrentListingDialog
 import eu.kanade.presentation.browse.components.ExtensionUnsupportedSdkListingDialog
 import eu.kanade.presentation.browse.components.FilterSummaryPill
+import eu.kanade.presentation.browse.components.libraryTitlesText
 import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoresScreen
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.InstallStep
@@ -55,13 +72,26 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
+/** The installed extensions picked on the list, by [ExtensionUiModel.Item.key], and how more are picked. */
+class ExtensionListSelection(
+    val keys: Set<String>,
+    val actions: SelectionActions,
+    val onToggle: (ExtensionUiModel.Item) -> Unit,
+    val onSelectRange: (ExtensionUiModel.Item) -> Unit,
+    val onSelectAll: () -> Unit,
+    val onClear: () -> Unit,
+) {
+    val active: Boolean get() = keys.isNotEmpty()
+}
+
 @Composable
 fun ExtensionScreen(
     state: ExtensionListState,
     contentPadding: PaddingValues,
     searchQuery: String?,
     onSearchQueryChange: (String?) -> Unit,
-    onLongClickItem: (Extension) -> Unit,
+    selection: ExtensionListSelection,
+    onSort: (InstalledExtensionSort) -> Unit,
     onClickItemCancel: (Extension) -> Unit,
     onShowInstallPrompt: (Extension) -> Unit,
     onOpenWebView: (Extension.Available) -> Unit,
@@ -96,7 +126,8 @@ fun ExtensionScreen(
             state = state,
             filtered = filtered,
             contentPadding = contentPadding,
-            onLongClickItem = onLongClickItem,
+            selection = selection,
+            onSort = onSort,
             onClickItemCancel = onClickItemCancel,
             onShowInstallPrompt = onShowInstallPrompt,
             onOpenWebView = onOpenWebView,
@@ -120,7 +151,8 @@ private fun ExtensionList(
     state: ExtensionListState,
     filtered: Boolean,
     contentPadding: PaddingValues,
-    onLongClickItem: (Extension) -> Unit,
+    selection: ExtensionListSelection,
+    onSort: (InstalledExtensionSort) -> Unit,
     onClickItemCancel: (Extension) -> Unit,
     onShowInstallPrompt: (Extension) -> Unit,
     onOpenWebView: (Extension.Available) -> Unit,
@@ -141,7 +173,7 @@ private fun ExtensionList(
     PullRefresh(
         refreshing = state.isRefreshing,
         onRefresh = onRefresh,
-        enabled = !state.isLoading,
+        enabled = !state.isLoading && !selection.active,
     ) {
         when {
             state.isLoading -> LoadingScreen(Modifier.padding(contentPadding))
@@ -163,7 +195,8 @@ private fun ExtensionList(
                 ExtensionContent(
                     state = state,
                     contentPadding = contentPadding,
-                    onLongClickItem = onLongClickItem,
+                    selection = selection,
+                    onSort = onSort,
                     onClickItemCancel = onClickItemCancel,
                     onShowInstallPrompt = onShowInstallPrompt,
                     onOpenWebView = onOpenWebView,
@@ -187,7 +220,8 @@ private fun ExtensionList(
 private fun ExtensionContent(
     state: ExtensionListState,
     contentPadding: PaddingValues,
-    onLongClickItem: (Extension) -> Unit,
+    selection: ExtensionListSelection,
+    onSort: (InstalledExtensionSort) -> Unit,
     onClickItemCancel: (Extension) -> Unit,
     onShowInstallPrompt: (Extension) -> Unit,
     onOpenWebView: (Extension.Available) -> Unit,
@@ -223,110 +257,168 @@ private fun ExtensionContent(
         }
     }
     var installErrorState by remember { mutableStateOf<InstallStep.Error?>(null) }
+    val haptic = LocalHapticFeedback.current
     val installPermissionMissing = systemPackages.isInstallPermissionMissing()
 
-    RowList(
-        fastScroll = true,
-        contentPadding = contentPadding + PaddingValues(top = KatariTheme.spacing.s),
-        wrapGroups = true,
+    SelectableItems(
+        selection = ItemSelection(
+            active = selection.active,
+            onSelectAll = selection.onSelectAll,
+            onClear = selection.onClear,
+        ),
+        // An extension to install can't be selected, so its menu has only its own action
+        actions = selection.actions.takeIf { selection.active },
     ) {
-        // The summary's slot stays first in the list even while no filter is on: a row inserted above the first one
-        // would leave the list anchored on the row below it, scrolled past the summary
-        item(key = "extension-filter-summary") {
-            if (state.filter.activeFilterCount > 0) ExtensionFilterSummary(state, onClick = onOpenFilter)
-        }
-
-        val installPermissionWarning = platformPresentation.installPermissionWarning
-        if (installPermissionMissing && installPermissionWarning != null) {
-            item(key = "extension-permissions-warning") {
-                NoticeCard(
-                    text = stringResource(installPermissionWarning),
-                    tone = NoticeTone.Warning,
-                    modifier = Modifier.padding(vertical = KatariTheme.spacing.s),
-                    onClick = { systemPackages.requestInstallPermission(context) },
-                )
+        RowList(
+            fastScroll = true,
+            contentPadding = contentPadding + PaddingValues(top = KatariTheme.spacing.s),
+            wrapGroups = true,
+        ) {
+            // The summary's slot stays first in the list even while no filter is on: a row inserted above the first one
+            // would leave the list anchored on the row below it, scrolled past the summary
+            item(key = "extension-filter-summary") {
+                if (state.filter.activeFilterCount > 0) ExtensionFilterSummary(state, onClick = onOpenFilter)
             }
-        }
 
-        item(key = "missing-extensions") {
-            MissingExtensionsNotice(
-                onReview = onReviewMissingExtensions,
-                modifier = Modifier.padding(vertical = KatariTheme.spacing.s),
-            )
-        }
-
-        item(key = "asked-uninstalls") {
-            AskedUninstallsNotice(modifier = Modifier.padding(vertical = KatariTheme.spacing.s))
-        }
-
-        item(key = "other-device-extensions") {
-            OtherDeviceExtensionsNotice(
-                onReview = onReviewMissingExtensions,
-                modifier = Modifier.padding(vertical = KatariTheme.spacing.s),
-            )
-        }
-
-        state.items.forEach { (header, items) ->
-            item(
-                contentType = "header",
-                key = header.key,
-            ) {
-                when (header) {
-                    is ExtensionUiModel.Header.Resource -> RowGroupHeader(
-                        text = stringResource(header.textRes),
-                        modifier = itemMotion(),
-                        actions = if (header.textRes == MR.strings.ext_updates_pending) {
-                            {
-                                Button(
-                                    label = stringResource(MR.strings.ext_update_all),
-                                    onClick = onClickUpdateAll,
-                                )
-                            }
-                        } else {
-                            null
-                        },
-                    )
-                    is ExtensionUiModel.Header.Text -> RowGroupHeader(
-                        text = header.text,
-                        modifier = itemMotion(),
+            val installPermissionWarning = platformPresentation.installPermissionWarning
+            if (installPermissionMissing && installPermissionWarning != null) {
+                item(key = "extension-permissions-warning") {
+                    NoticeCard(
+                        text = stringResource(installPermissionWarning),
+                        tone = NoticeTone.Warning,
+                        modifier = Modifier.padding(vertical = KatariTheme.spacing.s),
+                        onClick = { systemPackages.requestInstallPermission(context) },
                     )
                 }
             }
 
-            rowGroupItems(
-                items = items,
-                contentType = { "item" },
-                key = { it.key },
-            ) { item ->
-                ContextMenuBox(
-                    menu = { close ->
-                        ExtensionMenuItems(
-                            extension = item.extension,
-                            onInstall = {
-                                close()
-                                onInstallListing(it)
-                            },
-                            onOpenInfo = {
-                                close()
-                                openInfo(it)
-                            },
-                            onUninstall = {
-                                close()
-                                onLongClickItem(it)
+            item(key = "missing-extensions") {
+                MissingExtensionsNotice(
+                    onReview = onReviewMissingExtensions,
+                    modifier = Modifier.padding(vertical = KatariTheme.spacing.s),
+                )
+            }
+
+            item(key = "asked-uninstalls") {
+                AskedUninstallsNotice(modifier = Modifier.padding(vertical = KatariTheme.spacing.s))
+            }
+
+            item(key = "other-device-extensions") {
+                OtherDeviceExtensionsNotice(
+                    onReview = onReviewMissingExtensions,
+                    modifier = Modifier.padding(vertical = KatariTheme.spacing.s),
+                )
+            }
+
+            state.items.forEach { (header, items) ->
+                item(
+                    contentType = "header",
+                    key = header.key,
+                ) {
+                    when (header) {
+                        is ExtensionUiModel.Header.Resource -> RowGroupHeader(
+                            text = stringResource(header.textRes),
+                            modifier = itemMotion(),
+                            actions = when (header.textRes) {
+                                MR.strings.ext_updates_pending -> {
+                                    {
+                                        Button(
+                                            label = stringResource(MR.strings.ext_update_all),
+                                            onClick = onClickUpdateAll,
+                                        )
+                                    }
+                                }
+                                MR.strings.extensions_installed -> {
+                                    { InstalledSortButton(sort = state.sort, onSort = onSort) }
+                                }
+                                else -> null
                             },
                         )
-                    },
-                    enabled = item.installStep.isCompleted(),
-                ) {
+                        is ExtensionUiModel.Header.Text -> RowGroupHeader(
+                            text = header.text,
+                            modifier = itemMotion(),
+                        )
+                    }
+                }
+
+                rowGroupItems(
+                    items = items,
+                    contentType = { "item" },
+                    key = { it.key },
+                    selected = { it.key in selection.keys },
+                ) { item ->
+                    val extension = item.extension
+                    val selected = item.key in selection.keys
                     ExtensionItem(
                         item = item,
+                        libraryTitles = item.usage?.let {
+                            libraryTitlesText(it.titlesByProfile, state.openProfileId, state.profileNames)
+                        },
+                        selecting = selection.active,
+                        modifier = when {
+                            extension is Extension.Installed ->
+                                Modifier
+                                    .selectableItem(
+                                        selected = selected,
+                                        onToggle = { selection.onToggle(item) },
+                                        onSelectRange = { selection.onSelectRange(item) },
+                                        onOpen = null,
+                                        actions = listOf(
+                                            ItemAction(
+                                                label = stringResource(MR.strings.label_extension_info),
+                                                icon = MaterialSymbols.Rounded.Info,
+                                                onClick = {
+                                                    // Opening the menu selected it, which only its other actions need
+                                                    if (selection.keys.singleOrNull() == item.key) selection.onClear()
+                                                    openInfo(extension)
+                                                },
+                                            ),
+                                        ),
+                                    )
+                                    .then(
+                                        if (selection.active) {
+                                            Modifier.semantics { this.selected = selected }
+                                        } else {
+                                            Modifier
+                                        },
+                                    )
+                            extension is Extension.Available && !selection.active && item.installStep.isCompleted() ->
+                                Modifier.selectableItem(
+                                    selected = false,
+                                    onToggle = null,
+                                    onSelectRange = null,
+                                    onOpen = null,
+                                    actions = listOf(
+                                        ItemAction(
+                                            label = stringResource(MR.strings.action_install),
+                                            icon = MaterialSymbols.Rounded.Download,
+                                            onClick = { onInstallListing(extension) },
+                                        ),
+                                    ),
+                                )
+                            else -> Modifier
+                        },
                         onClickItem = {
                             when (it) {
                                 is Extension.Available -> onInstallListing(it)
-                                is Extension.Installed -> openInfo(it)
+                                is Extension.Installed -> if (selection.active) {
+                                    selection.onToggle(
+                                        item,
+                                    )
+                                } else {
+                                    openInfo(it)
+                                }
                             }
                         },
-                        onLongClickItem = onLongClickItem,
+                        onLongClickItem = {
+                            when (it) {
+                                is Extension.Available -> onInstallExtension(it)
+                                is Extension.Installed -> {
+                                    selection.onSelectRange(item)
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                }
+                            }
+                        },
                         onClickItemSecondaryAction = {
                             when (it) {
                                 is Extension.Available -> onOpenWebView(it)
@@ -403,8 +495,43 @@ private fun ExtensionContent(
 }
 
 @Composable
+private fun InstalledSortButton(sort: InstalledExtensionSort, onSort: (InstalledExtensionSort) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        IconButton(
+            icon = MaterialSymbols.AutoMirroredRounded.Sort,
+            contentDescription = stringResource(MR.strings.action_sort),
+            onClick = { expanded = true },
+        )
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            InstalledExtensionSort.entries.forEach { option ->
+                RadioMenuItem(
+                    label = stringResource(option.label),
+                    selected = option == sort,
+                    onClick = {
+                        expanded = false
+                        onSort(option)
+                    },
+                )
+            }
+        }
+    }
+}
+
+private val InstalledExtensionSort.label: StringResource
+    get() = when (this) {
+        InstalledExtensionSort.NAME -> MR.strings.name
+        InstalledExtensionSort.LIBRARY_TITLES -> MR.strings.extension_sort_titles
+        InstalledExtensionSort.LAST_READ -> MR.strings.action_sort_last_read
+        InstalledExtensionSort.INSTALL_TIME -> MR.strings.extension_sort_installed
+    }
+
+@Composable
 private fun ExtensionFilterSummary(state: ExtensionListState, onClick: () -> Unit) {
     ContentTypeFilterSummary(filter = state.filter.contentTypes, onClick = onClick) {
+        if (state.filter.unusedOnly) {
+            FilterSummaryPill(stringResource(MR.strings.extension_filter_unused), onClick)
+        }
         if (state.filter.stores.isActive) {
             FilterSummaryPill(
                 pluralStringResource(

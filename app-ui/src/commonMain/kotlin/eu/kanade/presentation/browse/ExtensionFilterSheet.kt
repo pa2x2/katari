@@ -35,6 +35,7 @@ fun ExtensionFilterSheet(
     state: ExtensionFilterState,
     onDismissRequest: () -> Unit,
     onReset: () -> Unit,
+    onUnusedOnlyChange: (Boolean) -> Unit,
     onShowAllContentTypes: () -> Unit,
     onToggleContentType: (EntryType) -> Unit,
     onToggleUnspecifiedContentType: () -> Unit,
@@ -72,6 +73,20 @@ fun ExtensionFilterSheet(
         SheetSplitList(
             modifier = contentModifier,
             start = {
+                item(key = "installed") {
+                    FilterChipSection(
+                        title = stringResource(MR.strings.installed_extensions),
+                        showsAll = !state.unusedOnly,
+                        onShowAll = { onUnusedOnlyChange(false) },
+                    ) {
+                        FilterChip(
+                            label = stringResource(MR.strings.extension_filter_unused),
+                            selected = state.unusedOnly,
+                            onClick = { onUnusedOnlyChange(!state.unusedOnly) },
+                        )
+                    }
+                }
+
                 item(key = "content-types") {
                     ContentTypeFilterSection(
                         filter = state.contentTypes,

@@ -45,8 +45,12 @@ internal fun ExtensionItem(
     onClickItemAction: (Extension) -> Unit,
     onClickItemSecondaryAction: (Extension) -> Unit,
     modifier: Modifier = Modifier,
+    libraryTitles: String? = null,
+    /** While extensions are being selected, which leaves the row no buttons; one to install can't be. */
+    selecting: Boolean = false,
 ) {
-    val (extension, installStep, sourcesTurnedOff) = item
+    val extension = item.extension
+    val installStep = item.installStep
     val store = when (extension) {
         is Extension.Available -> extension.store
         is Extension.Installed -> extension.store
@@ -61,6 +65,7 @@ internal fun ExtensionItem(
             ExtensionItemActions(
                 extension = extension,
                 installStep = installStep,
+                buttons = !selecting,
                 onClickItemCancel = onClickItemCancel,
                 onClickItemShowPrompt = onClickItemShowPrompt,
                 onClickItemError = onClickItemError,
@@ -68,9 +73,10 @@ internal fun ExtensionItem(
                 onClickItemSecondaryAction = onClickItemSecondaryAction,
             )
         },
+        enabled = !selecting || extension is Extension.Installed,
         onClick = { onClickItem(extension) },
         onLongClick = { onLongClickItem(extension) },
-        below = { ExtensionItemDetails(extension, installStep, sourcesTurnedOff) },
+        below = { ExtensionItemDetails(item, libraryTitles) },
     )
 }
 
@@ -108,13 +114,14 @@ internal fun ExtensionItemIcon(
     }
 }
 
-/** Language, version and install progress, separated by dots, then any warnings as pills. */
+/** Language, version, library titles and install progress, separated by dots, then any warnings as pills. */
 @Composable
 private fun ExtensionItemDetails(
-    extension: Extension,
-    installStep: InstallStep,
-    sourcesTurnedOff: Boolean,
+    item: ExtensionUiModel.Item,
+    libraryTitles: String?,
 ) {
+    val extension = item.extension
+    val installStep = item.installStep
     val compatibility = LocalAppUiGraph.current.extensionCompatibility
     val details = buildList {
         if (extension is Extension.Loaded && extension.lang.isNotEmpty()) {
@@ -126,6 +133,7 @@ private fun ExtensionItemDetails(
         if (extension is Extension.Loaded && (extension.form as? InstalledForm.Package)?.isShared == false) {
             add(stringResource(MR.strings.extension_private))
         }
+        if (libraryTitles != null) add(libraryTitles)
         when {
             !installStep.isCompleted() -> {
                 val progress = when (installStep) {
@@ -156,7 +164,8 @@ private fun ExtensionItemDetails(
         },
         (extension as? Extension.Loaded)?.sourceConflicts?.takeIf { it.isNotEmpty() }
             ?.let { MR.strings.ext_source_conflict to ContentTone.Warning },
-        (MR.strings.ext_sources_turned_off to ContentTone.Secondary).takeIf { sourcesTurnedOff },
+        (MR.strings.ext_sources_turned_off to ContentTone.Secondary).takeIf { item.sourcesTurnedOff },
+        (MR.strings.extension_incognito to ContentTone.Secondary).takeIf { item.isIncognito },
         (MR.strings.ext_not_signed to ContentTone.Secondary).takeIf { extension.isFile },
         extension.contentWarning.label?.takeIf { it.onRows }?.let { it.title to it.tone },
     )

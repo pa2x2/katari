@@ -196,6 +196,13 @@ fun latestFeedPreset(sourceId: Long): SourceFeedPreset {
     )
 }
 
+/** The preset the feed shows, [saved] holding its profile's own; null once that one is deleted. */
+fun SourceFeed.preset(saved: List<SourceFeedPreset>): SourceFeedPreset? = when (presetId) {
+    BUILTIN_POPULAR_PRESET_ID -> popularFeedPreset(sourceId)
+    BUILTIN_LATEST_PRESET_ID -> latestFeedPreset(sourceId)
+    else -> saved.firstOrNull { it.id == presetId && it.sourceId == sourceId }
+}
+
 /**
  * A feed's loaded items, newest first. A chronological feed that could not catch up with the items it already had
  * keeps both, with a [SourceFeedGap] between them, and remembers which items arrived since the reader last looked in

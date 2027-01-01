@@ -64,10 +64,14 @@ class OtherDeviceExtensions(
     }
         .distinctUntilChanged()
 
-    /** The names of the other devices that have [pkgName] and would uninstall it when asked ([removeEverywhere]). */
-    suspend fun devicesWith(pkgName: String): List<String> {
-        val payload = known().first()?.records?.find { it.pkgName == pkgName } ?: return emptyList()
-        val having = payload.devices.filter { it.installed }.mapTo(HashSet()) { it.device }
+    /** The names of the other devices that have any of [pkgNames] and would uninstall it when asked ([removeEverywhere]). */
+    suspend fun devicesWith(pkgNames: Collection<String>): List<String> {
+        val having = known().first()?.records.orEmpty()
+            .filter { it.pkgName in pkgNames }
+            .flatMap { it.devices }
+            .filter { it.installed }
+            .mapTo(HashSet()) { it.device }
+        if (having.isEmpty()) return emptyList()
         return asked().filter { it.id in having }.map { it.description.name }
     }
 

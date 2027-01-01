@@ -76,7 +76,7 @@ class OtherDeviceExtensionsTest {
                             b.join(server, account)
                             b.sync() shouldBe SyncOutcome.SYNCED
                             a.sync() shouldBe SyncOutcome.SYNCED
-                            a.otherDeviceExtensions.devicesWith("show") shouldBe listOf("b")
+                            a.otherDeviceExtensions.devicesWith(listOf("show")) shouldBe listOf("b")
 
                             a.otherDeviceExtensions.removeEverywhere(listOf("show"), STORE)
                             a.sync() shouldBe SyncOutcome.SYNCED

@@ -2,19 +2,28 @@ package eu.kanade.tachiyomi.ui.browse.extension.uninstall
 
 import app.katari.sync.client.extension.OtherDeviceExtensions
 import dev.zacsweers.metro.Inject
+import eu.kanade.domain.extension.usage.libraryCountsByProfile
 import eu.kanade.tachiyomi.extension.ExtensionManagement
+import eu.kanade.tachiyomi.extension.ExtensionSystemPackages
 import eu.kanade.tachiyomi.extension.model.Extension
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import tachiyomi.data.ActiveProfileProvider
+import tachiyomi.domain.source.repository.SourceRepository
 
 /**
- * Uninstalls one extension from the screen that holds this, after [question] where there is something to ask: whether
- * it is to go on the person's other devices too, or whether to uninstall it at all.
+ * Uninstalls extensions from the screen that holds this, after [question] where there is something to ask: whether to
+ * uninstall them at all, as library titles come from them or nothing else asks, and whether they are to go on the
+ * person's other devices too.
  */
 @Inject
 class ExtensionUninstalls(
     private val extensions: ExtensionManagement,
+    private val systemPackages: ExtensionSystemPackages,
+    private val sourceRepository: SourceRepository,
+    private val profileProvider: ActiveProfileProvider,
     private val otherDevices: OtherDeviceExtensions,
 ) {
     private val _question = MutableStateFlow<UninstallQuestion?>(null)
@@ -22,20 +31,31 @@ class ExtensionUninstalls(
     /** What [ExtensionUninstallDialog] asks now. */
     val question: StateFlow<UninstallQuestion?> = _question.asStateFlow()
 
-    /** [confirm] is for where nothing else asks first. */
-    suspend fun start(extension: Extension.Installed, confirm: Boolean) {
-        val devices = otherDevices.devicesWith(extension.pkgName)
-        if (confirm || devices.isNotEmpty()) {
-            _question.value = UninstallQuestion(extension, devices)
+    /** [agreed] when the person already chose to uninstall in a dialog, so that alone isn't asked again. */
+    suspend fun start(chosen: List<Extension.Installed>, agreed: Boolean = false) {
+        if (chosen.isEmpty()) return
+        val counts = sourceRepository.getLibraryCountsBySource().first()
+        val openProfileId = profileProvider.activeProfileId
+        val question = UninstallQuestion(
+            extensions = chosen,
+            titleCount = chosen.sumOf { it.libraryCountsByProfile(counts).values.sum() }.toInt(),
+            migratableSources = (chosen.singleOrNull() as? Extension.Loaded)?.sources.orEmpty()
+                .map { it.id }
+                .filter { openProfileId in counts[it].orEmpty() },
+            otherDevices = otherDevices.devicesWith(chosen.map { it.pkgName }),
+        )
+        val asksElsewhere = agreed || chosen.all(systemPackages::asksBeforeUninstall)
+        if (question.titleCount > 0 || question.otherDevices.isNotEmpty() || !asksElsewhere) {
+            _question.value = question
         } else {
-            extensions.uninstall(extension)
+            chosen.forEach(extensions::uninstall)
         }
     }
 
     suspend fun uninstall(question: UninstallQuestion, everywhere: Boolean) {
         dismiss()
-        if (everywhere) otherDevices.removeEverywhere(listOf(question.extension.pkgName))
-        extensions.uninstall(question.extension)
+        if (everywhere) otherDevices.removeEverywhere(question.extensions.map { it.pkgName })
+        question.extensions.forEach(extensions::uninstall)
     }
 
     fun dismiss() {
@@ -44,7 +64,14 @@ class ExtensionUninstalls(
 }
 
 data class UninstallQuestion(
-    val extension: Extension.Installed,
-    /** The names of the other devices it can go on too. */
+    val extensions: List<Extension.Installed>,
+    /** How many library titles, of all profiles, come from [extensions]. */
+    val titleCount: Int,
+    /**
+     * The sources the open profile has titles from, which it can migrate first. Only for a single extension: several
+     * are chosen to be removed, not to be replaced one by one.
+     */
+    val migratableSources: List<Long>,
+    /** The names of the other devices they can go on too. */
     val otherDevices: List<String>,
 )

@@ -7,6 +7,7 @@ import app.katari.entry.interactions.catalogue.EntryCatalogueFeature
 import app.katari.entry.interactions.catalogue.EntryCatalogueSourceResolution
 import app.katari.entry.interactions.source.EntrySourceHomeFeature
 import app.katari.entry.interactions.source.EntrySourceHomeResolution
+import app.katari.library.search.librarySearchQuery
 import app.katari.profiles.core.ProfileManager
 import app.katari.ui.di.AppUiScope
 import dev.zacsweers.metro.Assisted
@@ -16,8 +17,10 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import eu.kanade.domain.extension.interactor.GetExtensionSources
+import eu.kanade.domain.extension.usage.GetSourceUsages
 import eu.kanade.domain.source.interactor.ToggleIncognito
 import eu.kanade.domain.source.interactor.ToggleSource
+import eu.kanade.domain.source.model.preset
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.extension.ExtensionManagement
 import eu.kanade.tachiyomi.extension.model.Extension
@@ -50,6 +53,7 @@ import tachiyomi.core.common.util.lang.resubscribeOnFailure
 import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.interactor.GetLibraryEntries
+import tachiyomi.domain.source.service.SourceManager
 import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -69,6 +73,8 @@ class ExtensionDetailsViewModel(
     private val sourcePreferencesDestination: SourcePreferencesDestination,
     private val profileManager: ProfileManager,
     private val uninstalls: ExtensionUninstalls,
+    private val getSourceUsages: GetSourceUsages,
+    private val sourceManager: SourceManager,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -88,13 +94,15 @@ class ExtensionDetailsViewModel(
             if (extension == null) return@flatMapLatest flowOf(ExtensionDetailsState.Uninstalled)
             combine(
                 subscribeToSources(extension),
+                usage(extension),
                 preferences.incognitoExtensions.changes().map { pkgName in it }.distinctUntilChanged(),
                 profileManager.activeProfile.map { it?.name.orEmpty() }.distinctUntilChanged(),
-            ) { sources, isIncognito, profileName ->
+            ) { sources, usage, isIncognito, profileName ->
                 ExtensionDetailsState.Success(
                     extension = extension,
                     isIncognito = isIncognito,
                     sources = sources,
+                    usage = usage,
                     website = website(extension),
                     profileName = profileName,
                 )
@@ -149,6 +157,27 @@ class ExtensionDetailsViewModel(
             }
     }
 
+    private fun usage(extension: Extension.Loaded): Flow<ExtensionUsageUiModel> = combine(
+        getSourceUsages.subscribe(),
+        profileManager.profiles,
+        profileManager.activeProfile,
+        preferences.savedFeedPresets.changes(),
+    ) { usages, profiles, activeProfile, presets ->
+        val usage = usages.of(extension)
+        ExtensionUsageUiModel(
+            usage = usage,
+            openProfileId = activeProfile?.id,
+            profileNames = profiles.associate { it.id to it.name },
+            librarySearch = activeProfile
+                ?.let { usages.sourcesWithTitles(extension, it.id) }
+                ?.takeIf { it.isNotEmpty() }
+                ?.joinToString(" || ") { sourceManager.getDisplayInfo(it).librarySearchQuery() },
+            feeds = usage.feedsByProfile[activeProfile?.id].orEmpty().mapNotNull { feed ->
+                feed.preset(presets)?.let { ExtensionUsageUiModel.Feed(feed.title, it) }
+            },
+        )
+    }
+
     private fun website(extension: Extension.Loaded): String? {
         if (extension.form !is InstalledForm.File) return null
         return extension.sources.firstNotNullOfOrNull { source ->
@@ -194,7 +223,7 @@ class ExtensionDetailsViewModel(
 
     fun uninstallExtension() {
         val extension = loadedExtension ?: return
-        viewModelScope.launchIO { uninstalls.start(extension, confirm = false) }
+        viewModelScope.launchIO { uninstalls.start(listOf(extension)) }
     }
 
     val uninstallQuestion: StateFlow<UninstallQuestion?> = uninstalls.question

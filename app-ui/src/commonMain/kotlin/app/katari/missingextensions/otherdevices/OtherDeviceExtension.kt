@@ -37,14 +37,3 @@ data class OtherDeviceChanges(
         val NONE = OtherDeviceChanges(emptyList(), emptyList())
     }
 }
-
-/**
- * How many library entries each profile has from this extension, by profile ID, out of [counts], the library's entries
- * by source and profile. None for an extension that isn't loaded: it provides no sources, so its titles aren't known.
- */
-fun Extension.Installed.libraryCountsByProfile(counts: Map<Long, Map<Long, Long>>): Map<Long, Long> =
-    (this as? Extension.Loaded)?.sources.orEmpty()
-        .mapNotNull { counts[it.id] }
-        .flatMap { it.entries }
-        .groupingBy { it.key }
-        .fold(0L) { total, entry -> total + entry.value }

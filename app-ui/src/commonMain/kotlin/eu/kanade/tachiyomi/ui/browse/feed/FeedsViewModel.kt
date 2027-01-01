@@ -17,13 +17,13 @@ import eu.kanade.domain.source.interactor.GetEnabledCatalogSources
 import eu.kanade.domain.source.interactor.ToggleSource
 import eu.kanade.domain.source.interactor.TurnedOffSource
 import eu.kanade.domain.source.model.BUILTIN_LATEST_PRESET_ID
-import eu.kanade.domain.source.model.BUILTIN_POPULAR_PRESET_ID
 import eu.kanade.domain.source.model.SourceFeed
 import eu.kanade.domain.source.model.SourceFeedContentMode
 import eu.kanade.domain.source.model.SourceFeedPreset
 import eu.kanade.domain.source.model.SourceFeedSummary
 import eu.kanade.domain.source.model.latestFeedPreset
 import eu.kanade.domain.source.model.popularFeedPreset
+import eu.kanade.domain.source.model.preset
 import eu.kanade.domain.source.model.sourceFeedPreset
 import eu.kanade.domain.source.service.BrowseFeedService
 import eu.kanade.tachiyomi.source.entry.feed.EntryFeed
@@ -456,12 +456,8 @@ class FeedsViewModel(
          */
         fun presetFor(feed: SourceFeed): SourceFeedPreset? {
             val source = sourceFor(feed.sourceId) ?: unavailableSource(feed)?.source
-            return when (feed.presetId) {
-                BUILTIN_POPULAR_PRESET_ID -> popularFeedPreset(feed.sourceId)
-                BUILTIN_LATEST_PRESET_ID ->
-                    latestFeedPreset(feed.sourceId).takeIf { source?.catalogue?.supportsLatest != false }
-
-                else -> presets.firstOrNull { it.id == feed.presetId && it.sourceId == feed.sourceId }
+            return feed.preset(presets).takeUnless {
+                feed.presetId == BUILTIN_LATEST_PRESET_ID && source?.catalogue?.supportsLatest == false
             }
         }
     }

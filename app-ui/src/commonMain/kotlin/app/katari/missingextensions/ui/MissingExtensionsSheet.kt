@@ -35,6 +35,7 @@ import app.katari.presentation.kit.sheet.SheetHeader
 import app.katari.ui.di.LocalAppUiGraph
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.browse.components.ExtensionItemIcon
+import eu.kanade.presentation.browse.components.libraryTitlesText
 import eu.kanade.tachiyomi.extension.missing.CantInstall
 import eu.kanade.tachiyomi.extension.model.InstallStep
 import tachiyomi.i18n.*
@@ -262,18 +263,7 @@ private fun UnavailableRow(
     )
 }
 
-/** How many titles need [extension], naming the profiles other than the open one that hold some. */
+/** How many titles need [extension]. */
 @Composable
-private fun titlesText(extension: MissingExtension, state: MissingExtensionsSheetViewModel.State): String {
-    val count = extension.titleCount.toInt()
-    val titles = pluralStringResource(MR.plurals.missing_extensions_titles, count, count)
-    val others = extension.countsByProfile.keys
-        .filter { it != state.openProfileId }
-        .mapNotNull { state.profileNames[it] }
-    return when {
-        others.isEmpty() -> titles
-        state.openProfileId in extension.countsByProfile ->
-            stringResource(MR.strings.missing_extensions_also_in_profiles, titles, others.joinToString())
-        else -> stringResource(MR.strings.missing_extensions_in_profiles, titles, others.joinToString())
-    }
-}
+private fun titlesText(extension: MissingExtension, state: MissingExtensionsSheetViewModel.State): String =
+    libraryTitlesText(extension.countsByProfile, state.openProfileId, state.profileNames)

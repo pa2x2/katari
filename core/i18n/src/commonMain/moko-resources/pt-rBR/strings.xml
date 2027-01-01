@@ -1274,6 +1274,7 @@
     <string name="missing_extensions_unavailable">Não podem ser instaladas aqui</string>
     <string name="missing_extensions_in_profiles">%1$s, em %2$s</string>
     <string name="missing_extensions_also_in_profiles">%1$s, também em %2$s</string>
+    <string name="extension_no_titles">Nenhum título</string>
     <string name="missing_extensions_not_listed">Nenhum repositório adicionado oferece esta extensão</string>
     <string name="missing_extensions_stores_unreadable">Não foi possível verificar os repositórios</string>
     <string name="restore_status_running">Restaurando a biblioteca · %1$d de %2$d</string>
@@ -1344,7 +1345,8 @@
     <string name="ext_source_provided_by">Oferecida por %1$s</string>
     <string name="ext_source_id_taken">Outra fonte já usa o ID dela</string>
     <string name="ext_use_this_extension">Usar esta</string>
-    <string name="ext_confirm_remove">Remover a extensão?</string>
+    <string name="extension_uninstall_title">Desinstalar %1$s?</string>
+    <string name="extension_migrate_titles">Migrar títulos</string>
     <string name="ext_app_info">Informações do app</string>
     <string name="ext_trust_named_title">Confiar em “%1$s”?</string>
     <string name="untrusted_extension_message">Uma extensão pode ler os logins salvos dos sites e executar código próprio. Só confie se souber de onde ela vem.</string>
@@ -1354,7 +1356,6 @@
     <string name="extension_clear_data_text">As configurações, os logins e os dados salvos dela no perfil %1$s são excluídos. Os outros perfis mantêm os seus.</string>
     <string name="extension_clear_data_restart">Configurações que uma fonte copiou ao carregar, como a URL base, mantêm o valor antigo até o aplicativo reiniciar.</string>
     <string name="extension_data_cleared">Dados limpos</string>
-    <string name="remove_private_extension_message">Remover a extensão “%s”?</string>
     <string name="ext_remove_other_devices">Remover também dos seus outros dispositivos</string>
     <string name="extension_api_error">Não foi possível obter a lista de extensões</string>
     <string name="ext_content_warning_safe">Seguro</string>
@@ -1370,6 +1371,12 @@
     <string name="ext_installer_private">Privado</string>
     <string name="extension_private">Privada</string>
     <string name="extension_filter_title">Filtrar extensões</string>
+    <string name="extension_filter_unused">Não usadas</string>
+    <string name="extension_sort_titles">Títulos na biblioteca</string>
+    <string name="extension_sort_installed">Instaladas recentemente</string>
+    <string name="extension_used_library">Na biblioteca</string>
+    <string name="extension_used_profile">No perfil %1$s</string>
+    <string name="extension_used_last_read">Última leitura</string>
     <string name="browse_filter_content_types">Tipos de conteúdo</string>
     <string name="browse_filter_all_content_types">Todos os tipos de conteúdo</string>
     <string name="browse_filter_content_types_summary">Vale qualquer um dos tipos escolhidos. “Não informado” é para fontes que não dizem o que oferecem.</string>
@@ -2670,6 +2677,8 @@
     <string name="sources_turned_off">Desativadas</string>
     <string name="sources_turned_off_in_profile">Neste perfil</string>
     <string name="ext_sources_turned_off">Desativada</string>
+    <string name="extension_incognito">Modo anônimo</string>
+    <string name="extension_incognito_turn_off">Desativar modo anônimo</string>
     <string name="snack_add_to_library">Adicionar à biblioteca?</string>
     <string name="description_placeholder">Sem descrição</string>
     <string name="pref_duplicate_detection">Detecção de duplicatas</string>

@@ -5,7 +5,7 @@ import eu.kanade.domain.source.model.CATALOGUE_POPULAR_QUERY
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.browse.catalog.CatalogScreen
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
-import eu.kanade.tachiyomi.ui.home.HomeScreen
+import eu.kanade.tachiyomi.ui.main.destination.searchLibrary
 
 /**
  * The searches an entry's page starts. A title found in a source leads to more of that source, on top of the page so
@@ -29,7 +29,7 @@ internal class EntrySearchNavigation(
         if (catalogueSourceId != null) {
             navigator.push(CatalogScreen(catalogueSourceId, listingQuery = null, genre = term))
         } else {
-            searchLibrary(term)
+            navigator.searchLibrary(term)
         }
     }
 
@@ -38,13 +38,7 @@ internal class EntrySearchNavigation(
         if (catalogueSourceId != null) {
             navigator.push(CatalogScreen(catalogueSourceId, CATALOGUE_POPULAR_QUERY))
         } else {
-            searchLibrary(librarySearchQuery)
+            navigator.searchLibrary(librarySearchQuery)
         }
-    }
-
-    private suspend fun searchLibrary(query: String) {
-        // The home screen is in the outermost navigator; a page opened from Settings has one of its own
-        generateSequence(navigator) { it.parent }.last().popUntilRoot()
-        HomeScreen.searchLibrary(query)
     }
 }

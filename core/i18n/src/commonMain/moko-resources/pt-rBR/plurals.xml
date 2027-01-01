@@ -1145,6 +1145,21 @@
         <item quantity="many">A biblioteca tem %d títulos deste repositório</item>
         <item quantity="other">A biblioteca tem %d títulos deste repositório</item>
     </plurals>
+    <plurals name="extension_uninstall_titles">
+        <item quantity="one">%d título da biblioteca vem desta extensão. Ele continua lá, mas não recebe nada de novo até que ela seja instalada novamente.</item>
+        <item quantity="many">%d títulos da biblioteca vêm desta extensão. Eles continuam lá, mas não recebem nada de novo até que ela seja instalada novamente.</item>
+        <item quantity="other">%d títulos da biblioteca vêm desta extensão. Eles continuam lá, mas não recebem nada de novo até que ela seja instalada novamente.</item>
+    </plurals>
+    <plurals name="extensions_uninstall_title">
+        <item quantity="one">Desinstalar %d extensão?</item>
+        <item quantity="many">Desinstalar %d extensões?</item>
+        <item quantity="other">Desinstalar %d extensões?</item>
+    </plurals>
+    <plurals name="extensions_uninstall_titles">
+        <item quantity="one">%d título da biblioteca vem destas extensões. Ele continua lá, mas não recebe nada de novo até que elas sejam instaladas novamente.</item>
+        <item quantity="many">%d títulos da biblioteca vêm destas extensões. Eles continuam lá, mas não recebem nada de novo até que elas sejam instaladas novamente.</item>
+        <item quantity="other">%d títulos da biblioteca vêm destas extensões. Eles continuam lá, mas não recebem nada de novo até que elas sejam instaladas novamente.</item>
+    </plurals>
     <plurals name="local_source_loose_files">
         <item quantity="one">%d arquivo não aparece: precisa de uma pasta própria</item>
         <item quantity="many">%d arquivos não aparecem: cada um precisa de uma pasta própria</item>

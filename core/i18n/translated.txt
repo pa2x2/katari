@@ -198,6 +198,9 @@ commonMain/plurals/extension_store_delete_kept 05b9aebf4daf
 commonMain/plurals/extension_store_delete_titles 385c91912594
 commonMain/plurals/extension_store_delete_uninstall 29aed589c9e8
 commonMain/plurals/extension_store_delete_uninstall_everywhere 13d54b58cd7e
+commonMain/plurals/extension_uninstall_titles bac79734e19a
+commonMain/plurals/extensions_uninstall_title c6c9eabd2038
+commonMain/plurals/extensions_uninstall_titles e46fb82fa3c5
 commonMain/plurals/failed_count 04afceeb95b2
 commonMain/plurals/files_count 5c0268ded761
 commonMain/plurals/filter_fix_problems_to_apply 3f437d9b5be2
@@ -1684,7 +1687,6 @@ commonMain/string/ext_compatibility_action 451a32116585
 commonMain/string/ext_compatibility_built_with 3df41e97e4b6
 commonMain/string/ext_compatibility_other c516bb357917
 commonMain/string/ext_compatibility_versions 12d4919ab000
-commonMain/string/ext_confirm_remove ad902cca62e6
 commonMain/string/ext_content_warning_mixed daed4a2a16d1
 commonMain/string/ext_content_warning_mixed_description 0aee5668af50
 commonMain/string/ext_content_warning_not_rated c0894892389d
@@ -1775,10 +1777,21 @@ commonMain/string/extension_filter_find_language f3399427def4
 commonMain/string/extension_filter_languages_summary ba2a16672ce2
 commonMain/string/extension_filter_other_languages 18145bd001b1
 commonMain/string/extension_filter_title cefabf80b6bc
+commonMain/string/extension_filter_unused 09d50b707d84
 commonMain/string/extension_filter_your_languages 1b863cbde11a
 commonMain/string/extension_find_hint 756584273f3b
+commonMain/string/extension_incognito 5549a30b3074
+commonMain/string/extension_incognito_turn_off ab75cc9398f3
+commonMain/string/extension_migrate_titles 2f37458e7c4e
+commonMain/string/extension_no_titles fa8d7a186e2d
 commonMain/string/extension_private 81733d441608
 commonMain/string/extension_settings 938c0e5af809
+commonMain/string/extension_sort_installed 44461160590c
+commonMain/string/extension_sort_titles 6cca5cb27548
+commonMain/string/extension_uninstall_title 3f82dad05185
+commonMain/string/extension_used_last_read c9e85ca3433e
+commonMain/string/extension_used_library 87038e67dc5b
+commonMain/string/extension_used_profile abf6bac41321
 commonMain/string/extensions_installed 377a4638fc6c
 commonMain/string/extensions_not_loaded 0c6e30113d0f
 commonMain/string/feeds aced134a76dd
@@ -2988,7 +3001,6 @@ commonMain/string/related_entries f4409050b82d
 commonMain/string/relative_time_span_never 81272f5be13a
 commonMain/string/remove_from_library b0cdff66470e
 commonMain/string/remove_named_title cf818affef40
-commonMain/string/remove_private_extension_message fd8d247e2f0d
 commonMain/string/remove_title_from_library 6e27cf978953
 commonMain/string/requires_app_restart 320272f9d39d
 commonMain/string/restart_app_language 742a97d2ef6a

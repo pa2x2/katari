@@ -1274,6 +1274,7 @@
     <string name="missing_extensions_unavailable">Нельзя установить здесь</string>
     <string name="missing_extensions_in_profiles">%1$s, в профилях: %2$s</string>
     <string name="missing_extensions_also_in_profiles">%1$s, а также в профилях: %2$s</string>
+    <string name="extension_no_titles">Нет тайтлов</string>
     <string name="missing_extensions_not_listed">Нет ни в одном из добавленных репозиториев</string>
     <string name="missing_extensions_stores_unreadable">Не удалось проверить репозитории</string>
     <string name="restore_status_running">Восстановление библиотеки · %1$d из %2$d</string>
@@ -1344,7 +1345,8 @@
     <string name="ext_source_provided_by">Из %1$s</string>
     <string name="ext_source_id_taken">Его ID уже занят другим источником</string>
     <string name="ext_use_this_extension">Использовать это</string>
-    <string name="ext_confirm_remove">Удалить расширение?</string>
+    <string name="extension_uninstall_title">Удалить расширение «%1$s»?</string>
+    <string name="extension_migrate_titles">Перенести тайтлы</string>
     <string name="ext_app_info">Сведения о приложении</string>
     <string name="ext_trust_named_title">Доверять «%1$s»?</string>
     <string name="untrusted_extension_message">Расширение может читать сохранённые логины сайтов и выполнять свой код. Доверяйте ему, только если знаете, откуда оно.</string>
@@ -1354,7 +1356,6 @@
     <string name="extension_clear_data_text">Настройки, логины и сохранённые данные расширения в профиле «%1$s» удалятся. В других профилях они останутся.</string>
     <string name="extension_clear_data_restart">Настройки, которые источник прочитал при загрузке, например адрес сайта, останутся прежними до перезапуска приложения.</string>
     <string name="extension_data_cleared">Данные очищены</string>
-    <string name="remove_private_extension_message">Удалить расширение «%s»?</string>
     <string name="ext_remove_other_devices">Удалить и с других устройств</string>
     <string name="extension_api_error">Не удалось получить список расширений</string>
     <string name="ext_content_warning_safe">Безопасное</string>
@@ -1370,6 +1371,12 @@
     <string name="ext_installer_private">Приватный</string>
     <string name="extension_private">Приватное</string>
     <string name="extension_filter_title">Фильтр расширений</string>
+    <string name="extension_filter_unused">Неиспользуемые</string>
+    <string name="extension_sort_titles">Тайтлы в библиотеке</string>
+    <string name="extension_sort_installed">Недавно установленные</string>
+    <string name="extension_used_library">В библиотеке</string>
+    <string name="extension_used_profile">В профиле %1$s</string>
+    <string name="extension_used_last_read">Последний раз читали</string>
     <string name="browse_filter_content_types">Типы содержимого</string>
     <string name="browse_filter_all_content_types">Все типы содержимого</string>
     <string name="browse_filter_content_types_summary">Подходит любой из выбранных типов. «Не указано» — для источников, которые не сообщают, что у них есть.</string>
@@ -2670,6 +2677,8 @@
     <string name="sources_turned_off">Выключенные</string>
     <string name="sources_turned_off_in_profile">В этом профиле</string>
     <string name="ext_sources_turned_off">Выключено</string>
+    <string name="extension_incognito">Инкогнито</string>
+    <string name="extension_incognito_turn_off">Выключить инкогнито</string>
     <string name="snack_add_to_library">Добавить в библиотеку?</string>
     <string name="description_placeholder">Нет описания</string>
     <string name="pref_duplicate_detection">Поиск дубликатов</string>

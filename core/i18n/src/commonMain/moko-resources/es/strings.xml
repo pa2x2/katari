@@ -1274,6 +1274,7 @@
     <string name="missing_extensions_unavailable">No se pueden instalar aquí</string>
     <string name="missing_extensions_in_profiles">%1$s, en %2$s</string>
     <string name="missing_extensions_also_in_profiles">%1$s, también en %2$s</string>
+    <string name="extension_no_titles">Sin títulos</string>
     <string name="missing_extensions_not_listed">No está en ninguno de los repositorios añadidos</string>
     <string name="missing_extensions_stores_unreadable">No se pudieron consultar los repositorios</string>
     <string name="restore_status_running">Restaurando la biblioteca · %1$d de %2$d</string>
@@ -1344,7 +1345,8 @@
     <string name="ext_source_provided_by">Ofrecida por %1$s</string>
     <string name="ext_source_id_taken">Otra fuente ya usa su ID</string>
     <string name="ext_use_this_extension">Usar esta</string>
-    <string name="ext_confirm_remove">¿Quitar la extensión?</string>
+    <string name="extension_uninstall_title">¿Desinstalar %1$s?</string>
+    <string name="extension_migrate_titles">Migrar títulos</string>
     <string name="ext_app_info">Información de la aplicación</string>
     <string name="ext_trust_named_title">¿Confiar en “%1$s”?</string>
     <string name="untrusted_extension_message">Una extensión puede leer los inicios de sesión guardados de los sitios y ejecutar su propio código. Confía en ella solo si sabes de dónde viene.</string>
@@ -1354,8 +1356,7 @@
     <string name="extension_clear_data_text">Se eliminan sus ajustes, inicios de sesión y datos guardados en el perfil %1$s. Los demás perfiles conservan los suyos.</string>
     <string name="extension_clear_data_restart">Los ajustes que una fuente leyó al cargarse, como la dirección del sitio, mantienen su valor hasta reiniciar la aplicación.</string>
     <string name="extension_data_cleared">Datos borrados</string>
-    <string name="remove_private_extension_message">¿Quitar la extensión “%s”?</string>
-    <string name="ext_remove_other_devices">Quitarla también de tus otros dispositivos</string>
+    <string name="ext_remove_other_devices">Quitar también de tus otros dispositivos</string>
     <string name="extension_api_error">No se pudo obtener la lista de extensiones</string>
     <string name="ext_content_warning_safe">Para todo público</string>
     <string name="ext_content_warning_mixed">Mixto</string>
@@ -1370,6 +1371,12 @@
     <string name="ext_installer_private">Privado</string>
     <string name="extension_private">Privada</string>
     <string name="extension_filter_title">Filtrar extensiones</string>
+    <string name="extension_filter_unused">Sin usar</string>
+    <string name="extension_sort_titles">Títulos en la biblioteca</string>
+    <string name="extension_sort_installed">Instaladas recientemente</string>
+    <string name="extension_used_library">En tu biblioteca</string>
+    <string name="extension_used_profile">En el perfil %1$s</string>
+    <string name="extension_used_last_read">Última lectura</string>
     <string name="browse_filter_content_types">Tipos de contenido</string>
     <string name="browse_filter_all_content_types">Todos los tipos de contenido</string>
     <string name="browse_filter_content_types_summary">Basta con uno de los tipos elegidos. “Sin especificar” es para las fuentes que no indican qué ofrecen.</string>
@@ -2670,6 +2677,8 @@
     <string name="sources_turned_off">Desactivadas</string>
     <string name="sources_turned_off_in_profile">En este perfil</string>
     <string name="ext_sources_turned_off">Desactivada</string>
+    <string name="extension_incognito">Modo incógnito</string>
+    <string name="extension_incognito_turn_off">Desactivar modo incógnito</string>
     <string name="snack_add_to_library">¿Añadir a la biblioteca?</string>
     <string name="description_placeholder">Sin descripción</string>
     <string name="pref_duplicate_detection">Detección de duplicados</string>
