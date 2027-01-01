@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.video.player.gesture
 
 import eu.kanade.tachiyomi.ui.video.player.playback.coerceToPlaybackDuration
+import kotlin.math.abs
 
 internal enum class VideoPlayerSeekDirection {
     Backward,
@@ -11,9 +12,10 @@ internal data class VideoPlayerSeekFeedbackState(
     val direction: VideoPlayerSeekDirection,
     /** How far the burst has moved the position, which a seek clamped at either end leaves short of its steps. */
     val totalMs: Long,
+    /** Where the seek landed. */
+    val positionMs: Long,
     val hidePlayerChrome: Boolean,
     val sequence: Long,
-    val updatedAtMillis: Long,
 )
 
 internal fun resolveVideoPlayerSeekDirectionFromTap(
@@ -42,24 +44,18 @@ internal fun resolveVideoPlayerSeekPosition(
     return (positionMs + deltaMs).coerceToPlaybackDuration(durationMs)
 }
 
+/** What to show of a seek from [fromMs] to [toMs]; one the same way while [previousState] still shows adds to it. */
 internal fun nextVideoPlayerSeekFeedbackState(
     previousState: VideoPlayerSeekFeedbackState?,
     direction: VideoPlayerSeekDirection,
-    movedMs: Long,
+    fromMs: Long,
+    toMs: Long,
     hidePlayerChrome: Boolean,
     sequence: Long,
-    updatedAtMillis: Long,
-): VideoPlayerSeekFeedbackState {
-    val isBurstContinuation = previousState != null &&
-        previousState.direction == direction &&
-        updatedAtMillis - previousState.updatedAtMillis <= VIDEO_PLAYER_SEEK_FEEDBACK_BURST_WINDOW_MS
-    return VideoPlayerSeekFeedbackState(
-        direction = direction,
-        totalMs = if (isBurstContinuation) previousState.totalMs + movedMs else movedMs,
-        hidePlayerChrome = hidePlayerChrome,
-        sequence = sequence,
-        updatedAtMillis = updatedAtMillis,
-    )
-}
-
-private const val VIDEO_PLAYER_SEEK_FEEDBACK_BURST_WINDOW_MS = 900L
+): VideoPlayerSeekFeedbackState = VideoPlayerSeekFeedbackState(
+    direction = direction,
+    totalMs = (previousState?.takeIf { it.direction == direction }?.totalMs ?: 0L) + abs(toMs - fromMs),
+    positionMs = toMs,
+    hidePlayerChrome = hidePlayerChrome,
+    sequence = sequence,
+)

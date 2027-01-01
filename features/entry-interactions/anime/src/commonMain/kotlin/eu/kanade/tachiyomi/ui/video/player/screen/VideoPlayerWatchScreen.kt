@@ -236,7 +236,7 @@ internal fun VideoPlayerWatchScreen(
         ui.scrubPositionMs = targetPositionMs
         ui.playbackSnapshot = ui.playbackSnapshot.copy(positionMs = targetPositionMs)
         currentPlayer.seekTo(targetPositionMs)
-        ui.triggerSeekFeedback(direction, abs(targetPositionMs - basePositionMs), hidePlayerChrome)
+        ui.triggerSeekFeedback(direction, basePositionMs, targetPositionMs, hidePlayerChrome)
     }
     val performGestureSeek: (VideoPlayerSeekDirection) -> Unit = { direction ->
         if (!controlsPinned) ui.controlsVisible = false

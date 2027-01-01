@@ -136,13 +136,6 @@ fun MediaTimeline(
 
     val playedFraction = played.coerceIn(0f, 1f)
     val bufferedFraction = buffered.coerceIn(playedFraction, 1f)
-    val colors = KatariTheme.colors
-    val restColor = colors.onMedia.copy(alpha = REST_TRACK_ALPHA)
-    val bufferedColor = colors.onMedia.copy(alpha = BUFFERED_TRACK_ALPHA)
-    val playedColor = colors.primary
-    val haloColor = colors.primary.copy(alpha = HALO_ALPHA)
-    val markColor = colors.mediaMark
-
     val latestEnabled by rememberUpdatedState(enabled)
     val latestThumbExtent by rememberUpdatedState(thumbExtent)
     val latestOnScrubStart by rememberUpdatedState(onScrubStart)
@@ -154,15 +147,22 @@ fun MediaTimeline(
 
     val label = stringResource(MR.strings.media_timeline_label)
     val reading = timelineReading(TimelineReading(playedFraction, positionDescription), enabled)
-    val previewGap = KatariTheme.spacing.s
-    val panel = LocalViewerPanelPlacement.current
 
-    Layout(
+    FloatingPreviewLayout(
+        thumbExtent = thumbExtent,
+        previewAt = previewAt,
+        preview = preview,
         modifier = modifier,
-        content = {
-            Canvas(
+        bar = {
+            TimelineBar(
+                played = playedFraction,
+                buffered = bufferedFraction,
+                segmentBoundaries = segmentBoundaries,
+                markedSpans = markedSpans,
+                track = track,
+                thumb = thumb,
+                halo = halo,
                 modifier = Modifier
-                    .fillMaxWidth()
                     .height(height)
                     .graphicsLayer { alpha = waitingAlpha?.value ?: 1f }
                     .then(if (takesKeys) Modifier.timelineKeys(keys, onScrubEnd) { focused = it } else Modifier)
@@ -230,69 +230,56 @@ fun MediaTimeline(
                             }
                         }
                     },
-            ) {
-                val inset = thumbExtent.toPx() / 2f
-                val centerY = size.height / 2f
-                val startX = inset
-                val trackWidth = (size.width - inset * 2f).coerceAtLeast(0f)
-                val playedX = startX + trackWidth * playedFraction
-                val bufferedX = startX + trackWidth * bufferedFraction
-                val strokeWidth = track.toPx()
-                val halfGap = SegmentGap.toPx() / 2f
-                val edges = listOf(0f) + segmentBoundaries.filter { it > 0f && it < 1f }.sorted() + listOf(1f)
+            )
+        },
+    )
+}
 
-                // Each segment is the same track clipped short of the boundaries, so the parts stay one bar with cuts in it.
-                edges.zipWithNext().forEachIndexed { index, (from, to) ->
-                    val left = if (index == 0) 0f else startX + trackWidth * from + halfGap
-                    val right = if (index == edges.size - 2) size.width else startX + trackWidth * to - halfGap
-                    clipRect(left = left, top = 0f, right = right, bottom = size.height) {
-                        drawLine(
-                            restColor,
-                            Offset(startX, centerY),
-                            Offset(startX + trackWidth, centerY),
-                            strokeWidth,
-                            StrokeCap.Round,
-                        )
-                        drawLine(
-                            bufferedColor,
-                            Offset(startX, centerY),
-                            Offset(bufferedX, centerY),
-                            strokeWidth,
-                            StrokeCap.Round,
-                        )
-                        drawLine(
-                            playedColor,
-                            Offset(startX, centerY),
-                            Offset(playedX, centerY),
-                            strokeWidth,
-                            StrokeCap.Round,
-                        )
-                    }
-                    markedSpans.forEach { span ->
-                        val markLeft = maxOf(left, startX + trackWidth * span.start)
-                        val markRight = minOf(right, startX + trackWidth * span.end)
-                        if (markRight <= markLeft) return@forEach
-                        clipRect(left = markLeft, top = 0f, right = markRight, bottom = size.height) {
-                            drawLine(
-                                markColor.copy(alpha = MARK_REST_ALPHA),
-                                Offset(startX, centerY),
-                                Offset(startX + trackWidth, centerY),
-                                strokeWidth,
-                                StrokeCap.Round,
-                            )
-                            drawLine(
-                                markColor,
-                                Offset(startX, centerY),
-                                Offset(playedX, centerY),
-                                strokeWidth,
-                                StrokeCap.Round,
-                            )
-                        }
-                    }
-                }
-                if (halo > 0.dp) drawCircle(haloColor, radius = halo.toPx() / 2f, center = Offset(playedX, centerY))
-                if (thumb > 0.dp) drawCircle(playedColor, radius = thumb.toPx() / 2f, center = Offset(playedX, centerY))
-            }
+/**
+ * The [MediaTimeline] as a readout: where a video is, shown for a moment while its controls are hidden, such as where a
+ * seek landed. It looks as while scrubbing, and presses go through it to the picture. [preview] floats above it at
+ * [previewAt] as it does on the timeline.
+ */
+@Composable
+fun MediaTimelineReadout(
+    played: Float,
+    buffered: Float,
+    modifier: Modifier = Modifier,
+    segmentBoundaries: List<Float> = emptyList(),
+    markedSpans: List<MediaMarkedSpan> = emptyList(),
+    previewAt: Float? = null,
+    preview: (@Composable () -> Unit)? = null,
+) {
+    val thumb = FullGeometry.thumb(scrubbing = true)
+    FloatingPreviewLayout(thumbExtent = thumb, previewAt = previewAt, preview = preview, modifier = modifier) {
+        TimelineBar(
+            played = played.coerceIn(0f, 1f),
+            buffered = buffered.coerceIn(played.coerceIn(0f, 1f), 1f),
+            segmentBoundaries = segmentBoundaries,
+            markedSpans = markedSpans,
+            track = FullGeometry.track(scrubbing = true),
+            thumb = thumb,
+            halo = 0.dp,
+            modifier = Modifier.height(thumb),
+        )
+    }
+}
+
+/** [bar] with [preview] floating above it, centred over the fraction [previewAt] of its track. */
+@Composable
+private fun FloatingPreviewLayout(
+    thumbExtent: Dp,
+    previewAt: Float?,
+    preview: (@Composable () -> Unit)?,
+    modifier: Modifier,
+    bar: @Composable () -> Unit,
+) {
+    val previewGap = KatariTheme.spacing.s
+    val panel = LocalViewerPanelPlacement.current
+    Layout(
+        modifier = modifier,
+        content = {
+            bar()
             if (preview != null && previewAt != null) Box { preview() }
         },
     ) { measurables, constraints ->
@@ -313,6 +300,88 @@ fun MediaTimeline(
                 floating.place(x, minOf(panelTop, 0) - floating.height - previewGap.roundToPx())
             }
         }
+    }
+}
+
+@Composable
+private fun TimelineBar(
+    played: Float,
+    buffered: Float,
+    segmentBoundaries: List<Float>,
+    markedSpans: List<MediaMarkedSpan>,
+    track: Dp,
+    thumb: Dp,
+    halo: Dp,
+    modifier: Modifier,
+) {
+    val colors = KatariTheme.colors
+    val restColor = colors.onMedia.copy(alpha = REST_TRACK_ALPHA)
+    val bufferedColor = colors.onMedia.copy(alpha = BUFFERED_TRACK_ALPHA)
+    val playedColor = colors.primary
+    val haloColor = colors.primary.copy(alpha = HALO_ALPHA)
+    val markColor = colors.mediaMark
+    Canvas(modifier = modifier.fillMaxWidth()) {
+        val inset = maxOf(thumb, halo).toPx() / 2f
+        val centerY = size.height / 2f
+        val startX = inset
+        val trackWidth = (size.width - inset * 2f).coerceAtLeast(0f)
+        val playedX = startX + trackWidth * played
+        val bufferedX = startX + trackWidth * buffered
+        val strokeWidth = track.toPx()
+        val halfGap = SegmentGap.toPx() / 2f
+        val edges = listOf(0f) + segmentBoundaries.filter { it > 0f && it < 1f }.sorted() + listOf(1f)
+
+        // Each segment is the same track clipped short of the boundaries, so the parts stay one bar with cuts in it.
+        edges.zipWithNext().forEachIndexed { index, (from, to) ->
+            val left = if (index == 0) 0f else startX + trackWidth * from + halfGap
+            val right = if (index == edges.size - 2) size.width else startX + trackWidth * to - halfGap
+            clipRect(left = left, top = 0f, right = right, bottom = size.height) {
+                drawLine(
+                    restColor,
+                    Offset(startX, centerY),
+                    Offset(startX + trackWidth, centerY),
+                    strokeWidth,
+                    StrokeCap.Round,
+                )
+                drawLine(
+                    bufferedColor,
+                    Offset(startX, centerY),
+                    Offset(bufferedX, centerY),
+                    strokeWidth,
+                    StrokeCap.Round,
+                )
+                drawLine(
+                    playedColor,
+                    Offset(startX, centerY),
+                    Offset(playedX, centerY),
+                    strokeWidth,
+                    StrokeCap.Round,
+                )
+            }
+            markedSpans.forEach { span ->
+                val markLeft = maxOf(left, startX + trackWidth * span.start)
+                val markRight = minOf(right, startX + trackWidth * span.end)
+                if (markRight <= markLeft) return@forEach
+                clipRect(left = markLeft, top = 0f, right = markRight, bottom = size.height) {
+                    drawLine(
+                        markColor.copy(alpha = MARK_REST_ALPHA),
+                        Offset(startX, centerY),
+                        Offset(startX + trackWidth, centerY),
+                        strokeWidth,
+                        StrokeCap.Round,
+                    )
+                    drawLine(
+                        markColor,
+                        Offset(startX, centerY),
+                        Offset(playedX, centerY),
+                        strokeWidth,
+                        StrokeCap.Round,
+                    )
+                }
+            }
+        }
+        if (halo > 0.dp) drawCircle(haloColor, radius = halo.toPx() / 2f, center = Offset(playedX, centerY))
+        if (thumb > 0.dp) drawCircle(playedColor, radius = thumb.toPx() / 2f, center = Offset(playedX, centerY))
     }
 }
 

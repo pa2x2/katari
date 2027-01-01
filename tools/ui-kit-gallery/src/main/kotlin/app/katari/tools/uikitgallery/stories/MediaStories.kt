@@ -52,6 +52,7 @@ import app.katari.presentation.kit.control.DropTargetPanel
 import app.katari.presentation.kit.control.MediaMarkedSpan
 import app.katari.presentation.kit.control.MediaMarksLine
 import app.katari.presentation.kit.control.MediaTimeline
+import app.katari.presentation.kit.control.MediaTimelineReadout
 import app.katari.presentation.kit.control.MediaVolumeControl
 import app.katari.presentation.kit.gesture.InputGuide
 import app.katari.presentation.kit.gesture.InputGuideHint
@@ -90,6 +91,8 @@ import app.katari.presentation.kit.surface.OverlayPill
 import app.katari.presentation.kit.surface.OverlayReadout
 import app.katari.presentation.kit.surface.OverlayStyle
 import app.katari.presentation.kit.surface.OverlayToolRow
+import app.katari.presentation.kit.surface.Pill
+import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.surface.TabEdge
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
@@ -157,8 +160,8 @@ internal val MediaStories = listOf(
     specimens(
         "player-controls",
         "Player controls",
-        "MediaTimeline", "MediaMarksLine", "MediaVolumeControl", "MediaToolbar", "MediaToolbarButton",
-        "ViewerPanel", "VideoViewerTheme", "VideoFrameSample",
+        "MediaTimeline", "MediaTimelineReadout", "MediaMarksLine", "MediaVolumeControl", "MediaToolbar",
+        "MediaToolbarButton", "ViewerPanel", "VideoViewerTheme", "VideoFrameSample",
     ) {
         Specimen("ViewerPanel over Pages, top and bottom", bleeds = true) {
             SampleViewerPanels(ViewerPanelBackdrop.Pages)
@@ -174,6 +177,18 @@ internal val MediaStories = listOf(
                     MediaTimeline(0.3f, 0.5f, false, {}, {}, {}, waiting = true)
                     MediaTimeline(0.3f, 0.5f, false, {}, {}, {}, enabled = false)
                 }
+            }
+        }
+        Specimen("MediaTimelineReadout of a seek") {
+            OverMedia {
+                MediaTimelineReadout(
+                    0.6f,
+                    0.7f,
+                    Modifier.padding(top = KatariTheme.spacing.xxl * 2),
+                    markedSpans = listOf(MediaMarkedSpan(0.05f, 0.12f)),
+                    previewAt = 0.6f,
+                    preview = { Pill("14:12", container = SurfaceContainer.MediaScrim) },
+                )
             }
         }
         Specimen("MediaVolumeControl: louder than recorded, muted") {

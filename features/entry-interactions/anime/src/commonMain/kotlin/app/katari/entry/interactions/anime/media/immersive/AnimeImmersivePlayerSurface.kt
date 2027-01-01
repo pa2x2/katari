@@ -39,7 +39,7 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.video.engine.spi.player.VideoPlayer
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerCompactTimeline
-import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSeekFeedback
+import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSeekDismissal
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSeekDirection
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSeekFeedbackState
 import eu.kanade.tachiyomi.ui.video.player.gesture.nextVideoPlayerSeekFeedbackState
@@ -56,7 +56,6 @@ import tachiyomi.domain.entry.model.PictureFraming
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
-import kotlin.math.abs
 
 @Composable
 internal fun AnimeImmersivePlayerSurface(
@@ -103,12 +102,13 @@ internal fun AnimeImmersivePlayerSurface(
         seekFeedbackState = nextVideoPlayerSeekFeedbackState(
             previousState = seekFeedbackState,
             direction = direction,
-            movedMs = abs(targetPositionMs - basePositionMs),
+            fromMs = basePositionMs,
+            toMs = targetPositionMs,
             hidePlayerChrome = true,
             sequence = seekFeedbackSequence,
-            updatedAtMillis = System.currentTimeMillis(),
         )
     }
+    VideoPlayerSeekDismissal(seekFeedbackState) { seekFeedbackState = null }
     val setPlaying: (Boolean) -> Unit = { playing ->
         if (playing) {
             if (playbackSnapshot.playbackEnded) player.seekTo(0L)
@@ -220,11 +220,6 @@ internal fun AnimeImmersivePlayerSurface(
             modifier = Modifier.fillMaxSize(),
         )
 
-        VideoPlayerSeekFeedback(
-            feedbackState = seekFeedbackState,
-            onDismissed = { seekFeedbackState = null },
-        )
-
         if (speedBoostActive) {
             OverlayPill(
                 // Above the timeline, as the feed's name and the controls stay shown while it plays faster
@@ -241,12 +236,13 @@ internal fun AnimeImmersivePlayerSurface(
             }
         }
 
-        if (active && (controlsVisible || waiting)) {
+        if (active && (controlsVisible || waiting || seekFeedbackState != null)) {
             VideoPlayerCompactTimeline(
                 positionMs = playbackSnapshot.positionMs,
                 durationMs = playbackSnapshot.durationMs,
                 bufferedPositionMs = playbackSnapshot.bufferedPositionMs,
                 waiting = waiting,
+                seek = seekFeedbackState,
                 onSeek = { positionMs ->
                     player.seekTo(positionMs)
                     if (playbackSnapshot.playbackEnded) player.play()

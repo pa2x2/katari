@@ -120,15 +120,15 @@ internal class VideoPlayerWatchUiState(
         controllerInteractionSequence += 1L
     }
 
-    fun triggerSeekFeedback(direction: VideoPlayerSeekDirection, movedMs: Long, hidePlayerChrome: Boolean) {
+    fun triggerSeekFeedback(direction: VideoPlayerSeekDirection, fromMs: Long, toMs: Long, hidePlayerChrome: Boolean) {
         seekFeedbackSequence += 1L
         seekFeedbackState = nextVideoPlayerSeekFeedbackState(
             previousState = seekFeedbackState,
             direction = direction,
-            movedMs = movedMs,
+            fromMs = fromMs,
+            toMs = toMs,
             hidePlayerChrome = hidePlayerChrome,
             sequence = seekFeedbackSequence,
-            updatedAtMillis = System.currentTimeMillis(),
         )
     }
 

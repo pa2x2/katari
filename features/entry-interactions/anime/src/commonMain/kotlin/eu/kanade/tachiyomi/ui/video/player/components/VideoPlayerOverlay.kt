@@ -81,9 +81,16 @@ private val overlayBarsShiftAnimationSpec = tween<Dp>(OVERLAY_BARS_SLIDE_MILLIS)
 private val overlayBarsFadeAnimationSpec = tween<Float>(125)
 private val overlayCenterFadeAnimationSpec = tween<Float>(110)
 
-// Where the bottom panel's and the skip button's bounds are kept among the controls along the bottom
+// Where each one's bounds are kept among the controls along the bottom
 private const val PANEL = 0
 private const val SKIP = 1
+private const val SEEK_LINE = 2
+private const val SEEK_LINE_PILL = 3
+private const val PANEL_PILL = 4
+private const val BOTTOM_CONTROLS = 5
+
+// The share of the timeline before the skip button at its end
+private const val SEEK_PILL_AT_SKIP_FROM = 0.5f
 
 @Composable
 internal fun VideoPlayerOverlay(
@@ -114,7 +121,6 @@ internal fun VideoPlayerOverlay(
     seekPreviewAspectRatio: Float?,
     sideGestureFeedbackState: VideoPlayerSideGestureFeedbackState?,
     hideChromeForSeekFeedback: Boolean,
-    onSeekFeedbackDismissed: () -> Unit,
     onSideGestureFeedbackDismissed: () -> Unit,
     onBack: () -> Unit,
     /** Unlocks the controls; null where they can't be locked. */
@@ -164,7 +170,7 @@ internal fun VideoPlayerOverlay(
     onBarReachChange: (VideoPlayerBarReach) -> Unit,
     /**
      * Where the controls along the bottom are in the window, each time they move, as while they slide in or out: the
-     * bottom panel and the skip button over its end, empty once neither shows.
+     * bottom panel, or the timeline of a seek in its place, and the skip button over its end; empty once none shows.
      */
     onBottomControlsChange: (List<Rect>) -> Unit,
     /** Where a mouse hovers over the timeline, null once it leaves; null where nothing hovers. */
@@ -186,8 +192,13 @@ internal fun VideoPlayerOverlay(
     val topBarVisible = chromeVisible || (endScreenVisible && !locked)
     val transportVisible = chromeVisible && (arranging || !endScreenVisible)
     val lockedChromeVisible = visible && !hideChromeForSeekFeedback && locked
-    // The bar's preview of a frame floats where the button sits
-    val skipVisible = skipShown && !arranging && !isScrubbing && timelineHoverMs == null
+    val touch = hoveredControls == null
+    // The bar's preview of a frame floats where the button sits, and so does the pill of a seek that landed near the
+    // bar's end. Under a mouse a hidden panel leaves the button raised, above the pill.
+    val seekPillAtSkip = seekFeedbackState != null &&
+        (transportVisible || touch) &&
+        seekFeedbackState.positionMs.fractionOf(playbackSnapshot.durationMs) > SEEK_PILL_AT_SKIP_FROM
+    val skipVisible = skipShown && !arranging && !isScrubbing && timelineHoverMs == null && !seekPillAtSkip
 
     val playbackToggleShown = rememberPlaybackToggleShown(
         playWhenReady = playbackSnapshot.playWhenReady,
@@ -238,7 +249,7 @@ internal fun VideoPlayerOverlay(
                         toolItems = toolItems,
                     )
                 },
-                bottomPanel = { onPanelPlaced ->
+                bottomPanel = { onPanelPlaced, onSeekPillPlaced ->
                     VideoPlayerBottomPanel(
                         hasPreviousEpisode = hasPreviousEpisode,
                         hasNextEpisode = hasNextEpisode,
@@ -281,6 +292,10 @@ internal fun VideoPlayerOverlay(
                                 onHover = onTimelineHover,
                                 hoverPositionMs = timelineHoverMs,
                                 partAt = partAt,
+                                seek = seekFeedbackState,
+                                seekShowsTime = !touch,
+                                // On a phone the subtitles would rise behind the centre buttons, so they stay
+                                onSeekPillPlaced = if (touch) null else onSeekPillPlaced,
                                 keys = MediaTimelineKeys(
                                     onStep = { forward, held ->
                                         onScrubStep(
@@ -319,6 +334,17 @@ internal fun VideoPlayerOverlay(
                         onPanelPlaced = onPanelPlaced,
                         // As on the top panel, an arranging drop anywhere on the panel joins its tools
                         modifier = Modifier.viewerToolPlace(tools, ViewerToolPlace.BottomRow),
+                    )
+                },
+                seek = seekFeedbackState?.takeUnless { transportVisible },
+                seekTimeline = { seek, onPlaced ->
+                    VideoPlayerSeekTimeline(
+                        seek = seek,
+                        durationMs = playbackSnapshot.durationMs,
+                        bufferedPositionMs = playbackSnapshot.bufferedPositionMs,
+                        markerBoundariesMs = markerBoundariesMs,
+                        markedParts = markedParts,
+                        onPlaced = onPlaced,
                     )
                 },
                 centre = {
@@ -380,12 +406,6 @@ internal fun VideoPlayerOverlay(
                     tone = ContentTone.OnMedia,
                 )
             }
-
-            VideoPlayerSeekFeedback(
-                feedbackState = seekFeedbackState,
-                onDismissed = onSeekFeedbackDismissed,
-                modifier = Modifier.fillMaxSize(),
-            )
 
             VideoPlayerSideGestureFeedback(
                 feedbackState = sideGestureFeedbackState,
@@ -467,8 +487,14 @@ private fun BoxScope.VideoPlayerControls(
     onBarReachChange: (VideoPlayerBarReach) -> Unit,
     onBottomControlsChange: (List<Rect>) -> Unit,
     topBar: @Composable () -> Unit,
-    /** The bottom panel, given where to report where it is. */
-    bottomPanel: @Composable (onPanelPlaced: (LayoutCoordinates) -> Unit) -> Unit,
+    /** The bottom panel, given where to report where it is, and the pill of a seek over its timeline. */
+    bottomPanel: @Composable (
+        onPanelPlaced: (LayoutCoordinates) -> Unit,
+        onSeekPillPlaced: (Rect?) -> Unit,
+    ) -> Unit,
+    /** A seek to show while the bottom panel is hidden, on a [seekTimeline] given where to report where it is. */
+    seek: VideoPlayerSeekFeedbackState?,
+    seekTimeline: @Composable (VideoPlayerSeekFeedbackState, onPlaced: (line: Rect?, pill: Rect?) -> Unit) -> Unit,
     centre: @Composable () -> Unit,
     /** Play or Pause where [centre] has it, for the moment it shows without the other controls. */
     playbackToggle: @Composable () -> Unit,
@@ -484,8 +510,8 @@ private fun BoxScope.VideoPlayerControls(
     // A pointer keeps the button there while the panel hides, so it never moves under the pointer. By touch it
     // follows the panel down to the edge rather than hold a raised spot over the picture.
     val holdsSkipLift = hoveredControls != null || transportVisible
-    // Where the panel and the skip button are, each reported with the other as they move
-    val bottomControls = remember { arrayOfNulls<Rect>(2) }
+    // Where each of them is, reported with the others as they move
+    val bottomControls = remember { arrayOfNulls<Rect>(BOTTOM_CONTROLS) }
     val placeBottomControl = { index: Int, bounds: Rect? ->
         bottomControls[index] = bounds
         onBottomControlsChange(bottomControls.filterNotNull())
@@ -561,13 +587,26 @@ private fun BoxScope.VideoPlayerControls(
                     modifier = Modifier.onSizeChanged { bottomBarHeight = it.height },
                     contentAlignment = Alignment.Center,
                 ) {
-                    bottomPanel { panel ->
-                        bottomPanelHeight = panel.size.height
-                        placeBottomControl(PANEL, panel.boundsInWindow())
-                    }
+                    bottomPanel(
+                        { panel ->
+                            bottomPanelHeight = panel.size.height
+                            placeBottomControl(PANEL, panel.boundsInWindow())
+                        },
+                        { pill -> placeBottomControl(PANEL_PILL, pill) },
+                    )
                 }
             }
         }
+
+        VideoPlayerSeekTimelinePlace(
+            seek = seek,
+            onPlaced = { line, pill ->
+                placeBottomControl(SEEK_LINE, line)
+                placeBottomControl(SEEK_LINE_PILL, pill)
+            },
+            modifier = Modifier.align(Alignment.BottomCenter).zIndex(1f),
+            content = seekTimeline,
+        )
 
         // Over the bottom panel's end
         ViewerPanelArea(
@@ -628,6 +667,35 @@ private fun BoxScope.VideoPlayerControls(
                 locked()
             }
         }
+    }
+}
+
+/** Slides [content] in for [seek] as the bottom panel does, and out with the last one once it is null. */
+@Composable
+private fun VideoPlayerSeekTimelinePlace(
+    seek: VideoPlayerSeekFeedbackState?,
+    onPlaced: (line: Rect?, pill: Rect?) -> Unit,
+    modifier: Modifier,
+    content: @Composable (VideoPlayerSeekFeedbackState, onPlaced: (line: Rect?, pill: Rect?) -> Unit) -> Unit,
+) {
+    var shown by remember { mutableStateOf(seek) }
+    LaunchedEffect(seek) { if (seek != null) shown = seek }
+    AnimatedVisibility(
+        visible = seek != null,
+        modifier = modifier,
+        enter = slideInVertically(
+            initialOffsetY = { it },
+            animationSpec = overlayBarsSlideAnimationSpec,
+        ) + fadeIn(animationSpec = overlayBarsFadeAnimationSpec),
+        exit = slideOutVertically(
+            targetOffsetY = { it },
+            animationSpec = overlayBarsSlideAnimationSpec,
+        ) + fadeOut(animationSpec = overlayBarsFadeAnimationSpec),
+    ) {
+        DisposableEffect(Unit) {
+            onDispose { onPlaced(null, null) }
+        }
+        (seek ?: shown)?.let { content(it, onPlaced) }
     }
 }
 

@@ -15,10 +15,10 @@ class VideoPlayerSeekFeedbackTest {
             feedback = nextVideoPlayerSeekFeedbackState(
                 previousState = feedback,
                 direction = Backward,
-                movedMs = positionMs - targetMs,
+                fromMs = positionMs,
+                toMs = targetMs,
                 hidePlayerChrome = true,
                 sequence = press.toLong(),
-                updatedAtMillis = press * 100L,
             )
             positionMs = targetMs
         }

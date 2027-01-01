@@ -18,6 +18,7 @@ import app.katari.presentation.kit.window.currentWindowLayout
 import eu.kanade.tachiyomi.source.entry.PlaybackMarker
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerOverlay
+import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSeekDismissal
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSettingsSection
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerVolumeButton
 import eu.kanade.tachiyomi.ui.video.player.components.videoPlayerEpisodeLine
@@ -138,6 +139,10 @@ internal fun VideoPlayerControlsLayer(
             ui.registerControllerInteraction(true)
         },
     )
+    VideoPlayerSeekDismissal(ui.seekFeedbackState) {
+        ui.ignoreNextGestureSeekTapUp = false
+        ui.seekFeedbackState = null
+    }
     if (shown) {
         VideoPlayerOverlay(
             visible = ui.controlsVisible,
@@ -173,10 +178,6 @@ internal fun VideoPlayerControlsLayer(
             seekPreviewAspectRatio = seekPreview.aspectRatio,
             sideGestureFeedbackState = ui.sideGestureFeedbackState,
             hideChromeForSeekFeedback = hidePlayerChrome,
-            onSeekFeedbackDismissed = {
-                ui.ignoreNextGestureSeekTapUp = false
-                ui.seekFeedbackState = null
-            },
             onSideGestureFeedbackDismissed = {
                 ui.sideGestureFeedbackState = null
             },
