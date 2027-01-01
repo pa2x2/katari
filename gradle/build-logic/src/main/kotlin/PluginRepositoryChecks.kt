@@ -18,6 +18,7 @@ import app.katari.gradle.tasks.TranslationsCheckTask
 import app.katari.gradle.tasks.TranslationsCompleteCheckTask
 import app.katari.gradle.tasks.UnusedStringsCheckTask
 import app.katari.gradle.tasks.VendoredScriptsCheckTask
+import app.katari.gradle.tasks.WebsiteTranslationsCheckTask
 import app.katari.gradle.uikit.UiKitBoundaryCheckTask
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -154,11 +155,22 @@ class PluginRepositoryChecks : Plugin<Project> {
             group = "verification"
             dependsOn(checkTranslations, checkTranslationsComplete, checkUnusedStrings)
         }
+        val checkWebsiteTranslations = tasks.register<WebsiteTranslationsCheckTask>("checkWebsiteTranslations") {
+            description = "Checks that the website's translations name things in the app as the app does."
+            group = "verification"
+            website.set(repository.dir("website"))
+        }
         tasks.named("spotlessApply") {
             dependsOn(updateReadmeExtensionTable)
         }
         tasks.named("spotlessCheck") {
-            dependsOn(architectureCheck, textCheck, checkReadmeExtensionTable, checkVendoredScripts)
+            dependsOn(
+                architectureCheck,
+                textCheck,
+                checkReadmeExtensionTable,
+                checkVendoredScripts,
+                checkWebsiteTranslations,
+            )
         }
     }
 }

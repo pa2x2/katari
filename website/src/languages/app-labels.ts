@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { decode } from "./page-texts.ts";
+import { decode } from "./text-markup.ts";
 
 /** The build runs in website/, beside the app's texts. */
 const sources = resolve("../core/i18n/src");

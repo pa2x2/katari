@@ -82,6 +82,9 @@ everywhere it applies.
   another app, or one that is declined, is fine.
 - `npm run translations -- --check` in `website/`, after `npm run build`, does so for the website: it lists each
   page's texts without a translation and fails when there are any. *Checks* runs it on every push and pull request.
+- `./gradlew checkWebsiteTranslations`, part of `spotlessCheck` as well, fails where the website's translations call a label of
+  the app something else, so a reworded label is changed there too. It is skipped without Node.js. A changed English label isn't
+  found: search `website/src` for the old one.
 - `./gradlew recordTranslations --keys=<key>,<key>` notes that these translations fit the English as it is now, in every
   language. Run it only for texts you have written or compared with their English. `core/i18n/translated.txt` holds the record.
 

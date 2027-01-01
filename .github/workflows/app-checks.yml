@@ -45,9 +45,9 @@ jobs:
           save-gradle-home: false
 
       # Each step runs whatever the ones before it found, so one run shows everything there is to fix. spotlessCheck alone
-      # runs the first three.
+      # runs the first three, and a check of the website's translations that the website's own job makes here.
       - name: Check code format
-        run: ./gradlew spotlessCheck -x checkTexts -x checkArchitecture --continue
+        run: ./gradlew spotlessCheck -x checkTexts -x checkArchitecture -x checkWebsiteTranslations --continue
 
       - name: Check the texts and their translations
         if: ${{ !cancelled() && steps.gradle.outcome == 'success' }}

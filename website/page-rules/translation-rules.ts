@@ -1,8 +1,8 @@
 import { readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { appLabels } from "../src/languages/app-labels.ts";
-import { tagsOf } from "../src/languages/page-texts.ts";
 import { readTexts, type SiteLanguage } from "../src/languages/site-languages.ts";
+import { tagsOf } from "../src/languages/text-markup.ts";
 import type { Finding } from "./text-rules.ts";
 
 const PATH_SEPARATOR = " › ";

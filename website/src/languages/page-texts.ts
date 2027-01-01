@@ -8,6 +8,7 @@
  * such for screen readers.
  */
 import { COMMENT_NODE, DOCTYPE_NODE, ELEMENT_NODE, type ElementNode, type Node, parse, TEXT_NODE } from "ultrahtml";
+import { decode } from "./text-markup.ts";
 
 export type Translate = (english: string) => string | undefined;
 
@@ -118,11 +119,6 @@ export function translatePage(html: string, translate: Translate, addressOf = (a
 
 const TAG = /(<\/?\w+\/?>)/;
 
-/** The bare tags of a text in alphabetical order, which its translation has to have too. */
-export function tagsOf(text: string): string {
-  return (text.match(/<\/?\w+\/?>/g) ?? []).sort().join(" ");
-}
-
 function isText(english: string): boolean {
   return /\p{L}{2}/u.test(english.replace(/<[^>]+>/g, " ")) && !NAMES.has(english);
 }
@@ -204,16 +200,6 @@ function saysSomething(node: Node): boolean {
 /** Spaces and line ends as a browser shows them; a no-break space stays. */
 function collapse(text: string): string {
   return text.replace(/[ \t\r\n]+/g, " ").trim();
-}
-
-const REFERENCES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: "\u00a0" };
-
-export function decode(text: string): string {
-  return text.replace(/&(?:#(\d+)|#x([\da-f]+)|(\w+));/gi, (reference, decimal, hexadecimal, name) => {
-    if (decimal) return String.fromCodePoint(Number(decimal));
-    if (hexadecimal) return String.fromCodePoint(parseInt(hexadecimal, 16));
-    return REFERENCES[name] ?? reference;
-  });
 }
 
 /** Only what HTML would read as a tag or a reference, so that a translator sees "Read & watch" as it is. */
