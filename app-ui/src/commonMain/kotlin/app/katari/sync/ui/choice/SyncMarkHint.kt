@@ -1,10 +1,12 @@
 package app.katari.sync.ui.choice
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.CloudSync
 import app.katari.platform.presentation.platformPresentation
+import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.surface.NoticeCard
 import app.katari.presentation.kit.surface.NoticeTone
 import app.katari.ui.di.LocalAppUiGraph
@@ -25,13 +27,16 @@ internal fun syncMarkHint(items: List<Preference>): Preference.PreferenceItem.Cu
     val marks = rememberSettingSyncMarks()
     if (seen || marks == null || items.none { it.hasMark(marks) }) return null
     return Preference.PreferenceItem.CustomPreference(title = "", framed = false) {
-        NoticeCard(
-            text = stringResource(platformPresentation.syncMarkHint),
-            tone = NoticeTone.Info,
-            icon = MaterialSymbols.Rounded.CloudSync,
-            dismissLabel = stringResource(MR.strings.action_got_it),
-            onDismiss = { seenPreference.set(true) },
-        )
+        Column {
+            NoticeCard(
+                text = stringResource(platformPresentation.syncMarkHint),
+                tone = NoticeTone.Info,
+                icon = MaterialSymbols.Rounded.CloudSync,
+                dismissLabel = stringResource(MR.strings.action_got_it),
+                onDismiss = { seenPreference.set(true) },
+            )
+            RowGroupGap()
+        }
     }
 }
 
