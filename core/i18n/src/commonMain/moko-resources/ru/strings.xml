@@ -2244,6 +2244,7 @@
     <string name="anime_playback_switching_source">Смена источника…</string>
     <string name="anime_playback_asking_source">Запрос потоков у %1$s…</string>
     <string name="anime_playback_opening_stream">Открытие потока…</string>
+    <string name="anime_playback_opening_file">Открытие файла с этого устройства…</string>
     <string name="anime_playback_opening_server">Открытие %1$s…</string>
     <string name="anime_playback_trying_server">%1$s не отвечает · Подключение к %2$s (%3$d из %4$d)</string>
     <string name="anime_playback_loading_episode">Загрузка: %s…</string>

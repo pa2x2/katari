@@ -2244,6 +2244,7 @@
     <string name="anime_playback_switching_source">Mudando de fonte…</string>
     <string name="anime_playback_asking_source">Pedindo transmissões a %1$s…</string>
     <string name="anime_playback_opening_stream">Abrindo a transmissão…</string>
+    <string name="anime_playback_opening_file">Abrindo o arquivo deste dispositivo…</string>
     <string name="anime_playback_opening_server">Abrindo %1$s…</string>
     <string name="anime_playback_trying_server">%1$s não respondeu · Tentando %2$s (%3$d de %4$d)</string>
     <string name="anime_playback_loading_episode">Carregando %s…</string>

@@ -40,7 +40,6 @@ import eu.kanade.tachiyomi.ui.video.player.components.videoPlayerUnderTopBarSlot
 import eu.kanade.tachiyomi.ui.video.player.picture.icon
 import eu.kanade.tachiyomi.ui.video.player.picture.label
 import eu.kanade.tachiyomi.ui.video.player.recovery.sourceChoice
-import eu.kanade.tachiyomi.ui.video.player.server.playingServer
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import tachiyomi.domain.entry.model.PictureFraming
@@ -88,7 +87,7 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
             onOpenTitle = host.onOpenEntry,
             onBack = host.onClose,
             step = current.serverNotice?.let(VideoPlayerViewModel.LoadingStep::FallingBack)
-                ?: VideoPlayerViewModel.LoadingStep.Opening(server = playingServer(playbackData)?.label),
+                ?: VideoPlayerViewModel.LoadingStep.opening(current.streamSource, playbackData),
             sourceChoice = playbackData.sourceChoice()?.let { choice ->
                 SourceChoiceAction(choice) { actions.openSettings(choice.settingsSection) }
             },

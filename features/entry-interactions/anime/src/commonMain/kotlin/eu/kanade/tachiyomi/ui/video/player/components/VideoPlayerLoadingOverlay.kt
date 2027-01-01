@@ -69,6 +69,7 @@ private fun LoadingStep.label(): String = when (this) {
         server
             ?.let { stringResource(MR.strings.anime_playback_opening_server, it) }
             ?: stringResource(MR.strings.anime_playback_opening_stream)
+    LoadingStep.OpeningFile -> stringResource(MR.strings.anime_playback_opening_file)
     is LoadingStep.FallingBack -> stringResource(
         MR.strings.anime_playback_trying_server,
         notice.failedServer,

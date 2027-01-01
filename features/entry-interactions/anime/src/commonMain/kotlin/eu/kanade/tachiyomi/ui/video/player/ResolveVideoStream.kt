@@ -75,6 +75,7 @@ internal class ResolveVideoStream(
         chapterId: Long,
         ownerEntryId: Long,
         selection: PlaybackSelection?,
+        onAskSource: () -> Unit,
     ): Result {
         val visibleEntry = runCatchingCancellable { videoRepository.getEntryById(entryId) }
             .getOrElse { return Result.Error(Reason.VideoNotFound) }
@@ -115,6 +116,7 @@ internal class ResolveVideoStream(
         val source = videoSourceManager.get(ownerEntry.source)
             ?: return Result.Error(Reason.SourceNotFound)
 
+        if (ownerEntry.source != LOCAL_SOURCE_ID) onAskSource()
         return videoSourceManager.retryingOnReplacement(source, failed = { it is Result.Error }) { asked ->
             listStreams(asked, visibleEntry, ownerEntry, chapter, savedPreferences, selection)
         }

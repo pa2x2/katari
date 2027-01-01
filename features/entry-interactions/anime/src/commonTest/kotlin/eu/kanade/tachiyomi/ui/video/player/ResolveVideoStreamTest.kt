@@ -105,7 +105,8 @@ class ResolveVideoStreamTest {
             ),
         )
 
-        val result = resolver(ENTRY_ID, CHAPTER_ID, OWNER_ENTRY_ID, null)
+        var saidAsking = false
+        val result = resolver(ENTRY_ID, CHAPTER_ID, OWNER_ENTRY_ID, null, onAskSource = { saidAsking = true })
 
         val success = result as ResolveVideoStream.Result.Success
         success.stream.request?.url shouldBe videoFile.file.uri
@@ -116,6 +117,7 @@ class ResolveVideoStreamTest {
         success.preferences.subtitleTextSize shouldBe 24.0
         visibleSource.mediaRequests shouldBe 0
         ownerSource.mediaRequests shouldBe 0
+        saidAsking shouldBe false
     }
 
     @Test

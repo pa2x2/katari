@@ -1044,11 +1044,12 @@ internal class VideoPlayerViewModel(
      * Shows on the loading screen, while the stream's link resolves, the server it opens and the options the source
      * listed, which the screen offers to switch to.
      */
-    private fun showListed(playbackData: PlaybackDescriptor, serverNotice: ServerFallbackNotice?) {
+    private fun showListed(listed: ResolveVideoStream.Result.Success, serverNotice: ServerFallbackNotice?) {
         if (mutableState.value !is State.Loading) return
+        val playbackData = listed.playbackData
         loadingState = loadingState.copy(
             step = serverNotice?.let(LoadingStep::FallingBack)
-                ?: LoadingStep.Opening(server = playingServer(playbackData)?.label),
+                ?: LoadingStep.opening(listed.source, playbackData),
             choices = playbackData.takeIf { it.sourceChoice() != null },
             failedServerKeys = serverFallback.tried,
         )
@@ -1169,8 +1170,7 @@ internal class VideoPlayerViewModel(
         nextChapterPreloadJob?.cancel()
         // A move to another server lists that server's streams again, so it says where it goes instead.
         loadingState = loadingState.copy(
-            step = serverNotice?.let(LoadingStep::FallingBack)
-                ?: loadingSourceName?.let(LoadingStep::AskingSource),
+            step = serverNotice?.let(LoadingStep::FallingBack),
             preview = VideoPlaybackPreviewState(),
         )
         mutableState.value = when {
@@ -1198,6 +1198,7 @@ internal class VideoPlayerViewModel(
                 chapterId = targetEpisodeId,
                 ownerEntryId = targetOwnerEntryId,
                 selection = targetSelection,
+                onAskSource = { if (serverNotice == null) showAskingSource() },
             )
         }
         val result = when (listed) {
@@ -1209,7 +1210,7 @@ internal class VideoPlayerViewModel(
                 ) ->
                 ResolveVideoStream.Result.Error(ResolveVideoStream.Reason.PickNotOffered, listed.playbackData)
             is ResolveVideoStream.Result.Success -> {
-                showListed(listed.playbackData, serverNotice)
+                showListed(listed, serverNotice)
                 withContext(resolveDispatcher + sessionReport.sourceWait) {
                     resolveVideoStream.resolveLink(listed, resolvedStreams, explicitStreamPick)
                 }
@@ -1532,6 +1533,11 @@ internal class VideoPlayerViewModel(
                 current.copy(episodeChange = change.copy(arrival = arrival))
             else -> current
         }
+    }
+
+    private fun showAskingSource() {
+        val step = loadingSourceName?.let(LoadingStep::AskingSource) ?: return
+        mutableState.update { current -> (current as? State.Loading)?.copy(step = step) ?: current }
     }
 
     private suspend fun episodeWithOwner(episodeId: Long): Pair<EntryChapter, Entry>? {
@@ -1922,8 +1928,21 @@ internal class VideoPlayerViewModel(
         /** [server] is null when the source lists none. */
         data class Opening(val server: String?) : LoadingStep
 
+        /** Opening a download, or a file of the local source. */
+        data object OpeningFile : LoadingStep
+
         /** Opening the server fallback moved to after the one before failed. */
         data class FallingBack(val notice: ServerFallbackNotice) : LoadingStep
+
+        companion object {
+            /** Opening a stream of [playbackData] that [source] listed; null for a downloaded file. */
+            fun opening(source: UnifiedSource?, playbackData: PlaybackDescriptor): LoadingStep =
+                if (source == null || source.id == LOCAL_SOURCE_ID) {
+                    OpeningFile
+                } else {
+                    Opening(server = playingServer(playbackData)?.label)
+                }
+        }
     }
 
     /** Another episode being opened, or one that couldn't be, over the episode still on screen. */
