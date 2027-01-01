@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import app.katari.presentation.kit.theme.TextRole
+import app.katari.presentation.kit.theme.inTitleFonts
 import app.katari.presentation.kit.theme.style
 import java.text.BreakIterator
 
@@ -57,14 +58,15 @@ internal fun SpineTitle(
             shadow = if (shadowed) LetterShadow else null,
         )
     }
-    val text = title.trim()
-    val upright = remember(text) { text.standsUpright() }
+    val trimmed = title.trim()
+    val text = inTitleFonts(trimmed)
+    val upright = remember(trimmed) { trimmed.standsUpright() }
     Spacer(
         modifier.drawWithCache {
             val line = (style.fontSize * LINE_HEIGHT).toPx()
             val lines = (size.width / line).toInt().coerceAtLeast(1)
             if (upright) {
-                val columns = measurer.columns(text, style, size, line, lines)
+                val columns = measurer.columns(trimmed, style, size, line, lines)
                 onCut(columns.last().text.layoutInput.text.endsWith(DOTS_DOWNWARD))
                 onDrawBehind { drawColumns(columns, line, color) }
             } else {

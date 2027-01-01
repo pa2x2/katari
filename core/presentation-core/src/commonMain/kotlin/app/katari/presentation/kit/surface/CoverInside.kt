@@ -20,6 +20,7 @@ import app.katari.presentation.kit.content.heavyTitleStyle
 import app.katari.presentation.kit.progress.LinearProgressIndicator
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
+import app.katari.presentation.kit.theme.inTitleFonts
 
 /** What an [OpeningCover] shows inside: what comes next in the title and how far the person is in it. */
 @Immutable
@@ -51,11 +52,11 @@ internal fun CoverInsideText(inside: CoverInside, modifier: Modifier = Modifier)
             Text(it, role = TextRole.Caption, maxLines = 2, overflow = TextOverflow.Ellipsis, wholeWords = true)
         }
         androidx.compose.material3.Text(
-            text = inside.lead,
+            text = inTitleFonts(inside.lead),
             maxLines = MAX_LEAD_LINES,
             overflow = TextOverflow.Ellipsis,
             autoSize = LeadSizes,
-            style = heavyTitleStyle().alignedInLayout(),
+            style = heavyTitleStyle(inside.lead).alignedInLayout(),
         )
         LinearProgressIndicator(
             modifier = Modifier.padding(top = KatariTheme.spacing.xs),

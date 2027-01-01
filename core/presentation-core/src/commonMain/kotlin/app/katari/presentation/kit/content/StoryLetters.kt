@@ -32,10 +32,11 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.LocalContentColor
+import app.katari.presentation.kit.theme.StoryScriptFonts
 import app.katari.presentation.kit.theme.color
 import app.katari.presentation.kit.theme.storyFontFamily
-import app.katari.presentation.kit.theme.storyJapaneseFontFamily
-import app.katari.presentation.kit.theme.withJapaneseIn
+import app.katari.presentation.kit.theme.storyScriptFonts
+import app.katari.presentation.kit.theme.titleLineHeight
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToInt
@@ -87,12 +88,14 @@ fun StoryLetters(
     maxLines: Int = Int.MAX_VALUE,
 ) {
     val measurer = rememberTextMeasurer()
-    val japanese = storyJapaneseFontFamily()
+    val scripts = storyScriptFonts()
     val face = role.face()
     val family = storyFontFamily(face.weight, face.width, face.opticalSize)
     val style = remember(face, family) { face.style(family) }.inDirectionOf(text)
     val color = tone.color(fallback = LocalContentColor.current)
-    val fitting = remember(measurer, japanese, style, role) { StoryLettering(measurer, japanese, style, role) }
+    val fitting = remember(measurer, scripts, style, role, text) {
+        StoryLettering(measurer, scripts, style, role, titleLineHeight(text, role.face().lineHeight))
+    }
     var lines by remember { mutableStateOf(emptyList<PlacedLine>()) }
     Spacer(
         modifier
@@ -155,12 +158,11 @@ private class Lettered(val lines: List<TextLayoutResult>, val lineHeight: Float)
 /** Fits a text into its room by the rule of its [role], one laid out line at a time. */
 private class StoryLettering(
     private val measurer: TextMeasurer,
-    private val japanese: FontFamily,
+    private val scripts: StoryScriptFonts,
     private val style: TextStyle,
     private val role: StoryLetterRole,
+    private val lineHeight: Float,
 ) {
-    private val lineHeight = role.face().lineHeight
-
     fun fit(
         text: String,
         longest: String,
@@ -242,14 +244,14 @@ private class StoryLettering(
     }
 
     private fun wrapped(text: String, size: TextUnit, maxWidth: Int): TextLayoutResult = measurer.measure(
-        withJapaneseIn(japanese, text),
+        scripts.set(text),
         style.copy(fontSize = size),
         constraints = Constraints(maxWidth = maxWidth),
     )
 
     private fun line(text: String, size: TextUnit, maxWidth: Int = Constraints.Infinity): TextLayoutResult =
         measurer.measure(
-            withJapaneseIn(japanese, text),
+            scripts.set(text),
             style.copy(fontSize = size),
             overflow = TextOverflow.Ellipsis,
             softWrap = false,

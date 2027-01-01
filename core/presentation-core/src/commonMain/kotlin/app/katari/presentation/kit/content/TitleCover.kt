@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.platform.LocalLocaleList
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -33,6 +34,7 @@ import app.katari.presentation.kit.surface.DotSpacing
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TEXT_CONTRAST
 import app.katari.presentation.kit.theme.contrastWith
+import app.katari.presentation.kit.theme.inTitleFonts
 import app.katari.presentation.kit.theme.readableOn
 import kotlin.math.roundToInt
 
@@ -58,15 +60,18 @@ sealed interface CoverLettering {
 @Composable
 fun rememberTitleCover(title: String, lettering: CoverLettering): Painter {
     val colors = KatariTheme.colors
-    val style = heavyTitleStyle()
+    val style = heavyTitleStyle(title)
     val density = LocalDensity.current
     val fonts = LocalFontFamilyResolver.current
     val languages = LocalLocaleList.current
-    return remember(title, lettering, colors, style, density, fonts, languages) {
+    val words = inTitleFonts(remember(title) { title.trim() })
+    val initial = inTitleFonts(remember(title) { firstLetter(title) })
+    return remember(words, initial, lettering, colors, style, density, fonts, languages) {
         val fill = colors.secondaryContainer
         val letters = colors.onSecondaryContainer.readableOn(fill)
         TitleCoverPainter(
-            title = title.trim(),
+            title = words,
+            initial = initial,
             lettering = lettering,
             fill = fill,
             cut = fill.cutUnder(letters),
@@ -88,7 +93,8 @@ private fun Color.cutUnder(letters: Color): Color {
 }
 
 private class TitleCoverPainter(
-    private val title: String,
+    private val title: AnnotatedString,
+    private val initial: AnnotatedString,
     private val lettering: CoverLettering,
     private val fill: Color,
     private val cut: Color,
@@ -131,10 +137,10 @@ private class TitleCoverPainter(
         // A part of the picture, so its size follows the cover's and not the text size setting
         val measurer = TextMeasurer(fonts, languages, Density(density.density), direction, cacheSize = 0)
         val dots = if (small) emptyList() else cornerDots(size, with(density) { DotSpacing.toPx() })
-        val cut = CUTS[title.hashCode().mod(CUTS.size)].on(size)
+        val cut = CUTS[title.text.hashCode().mod(CUTS.size)].on(size)
         if (small || lettering !is CoverLettering.Title) {
             val letter = measurer.measure(
-                firstLetter(title),
+                initial,
                 style.sized(size.minDimension * LETTER_SIZE),
                 maxLines = 1,
             )
@@ -152,7 +158,7 @@ private class TitleCoverPainter(
      * the text size setting, and only a word that would break takes a smaller one. A title with a word too long even
      * for that is set in a middle size, and one too long for the room in the smallest and cut.
      */
-    private fun TextMeasurer.fit(title: String, room: Size, cover: Float): TextLayoutResult {
+    private fun TextMeasurer.fit(title: AnnotatedString, room: Size, cover: Float): TextLayoutResult {
         val width = room.width.roundToInt()
         val constraints = Constraints(minWidth = width, maxWidth = width)
         val broken = cover * LARGEST_BROKEN_TITLE
@@ -171,7 +177,7 @@ private class TitleCoverPainter(
                 text = title,
                 style = style.sized(smallest),
                 overflow = TextOverflow.Ellipsis,
-                maxLines = (room.height / (smallest * HEAVY_LINE_HEIGHT)).toInt().coerceAtLeast(1),
+                maxLines = (room.height / (smallest * heavyLineHeight(title))).toInt().coerceAtLeast(1),
                 constraints = constraints,
             )
     }

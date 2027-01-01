@@ -28,11 +28,12 @@ import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.layout.BoxWithConstraints
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.LocalContentColor
+import app.katari.presentation.kit.theme.StoryScriptFonts
 import app.katari.presentation.kit.theme.color
-import app.katari.presentation.kit.theme.hasJapanese
+import app.katari.presentation.kit.theme.hasWidthToSet
 import app.katari.presentation.kit.theme.storyFontFamily
-import app.katari.presentation.kit.theme.storyJapaneseFontFamily
-import app.katari.presentation.kit.theme.withJapaneseIn
+import app.katari.presentation.kit.theme.storyScriptFonts
+import app.katari.presentation.kit.theme.titleLineHeight
 
 /**
  * A ranked list on a shared story page where a word's height is its share, such as the genres of a statistics recap.
@@ -50,7 +51,7 @@ fun StoryWords(
     wordModifier: @Composable (Int) -> Modifier = { Modifier },
 ) {
     val measurer = rememberTextMeasurer()
-    val japanese = storyJapaneseFontFamily()
+    val scripts = storyScriptFonts()
     val faces = WIDTHS.map { storyFontFamily(WEIGHT, it, OPTICAL_SIZE) }
     val lead = LocalContentColor.current
     val rest = ContentTone.Secondary.color(lead)
@@ -59,7 +60,7 @@ fun StoryWords(
         val width = constraints.maxWidth
         val height = constraints.maxHeight
         val laid = remember(words, shares, faces, width, height, density) {
-            StoryWordSetting(measurer, faces, japanese, density).set(words, shares, width, height)
+            StoryWordSetting(measurer, faces, scripts, density).set(words, shares, width, height)
         }
         Column {
             words.forEachIndexed { index, word ->
@@ -91,31 +92,32 @@ private class StoryWord(val layout: TextLayoutResult, val lineHeight: Float, val
 private class StoryWordSetting(
     private val measurer: TextMeasurer,
     private val faces: List<FontFamily>,
-    private val japanese: FontFamily,
+    private val scripts: StoryScriptFonts,
     private val density: Density,
 ) {
     fun set(words: List<String>, shares: List<Float>, width: Int, height: Int): List<StoryWord> {
         val tallest = with(density) { (if (words.size == 1) SINGLE_HEIGHT else TALLEST).toPx() }
         val shortest = with(density) { LEAST_HEIGHT.toPx() }
         val readable = with(density) { LEAST_READABLE.toPx() }
-        val scale = minOf(tallest / shares.max(), height / LINE_HEIGHT / shares.sum())
+        val line = words.maxOf { titleLineHeight(it, LINE_HEIGHT) }
+        val scale = minOf(tallest / shares.max(), height / line / shares.sum())
         val heights = shares.map { maxOf(shortest, it * scale) }
         val smaller = words.indices.minOf { index ->
             val narrowest = measure(words[index], heights[index], faces.first())
             minOf(1f, width / narrowest.size.width.toFloat())
         }.coerceAtLeast(LEAST_SCALE)
-        return words.mapIndexed { index, word -> fill(word, maxOf(heights[index] * smaller, readable), width) }
+        return words.mapIndexed { index, word -> fill(word, maxOf(heights[index] * smaller, readable), width, line) }
     }
 
-    private fun fill(word: String, size: Float, width: Int): StoryWord {
-        // Murecho has no width to set, so a Japanese name keeps its letters' shape.
-        val stretches = !word.hasJapanese()
+    private fun fill(word: String, size: Float, width: Int, line: Float): StoryWord {
+        // A Japanese or Arabic name keeps its letters' shape.
+        val stretches = word.hasWidthToSet()
         val layout = if (stretches) widestWithin(word, size, width) else measure(word, size, faces.first())
         val fit = width / layout.size.width.toFloat()
         return when {
-            fit < 1f -> StoryWord(measure(word, size * fit, faces.first()), size * LINE_HEIGHT, stretch = 1f)
-            stretches -> StoryWord(layout, size * LINE_HEIGHT, stretch = fit.coerceAtMost(MOST_STRETCH))
-            else -> StoryWord(layout, size * LINE_HEIGHT, stretch = 1f)
+            fit < 1f -> StoryWord(measure(word, size * fit, faces.first()), size * line, stretch = 1f)
+            stretches -> StoryWord(layout, size * line, stretch = fit.coerceAtMost(MOST_STRETCH))
+            else -> StoryWord(layout, size * line, stretch = 1f)
         }
     }
 
@@ -137,7 +139,7 @@ private class StoryWordSetting(
     }
 
     private fun measure(word: String, size: Float, face: FontFamily): TextLayoutResult = measurer.measure(
-        withJapaneseIn(japanese, word),
+        scripts.set(word),
         TextStyle(
             fontFamily = face,
             fontWeight = FontWeight(WEIGHT),

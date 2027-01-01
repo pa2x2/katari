@@ -33,6 +33,7 @@ import app.katari.presentation.kit.navigation.BottomActionBar
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.navigation.ScreenAction
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.theme.inTitleFonts
 
 /** What heads an [InfoScreen] or a [GuideScreen] page, above its heading. */
 @Immutable
@@ -136,7 +137,7 @@ internal fun InfoPage(
                 is PageArt.Mascot -> Pon(art.pose, PonCut.Bust, Modifier.padding(bottom = KatariTheme.spacing.s))
             }
             Text(
-                text = headingText,
+                text = inTitleFonts(headingText),
                 style = MaterialTheme.typography.headlineLarge.alignedInLayout().inDirectionOf(headingText),
             )
             if (subtitleText != null) {
