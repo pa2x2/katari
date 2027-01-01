@@ -16,7 +16,7 @@ import coil3.fetch.ImageFetchResult
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.extension.platform.AndroidExtensionPackage
 import eu.kanade.tachiyomi.extension.platform.ExtensionPackage
-import java.io.File
+import okio.Path
 
 /** Icons as the package manager draws them, decoded into bitmaps here so the memory cache keeps them. */
 @Inject
@@ -46,8 +46,8 @@ class AndroidExtensionIconSource(private val context: Context) : ExtensionIconSo
         )
     }
 
-    override fun fileIcon(file: File): FetchResult {
-        val bitmap = BitmapFactory.decodeFile(file.path) ?: error("Can't decode ${file.path}")
+    override fun fileIcon(file: Path): FetchResult {
+        val bitmap = BitmapFactory.decodeFile(file.toString()) ?: error("Can't decode $file")
         return ImageFetchResult(image = bitmap.asImage(), isSampled = false, dataSource = DataSource.DISK)
     }
 }

@@ -148,6 +148,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
+import okio.source
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.storage.StorageFileNames
 import tachiyomi.core.common.storage.StorageFileResolver
@@ -163,10 +164,8 @@ import tachiyomi.domain.entry.interactor.GetEntryWithChapters
 import tachiyomi.domain.entry.model.ChapterGroupId
 import tachiyomi.domain.entry.model.ChapterGroupTitle
 import tachiyomi.domain.entry.model.Entry
-import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryProgressState
 import tachiyomi.domain.entry.model.heading
-import tachiyomi.domain.entry.model.joinedScanlators
 import tachiyomi.domain.entry.model.progressResourceKey
 import tachiyomi.domain.entry.repository.EntryChapterGroupRepository
 import tachiyomi.domain.entry.repository.EntryProgressRepository
@@ -184,7 +183,6 @@ import tachiyomi.i18n.platform.stringResource
 import tachiyomi.i18n.text.joinToLine
 import tachiyomi.source.local.LocalSource
 import tachiyomi.source.local.image.LocalCoverManager
-import java.io.File
 import java.io.InputStream
 import java.time.Instant
 import kotlin.getValue
@@ -1567,7 +1565,7 @@ internal class ReaderViewModel(
             .takeIf { readerSettings.folderPerManga.effectiveValue }
         viewModelScope.launchNonCancellable {
             val result = try {
-                pageImageExport.save(context, stream, generateFilename(manga, page), folder)
+                pageImageExport.save(context, { stream().source() }, generateFilename(manga, page), folder)
                 SaveImageResult.Success
             } catch (e: Throwable) {
                 SaveImageResult.Error(e)
@@ -1586,7 +1584,7 @@ internal class ReaderViewModel(
         viewModelScope.launchNonCancellable {
             try {
                 if (copyToClipboard) {
-                    pageImageExport.copy(context, stream, name)
+                    pageImageExport.copy(context, { stream().source() }, name)
                 } else {
                     val message = context.stringResource(
                         MR.strings.share_page_info,
@@ -1594,7 +1592,7 @@ internal class ReaderViewModel(
                         page.chapter.chapter.name,
                         page.number,
                     )
-                    pageImageExport.share(context, stream, name, message)
+                    pageImageExport.share(context, { stream().source() }, name, message)
                 }
             } catch (e: Throwable) {
                 logcat(LogPriority.ERROR, e)

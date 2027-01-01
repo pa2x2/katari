@@ -12,7 +12,7 @@ import tachiyomi.core.common.Constants
 class WebsiteLinks(private val appLocale: AppLocaleStore) {
     /** [url] as it is opened: changed only when it leads to the website. */
     fun inAppLanguage(url: String): String {
-        val language = appLocale.current?.language
+        val language = appLocale.current?.substringBefore('-')
         if (language == null || !url.startsWith(Constants.URL_WEBSITE)) return url
         val section = url.indexOf('#').takeIf { it >= 0 } ?: url.length
         return "${url.substring(0, section)}?lang=$language${url.substring(section)}"

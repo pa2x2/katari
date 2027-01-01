@@ -5,6 +5,8 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Build
 import dev.zacsweers.metro.Inject
+import okio.Path
+import okio.Path.Companion.toOkioPath
 import java.io.File
 
 /**
@@ -37,17 +39,17 @@ class AndroidExtensionPackages(
         }
     }
 
-    override fun private(): Map<File, ExtensionPackage?> {
-        return files.privateApkDir
+    override fun private(): Map<Path, ExtensionPackage?> {
+        return files.privateApkDir.toFile()
             .listFiles()
             .orEmpty()
             .filter { it.isFile && it.extension == PRIVATE_EXTENSION_EXTENSION }
-            .associateWith {
+            .associate {
                 // Just in case, since Android 14+ requires them to be read-only
                 if (it.canWrite()) {
                     it.setReadOnly()
                 }
-                readPrivateArchive(it)
+                it.toOkioPath() to readPrivateArchive(it)
             }
     }
 
@@ -56,8 +58,8 @@ class AndroidExtensionPackages(
         return if (privateExtensionFile.isFile) readPrivateArchive(privateExtensionFile) else null
     }
 
-    override fun downloaded(file: File): ExtensionPackage? {
-        return pkgManager.getPackageArchiveInfo(file.absolutePath, PACKAGE_FLAGS)
+    override fun downloaded(file: Path): ExtensionPackage? {
+        return pkgManager.getPackageArchiveInfo(file.toString(), PACKAGE_FLAGS)
             ?.let { AndroidExtensionPackage(it, isShared = false, pkgManager) }
     }
 
@@ -91,6 +93,6 @@ class AndroidExtensionPackages(
 
         /** Where the private copy of [packageName] is kept. */
         fun privateApk(files: ExtensionFiles, packageName: String): File =
-            File(files.privateApkDir, "$packageName.$PRIVATE_EXTENSION_EXTENSION")
+            File(files.privateApkDir.toFile(), "$packageName.$PRIVATE_EXTENSION_EXTENSION")
     }
 }

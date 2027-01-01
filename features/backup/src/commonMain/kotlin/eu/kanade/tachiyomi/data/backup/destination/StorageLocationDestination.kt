@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import tachiyomi.core.common.storage.StorageFile
 import tachiyomi.core.common.storage.StorageFileResolver
+import tachiyomi.core.common.storage.openOutputStream
 import tachiyomi.domain.backup.service.BackupPreferences
 import tachiyomi.domain.storage.DocumentUri
 import tachiyomi.domain.storage.service.StorageLocationState

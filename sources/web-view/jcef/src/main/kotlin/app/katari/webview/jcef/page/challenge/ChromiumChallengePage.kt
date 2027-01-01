@@ -9,7 +9,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.launch
-import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import java.util.concurrent.Executors
 
 /**
@@ -42,13 +42,13 @@ class ChromiumChallengePage(
         get() = runtime.presence is JcefPresence.Present
 
     override fun open(
-        url: HttpUrl,
+        url: String,
         headers: Map<String, String>,
         userAgent: String,
         events: ChallengePageEvents,
     ): ChallengePage.Session? {
         if (Thread.currentThread() === pageThread) return null
-        val browser = ChallengeBrowser(url, headers, userAgent, events, runtime, cookies, executor)
+        val browser = ChallengeBrowser(url.toHttpUrl(), headers, userAgent, events, runtime, cookies, executor)
         val job = scope.launch { browser.run() }
         return ChallengePage.Session { job.cancel() }
     }

@@ -15,6 +15,7 @@ import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
+import okio.Path.Companion.toOkioPath
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import tachiyomi.domain.chapter.model.Chapter
@@ -102,7 +103,7 @@ class MangaPageStoreTest {
 
     private fun pageCache(): MangaPageStore {
         val directories = mockk<AppPrivateDirectories> {
-            every { cache } returns temporaryDirectory
+            every { cache } returns temporaryDirectory.toOkioPath()
         }
         return MangaPageStore(directories, Json)
     }

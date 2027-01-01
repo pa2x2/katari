@@ -1,8 +1,8 @@
 package tachiyomi.core.common.storage
 
 import app.katari.core.common.platform.PlatformFacility
-import java.io.InputStream
-import java.io.OutputStream
+import okio.Sink
+import okio.Source
 
 /**
  * A file or folder in the app's storage: on Android over UniFile, which reaches both plain files and the document
@@ -76,10 +76,10 @@ interface StorageFile {
     /** Bytes free on the storage that holds the file; -1 where the storage doesn't say. */
     fun availableBytes(): Long
 
-    fun openInputStream(): InputStream
+    fun source(): Source
 
     /** Replaces what the file holds, or writes after its end when [append]. */
-    fun openOutputStream(append: Boolean = false): OutputStream
+    fun sink(append: Boolean = false): Sink
 }
 
 val StorageFile.extension: String?

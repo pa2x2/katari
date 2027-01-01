@@ -18,7 +18,7 @@ class BackupOutbox(private val workingFiles: BackupWorkingFiles) {
      * A file to write a backup into, among the scratch files where a delivery never looks, which [put] then moves
      * into a destination's folder.
      */
-    fun newFile(): File = File.createTempFile("backup", ".tachibk", workingFiles.scratchDirectory)
+    fun newFile(): File = File.createTempFile("backup", ".tachibk", workingFiles.scratchDirectory.toFile())
 
     /** Moves the backup in [file] into [destinationId]'s folder. */
     fun put(destinationId: String, file: File, details: OutgoingBackup.Details) {
@@ -80,7 +80,7 @@ class BackupOutbox(private val workingFiles: BackupWorkingFiles) {
     private fun detailsOf(file: File) = File(file.parentFile, file.name.removeSuffix(BACKUP) + DETAILS)
 
     private fun folder(destinationId: String): File =
-        File(workingFiles.outboxDirectory, destinationId).also { it.mkdirs() }
+        File(workingFiles.outboxDirectory.toFile(), destinationId).also { it.mkdirs() }
 
     private companion object {
         const val BACKUP = ".tachibk"

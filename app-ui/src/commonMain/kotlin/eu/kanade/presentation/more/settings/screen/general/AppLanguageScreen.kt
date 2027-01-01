@@ -39,7 +39,7 @@ class AppLanguageScreen : Screen() {
         val store = LocalAppUiGraph.current.appLocaleStore
 
         val langs = remember { getLangs(context) }
-        var currentLanguage by remember { mutableStateOf(store.picked?.toLanguageTag() ?: "") }
+        var currentLanguage by remember { mutableStateOf(store.picked.orEmpty()) }
         var askToRestart by rememberSaveable { mutableStateOf(false) }
 
         if (askToRestart) {

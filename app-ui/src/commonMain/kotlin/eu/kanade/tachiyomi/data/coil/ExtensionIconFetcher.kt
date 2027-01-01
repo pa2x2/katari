@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.extension.file.InstalledFileExtensionIcons
 import eu.kanade.tachiyomi.extension.model.InstalledForm
 import eu.kanade.tachiyomi.extension.util.ExtensionLoader
+import okio.Path.Companion.toOkioPath
 
 /**
  * The icon of an installed extension, drawn at [density] when it's an apk's.
@@ -36,7 +37,7 @@ class ExtensionIconFetcher(
 
     override suspend fun fetch(): FetchResult {
         val pkgName = getPkgName() ?: error("No installed extension")
-        fileIcons.value.iconOf(pkgName)?.let { return iconSource.fileIcon(it) }
+        fileIcons.value.iconOf(pkgName)?.let { return iconSource.fileIcon(it.toOkioPath()) }
         val extensionPackage = extensionLoader.value.getExtensionPackageFromPkgName(pkgName)
             ?: error("Extension $pkgName isn't installed")
         return iconSource.packageIcon(extensionPackage, density)

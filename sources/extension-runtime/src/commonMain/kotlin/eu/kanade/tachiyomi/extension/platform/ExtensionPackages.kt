@@ -1,7 +1,7 @@
 package eu.kanade.tachiyomi.extension.platform
 
 import app.katari.core.common.platform.PlatformFacility
-import java.io.File
+import okio.Path
 
 /**
  * The apks the platform has: the packages installed for every app, the app's private copies in
@@ -18,11 +18,11 @@ interface ExtensionPackages {
     fun shared(packageName: String): ExtensionPackage?
 
     /** Every private copy by its file, with `null` for one the platform can't read, such as a damaged file. */
-    fun private(): Map<File, ExtensionPackage?>
+    fun private(): Map<Path, ExtensionPackage?>
 
     /** The private copy of [packageName], `null` when there's none or it can't be read. */
     fun private(packageName: String): ExtensionPackage?
 
     /** [file] read as an apk, `null` when it isn't one the platform can read. */
-    fun downloaded(file: File): ExtensionPackage?
+    fun downloaded(file: Path): ExtensionPackage?
 }

@@ -19,6 +19,7 @@ import app.katari.presentation.kit.files.rememberDocumentPicker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import tachiyomi.core.common.storage.StorageFileResolver
+import tachiyomi.core.common.storage.openInputStream
 import tachiyomi.i18n.*
 
 /**

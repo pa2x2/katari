@@ -19,6 +19,7 @@ import eu.kanade.tachiyomi.util.storage.copyAndSetReadOnlyTo
 import eu.kanade.tachiyomi.util.storage.getUriCompat
 import eu.kanade.tachiyomi.util.system.isPackageInstalled
 import logcat.LogPriority
+import okio.Path
 import tachiyomi.core.common.util.system.logcat
 import java.io.File
 import java.io.IOException
@@ -39,14 +40,15 @@ class AndroidExtensionPackageInstaller(
 
     override fun install(
         downloadId: Long,
-        apk: File,
+        apk: Path,
         extensionPackage: ExtensionPackage,
         userActionBehavior: UserActionBehavior,
         route: InstallRoute,
         onStep: (InstallStep) -> Unit,
     ) {
+        val file = apk.toFile()
         if (route == InstallRoute.Private) {
-            installApkPrivately(apk, extensionPackage, onStep)
+            installApkPrivately(file, extensionPackage, onStep)
             return
         }
 
@@ -54,11 +56,11 @@ class AndroidExtensionPackageInstaller(
             BasePreferences.ExtensionInstaller.LEGACY -> {
                 if (userActionBehavior == UserActionBehavior.MarkAsRequiresUserAction) {
                     onStep(InstallStep.RequiresUserAction)
-                    apk.delete()
+                    file.delete()
                     return
                 }
                 val intent = Intent(context, ExtensionInstallActivity::class.java)
-                    .setDataAndType(apk.getUriCompat(context), APK_MIME)
+                    .setDataAndType(file.getUriCompat(context), APK_MIME)
                     .putExtra(EXTRA_DOWNLOAD_ID, downloadId)
                     .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
 
@@ -66,14 +68,14 @@ class AndroidExtensionPackageInstaller(
             }
 
             BasePreferences.ExtensionInstaller.PRIVATE -> {
-                installApkPrivately(apk, extensionPackage, onStep)
+                installApkPrivately(file, extensionPackage, onStep)
             }
 
             else -> {
                 val intent = ExtensionInstallService.getIntent(
                     context,
                     downloadId,
-                    apk.getUriCompat(context),
+                    file.getUriCompat(context),
                     installer,
                     userActionBehavior,
                 )

@@ -1,7 +1,7 @@
 package eu.kanade.presentation.more.settings.screen.data
 
 import app.katari.core.common.platform.PlatformFacility
-import java.io.File
+import okio.Path
 
 /** The storage the app keeps its files on, which the data settings show the free space of. */
 @PlatformFacility
@@ -10,13 +10,13 @@ interface StorageVolumes {
     fun volumes(): List<StorageVolume>
 
     /** The free and total space of the storage [root] is on. Reads the disk, so call it off the main thread. */
-    fun space(root: File): StorageSpace
+    fun space(root: Path): StorageSpace
 }
 
 /**
  * A storage the data settings list: a folder on it, and the name people know it by, such as the system's name for
  * the shared storage or an SD card, or a disk's label.
  */
-data class StorageVolume(val root: File, val name: String)
+data class StorageVolume(val root: Path, val name: String)
 
 data class StorageSpace(val availableBytes: Long, val totalBytes: Long)

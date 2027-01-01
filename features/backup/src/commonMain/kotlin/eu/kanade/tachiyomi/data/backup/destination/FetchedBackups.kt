@@ -31,7 +31,7 @@ class FetchedBackups(private val workingFiles: BackupWorkingFiles) {
         backup: StoredBackup,
         download: suspend (File) -> Unit,
     ): DocumentUri = fetching.withLock {
-        val folder = workingFiles.fetchedDirectory
+        val folder = workingFiles.fetchedDirectory.toFile()
         // A destination's names for its backups may be anything, such as a path
         val fetched = File(folder, "${destination.id}-${backup.id.replace(UNSAFE, "_")}.tachibk")
         if (!fetched.exists()) {

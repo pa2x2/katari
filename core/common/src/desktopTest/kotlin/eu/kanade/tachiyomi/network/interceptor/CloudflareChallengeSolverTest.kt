@@ -10,7 +10,7 @@ import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
 import okhttp3.Cookie
 import okhttp3.Headers.Companion.headersOf
-import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -160,7 +160,7 @@ class CloudflareChallengeSolverTest {
         override val isOffered = true
 
         override fun open(
-            url: HttpUrl,
+            url: String,
             headers: Map<String, String>,
             userAgent: String,
             events: ChallengePageEvents,
@@ -176,10 +176,10 @@ class CloudflareChallengeSolverTest {
                 val clearance = "generation-$generation"
                 site.validClearance = clearance
                 cookieJar.saveFromResponse(
-                    url,
+                    url.toHttpUrl(),
                     listOf(Cookie.Builder().name("cf_clearance").value(clearance).hostOnlyDomain(host).build()),
                 )
-                events.onPageFinished(url.toString())
+                events.onPageFinished(url)
             }
             return ChallengePage.Session { closed.countDown() }
         }
@@ -199,7 +199,7 @@ class CloudflareChallengeSolverTest {
         override val isOffered = true
 
         override fun open(
-            url: HttpUrl,
+            url: String,
             headers: Map<String, String>,
             userAgent: String,
             events: ChallengePageEvents,
@@ -208,14 +208,14 @@ class CloudflareChallengeSolverTest {
             val closed = CountDownLatch(1)
             val _ = thread {
                 cookieJar.saveFromResponse(
-                    url,
+                    url.toHttpUrl(),
                     listOf(Cookie.Builder().name("cf_clearance").value(clearance).hostOnlyDomain(host).build()),
                 )
                 events.onHttpError(403, mapOf("cf-mitigated" to "challenge"))
-                events.onPageFinished(url.toString())
+                events.onPageFinished(url)
                 if (closed.await(SECOND_ROUND_DELAY_MILLIS, TimeUnit.MILLISECONDS)) return@thread
                 site.validClearance = clearance
-                events.onPageFinished(url.toString())
+                events.onPageFinished(url)
             }
             return ChallengePage.Session { closed.countDown() }
         }

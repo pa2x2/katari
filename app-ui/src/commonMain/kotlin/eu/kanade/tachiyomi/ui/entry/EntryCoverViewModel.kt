@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import logcat.LogPriority
+import okio.buffer
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.interactor.GetEntry
@@ -36,6 +37,7 @@ import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.domain.storage.DocumentUri
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
+import tachiyomi.source.local.image.LocalCoverManager
 import kotlin.time.Duration.Companion.seconds
 
 @AssistedInject
@@ -44,6 +46,7 @@ class EntryCoverViewModel(
     private val getEntry: GetEntry,
     private val coverExport: EntryCoverExport,
     private val coverDocuments: EntryCoverDocuments,
+    private val localCoverManager: LocalCoverManager,
     private val coverCache: CoverCache,
     private val updateEntry: UpdateEntry,
 ) : ViewModel() {
@@ -67,10 +70,6 @@ class EntryCoverViewModel(
     /** True where Save asks for the file to save to, named after [documentName], and saves through [saveImageTo]. */
     val savesToPickedDocument: Boolean
         get() = coverExport.savesToPickedDocument
-
-    /** False for a local entry whose cover lives where the app can't write. */
-    fun isCoverReplaceable(entry: Entry): Boolean =
-        entry.source != LOCAL_SOURCE_ID || coverDocuments.editsLocalCovers
 
     fun hasCustomCover(entry: Entry): Boolean = entry.hasCustomCover(coverCache)
 
@@ -142,10 +141,10 @@ class EntryCoverViewModel(
     fun editCover(context: PlatformContext, document: DocumentUri) {
         val entry = state.value ?: return
         viewModelScope.launchIO {
-            coverDocuments.open(document)?.use {
+            coverDocuments.open(document)?.buffer()?.inputStream()?.use {
                 try {
                     if (entry.source == LOCAL_SOURCE_ID) {
-                        coverDocuments.replaceLocalCover(entry, it)
+                        localCoverManager.update(entry.type, entry.url, it)
                         val _ = updateEntry.awaitUpdateCoverLastModified(entry.id)
                     } else if (entry.favorite) {
                         coverCache.setCustomCoverToCache(entry, it)

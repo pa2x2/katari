@@ -14,6 +14,8 @@ import app.katari.core.image.progressive.ProgressiveImageFormat
 import eu.kanade.tachiyomi.util.storage.DiskUtil
 import logcat.LogPriority
 import okio.IOException
+import okio.Source
+import okio.buffer
 import tachiyomi.core.common.storage.StorageFileNames
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.*
@@ -28,7 +30,7 @@ class ReaderImageSaver(
 ) {
 
     fun save(image: ReaderImage): Uri {
-        val data = image.inputStream
+        val data = { image.open().buffer().inputStream() }
         val type = data().use(::imageFileFormat) ?: throw IllegalArgumentException("Not an image")
         val filename = StorageFileNames.buildValidFilename("${image.name}.${type.fileExtension}")
 
@@ -124,7 +126,7 @@ class ReaderImageSaver(
 }
 
 data class ReaderImage(
-    val inputStream: () -> InputStream,
+    val open: () -> Source,
     val name: String,
     val location: ReaderImageLocation,
 )

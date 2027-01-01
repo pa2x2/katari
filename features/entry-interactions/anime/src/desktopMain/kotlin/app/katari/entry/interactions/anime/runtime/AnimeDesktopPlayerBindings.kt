@@ -52,7 +52,11 @@ object AnimeDesktopPlayerBindings {
         devicePreferences: AnimePlayerDevicePreferences,
         directories: AppPrivateDirectories,
     ): VideoEngine =
-        MpvVideoEngine(networkHelper, devicePreferences.hardwareDecoding::get, File(directories.cache, "mpv-shaders"))
+        MpvVideoEngine(
+            networkHelper,
+            devicePreferences.hardwareDecoding::get,
+            File(directories.cache.toFile(), "mpv-shaders"),
+        )
 
     @Provides
     @IntoSet

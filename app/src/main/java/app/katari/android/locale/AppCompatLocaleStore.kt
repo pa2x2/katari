@@ -4,7 +4,6 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import app.katari.core.platform.locale.AppLocaleStore
 import dev.zacsweers.metro.Inject
-import java.util.Locale
 
 /**
  * The per-app language AppCompat keeps, or else the system's first. AppCompat recreates the open activities in a
@@ -12,11 +11,11 @@ import java.util.Locale
  */
 @Inject
 class AppCompatLocaleStore : AppLocaleStore {
-    override val current: Locale?
-        get() = AppCompatDelegate.getApplicationLocales().get(0) ?: LocaleListCompat.getAdjustedDefault().get(0)
+    override val current: String?
+        get() = picked ?: LocaleListCompat.getAdjustedDefault().get(0)?.toLanguageTag()
 
-    override val picked: Locale?
-        get() = AppCompatDelegate.getApplicationLocales().get(0)
+    override val picked: String?
+        get() = AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag()
 
     override val appliesAtOnce: Boolean = true
 

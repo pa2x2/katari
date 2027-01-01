@@ -36,7 +36,6 @@ import eu.kanade.tachiyomi.source.entry.EntryMedia
 import eu.kanade.tachiyomi.source.entry.PlaybackSelection
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import eu.kanade.tachiyomi.source.entry.VideoAudioTrack
-import eu.kanade.tachiyomi.source.entry.VideoRequest
 import eu.kanade.tachiyomi.source.entry.VideoStream
 import eu.kanade.tachiyomi.source.entry.VideoStreamType
 import eu.kanade.tachiyomi.source.entry.VideoSubtitle
@@ -47,9 +46,9 @@ import kotlinx.serialization.json.Json
 import logcat.LogPriority
 import tachiyomi.core.common.preference.SourcePreferenceProfile
 import tachiyomi.core.common.storage.StorageFileResolver
+import tachiyomi.core.common.storage.openOutputStream
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.adapter.toSEntryChapter
-import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.PreferredHeight
 import tachiyomi.domain.entry.model.downloadSetting
 import tachiyomi.domain.entry.repository.PlaybackPreferencesRepository

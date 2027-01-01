@@ -2,6 +2,7 @@ package app.katari.sync.client.localsource.download
 
 import app.katari.sync.client.server.DownloadTarget
 import tachiyomi.core.common.storage.StorageFile
+import tachiyomi.core.common.storage.openOutputStream
 import java.io.IOException
 import java.io.OutputStream
 

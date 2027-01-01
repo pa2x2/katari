@@ -81,7 +81,7 @@ class BackupsBeforeChanges(
 
     private val File.madeAt: Long get() = name.removeSuffix(SUFFIX).toLongOrNull() ?: 0
 
-    private fun folder(): File = workingFiles.beforeChangesDirectory.also { it.mkdirs() }
+    private fun folder(): File = workingFiles.beforeChangesDirectory.toFile().also { it.mkdirs() }
 
     private companion object {
         const val SUFFIX = ".tachibk"

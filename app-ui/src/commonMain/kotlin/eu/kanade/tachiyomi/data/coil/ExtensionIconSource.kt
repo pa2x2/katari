@@ -3,7 +3,7 @@ package eu.kanade.tachiyomi.data.coil
 import app.katari.core.common.platform.PlatformFacility
 import coil3.fetch.FetchResult
 import eu.kanade.tachiyomi.extension.platform.ExtensionPackage
-import java.io.File
+import okio.Path
 
 /** How the platform draws the icons of installed extensions, for [ExtensionIconFetcher]. */
 @PlatformFacility
@@ -12,7 +12,7 @@ interface ExtensionIconSource {
     fun packageIcon(extensionPackage: ExtensionPackage, density: ExtensionIconDensity): FetchResult
 
     /** The icon [file], which a file extension's store listed. Throws when it doesn't decode. */
-    fun fileIcon(file: File): FetchResult
+    fun fileIcon(file: Path): FetchResult
 }
 
 /** Which of an apk's icon resources to draw. */

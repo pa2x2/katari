@@ -1,19 +1,18 @@
 package app.katari.core.platform.locale
 
 import app.katari.core.common.platform.PlatformFacility
-import java.util.Locale
 
-/** The language the app's interface is shown in, as the platform keeps it. */
+/** The language the app's interface is shown in, as the platform keeps it. Languages are BCP 47 tags. */
 @PlatformFacility
 interface AppLocaleStore {
     /**
      * The app's language: the one the user picked for the app, or else the first of the system's that the app has;
      * null when neither is known.
      */
-    val current: Locale?
+    val current: String?
 
     /** The language the user picked for the app, as [set] last saved it; null while the app follows the system's. */
-    val picked: Locale?
+    val picked: String?
 
     /**
      * Whether [set] shows the app in its language at once. Otherwise the language applies when the app starts again,

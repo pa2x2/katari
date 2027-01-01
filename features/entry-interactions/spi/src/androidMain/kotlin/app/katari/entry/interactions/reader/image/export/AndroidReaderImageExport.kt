@@ -10,9 +10,9 @@ import app.katari.entry.interactions.reader.image.ReaderImage
 import app.katari.entry.interactions.reader.image.ReaderImageLocation
 import app.katari.entry.interactions.reader.image.ReaderImageSaver
 import app.katari.entry.interactions.reader.image.toReaderShareIntent
+import okio.Source
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.lang.withUIContext
-import java.io.InputStream
 
 /**
  * Saves images through MediaStore with a notification of the saved picture. Sharing and copying first copy the image
@@ -26,7 +26,7 @@ internal class AndroidReaderImageExport(private val application: Application) : 
     override val offersSharing: Boolean = true
     override val offersCopying: Boolean = true
 
-    override suspend fun save(context: Context, image: () -> InputStream, name: String, folder: String?) {
+    override suspend fun save(context: Context, image: () -> Source, name: String, folder: String?) {
         val notifier = SavedImageNotifier(application)
         notifier.onClear()
         try {
@@ -40,18 +40,18 @@ internal class AndroidReaderImageExport(private val application: Application) : 
         }
     }
 
-    override suspend fun share(context: Context, image: () -> InputStream, name: String, message: String?) {
+    override suspend fun share(context: Context, image: () -> Source, name: String, message: String?) {
         val uri = saveToCache(image, name)
         withUIContext { context.startActivity(uri.toReaderShareIntent(context, message = message)) }
     }
 
-    override suspend fun copy(context: Context, image: () -> InputStream, name: String) {
+    override suspend fun copy(context: Context, image: () -> Source, name: String) {
         val uri = saveToCache(image, name)
         val clipboard = application.getSystemService<ClipboardManager>() ?: return
         withUIContext { clipboard.setPrimaryClip(ClipData.newUri(application.contentResolver, "", uri)) }
     }
 
-    private suspend fun saveToCache(image: () -> InputStream, name: String): Uri = withIOContext {
+    private suspend fun saveToCache(image: () -> Source, name: String): Uri = withIOContext {
         ReaderImageLocation.Cache.directory(application).deleteRecursively()
         saver.save(ReaderImage(image, name, ReaderImageLocation.Cache))
     }

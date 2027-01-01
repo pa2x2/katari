@@ -4,6 +4,7 @@ import app.katari.core.image.decode.isImageFile
 import app.katari.localtitle.details.TitlePicture
 import app.katari.localtitle.file.isPictureFile
 import tachiyomi.core.common.storage.StorageFile
+import tachiyomi.core.common.storage.openInputStream
 import tachiyomi.source.local.server.ServerTitle
 import tachiyomi.source.local.server.ServerTitleFile
 

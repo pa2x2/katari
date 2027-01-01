@@ -155,7 +155,7 @@ internal class BookPublicationResourceGatewayFactory(
     private val httpClient: OkHttpClient,
 ) {
     constructor(directories: AppPrivateDirectories, httpClient: OkHttpClient) :
-        this(directories.noBackupFiles.resolve("book_publication_resource_snapshots"), httpClient)
+        this(directories.noBackupFiles.toFile().resolve("book_publication_resource_snapshots"), httpClient)
 
     fun create(
         publicationId: String,

@@ -25,6 +25,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
+import okio.Path.Companion.toOkioPath
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.source.identity.SourceIdentityRepository
 import java.io.File
@@ -66,7 +67,7 @@ class ExtensionLoader(
      */
     private val loadDispatcher = Dispatchers.IO.limitedParallelism(EXTENSIONS_LOADED_AT_ONCE)
 
-    internal fun getArchivePackage(file: File): ExtensionPackage? = packages.downloaded(file)
+    internal fun getArchivePackage(file: File): ExtensionPackage? = packages.downloaded(file.toOkioPath())
 
     /**
      * Return a list of all the available extensions, apks and files, initialized several at once.
@@ -111,8 +112,9 @@ class ExtensionLoader(
             .filterValues { it == null }
             .keys
             .onEach { logcat(LogPriority.ERROR) { "Can't read the private extension file ${it.name}" } }
-            .filter { it.nameWithoutExtension !in extPkgNames }
-            .map { unreadablePrivateExtension(it) }
+            .map { it.name.substringBeforeLast('.') }
+            .filter { it !in extPkgNames }
+            .map(::unreadablePrivateExtension)
 
         val fileLoader = FileExtensionLoader(kinds, FileExtensionStorage(files), policy, trustExtension, keys)
 
@@ -202,8 +204,7 @@ class ExtensionLoader(
      * Without a package to read, the file's name is all there is to show, and it's the package name the file was
      * installed under, so uninstalling the row deletes it.
      */
-    private fun unreadablePrivateExtension(file: File): Extension.NotLoaded {
-        val pkgName = file.nameWithoutExtension
+    private fun unreadablePrivateExtension(pkgName: String): Extension.NotLoaded {
         return Extension.NotLoaded(
             name = pkgName,
             pkgName = pkgName,

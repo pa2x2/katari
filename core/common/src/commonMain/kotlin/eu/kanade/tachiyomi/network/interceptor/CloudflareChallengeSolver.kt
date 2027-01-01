@@ -97,7 +97,7 @@ internal class CloudflareChallengeSolver(
         }
         val wait = PageWait(originalRequest.url, oldCookie)
         val session = page.open(
-            url = challengeUrl,
+            url = challengeUrl.toString(),
             headers = retried.headers.webViewSafeHeaders(),
             userAgent = retried.webViewUserAgent(),
             events = wait,

@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.data.library.queue
 
 import app.katari.core.platform.storage.AppPrivateDirectories
 import app.katari.profiles.core.Profile
-import app.katari.profiles.core.ProfileDatabase
 import eu.kanade.tachiyomi.data.library.LibraryUpdateInput
 import eu.kanade.tachiyomi.data.library.LibraryUpdateSelectionFile
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -13,6 +12,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import okio.Path
+import okio.Path.Companion.toOkioPath
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import tachiyomi.data.ActiveProfileProvider
@@ -128,9 +129,9 @@ class WorkChainLibraryUpdateQueueTest {
     }
 
     private class TempDirectories(root: File) : AppPrivateDirectories {
-        override val cache: File = root
-        override val files: File = root
-        override val noBackupFiles: File = root
+        override val cache: Path = root.toOkioPath()
+        override val files: Path = root.toOkioPath()
+        override val noBackupFiles: Path = root.toOkioPath()
     }
 
     private companion object {

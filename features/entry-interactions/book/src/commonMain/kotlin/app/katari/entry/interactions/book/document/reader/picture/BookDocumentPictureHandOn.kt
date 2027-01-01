@@ -12,6 +12,7 @@ import app.katari.presentation.kit.feedback.rememberScreenMessages
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import logcat.LogPriority
+import okio.Buffer
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -32,18 +33,18 @@ internal class BookDocumentPictureHandOn(
 ) {
     fun save(resourceId: String, bytes: suspend () -> ByteArray) = handOn(failedMessage) {
         val file = bytes()
-        export.save(context, { file.inputStream() }, resourceId.pictureName(), folder = null)
+        export.save(context, { Buffer().write(file) }, resourceId.pictureName(), folder = null)
         messages.show(savedMessage)
     }
 
     fun share(resourceId: String, bytes: suspend () -> ByteArray) = handOn(failedMessage) {
         val file = bytes()
-        export.share(context, { file.inputStream() }, resourceId.pictureName(), message = null)
+        export.share(context, { Buffer().write(file) }, resourceId.pictureName(), message = null)
     }
 
     fun copy(resourceId: String, bytes: suspend () -> ByteArray) = handOn(failedMessage = null) {
         val file = bytes()
-        export.copy(context, { file.inputStream() }, resourceId.pictureName())
+        export.copy(context, { Buffer().write(file) }, resourceId.pictureName())
     }
 
     private fun handOn(failedMessage: String?, block: suspend () -> Unit) {

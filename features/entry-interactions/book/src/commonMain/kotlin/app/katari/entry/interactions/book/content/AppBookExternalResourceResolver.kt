@@ -14,6 +14,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 import tachiyomi.core.common.storage.StorageFileResolver
+import tachiyomi.core.common.storage.openInputStream
 import java.io.FilterInputStream
 import java.io.IOException
 import java.io.InputStream

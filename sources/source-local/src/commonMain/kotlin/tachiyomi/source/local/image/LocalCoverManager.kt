@@ -8,6 +8,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.source.entry.EntryType
+import tachiyomi.core.common.storage.openOutputStream
 import tachiyomi.source.local.details.LocalTitleDetailsReader
 import tachiyomi.source.local.io.LocalSourceFileSystem
 import tachiyomi.source.local.server.ServerTitles

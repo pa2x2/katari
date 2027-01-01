@@ -65,7 +65,7 @@ fun EntryCoverViewer(entryId: Long, initialPage: EntryCoverPage, onDismissReques
                     EditCoverAction.ADD_TO_LIBRARY -> sm.showAddToLibraryFirst(context)
                 }
                 Unit
-            }.takeIf { getContent.isAvailable && sm.isCoverReplaceable(entry!!) },
+            }.takeIf { getContent.isAvailable },
             onDismissRequest = onDismissRequest,
         )
     } else {

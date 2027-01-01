@@ -13,7 +13,7 @@ import java.util.UUID
 class LibraryUpdateSelectionFile(private val directories: AppPrivateDirectories) {
 
     private val directory: File
-        get() = File(directories.noBackupFiles, "library_update_selection")
+        get() = File(directories.noBackupFiles.toFile(), "library_update_selection")
 
     fun write(entryIds: Collection<Long>): String {
         directory.mkdirs()

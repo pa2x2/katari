@@ -58,7 +58,7 @@ object OnDeviceEnhancementBindings {
     @Provides
     @SingleIn(AppScope::class)
     internal fun userPackages(directories: AppPrivateDirectories): UserUpscalerPackages =
-        UserUpscalerPackages(File(directories.noBackupFiles, USER_MODELS_DIRECTORY))
+        UserUpscalerPackages(File(directories.noBackupFiles.toFile(), USER_MODELS_DIRECTORY))
 
     @Provides
     @SingleIn(AppScope::class)

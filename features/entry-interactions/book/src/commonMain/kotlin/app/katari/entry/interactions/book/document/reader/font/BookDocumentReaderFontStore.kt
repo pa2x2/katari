@@ -88,7 +88,7 @@ internal class BookDocumentReaderFontStore(private val directories: AppPrivateDi
         watchers.forEach { it(profileId, font) }
     }
 
-    private fun directory(profileId: Long) = File(directories.files, "$DIRECTORY/$profileId")
+    private fun directory(profileId: Long) = File(directories.files.toFile(), "$DIRECTORY/$profileId")
 
     private fun uniqueFile(directory: File, displayName: String): File {
         val extension = displayName.substringAfterLast('.', "").lowercase().takeIf { it in EXTENSIONS } ?: "ttf"

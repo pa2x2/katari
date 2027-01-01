@@ -6,6 +6,7 @@ import com.hippo.unifile.UniFile
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.util.lang.Hash
 import tachiyomi.core.common.storage.UniFileStorageFile
+import tachiyomi.core.common.storage.openOutputStream
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import java.io.File

@@ -22,6 +22,7 @@ import eu.kanade.tachiyomi.util.system.setUserAgent
 import eu.kanade.tachiyomi.util.system.toast
 import logcat.LogPriority
 import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import tachiyomi.core.common.util.system.logcat
 
 /**
@@ -40,13 +41,13 @@ class AndroidChallengePage(
         get() = WebViewUtil.supportsWebView(context)
 
     override fun open(
-        url: HttpUrl,
+        url: String,
         headers: Map<String, String>,
         userAgent: String,
         events: ChallengePageEvents,
     ): ChallengePage.Session? {
         if (Looper.myLooper() == Looper.getMainLooper()) return null
-        val page = Page(url, userAgent, events)
+        val page = Page(url.toHttpUrl(), userAgent, events)
         executor.execute { page.load(headers) }
         return ChallengePage.Session { outcome -> executor.execute { page.destroy(outcome) } }
     }

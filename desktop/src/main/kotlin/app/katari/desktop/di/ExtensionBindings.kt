@@ -24,6 +24,7 @@ import eu.kanade.tachiyomi.extension.platform.ExtensionPackageInstaller
 import eu.kanade.tachiyomi.extension.platform.ExtensionPackages
 import eu.kanade.tachiyomi.extension.platform.HostedExtensionFamilies
 import eu.kanade.tachiyomi.extension.util.ExtensionLoader
+import okio.Path.Companion.toOkioPath
 
 /** The desktop host's answers to what the shared extension host asks the platform. */
 @BindingContainer
@@ -41,9 +42,9 @@ interface ExtensionBindings {
         @Provides
         @SingleIn(AppScope::class)
         fun extensionFiles(directories: DesktopDirectories): ExtensionFiles = DesktopExtensionFiles(
-            fileExtensionRoot = directories.data.resolve("extensions").toFile(),
-            privateApkDir = directories.data.resolve("extension-apks").toFile(),
-            downloadDir = directories.cache.resolve("extension-downloads").toFile(),
+            fileExtensionRoot = directories.data.resolve("extensions").toOkioPath(),
+            privateApkDir = directories.data.resolve("extension-apks").toOkioPath(),
+            downloadDir = directories.cache.resolve("extension-downloads").toOkioPath(),
         )
 
         @Provides

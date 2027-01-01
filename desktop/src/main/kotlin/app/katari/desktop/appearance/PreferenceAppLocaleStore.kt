@@ -23,11 +23,11 @@ class PreferenceAppLocaleStore(
     // Empty while the app follows the system's language
     private val languageTag = store.getString("app_language", "")
 
-    override val current: Locale?
-        get() = Locale.getDefault()
+    override val current: String?
+        get() = Locale.getDefault().toLanguageTag()
 
-    override val picked: Locale?
-        get() = languageTag.get().takeIf { it.isNotEmpty() }?.let(Locale::forLanguageTag)
+    override val picked: String?
+        get() = languageTag.get().ifEmpty { null }
 
     override val appliesAtOnce: Boolean = false
 
@@ -42,7 +42,7 @@ class PreferenceAppLocaleStore(
     fun applyAtStart() {
         replaceRemovedPick()
         val system = Locale.getDefault()
-        val locale = picked ?: appLocaleFor(system) ?: return
+        val locale = picked?.let(Locale::forLanguageTag) ?: appLocaleFor(system) ?: return
         // Setting it, even to itself, drops the formats a system may have of another region
         if (locale != system) Locale.setDefault(locale)
     }

@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.extension.util.ExtensionInstaller.InstallRoute
 import eu.kanade.tachiyomi.extension.util.ExtensionInstaller.UserActionBehavior
 import eu.kanade.tachiyomi.extension.util.ExtensionLoader
 import logcat.LogPriority
+import okio.Path
 import tachiyomi.core.common.util.system.logcat
 import java.io.File
 import java.io.IOException
@@ -33,20 +34,21 @@ class DesktopExtensionPackageInstaller(
 
     override fun install(
         downloadId: Long,
-        apk: File,
+        apk: Path,
         extensionPackage: ExtensionPackage,
         userActionBehavior: UserActionBehavior,
         route: InstallRoute,
         onStep: (InstallStep) -> Unit,
     ) {
+        val file = apk.toFile()
         try {
-            installPrivately(apk, extensionPackage as DesktopExtensionPackage, onStep)
+            installPrivately(file, extensionPackage as DesktopExtensionPackage, onStep)
             onStep(InstallStep.Installed)
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e) { "Failed to install extension privately" }
             onStep(InstallStep.Error.from(e))
         } finally {
-            apk.delete()
+            file.delete()
         }
     }
 

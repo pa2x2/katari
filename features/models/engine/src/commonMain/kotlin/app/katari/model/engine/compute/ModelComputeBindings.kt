@@ -27,7 +27,7 @@ object ModelComputeBindings {
         endings: ProcessEndings,
     ): ModelComputePolicy = ModelComputePolicy(
         preferences,
-        GpuRuns(File(directories.noBackupFiles, GPU_RUN_MARKER), endings),
+        GpuRuns(File(directories.noBackupFiles.toFile(), GPU_RUN_MARKER), endings),
     )
 
     private const val GPU_RUN_MARKER = "ncnn-gpu-run"

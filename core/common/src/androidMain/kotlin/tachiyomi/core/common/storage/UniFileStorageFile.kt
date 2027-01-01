@@ -6,10 +6,12 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import com.hippo.unifile.UniFile
 import eu.kanade.tachiyomi.util.storage.DiskUtil
+import okio.Sink
+import okio.Source
+import okio.sink
+import okio.source
 import java.io.File
 import java.io.FileOutputStream
-import java.io.InputStream
-import java.io.OutputStream
 
 /**
  * A storage file over UniFile. [context] lets [listWithDetails] read a document folder in one provider query; files
@@ -98,12 +100,14 @@ class UniFileStorageFile(val file: UniFile, private val context: Context? = null
 
     override fun availableBytes(): Long = DiskUtil.getAvailableStorageSpace(file)
 
-    override fun openInputStream(): InputStream = file.openInputStream()
+    override fun source(): Source = file.openInputStream().source()
 
     // Some document providers open a document for writing without emptying it, which would leave the end of a longer
     // old content behind what is written.
-    override fun openOutputStream(append: Boolean): OutputStream = file.openOutputStream(append).also { output ->
+    override fun sink(append: Boolean): Sink {
+        val output = file.openOutputStream(append)
         if (!append) (output as? FileOutputStream)?.channel?.truncate(0)
+        return output.sink()
     }
 
     private fun child(file: UniFile) = UniFileStorageFile(file, context)

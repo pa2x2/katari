@@ -52,5 +52,5 @@ class HeldFiles(
 
     private fun kept(reference: FileReference) = File(folder(), "${reference.category.stored}-${reference.sha256}")
 
-    private fun folder() = File(directories.files, "sync-kept-files")
+    private fun folder() = File(directories.files.toFile(), "sync-kept-files")
 }

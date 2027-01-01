@@ -15,6 +15,6 @@ class MpvShaderCacheMigration : Migration {
     override val version = 126
 
     override suspend fun invoke(graph: MigrationGraph) = withIOContext {
-        val _ = File(graph.appPrivateDirectories.noBackupFiles, "mpv").deleteRecursively()
+        val _ = File(graph.appPrivateDirectories.noBackupFiles.toFile(), "mpv").deleteRecursively()
     }
 }

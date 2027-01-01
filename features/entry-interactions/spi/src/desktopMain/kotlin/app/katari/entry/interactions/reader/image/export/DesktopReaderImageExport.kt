@@ -10,13 +10,14 @@ import app.katari.core.image.release
 import app.katari.core.platform.PlatformContext
 import app.katari.core.platform.clipboard.ImageClipboard
 import app.katari.core.platform.storage.UserPicturesFolder
+import okio.Source
+import okio.buffer
 import tachiyomi.core.common.storage.StorageFileNames
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.app_name
 import tachiyomi.i18n.localized.stringResource
 import java.io.IOException
-import java.io.InputStream
 import java.nio.file.Files
 
 /**
@@ -32,10 +33,10 @@ internal class DesktopReaderImageExport(
     override val offersSharing: Boolean = false
     override val offersCopying: Boolean = true
 
-    override suspend fun save(context: PlatformContext, image: () -> InputStream, name: String, folder: String?) {
+    override suspend fun save(context: PlatformContext, image: () -> Source, name: String, folder: String?) {
         val root = checkNotNull(pictures.path()) { "No pictures folder to save into" }
         withIOContext {
-            val bytes = image().use { it.readBytes() }
+            val bytes = image().buffer().use { it.readByteArray() }
             val type = detectImageType(bytes.copyOf(minOf(bytes.size, TYPE_HEADER_BYTES)))
                 ?: throw IOException("Not an image")
             var directory = root.resolve(stringResource(MR.strings.app_name))
@@ -47,12 +48,14 @@ internal class DesktopReaderImageExport(
         }
     }
 
-    override suspend fun share(context: PlatformContext, image: () -> InputStream, name: String, message: String?) =
+    override suspend fun share(context: PlatformContext, image: () -> Source, name: String, message: String?) =
         error("Sharing is not offered on the desktop")
 
-    override suspend fun copy(context: PlatformContext, image: () -> InputStream, name: String) {
+    override suspend fun copy(context: PlatformContext, image: () -> Source, name: String) {
         val awt = withIOContext {
-            val decoder = ImageRegionDecoder.open(image()) ?: throw IOException("The image couldn't be decoded")
+            val decoder =
+                ImageRegionDecoder.open(image().buffer().inputStream())
+                    ?: throw IOException("The image couldn't be decoded")
             decoder.use {
                 val bitmap = it.decode(IntRect(0, 0, it.width, it.height), sampleSize = 1)
                     ?: throw IOException("The image couldn't be decoded")

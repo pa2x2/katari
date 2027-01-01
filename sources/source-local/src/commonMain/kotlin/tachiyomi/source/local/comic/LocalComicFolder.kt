@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.source.entry.EntryImagePage
 import eu.kanade.tachiyomi.util.lang.compareToCaseInsensitiveNaturalOrder
 import tachiyomi.core.common.storage.ListedStorageFile
 import tachiyomi.core.common.storage.StorageFile
+import tachiyomi.core.common.storage.openInputStream
 import tachiyomi.core.metadata.comicinfo.COMIC_INFO_FILE
 import java.io.InputStream
 

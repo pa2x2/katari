@@ -13,7 +13,7 @@ import dev.zacsweers.metro.createGraphFactory
  * challenge page, which every Cloudflare interceptor solves in.
  */
 fun createDesktopGraph(directories: DesktopDirectories): DesktopGraph {
-    AppCookieStore.open(DesktopAppPrivateDirectories(directories).files.toPath())
+    AppCookieStore.open(DesktopAppPrivateDirectories(directories).files.toNioPath())
     return createGraphFactory<DesktopGraph.Factory>().create(directories).also { graph ->
         AppChallengePage.install(graph.challengePage)
     }

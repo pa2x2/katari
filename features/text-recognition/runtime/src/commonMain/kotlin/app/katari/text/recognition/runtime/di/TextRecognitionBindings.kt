@@ -85,7 +85,7 @@ object TextRecognitionBindings {
         modelStore = modelStore,
         executor = CachedRecognitionExecutor(
             cache = TextRecognitionResultCache(
-                directory = { File(directories.cache, CACHE_DIRECTORY) },
+                directory = { File(directories.cache.toFile(), CACHE_DIRECTORY) },
                 maximumBytes = CACHE_MAXIMUM_BYTES,
             ),
             ioDispatcher = Dispatchers.IO,

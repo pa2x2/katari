@@ -11,7 +11,6 @@ import tachiyomi.core.common.storage.FolderProvider
 import tachiyomi.core.common.storage.NoMediaScanner
 import tachiyomi.core.common.storage.PathStorageFileResolver
 import tachiyomi.core.common.storage.toPath
-import java.io.File
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
 import kotlin.io.path.listDirectoryEntries
@@ -27,7 +26,6 @@ class StorageManagerTest {
         val picked = home.resolve("Picked").createDirectories()
         val preferences = StoragePreferences(
             folderProvider = object : FolderProvider {
-                override fun directory(): File = default.toFile()
                 override fun path(): String = default.toUri().toString()
             },
             preferenceStore = InMemoryPreferenceStore(),

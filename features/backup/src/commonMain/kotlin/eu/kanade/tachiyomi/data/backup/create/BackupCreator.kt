@@ -103,7 +103,7 @@ class BackupCreator(
             if (totalEntries > 0) onProgress(BackupCreationProgress.Entries(0, totalEntries))
 
             documents.write(uri).gzip().buffer().use { sink ->
-                val writer = BackupWriter(sink, parser, workingFiles.scratchDirectory)
+                val writer = BackupWriter(sink, parser, workingFiles.scratchDirectory.toFile())
 
                 backupEntries(activeProfile?.id, unscopedEntries, options) { entry ->
                     writer.writeEntry(entry)

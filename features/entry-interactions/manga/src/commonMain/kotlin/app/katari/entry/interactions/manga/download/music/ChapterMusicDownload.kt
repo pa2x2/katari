@@ -7,6 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import tachiyomi.core.common.storage.StorageFile
+import tachiyomi.core.common.storage.openOutputStream
 import tachiyomi.core.common.util.system.logcat
 
 /**
