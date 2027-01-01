@@ -2,8 +2,8 @@ package eu.kanade.tachiyomi.source.entry
 
 /**
  * A part of an entry's story that some of its chapters belong to, such as a volume, an arc, a book or a season whose
- * episodes the site lists on the entry's own page. The host shows each group as a heading over its chapters and reads
- * the groups in the order the source lists them.
+ * episodes the service lists on the entry's own page. The host shows each group as a heading over its chapters and
+ * reads the groups in the order the source lists them.
  *
  * A group is not a copy made by someone else: a translation team, branch or dub is one of the chapter's
  * [SEntryChapter.scanlators]. A part with a page and details of its own is an entry of its own, listed through

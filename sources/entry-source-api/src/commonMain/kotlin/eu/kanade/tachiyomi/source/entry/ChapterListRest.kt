@@ -1,7 +1,7 @@
 package eu.kanade.tachiyomi.source.entry
 
 /**
- * What follows the chapters a source returned, for a site that lists a long entry's chapters over many pages.
+ * What follows the chapters a source returned, for a service that lists a long entry's chapters over many pages.
  *
  * A chapter list may arrive in parts, newest first: [UnifiedSource.refresh] returns the newest part and
  * [ChapterListPartsSource.getOlderChapters] each older one. The host saves every part as it arrives and removes stored
@@ -23,9 +23,9 @@ sealed interface ChapterListRest {
      * Older chapters follow; the host asks for them with [token] through [ChapterListPartsSource.getOlderChapters].
      *
      * @property token opaque to the host, which stores it so the walk resumes after a restart; keep it valid that long.
-     * @property loaded how many of the site's [total] pages of the list the walk has read so far, when known. The
+     * @property loaded how many of the service's [total] pages of the list the walk has read so far, when known. The
      *   chapter list shows them as "23 of 46 pages".
-     * @property total how many pages the site's whole list has, when known.
+     * @property total how many pages the service's whole list has, when known.
      */
     class More(
         val token: String,

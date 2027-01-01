@@ -9,7 +9,7 @@ interface ContentRatingLimit {
 }
 
 /**
- * The highest [EntryContentRating] the active profile allows. A source whose site filters by rating passes it with its
- * popular, latest and search requests; Katari also hides what a source rates above it.
+ * The highest [EntryContentRating] the active profile allows. A source whose service filters by rating passes it with
+ * its popular, latest and search requests; Katari also hides what a source rates above it.
  */
 fun highestContentRating(): EntryContentRating = Injekt.get<ContentRatingLimit>().highest

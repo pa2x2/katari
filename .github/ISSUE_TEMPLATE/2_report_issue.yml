@@ -113,5 +113,5 @@ body:
           required: true
         - label: I have provided specific version numbers and all other information requested by this form.
           required: true
-        - label: I understand that source-site or extension-content failures may need to be reported to that source or extension's maintainer rather than fixed in Katari.
+        - label: I understand that failures of a source or an extension may need to be reported to its maintainer rather than fixed in Katari.
           required: true

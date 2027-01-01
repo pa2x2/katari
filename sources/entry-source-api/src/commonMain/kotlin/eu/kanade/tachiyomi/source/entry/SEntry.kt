@@ -124,8 +124,9 @@ interface SEntry {
         set(_) {}
 
     /**
-     * Pages about the entry on other sites, in the order they are shown; empty when there are none. The host leaves out
-     * links without a label and those that aren't web addresses. A details refresh replaces the links the host has.
+     * Pages about the entry elsewhere on the web, in the order they are shown; empty when there are none. The host
+     * leaves out links without a label and those that aren't web addresses. A details refresh replaces the links the
+     * host has.
      *
      * Entries implemented before SDK 5.2 have nowhere to keep them, so by default it stays empty.
      */

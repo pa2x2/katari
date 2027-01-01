@@ -5,7 +5,7 @@ import okhttp3.OkHttpClient
 
 /**
  * Optional capability for sources whose covers and chapter stills need the source's own client or
- * headers, for example a host that only serves images with the site's Referer or cookies.
+ * headers, for example a host that only serves images with the source's headers or cookies.
  *
  * Katari loads artwork of sources without it with its default client and no source headers.
  */

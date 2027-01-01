@@ -4,7 +4,7 @@ import eu.kanade.tachiyomi.source.entry.SignInRequiredException
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 
 /**
- * Optional capability for sources that offer feeds of their own, such as the site's latest chapters or the user's
+ * Optional capability for sources that offer feeds of their own, such as the service's latest chapters or the user's
  * follows, and page through them by item rather than by page number.
  *
  * The host keeps a feed's items as one unbroken timeline. It loads the newest page once, then only ever asks for the
@@ -25,7 +25,7 @@ interface EntryFeedSource : UnifiedSource {
     /**
      * Returns the page of the feed that [request] asks for.
      *
-     * Throw [EntryFeedAnchorLostException] when the site no longer has [EntryFeedPageRequest.anchor]; the host asks
+     * Throw [EntryFeedAnchorLostException] when the service no longer has [EntryFeedPageRequest.anchor]; the host asks
      * again from an older item it holds.
      */
     suspend fun getFeedPage(request: EntryFeedPageRequest): EntryFeedPage

@@ -5,9 +5,9 @@ import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
 /**
- * Optional capability for a source whose site only works with its scripts running. Katari runs the site's pages in a
- * web view nobody sees and keeps each one between the source's calls, so the site's app loads once and the source
- * navigates inside it. Implementing this tells Katari the source needs a web view.
+ * Optional capability for a source whose service only works in a browser, with its scripts running. Katari runs the
+ * site's pages in a web view nobody sees and keeps each one between the source's calls, so the site's app loads once
+ * and the source navigates inside it. Implementing this tells Katari the source needs a web view.
  *
  * A source reaches a page through [webPage], never by holding one: Katari closes a page that sat idle, when memory is
  * short or when its renderer ended, and makes a new one for the next call.

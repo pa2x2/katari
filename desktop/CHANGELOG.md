@@ -98,7 +98,7 @@
 - **Browse:** Browsing *Aquellos Que Traducen Scan*, *Epsilon Scan* and *ToonLivre*, and searching *Project Suki*, work instead of failing.
 - **Browse:** Chapters of *MangaTek* and *ProComic*, and videos of *WIT ANIME*, open instead of failing.
 - **Browse:** Videos on *Voe* play when it offers them only as a file to download.
-- **Browse:** Pages a source puts back together no longer come out scrambled, or washed out where they are grey.
+- **Browse:** Pages a source changes before they show no longer come out garbled, or washed out where they are grey.
 - **Browse:** Extensions no longer fail to install or update with the error *Insufficient maximum stack size*.
 - **Browse:** Source languages you chose are no longer reset when you add your first extension store.
 - **Browse:** Web pages and the checks of sites no longer take a few extra seconds to open on a busy computer.

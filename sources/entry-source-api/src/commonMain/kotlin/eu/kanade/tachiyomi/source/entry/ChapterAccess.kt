@@ -9,10 +9,10 @@ sealed interface ChapterAccess {
     /** Readable without unlocking. */
     data object Open : ChapterAccess
 
-    /** Unlocked through the reader's account at the site, such as bought; read like an open chapter. */
+    /** Unlocked through the reader's account with the service, such as bought; read like an open chapter. */
     data object Unlocked : ChapterAccess
 
-    /** Needs unlocking at the site, such as by paying or signing in, before it can be read. */
+    /** Needs unlocking at the service, such as by paying or signing in, before it can be read. */
     data object Locked : ChapterAccess
 
     /** Locked until [unlockAt], in Unix epoch milliseconds, when it opens on its own. */

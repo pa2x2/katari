@@ -23,8 +23,8 @@ interface EntryCatalogueSource : UnifiedSource {
     val supportsLatest: Boolean
 
     /**
-     * Whether a text query is searched together with the filters. False for a source whose search box, like many
-     * sites', ignores them; Katari then shows the filters as unused while a query is typed.
+     * Whether a text query is searched together with the filters. False for a source whose text search ignores them;
+     * Katari then shows the filters as unused while a query is typed.
      */
     val textSearchUsesFilters: Boolean
         get() = true
