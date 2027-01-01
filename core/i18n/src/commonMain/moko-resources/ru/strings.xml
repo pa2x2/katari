@@ -941,7 +941,6 @@
     <string name="action_allow">Разрешить</string>
     <string name="book_remote_resources_block">Не загружать</string>
     <string name="book_document_unsupported">Не поддерживается: %1$s</string>
-    <string name="book_navigation_chapter_position">Место в главе</string>
     <string name="book_navigation_section">Раздел %1$d из %2$d</string>
     <string name="book_navigation_go_to">Перейти к месту</string>
     <string name="page">Страница</string>

@@ -941,7 +941,6 @@
     <string name="action_allow">Permitir</string>
     <string name="book_remote_resources_block">No cargar</string>
     <string name="book_document_unsupported">No compatible: %1$s</string>
-    <string name="book_navigation_chapter_position">Posición en el capítulo</string>
     <string name="book_navigation_section">Sección %1$d de %2$d</string>
     <string name="book_navigation_go_to">Ir a una posición</string>
     <string name="page">Página</string>

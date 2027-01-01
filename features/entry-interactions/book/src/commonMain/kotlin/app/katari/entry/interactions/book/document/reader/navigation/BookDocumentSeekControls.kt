@@ -39,7 +39,8 @@ import tachiyomi.presentation.core.i18n.stringResource as sharedStringResource
 
 /**
  * The reader's bottom panel: the slider, with a local preview draft committed only on release or explicit input, over
- * the row of its [tools] placed there. The section label follows the slider's thumb above the panel.
+ * the row of its [tools] placed there. In a chapter of several sections the slider covers only the current one, which a
+ * label above its thumb names.
  */
 @Composable
 internal fun BookDocumentSeekControls(
@@ -66,10 +67,10 @@ internal fun BookDocumentSeekControls(
     val previous = state.sectionStep(snapshot.section, forward = false)
     val next = state.sectionStep(snapshot.section, forward = true)
     val steps = !state.singleTitle || sections.size > 1
-    val sectionTitle = when {
-        sections.size > 1 -> stringResource(MR.strings.book_navigation_section, sectionIndex + 1, sections.size)
-        steps -> stringResource(MR.strings.book_navigation_chapter_position)
-        else -> null
+    val sectionTitle = if (sections.size > 1) {
+        stringResource(MR.strings.book_navigation_section, sectionIndex + 1, sections.size)
+    } else {
+        null
     }
     val commit: (Float) -> Unit = { value ->
         seekState.beginSeek(value)

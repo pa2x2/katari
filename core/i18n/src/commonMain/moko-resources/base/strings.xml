@@ -1010,7 +1010,6 @@
     <string name="action_allow">Allow</string>
     <string name="book_remote_resources_block">Keep blocked</string>
     <string name="book_document_unsupported">Unsupported %1$s</string>
-    <string name="book_navigation_chapter_position">Chapter position</string>
     <string name="book_navigation_section">Section %1$d of %2$d</string>
     <string name="book_navigation_go_to">Go to position</string>
     <string name="page">Page</string>
