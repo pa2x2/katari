@@ -255,6 +255,31 @@ fun DockedScreen(shown: Boolean, content: @Composable () -> Unit) {
 }
 
 /**
+ * Gives [content], one of several screens kept side by side inside a [FloatingDockHost], what the host's dock leaves
+ * it. Only the [open] one hides the dock; the others keep its room meanwhile, so they don't lay out anew as it comes
+ * and goes.
+ */
+@Composable
+internal fun DockedPage(open: Boolean, content: @Composable () -> Unit) {
+    val room = LocalDockHostRoom.current
+    val kept = room.takeUnless { open }
+    CompositionLocalProvider(
+        LocalDockHideRequests provides LocalDockHideRequests.current.takeIf { open },
+        LocalDockClearance provides when {
+            kept == null -> LocalDockClearance.current
+            kept.dockVisible -> kept.docked
+            else -> kept.outer
+        },
+        LocalDockOnScreen provides when {
+            kept == null -> LocalDockOnScreen.current
+            kept.dockVisible -> kept.dockedOnScreen
+            else -> kept.outerOnScreen
+        },
+        content = content,
+    )
+}
+
+/**
  * The room a [FloatingDockHost] leaves its content without its dock ([outer]) and beside it ([docked]), the same as
  * [LocalDockOnScreen] reports it, and whether it has a dock to show before its screens hide it.
  */

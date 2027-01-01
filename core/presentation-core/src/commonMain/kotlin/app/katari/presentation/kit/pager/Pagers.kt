@@ -21,9 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.pager.HorizontalPager as FoundationHorizontalPager
@@ -36,6 +34,9 @@ import androidx.compose.foundation.pager.VerticalPager as FoundationVerticalPage
  * [onUserTurn] is told the page a person's drag, wheel or touchpad swipe left the pager on, but not a page [state] was
  * moved to from code, so a screen that keeps the selected page itself, such as Browse's feed switcher, can tell a turn
  * it has to follow from one it made.
+ *
+ * With [handsSwipesOn], in a screen of a [ScreenPager], a swipe that starts on the first or last page goes on to the
+ * screen beside. For the pager a screen is made of, not for a smaller one that a swipe past its end should leave alone.
  */
 @Composable
 fun HorizontalPager(
@@ -48,16 +49,26 @@ fun HorizontalPager(
     key: ((index: Int) -> Any)? = null,
     overscrollEffect: OverscrollEffect? = rememberOverscrollEffect(),
     onUserTurn: ((page: Int) -> Unit)? = null,
+    handsSwipesOn: Boolean = false,
     pageContent: @Composable PagerScope.(page: Int) -> Unit,
 ) {
-    val turns = remember(state) { WheelTurns() }
-    val turnScope = rememberCoroutineScope()
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val screenSwipe = LocalScreenSwipe.current
+    val ownTurns = remember(state) { WheelTurns() }
+    val turns = screenSwipe?.turns ?: ownTurns
     val currentOnUserTurn by rememberUpdatedState(onUserTurn)
+    val turn = rememberPageTurn(
+        state = state,
+        onTurned = { currentOnUserTurn?.invoke(it) },
+        onPastEnd = { handsSwipesOn && screenSwipe?.turn(it) == true },
+    )
     if (onUserTurn != null) ReportDraggedTurns(state, onUserTurn)
     FoundationHorizontalPager(
         state = state,
-        modifier = modifier,
+        modifier = if (handsSwipesOn && userScrollEnabled && screenSwipe != null) {
+            modifier.handsSwipesOn(state, screenSwipe)
+        } else {
+            modifier
+        },
         pageSpacing = pageSpacing,
         userScrollEnabled = userScrollEnabled,
         beyondViewportPageCount = beyondViewportPageCount,
@@ -69,11 +80,9 @@ fun HorizontalPager(
             state = state,
             page = page,
             turns = turns,
-            turnScope = turnScope,
             orientation = Orientation.Horizontal,
-            reverse = rtl,
             enabled = userScrollEnabled,
-            onTurned = { currentOnUserTurn?.invoke(it) },
+            turn = turn,
         ) {
             pageContent(page)
         }
@@ -94,7 +103,7 @@ fun VerticalPager(
     pageContent: @Composable PagerScope.(page: Int) -> Unit,
 ) {
     val turns = remember(state) { WheelTurns() }
-    val turnScope = rememberCoroutineScope()
+    val turn = rememberPageTurn(state, onTurned = {}, onPastEnd = { false })
     FoundationVerticalPager(
         state = state,
         modifier = modifier,
@@ -106,13 +115,41 @@ fun VerticalPager(
             state = state,
             page = page,
             turns = turns,
-            turnScope = turnScope,
             orientation = Orientation.Vertical,
-            reverse = false,
             enabled = userScrollEnabled,
-            onTurned = {},
+            turn = turn,
         ) {
             pageContent(page)
+        }
+    }
+}
+
+/**
+ * What a wheel or touchpad turns [state]'s pages with. [onTurned] is told the page a turn reached once it has slid all
+ * the way in; a turn cut short by another turn or a drag is not, as that one reports its own page. [onPastEnd] gets a
+ * turn past the first or last page, and returns whether anything came of it.
+ */
+@Composable
+private fun rememberPageTurn(
+    state: PagerState,
+    onTurned: (page: Int) -> Unit,
+    onPastEnd: (pages: Int) -> Boolean,
+): (pages: Int) -> Boolean {
+    val scope = rememberCoroutineScope()
+    val currentOnTurned by rememberUpdatedState(onTurned)
+    val currentOnPastEnd by rememberUpdatedState(onPastEnd)
+    return remember(state, scope) {
+        { pages ->
+            val target = state.turnTarget(pages)
+            if (target in 0 until state.pageCount) {
+                scope.launch {
+                    state.animateScrollToPage(target)
+                    currentOnTurned(target)
+                }
+                true
+            } else {
+                currentOnPastEnd(pages)
+            }
         }
     }
 }
@@ -122,11 +159,9 @@ private fun PagerScope.WheelTurnedPage(
     state: PagerState,
     page: Int,
     turns: WheelTurns,
-    turnScope: CoroutineScope,
     orientation: Orientation,
-    reverse: Boolean,
     enabled: Boolean,
-    onTurned: (page: Int) -> Unit,
+    turn: (pages: Int) -> Boolean,
     content: @Composable PagerScope.() -> Unit,
 ) {
     Box(
@@ -136,7 +171,7 @@ private fun PagerScope.WheelTurnedPage(
             .focusGroup()
             .then(
                 if (enabled) {
-                    Modifier.pageWheel(state, turns, turnScope, orientation, reverse, onTurned)
+                    Modifier.pageWheel(turns, orientation, LocalLayoutDirection.current, turn)
                 } else {
                     Modifier
                 },

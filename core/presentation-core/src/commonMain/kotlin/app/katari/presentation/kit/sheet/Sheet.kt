@@ -70,6 +70,7 @@ import app.katari.presentation.kit.list.LocalRowGroupContainer
 import app.katari.presentation.kit.list.ProvideRowDensity
 import app.katari.presentation.kit.list.RowDensity
 import app.katari.presentation.kit.navigation.LocalDockOnScreen
+import app.katari.presentation.kit.pager.LocalScreenOpen
 import app.katari.presentation.kit.pointer.onWheelScrollEnd
 import app.katari.presentation.kit.shortcut.KeyboardShortcutLayer
 import app.katari.presentation.kit.surface.Surface
@@ -151,6 +152,7 @@ internal fun Sheet(
     onBlockedDismiss: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
+    if (!LocalScreenOpen.current) return
     val window = currentWindowLayout()
     val half = rememberFoldHalf()
     val lastPress = LocalLastPress.current

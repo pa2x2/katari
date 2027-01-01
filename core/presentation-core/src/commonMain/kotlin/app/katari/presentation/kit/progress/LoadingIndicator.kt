@@ -1,11 +1,6 @@
 package app.katari.presentation.kit.progress
 
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.progressSemantics
@@ -21,6 +16,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.withTransform
+import app.katari.presentation.kit.content.endlessProgress
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.LocalContentColor
@@ -67,11 +63,8 @@ fun LoadingIndicator(
 
 /** How many shapes the indicator has turned into since it started, from the leaf and back to it. */
 @Composable
-private fun runningTurns(): State<Float> = rememberInfiniteTransition().animateFloat(
-    initialValue = 0f,
-    targetValue = LeafTurns.size.toFloat(),
-    animationSpec = infiniteRepeatable(tween(LeafTurns.size * TURN_MILLIS, easing = LinearEasing)),
-)
+private fun runningTurns(): State<Float> =
+    endlessProgress(LeafTurns.size.toFloat(), LeafTurns.size * TURN_MILLIS, label = "waiting")
 
 private const val TURN_MILLIS = 700
 

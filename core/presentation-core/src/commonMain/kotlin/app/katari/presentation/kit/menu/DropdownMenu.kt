@@ -36,6 +36,7 @@ import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.control.Checkbox
 import app.katari.presentation.kit.focus.rememberControlInteractions
 import app.katari.presentation.kit.layout.ApartFromScreen
+import app.katari.presentation.kit.pager.LocalScreenOpen
 import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.shortcut.KeyboardShortcutLayer
 import app.katari.presentation.kit.surface.OnContainerFill
@@ -67,7 +68,7 @@ fun DropdownMenu(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     MaterialDropdownMenu(
-        expanded = expanded,
+        expanded = expanded && LocalScreenOpen.current,
         onDismissRequest = onDismissRequest,
         // The menu is a popup, a window of its own, so the app root's exposure of test tags doesn't reach its items.
         modifier = modifier

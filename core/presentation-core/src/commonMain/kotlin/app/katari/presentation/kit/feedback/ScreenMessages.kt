@@ -13,6 +13,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
+import app.katari.presentation.kit.pager.LocalScreenOpen
 import dev.icerock.moko.resources.StringResource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -133,10 +134,11 @@ internal fun rememberScreenMessagesFor(host: SnackbarHostState): ScreenMessages 
 internal fun claimScreenMessages(messages: ScreenMessages? = LocalScreenMessages.current): SnackbarHostState? {
     messages ?: return null
     val owner = remember { Any() }
-    LaunchedEffect(messages) {
-        snapshotFlow { messages.shown }.collect { shown -> if (!shown) messages.claim(owner) }
+    val open = LocalScreenOpen.current
+    LaunchedEffect(messages, open) {
+        if (open) snapshotFlow { messages.shown }.collect { shown -> if (!shown) messages.claim(owner) }
     }
-    DisposableEffect(messages) { onDispose { messages.release(owner) } }
+    DisposableEffect(messages, open) { onDispose { messages.release(owner) } }
     return messages.host.takeIf { messages.isShownBy(owner) }
 }
 

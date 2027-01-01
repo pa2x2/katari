@@ -14,17 +14,19 @@ import androidx.compose.ui.graphics.vector.VectorPainter
 import androidx.compose.ui.graphics.vector.VectorPath
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import app.katari.icons.mascot.PonDrawing
+import app.katari.presentation.kit.content.LocalContentInView
 import kotlinx.coroutines.delay
 
 /**
  * Draws [drawing] with each group the art names moving as [PonMotions] says, about the pivot the art gives it. Still when
- * [moving] is false.
+ * [moving] is false, and in a screen kept built out of view.
  */
 @Composable
 internal fun rememberPonPainter(drawing: PonDrawing, moving: Boolean): VectorPainter {
     val vector = drawing.vector
     val motions = remember(vector) { vector.root.motions() }
-    val clock = if (moving && motions.isNotEmpty()) rememberPonClock(motions) else null
+    val inView = LocalContentInView.current
+    val clock = if (moving && inView && motions.isNotEmpty()) rememberPonClock(motions) else null
     // Each drawing gets its own painter: a vector's tree can't change shape in place, since Compose's vector group
     // overwrites a child where a new one is inserted, so a face changed in place would lose parts of the new one.
     return key(vector) {

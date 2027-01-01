@@ -130,6 +130,7 @@ private val DRAWS_NOTHING = setOf(
     "rememberDocumentPicker",
     "rememberMotionScope",
     "rememberPageTurnState",
+    "rememberScreenPagerState",
     "shape",
 )
 

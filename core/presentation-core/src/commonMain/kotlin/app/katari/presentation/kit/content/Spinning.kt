@@ -1,11 +1,5 @@
 package app.katari.presentation.kit.content
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -52,16 +46,11 @@ internal fun SpinningIcon(
  */
 @Composable
 internal fun Modifier.spinning(spin: Spin, pivot: Offset = CENTRE): Modifier {
-    val transition = rememberInfiniteTransition(label = "spinning")
-    val degrees = transition.animateFloat(
-        initialValue = 0f,
-        targetValue = when (spin) {
-            Spin.Clockwise -> 360f
-            Spin.CounterClockwise -> -360f
-        },
-        animationSpec = infiniteRepeatable(tween(TURN_MILLIS, easing = LinearEasing), RepeatMode.Restart),
-        label = "spinning-degrees",
-    )
+    val turn = when (spin) {
+        Spin.Clockwise -> 360f
+        Spin.CounterClockwise -> -360f
+    }
+    val degrees = endlessProgress(turn, TURN_MILLIS, label = "spinning")
     return turningAsDrawn(pivot) { degrees.value }
 }
 

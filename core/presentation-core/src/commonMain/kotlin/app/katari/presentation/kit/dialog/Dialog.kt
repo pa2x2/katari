@@ -39,6 +39,7 @@ import app.katari.presentation.kit.list.LocalInDialog
 import app.katari.presentation.kit.list.LocalRowGroupFramed
 import app.katari.presentation.kit.list.LocalRowInset
 import app.katari.presentation.kit.navigation.LocalScreenMainAction
+import app.katari.presentation.kit.pager.LocalScreenOpen
 import app.katari.presentation.kit.sheet.LocalSheetColumns
 import app.katari.presentation.kit.shortcut.KeyboardShortcutLayer
 import app.katari.presentation.kit.surface.Surface
@@ -128,6 +129,7 @@ internal fun Dialog(
     onlyContentWhileTyping: Boolean = false,
     content: (@Composable () -> Unit)? = null,
 ) {
+    if (!LocalScreenOpen.current) return
     val half = rememberFoldHalf()
     val window = currentWindowLayout()
     val panel: @Composable () -> Unit = {

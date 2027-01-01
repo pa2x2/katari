@@ -29,6 +29,7 @@ import app.katari.presentation.kit.layout.ApartFromScreen
 import app.katari.presentation.kit.list.LocalRowGroupContainer
 import app.katari.presentation.kit.list.ProvideRowDensity
 import app.katari.presentation.kit.list.RowDensity
+import app.katari.presentation.kit.pager.LocalScreenOpen
 import app.katari.presentation.kit.shortcut.KeyboardShortcutLayer
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
@@ -72,6 +73,7 @@ fun Popover(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
+    if (!LocalScreenOpen.current) return
     val window = currentWindowLayout()
     // Read as it opens, and again when the window changes and the button may have moved
     val anchorBounds = remember(anchor, window.size) { anchor?.boundsInWindow()?.roundToIntRect() }

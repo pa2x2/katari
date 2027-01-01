@@ -7,6 +7,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import app.katari.icons.materialsymbols.MaterialSymbols
@@ -46,8 +50,10 @@ import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.NotificationBadge
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.layout.CoverGrid
+import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.layout.coverGridCells
+import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.mascot.PonSpeech
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.AppBarActions
@@ -76,6 +82,8 @@ import app.katari.presentation.kit.navigation.SidebarSubItem
 import app.katari.presentation.kit.navigation.Tab
 import app.katari.presentation.kit.navigation.TabRow
 import app.katari.presentation.kit.navigation.searchAppBarAction
+import app.katari.presentation.kit.pager.ScreenPager
+import app.katari.presentation.kit.pager.rememberScreenPagerState
 import app.katari.presentation.kit.refresh.refreshAppBarAction
 import app.katari.presentation.kit.selection.ItemAction
 import app.katari.presentation.kit.selection.SelectionActions
@@ -259,6 +267,21 @@ internal val NavigationStories = listOf(
             }
         }
     },
+    window("screen-pager", "Screens to swipe between, over the dock", "ScreenPager", "FloatingDockHost") {
+        val screens = Destinations.map { (name) -> name }
+        var open by remember { mutableStateOf(screens[1]) }
+        val pager = rememberScreenPagerState(screens, open)
+        FloatingDockHost(
+            dockVisible = true,
+            dock = { SampleDock(DockPlacement.Bottom, pager.markedScreen, onSelect = { open = it }) },
+        ) {
+            ScreenPager(pager, open, onSwipedTo = { open = it }, swipeable = true) { name, _ ->
+                Scaffold(topBar = { AppBar(name) }) { padding ->
+                    RowList(contentPadding = padding) { items(SAMPLE_COVERS) { SettingsRow("$name, row ${it + 1}") } }
+                }
+            }
+        }
+    },
 )
 
 private val SampleSelection = SelectionActions(
@@ -281,10 +304,10 @@ private val Destinations = listOf(
 )
 
 @Composable
-private fun SampleDock(placement: DockPlacement) {
+private fun SampleDock(placement: DockPlacement, selected: String = "Updates", onSelect: (String) -> Unit = {}) {
     FloatingDock(placement = placement) {
         Destinations.forEach { (name, icon) ->
-            FloatingDockItem(name == "Updates", {}, name, icon = {
+            FloatingDockItem(name == selected, { onSelect(name) }, name, icon = {
                 BadgedBox({ if (name == "Browse") NotificationBadge(count = 4) }) { Icon(icon, name) }
             })
         }
