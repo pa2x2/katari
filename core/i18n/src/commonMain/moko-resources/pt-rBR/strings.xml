@@ -1993,6 +1993,7 @@
     <string name="action_edit_interface_size">Editar tamanho da interface</string>
     <string name="restart_app_title">Reiniciar agora?</string>
     <string name="restart_app_language">O novo idioma vale a partir da próxima vez que o app for aberto.</string>
+    <string name="restart_app_update">A versão %1$s já está instalada. Reinicie o Katari para usá-la.</string>
     <string name="action_restart">Reiniciar</string>
     <string name="action_later">Mais tarde</string>
     <string name="pref_verbose_logging">Registro detalhado</string>

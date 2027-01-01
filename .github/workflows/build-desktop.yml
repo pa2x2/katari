@@ -70,7 +70,7 @@ jobs:
 
       # The project token is passed here alone, so only a release sends to PostHog
       - name: Build
-        run: ./gradlew :desktop:packageAppImage -Pdesktop-release -Pinclude-telemetry -Pposthog-project-token="$POSTHOG_PROJECT_TOKEN"
+        run: ./gradlew :desktop:packageAppImage :desktop:packageDeb -Pdesktop-release -Pinclude-telemetry -Pposthog-project-token="$POSTHOG_PROJECT_TOKEN"
         env:
           POSTHOG_PROJECT_TOKEN: ${{ secrets.POSTHOG_PROJECT_TOKEN }}
 
@@ -81,6 +81,13 @@ jobs:
         with:
           name: desktop-appimage
           path: desktop/build/appimage/Katari-${{ inputs.version }}-x86_64.AppImage
+          if-no-files-found: error
+
+      - name: Upload .deb
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-deb
+          path: desktop/build/deb/Katari-${{ inputs.version }}-amd64.deb
           if-no-files-found: error
 
   # Apart from the build, so no build code or Gradle plugin ever has the key.
@@ -103,7 +110,8 @@ jobs:
       - name: Download the packages
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: desktop-appimage
+          pattern: desktop-{appimage,deb}
+          merge-multiple: true
           path: packages
 
       # DESKTOP_UPDATE_KEY holds one PEM key, or two while a new key replaces the old one.

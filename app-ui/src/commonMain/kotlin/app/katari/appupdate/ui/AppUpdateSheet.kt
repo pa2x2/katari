@@ -16,7 +16,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 /**
  * The update prompt: what the new version brings, then download and install progress, over whatever screen is open.
  * What the update brings along, such as Android's mpv add-on, goes last in the summary as [broughtAlongSummary] and
- * after the notes as [broughtAlongNotes].
+ * after the notes as [broughtAlongNotes]. Where the user installs the update, [onUpdate] [leadsToDownload].
  */
 @Composable
 fun AppUpdateSheet(
@@ -29,6 +29,7 @@ fun AppUpdateSheet(
     onSkipVersion: () -> Unit,
     onOpenReleasePage: () -> Unit,
     onDismiss: () -> Unit,
+    leadsToDownload: Boolean = false,
     broughtAlongSummary: String? = null,
     broughtAlongNotes: (@Composable () -> Unit)? = null,
 ) {
@@ -41,6 +42,7 @@ fun AppUpdateSheet(
         actions = {
             Actions(
                 status = status,
+                leadsToDownload = leadsToDownload,
                 onUpdate = onUpdate,
                 onCancelDownload = onCancelDownload,
                 onAllowInstalls = onAllowInstalls,
@@ -79,6 +81,7 @@ private fun AppUpdateStatus.detail(): UpdateSheetDetail? = when (this) {
 @Composable
 private fun Actions(
     status: AppUpdateStatus,
+    leadsToDownload: Boolean,
     onUpdate: () -> Unit,
     onCancelDownload: () -> Unit,
     onAllowInstalls: () -> Unit,
@@ -87,6 +90,7 @@ private fun Actions(
     onOpenReleasePage: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val download = stringResource(MR.strings.action_download).takeIf { leadsToDownload }
     val notNow = DialogAction(stringResource(MR.strings.action_not_now), onDismiss)
     when (status) {
         is AppUpdateStatus.Downloading -> SheetActions(
@@ -103,17 +107,17 @@ private fun Actions(
             confirm = DialogAction(stringResource(MR.strings.app_update_allow_installs), onAllowInstalls),
             dismiss = notNow,
         )
-        AppUpdateStatus.ReadyToRestart -> SheetActions(
+        is AppUpdateStatus.ReadyToRestart -> SheetActions(
             confirm = DialogAction(stringResource(MR.strings.action_restart), onRestart),
             dismiss = notNow,
         )
         is AppUpdateStatus.Failed -> SheetActions(
-            confirm = DialogAction(stringResource(MR.strings.action_retry), onUpdate),
+            confirm = DialogAction(download ?: stringResource(MR.strings.action_retry), onUpdate),
             dismiss = notNow,
             neutral = DialogAction(stringResource(MR.strings.update_check_open), onOpenReleasePage),
         )
         else -> SheetActions(
-            confirm = DialogAction(stringResource(MR.strings.app_update_now), onUpdate),
+            confirm = DialogAction(download ?: stringResource(MR.strings.app_update_now), onUpdate),
             dismiss = notNow,
             neutral = DialogAction(stringResource(MR.strings.app_update_skip_version), onSkipVersion)
                 .takeIf { status == AppUpdateStatus.Available },

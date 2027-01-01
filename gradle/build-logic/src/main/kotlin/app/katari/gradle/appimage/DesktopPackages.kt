@@ -3,6 +3,7 @@ package app.katari.gradle.appimage
 import app.katari.gradle.chromium.CheckChromiumLicencesTask
 import app.katari.gradle.chromium.UpdateChromiumLicencesTask
 import app.katari.gradle.configurations.VERIFY_TESTS_TASK_NAME
+import app.katari.gradle.deb.PackDebTask
 import app.katari.gradle.javaruntime.provisionJavaRuntime
 import app.katari.gradle.jetbrainsruntime.JCEF_JVM_OPTIONS
 import app.katari.gradle.jetbrainsruntime.jetBrainsRuntime
@@ -27,15 +28,18 @@ import org.jetbrains.compose.desktop.DesktopExtension
 
 /**
  * Registers `packageAppImage`, which packs the desktop app with the JetBrains Runtime into
- * `build/appimage/<name>-<version>-x86_64.AppImage`, as [release] or as the development build. The two install side by
- * side under their own names, as `DesktopAppVariant` keeps their data apart; only the release opens the app's links.
+ * `build/appimage/<name>-<version>-x86_64.AppImage`, and `packageDeb`, which packs the same into
+ * `build/deb/<name>-<version>-amd64.deb`, as [release] or as the development build. The two install side by side under
+ * their own names, as `DesktopAppVariant` keeps their data apart; only the release opens the app's links.
  * [icon] is the SVG of that build's icon, and [splash] the PNG the AppImage shows while the app starts.
  */
-fun Project.registerDesktopAppImage(release: Boolean, icon: Provider<RegularFile>, splash: Provider<RegularFile>) {
+fun Project.registerDesktopPackages(release: Boolean, icon: Provider<RegularFile>, splash: Provider<RegularFile>) {
     if (!isAppImageArchitecture()) {
-        tasks.register("packageAppImage") {
-            group = "distribution"
-            doLast { throw GradleException("The desktop app's AppImage is built for x86_64 only") }
+        listOf("packageAppImage", "packageDeb").forEach { name ->
+            tasks.register(name) {
+                group = "distribution"
+                doLast { throw GradleException("The desktop app is packaged for x86_64 only") }
+            }
         }
         return
     }
@@ -130,6 +134,16 @@ fun Project.registerDesktopAppImage(release: Boolean, icon: Provider<RegularFile
             layout.buildDirectory.file("appimage/${identity.fileName}-$version-$ARCHITECTURE.AppImage"),
         )
     }
+    tasks.register<PackDebTask>("packageDeb") {
+        group = "distribution"
+        description = "Packs the desktop app into a Debian package; -Pdesktop-release packs the release."
+        appDir.set(assembleAppDir.flatMap { it.appDir })
+        packageName.set(identity.directoryName)
+        applicationId.set(identity.applicationId)
+        version.set(project.version.toString())
+        licence.set(layout.settingsDirectory.file("LICENSE"))
+        deb.set(layout.buildDirectory.file("deb/${identity.fileName}-${project.version}-amd64.deb"))
+    }
 }
 
 /**
@@ -165,9 +179,12 @@ private const val SKIKO_LINUX_X64 = "skiko-awt-runtime-linux-x64"
 private class AppImageIdentity(
     val applicationId: String,
     val displayName: String,
-    /** How the AppImage's file name starts. */
+    /** How the packages' file names start. */
     val fileName: String,
-    /** The name of the app's own folder in each XDG base directory, as `DesktopAppVariant` names it. */
+    /**
+     * The name of the app's own folder in each XDG base directory, as `DesktopAppVariant` names it, and of its Debian
+     * package.
+     */
     val directoryName: String,
     val linkSchemes: List<String>,
 )

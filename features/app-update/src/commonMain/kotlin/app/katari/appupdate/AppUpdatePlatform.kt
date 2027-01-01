@@ -20,8 +20,8 @@ interface AppUpdatePlatform {
 
     val installedVersion: String
 
-    /** Whether this build can update itself; one that can't makes no automatic checks. */
-    val updatesItself: Boolean
+    /** Whether this build tells the user of new releases; one that doesn't makes no automatic checks. */
+    val checksForUpdates: Boolean
 
     /** Whether installing ends this process, rather than replacing the app while it keeps running. */
     val closesToInstall: Boolean
@@ -65,8 +65,11 @@ interface AppUpdatePlatform {
     /** The app came back to the front, before an install waiting for the user goes on. */
     fun onForeground() {}
 
-    /** Starts the app again on the version it installed, for [InstallResult.RestartToFinish]. */
+    /** Starts the app again on the version it installed, for [InstallResult.RestartToFinish], or on [replacedBy]'s. */
     fun restart() {}
+
+    /** The version the system has put in this one's place while it runs, such as a package manager; null while none. */
+    suspend fun replacedBy(): String? = null
 }
 
 enum class InstallResult {

@@ -108,6 +108,7 @@ abstract class GenerateDesktopBuildInfoTask : DefaultTask() {
             "INSTANCE_SOCKET_FILE_NAME" to LauncherContract.INSTANCE_SOCKET_FILE_NAME,
             "CLASS_DATA_PROPERTY" to LauncherContract.CLASS_DATA_PROPERTY,
             "PROGRAM_PROPERTY" to LauncherContract.PROGRAM_PROPERTY,
+            "DEB_VERSION_FILE_NAME" to LauncherContract.DEB_VERSION_FILE_NAME,
         )
     }
 }

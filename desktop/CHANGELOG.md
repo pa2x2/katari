@@ -4,6 +4,7 @@
 
 ### Added
 
+- **App:** Katari also comes as a .deb for Debian, Ubuntu and systems based on them.
 - **Video player:** *Stats for nerds* in the ⋮ menu shows the quality, decoder, dropped frames, connection and buffer over the video.
 
 ### Changed
