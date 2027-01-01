@@ -5,7 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import eu.kanade.tachiyomi.ui.home.navigation.LocalHomeNavigation
 import kotlinx.coroutines.CoroutineScope
 import tachiyomi.core.common.preference.CheckboxState
@@ -78,10 +78,11 @@ class CategoryEditReturn(
 fun CategoryEditReturnEffect(editReturn: CategoryEditReturn) {
     val homeNavigation = LocalHomeNavigation.current
     var openedWhenShown by rememberSaveable { mutableIntStateOf(homeNavigation.openedDestinations) }
-    LifecycleStartEffect(editReturn) {
+    // By being resumed, as a home tab beside the open one is started too
+    LifecycleResumeEffect(editReturn) {
         // A destination picked beside the editor returns here on its way, or once it is left
         editReturn.onScreenShown(staying = homeNavigation.openedDestinations <= openedWhenShown)
         openedWhenShown = homeNavigation.openedDestinations
-        onStopOrDispose {}
+        onPauseOrDispose {}
     }
 }

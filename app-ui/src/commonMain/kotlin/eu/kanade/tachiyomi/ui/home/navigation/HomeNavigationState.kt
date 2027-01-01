@@ -99,6 +99,11 @@ class HomeNavigationState internal constructor(
         }
     }
 
+    /** The home went to another of its tabs by a swipe, which opens it as a tap on the dock does. */
+    internal fun onSwiped() {
+        openedDestinations++
+    }
+
     internal fun openPage(page: MorePage, navigator: Navigator) = openPage(navigator, page.screen, page.isOpen)
 
     /** Opens the settings at [destination], one no row of the sidebar opens itself. */
