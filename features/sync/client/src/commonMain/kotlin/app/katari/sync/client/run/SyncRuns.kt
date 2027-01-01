@@ -57,8 +57,15 @@ class SyncRuns(private val pass: SyncPass, private val steps: SyncSteps) {
     private val waiters = ArrayList<Waiter>()
     private val finishedThrough = MutableStateFlow(0L)
     private val endings = MutableSharedFlow<SyncOutcome>(extraBufferCapacity = ENDINGS_BUFFER)
+    private val underWayState = MutableStateFlow(false)
     private val runningState = MutableStateFlow(false)
     private val outcomes = MutableStateFlow(SyncOutcome.IDLE)
+
+    /**
+     * Whether a run is going now, also one that hasn't found out yet whether it has work to do with the server. The
+     * changes it records on the way count as waiting to be sent before it is [running].
+     */
+    val underWay: StateFlow<Boolean> = underWayState.asStateFlow()
 
     /** Whether a run is going now that has work to do with the server ([SyncPass.run]). */
     val running: StateFlow<Boolean> = runningState.asStateFlow()
@@ -132,7 +139,9 @@ class SyncRuns(private val pass: SyncPass, private val steps: SyncSteps) {
     private suspend fun work() {
         while (true) {
             val (next, ticket) = synchronized(lock) {
-                val next = waiting ?: run {
+                val next = waiting
+                underWayState.value = next != null
+                if (next == null) {
                     worker = null
                     return
                 }

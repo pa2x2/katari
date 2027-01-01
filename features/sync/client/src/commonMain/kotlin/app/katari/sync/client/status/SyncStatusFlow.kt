@@ -80,15 +80,16 @@ class SyncStatusFlow(
         val behind = connection.states().map { it.server }.distinctUntilChanged()
             .flatMapLatest { server -> server?.let(clients::isBehind) ?: flowOf(false) }
         val filesAndLive = combine(files(), live.states, behind, ::Triple)
-        return combine(activity, pending.counts(), questions.open(), waiting, filesAndLive) {
+        val changes = combine(pending.counts(), runs.underWay, ::Pair)
+        return combine(activity, changes, questions.open(), waiting, filesAndLive) {
                 inputs,
-                unsent,
+                (unsent, runUnderWay),
                 open,
                 waiting,
                 (files, liveState, serverIsBehind),
             ->
             val state = inputs.state
-            val activityNow = activityOf(inputs)
+            val activityNow = activityOf(inputs, sendsNext = runUnderWay && unsent > 0)
             SyncStatus(
                 link = linkOf(state, inputs.backsUp),
                 activity = activityNow,
@@ -198,7 +199,8 @@ class SyncStatusFlow(
         }
     }
 
-    private fun activityOf(inputs: Inputs): SyncStatus.Activity {
+    /** [sendsNext] while changes wait and a run that will send them is under way, though not with the server yet. */
+    private fun activityOf(inputs: Inputs, sendsNext: Boolean): SyncStatus.Activity {
         val state = inputs.state
         val unreachableSince = state.unreachableSince
         return when {
@@ -220,6 +222,8 @@ class SyncStatusFlow(
             state.stage != SyncStage.READY ->
                 SyncStatus.Activity.Syncing(inputs.progress.download, catchingUp = state.catchingUp)
             inputs.outcome == SyncOutcome.UNFINISHED -> SyncStatus.Activity.Unfinished
+            // Otherwise an edit made while up to date would show as one left behind until its run calls the server
+            sendsNext -> SyncStatus.Activity.Syncing(percent = null)
             else -> SyncStatus.Activity.UpToDate(state.lastSyncedAt)
         }
     }

@@ -519,6 +519,10 @@ internal class SyncingTestDevice(
     class Network : NetworkConnectivity {
         private val state = MutableStateFlow(NetworkState(hasNetwork = true, isOnline = true, isMetered = false, true))
 
+        /** Holds up whoever asks for the network now, such as a run before its first call to the server. */
+        @Volatile
+        var beforeAnswer: () -> Unit = {}
+
         fun onWifi(wifi: Boolean) {
             state.value = NetworkState(hasNetwork = true, isOnline = true, isMetered = !wifi, countsAsWifi = wifi)
         }
@@ -531,7 +535,10 @@ internal class SyncingTestDevice(
 
         override fun switches(): Flow<Unit> = state.drop(1).map { }
 
-        override fun current() = state.value
+        override fun current(): NetworkState {
+            beforeAnswer()
+            return state.value
+        }
 
         override val tellsWifiApart = true
     }
