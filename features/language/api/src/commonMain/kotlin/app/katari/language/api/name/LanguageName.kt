@@ -1,7 +1,6 @@
 package app.katari.language.api.name
 
 import app.katari.language.api.tag.LanguageTag
-import tachiyomi.i18n.text.joinToLine
 import java.text.Collator
 import java.util.Locale
 
@@ -55,5 +54,8 @@ fun scriptName(code: String, displayLocale: Locale = Locale.getDefault()): Strin
     Locale.Builder().setScript(code).build().getDisplayScript(displayLocale)
         .replaceFirstChar { it.titlecase(displayLocale) }
 
-/** The native name and the tag, for a picker's second line where the tag tells apart languages named alike. */
-fun LanguageName.nativeNameAndTag(): String = nativeName?.let { joinToLine(it, tag.value) } ?: tag.value
+/**
+ * The native name and the tag, for a picker's second line where the tag tells apart languages named alike. The picker
+ * joins them: the sync server uses this module too, and the app's texts would bring it Compose.
+ */
+fun LanguageName.nativeNameAndTag(): List<String> = listOfNotNull(nativeName, tag.value)

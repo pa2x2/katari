@@ -22,6 +22,7 @@ import app.katari.presentation.kit.list.ChoiceRow
 import app.katari.presentation.kit.list.rowGroupItems
 import app.katari.presentation.kit.theme.KatariTheme
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -52,7 +53,7 @@ fun TtsLanguagePickerList(
                 title = option.name,
                 selected = option.tag == selected,
                 onClick = { onSelect(option.tag) },
-                subtitle = option.nativeNameAndTag(),
+                subtitle = option.nativeNameAndTag().joinToLine(),
             )
         }
         if (filtered.isEmpty()) {

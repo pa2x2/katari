@@ -27,6 +27,7 @@ import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.list.rowGroupItems
 import app.katari.presentation.kit.theme.KatariTheme
 import tachiyomi.i18n.*
+import tachiyomi.i18n.text.joinToLine
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -100,7 +101,7 @@ fun TranslationLanguagePickerList(
             rowGroupItems(filtered, key = { it.tag.value }) { option ->
                 LanguageRow(
                     label = option.name,
-                    supporting = option.nativeNameAndTag(),
+                    supporting = option.nativeNameAndTag().joinToLine(),
                     selected = option.tag == selected,
                     enabled = true,
                     onClick = { onSelect(option.tag) },
@@ -116,7 +117,7 @@ fun TranslationLanguagePickerList(
                 rowGroupItems(filteredUnpairable, key = { "unpairable:${it.tag.value}" }) { option ->
                     LanguageRow(
                         label = option.name,
-                        supporting = option.nativeNameAndTag(),
+                        supporting = option.nativeNameAndTag().joinToLine(),
                         selected = false,
                         enabled = false,
                         onClick = {},

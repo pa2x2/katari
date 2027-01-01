@@ -23,7 +23,7 @@ internal fun TtsVoiceLanguageGroupHeader(
     SettingsRow(
         title = language.name,
         subtitle = joinToLine(
-            language.nativeNameAndTag(),
+            language.nativeNameAndTag().joinToLine(),
             pluralStringResource(MR.plurals.tts_settings_voice_count, voiceCount, voiceCount),
         ),
         trailing = {
