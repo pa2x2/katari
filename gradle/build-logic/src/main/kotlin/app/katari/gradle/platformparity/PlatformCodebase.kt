@@ -51,7 +51,7 @@ internal class PlatformFile(val relativePath: String, val sourceSet: PlatformSou
 /**
  * The repository's production code across its modules, and what each platform can see of it. A name is visible on a
  * platform when that platform's compilations can see it: a declaration of `commonMain` or of that platform's source
- * sets, a name of that platform's libraries (and on desktop, for modules whose shared code compiles against the
+ * sets, a name of that platform's libraries (and outside Android, for modules whose shared code compiles against the
  * Android API, the Android API's stand-ins), or generated shared code: a name nothing here declares in a package that
  * shared sources declare, such as resource accessors and database queries. Android's generated `R` and `BuildConfig`
  * are never shared.
@@ -62,13 +62,21 @@ internal class PlatformCodebase(
     val apis: PlatformApis,
 ) {
 
-    val modules = PlatformModules(buildFiles)
+    val platforms: Set<Platform> = apis.platforms.keys
 
-    val files: List<PlatformFile> = sources.mapNotNull { source ->
-        if (!source.relativePath.endsWith(".kt")) return@mapNotNull null
-        val sourceSet = modules.sourceSetOf(source.relativePath) ?: return@mapNotNull null
-        PlatformFile(source.relativePath, sourceSet, source.content)
+    val modules = PlatformModules(buildFiles, platforms)
+
+    private val placements: List<Pair<PlatformSource, SourcePlacement>> =
+        sources.filter { it.relativePath.endsWith(".kt") }.map { it to modules.placementOf(it.relativePath) }
+
+    val files: List<PlatformFile> = placements.mapNotNull { (source, placement) ->
+        if (placement !is SourcePlacement.Production) return@mapNotNull null
+        PlatformFile(source.relativePath, placement.sourceSet, source.content)
     }
+
+    /** The source files no platform rule reads because the checks can't tell what compiles them. */
+    val unknownPlacements: List<Pair<PlatformSource, SourcePlacement.Unknown>> =
+        placements.mapNotNull { (source, placement) -> (placement as? SourcePlacement.Unknown)?.let { source to it } }
 
     /** The files that declare each qualified name. */
     val declarations: Map<String, List<PlatformFile>> = buildMap<String, MutableList<PlatformFile>> {
@@ -85,13 +93,11 @@ internal class PlatformCodebase(
     }.mapTo(mutableSetOf()) { it.packageName }
 
     private val packageRoots: Set<String> =
-        (apis.desktop.packages + apis.android.packages + files.map { it.packageName })
+        (apis.platforms.values.flatMap { it.packages } + files.map { it.packageName })
             .mapTo(mutableSetOf()) { it.substringBefore('.') }
 
-    /** The modules either app ships: the Android app's and the desktop app's, with what they depend on. */
-    val appModules: Set<String> = modules.closure(ANDROID_APP) + modules.closure(DESKTOP_APP)
-
-    val androidAppModules: Set<String> = modules.closure(ANDROID_APP)
+    /** The modules the apps ship: each host's, with what it depends on. */
+    val appModules: Set<String> = hostModules(sources).flatMapTo(mutableSetOf(), modules::closure)
 
     /** The shared types marked `@PlatformFacility`: the contracts each platform answers on its own. */
     val facilities: Set<String> = types.filterValues { declarations ->
@@ -120,13 +126,16 @@ internal class PlatformCodebase(
         return found
     }
 
+    fun otherPlatforms(platform: Platform): Set<Platform> = platforms - platform
+
+    /** The Android API's stand-ins, where code of [viewer] compiled for [platform] sees them. */
+    private fun standIns(platform: Platform, viewer: PlatformModule): PlatformApiNames? =
+        apis.androidStandIns.takeIf { platform != Platform.ANDROID && viewer.sharedCodeSeesAndroidApi }
+
     /** Whether [platform]'s compilations can see [qualifiedName], from code in [viewer]. */
     fun isVisible(qualifiedName: String, platform: Platform, viewer: PlatformModule): Boolean {
-        val libraries = when (platform) {
-            Platform.DESKTOP -> apis.desktop
-            Platform.ANDROID -> apis.android
-        }
-        val standIns = apis.androidStandIns.takeIf { platform == Platform.DESKTOP && viewer.sharedCodeSeesAndroidApi }
+        val libraries = apis.platforms.getValue(platform)
+        val standIns = standIns(platform, viewer)
         declarations[qualifiedName]?.let { files ->
             return files.any { it.platform == null || it.platform == platform }
         }
@@ -169,12 +178,8 @@ internal class PlatformCodebase(
     /** Whether [platform]'s compilations can see the package [packageName], from code in [viewer]. */
     fun isVisiblePackage(packageName: String, platform: Platform, viewer: PlatformModule): Boolean {
         if (files.any { it.packageName == packageName && (it.platform == null || it.platform == platform) }) return true
-        if (platform == Platform.DESKTOP && viewer.sharedCodeSeesAndroidApi &&
-            packageName in apis.androidStandIns.packages
-        ) {
-            return true
-        }
-        return packageName in (if (platform == Platform.DESKTOP) apis.desktop else apis.android).packages
+        return packageName in apis.platforms.getValue(platform).packages ||
+            packageName in standIns(platform, viewer)?.packages.orEmpty()
     }
 
     /** Whether [file] uses `R` or `BuildConfig`, the classes Android generates for its modules. */
@@ -200,8 +205,6 @@ internal class PlatformCodebase(
     }
 
     companion object {
-        const val ANDROID_APP = "app"
-        const val DESKTOP_APP = "desktop"
         const val FACILITY_ANNOTATION = "PlatformFacility"
     }
 }

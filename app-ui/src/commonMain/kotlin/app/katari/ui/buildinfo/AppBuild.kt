@@ -1,11 +1,13 @@
 package app.katari.ui.buildinfo
 
 import app.katari.appupdate.check.ReleaseVersion
+import app.katari.core.common.platform.PlatformFacility
 
 /**
  * The running build as the settings describe it: About and the debug info name its version. Each platform's graph fills
  * it from that platform's build.
  */
+@PlatformFacility
 data class AppBuild(
     val type: AppBuildType,
     val versionName: String,

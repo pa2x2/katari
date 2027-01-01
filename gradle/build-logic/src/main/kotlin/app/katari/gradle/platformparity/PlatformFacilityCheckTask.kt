@@ -20,6 +20,11 @@ abstract class PlatformFacilityCheckTask : DefaultTask() {
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val platformApis: RegularFileProperty
 
+    /** The [PlatformExceptions]. */
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val exceptions: RegularFileProperty
+
     @TaskAction
     fun action() {
         val root = repositoryRoot.get().asFile
@@ -27,6 +32,7 @@ abstract class PlatformFacilityCheckTask : DefaultTask() {
             root.platformSources(),
             root.platformBuildFiles(),
             PlatformApis.read(platformApis.get().asFile),
+            PlatformExceptions.read(root, exceptions.get().asFile),
         )
         if (findings.isEmpty()) return
 
@@ -36,5 +42,3 @@ abstract class PlatformFacilityCheckTask : DefaultTask() {
         )
     }
 }
-
-internal data class PlatformFacilityFinding(val relativePath: String, val lineNumber: Int, val reason: String)

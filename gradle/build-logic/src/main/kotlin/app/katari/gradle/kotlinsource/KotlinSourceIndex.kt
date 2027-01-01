@@ -4,7 +4,7 @@ import java.io.File
 
 /**
  * Rules name files by their Android-library path (`core/domain/src/main/java/…`), so they hold for a module before and
- * after it becomes multiplatform: files in `commonMain`, `androidMain` or `desktopMain` are indexed under that path,
+ * after it becomes multiplatform: files in `commonMain` or a platform's `…Main` are indexed under that path,
  * and findings are reported at the real file. A platform file that shares its name with a file of another source set,
  * as an `actual` beside its `expect` may, keeps its source set in its indexed name (`androidMain/…/Foo.kt` →
  * `main/java/…/Foo.android.kt`).
@@ -32,7 +32,15 @@ internal class KotlinSourceIndex private constructor(
     }
 }
 
-private val MULTIPLATFORM_SOURCE_DIRECTORY = Regex("""/src/(?:main|commonMain|(android|desktop)Main)/kotlin/""")
+/** The production source folders of the module in [this] directory, whatever platforms it is for. */
+internal fun File.productionSourceRoots(): List<File> = resolve("src").listFiles()
+    .orEmpty()
+    .filter { it.name == "main" || it.name.endsWith("Main") }
+    .flatMap { sourceSet -> listOf(sourceSet.resolve("java"), sourceSet.resolve("kotlin")) }
+    .filter(File::isDirectory)
+    .sorted()
+
+private val MULTIPLATFORM_SOURCE_DIRECTORY = Regex("""/src/(?:main|commonMain|(\w+)Main)/kotlin/""")
 
 private fun String.toRulePath(): String {
     val sourceDirectory = MULTIPLATFORM_SOURCE_DIRECTORY.find(this) ?: return this

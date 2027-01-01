@@ -6,50 +6,57 @@ package app.katari.gradle.platformparity
  * `@ContributesIntoSet` or `@ContributesIntoMap`) belongs to that platform only when it names something shared code
  * can't: a declaration of the platform's own source sets, a name only the platform's libraries have, or a facility, a
  * type implementing one, or an `expect` declaration, which each platform supplies itself. It belongs there too when
- * only that platform's bindings provide one of its inputs, as the other graph couldn't answer it, or only that
- * platform's bindings take what it binds, as the other graph would carry it unused; those bindings are held to this
- * rule in turn. Otherwise both graphs can take the binding from a shared container, and keeping a copy per platform
- * is how the two drifted apart. Whether a platform declaration it names needs the platform is A1's and B1's question;
- * a shared container can't name it either way.
+ * only that platform's bindings provide one of its inputs, as the other graphs couldn't answer it, or only that
+ * platform's bindings take what it binds, as the other graphs would carry it unused; those bindings are held to this
+ * rule in turn. Otherwise the graphs can take the binding from a shared container, and keeping a copy per platform is
+ * how they drifted apart. With more than two platforms it is enough that one other could take the binding. Whether a
+ * platform declaration it names needs the platform is A1's and B1's question; a shared container can't name it either
+ * way.
  */
 
-internal fun bindingPlacementFindings(codebase: PlatformCodebase): List<PlatformPlacementFinding> {
+internal fun bindingPlacementFindings(codebase: PlatformCodebase): List<PlatformFinding> {
     val providers = bindingSourceSets(codebase)
     val consumers = consumingSourceSets(codebase)
     return codebase.files
         .filter { it.platform != null && it.sourceSet.module.path in codebase.appModules }
         .flatMap { file ->
-            val platform = file.platform!!.label
+            val platform = file.platform!!
+            val others = codebase.otherPlatforms(platform)
             val bindings = file.bindings
                 .filter { declaration -> declaration.annotations.any { it in BINDING_ANNOTATIONS } }
                 .filterNot { declaration ->
-                    (declaration.inputTypes + declaration.boundTypes + declaration.bodyNames)
-                        .any { codebase.namesPlatformOnly(file, it) } ||
-                        declaration.inputTypes.any { codebase.isOnlyOn(file, it, providers) } ||
-                        declaration.boundTypes.any { codebase.isOnlyOn(file, it, consumers) }
+                    others.all { other ->
+                        (declaration.inputTypes + declaration.boundTypes + declaration.bodyNames)
+                            .any { codebase.namesWhatItLacks(other, file, it) } ||
+                            declaration.inputTypes.any { codebase.isMissingOn(other, file, it, providers) } ||
+                            declaration.boundTypes.any { codebase.isMissingOn(other, file, it, consumers) }
+                    }
                 }
                 .map { declaration ->
-                    PlatformPlacementFinding(
+                    PlatformFinding(
                         relativePath = file.relativePath,
                         lineNumber = file.lineNumberAt(declaration.offset),
-                        reason = "this binding names nothing only $platform has; provide it from a shared container",
+                        reason = "this binding names nothing only ${platform.name} has; provide it from a shared " +
+                            "container",
                     )
                 }
             val contributions = file.types
                 .filter { type -> type.annotations.any { it in CONTRIBUTION_ANNOTATIONS } }
                 .filterNot { type ->
                     type.qualifiedName?.let(codebase::isPlatformSupplied) == true ||
-                        (type.constructorTypes + type.superTypes + type.bodyNames)
-                            .any { codebase.namesPlatformOnly(file, it) } ||
-                        type.constructorTypes.any { codebase.isOnlyOn(file, it, providers) } ||
-                        type.superTypes.any { codebase.isOnlyOn(file, it, consumers) }
+                        others.all { other ->
+                            (type.constructorTypes + type.superTypes + type.bodyNames)
+                                .any { codebase.namesWhatItLacks(other, file, it) } ||
+                                type.constructorTypes.any { codebase.isMissingOn(other, file, it, providers) } ||
+                                type.superTypes.any { codebase.isMissingOn(other, file, it, consumers) }
+                        }
                 }
                 .map { type ->
-                    PlatformPlacementFinding(
+                    PlatformFinding(
                         relativePath = file.relativePath,
                         lineNumber = file.lineNumberAt(type.offset),
-                        reason = "${type.name} is contributed from $platform code but names nothing only " +
-                            "$platform has; move it to commonMain",
+                        reason = "${type.name} is contributed from ${platform.name} code but names nothing only " +
+                            "${platform.name} has; move it to commonMain",
                     )
                 }
             bindings + contributions
@@ -57,11 +64,11 @@ internal fun bindingPlacementFindings(codebase: PlatformCodebase): List<Platform
 }
 
 /**
- * Whether [name], as [file] writes it, is something shared code can't name, or something each platform supplies. A
- * name the file imports counts when the other platform can't see it, which takes in what the platform generates, such
+ * Whether [name], as [file] writes it, is something code shared with [other] can't name, or something each platform
+ * supplies. A name the file imports counts when [other] can't see it, which takes in what the platform generates, such
  * as Android's `BuildConfig`; a name it doesn't import counts only when its own platform's libraries have it.
  */
-private fun PlatformCodebase.namesPlatformOnly(file: PlatformFile, name: String): Boolean {
+private fun PlatformCodebase.namesWhatItLacks(other: Platform, file: PlatformFile, name: String): Boolean {
     val platform = file.platform ?: return false
     val module = file.sourceSet.module
     val imported = file.isImported(name)
@@ -70,19 +77,20 @@ private fun PlatformCodebase.namesPlatformOnly(file: PlatformFile, name: String)
         when {
             isPlatformSupplied(candidate) -> true
             declaringFiles != null -> declaringFiles.none { it.platform == null }
-            !isVisible(candidate, platform.other, module) -> imported || isVisible(candidate, platform, module)
+            !isVisible(candidate, other, module) -> imported || isVisible(candidate, platform, module)
             else -> false
         }
     }
 }
 
-/** Whether [name], as [file] writes it, is a type that [sourceSets] has only on [file]'s platform. */
-private fun PlatformCodebase.isOnlyOn(
+/** Whether [name], as [file] writes it, is a type that [sourceSets] has, but neither in shared code nor on [other]. */
+private fun PlatformCodebase.isMissingOn(
+    other: Platform,
     file: PlatformFile,
     name: String,
     sourceSets: Map<String, Set<Platform?>>,
 ): Boolean = resolveTypes(file, name).any { (_, type) ->
-    sourceSets[type.qualifiedName].orEmpty().let { it.isNotEmpty() && it.all { platform -> platform == file.platform } }
+    sourceSets[type.qualifiedName].orEmpty().let { it.isNotEmpty() && null !in it && other !in it }
 }
 
 /**

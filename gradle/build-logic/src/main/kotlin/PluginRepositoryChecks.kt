@@ -67,7 +67,7 @@ class PluginRepositoryChecks : Plugin<Project> {
             repositoryRoot.set(repository)
         }
         val hostParityCheck = tasks.register<HostParityCheckTask>("checkHostParity") {
-            description = "Checks that the Android and desktop graphs compose shared code the same way."
+            description = "Checks that every platform's graph composes shared code the same way."
             group = "verification"
             repositoryRoot.set(repository)
         }
@@ -77,13 +77,15 @@ class PluginRepositoryChecks : Plugin<Project> {
             group = "verification"
             repositoryRoot.set(repository)
             platformApis.set(platformApiIndex.flatMap { it.index })
+            exceptions.set(layout.projectDirectory.file("exceptions/platform-placement.txt"))
         }
         val platformFacilityCheck = tasks.register<PlatformFacilityCheckTask>("checkPlatformFacilities") {
             description =
-                "Checks that platforms implement shared contracts themselves only for platform facilities."
+                "Checks that the platform facilities are all that a platform implements itself."
             group = "verification"
             repositoryRoot.set(repository)
             platformApis.set(platformApiIndex.flatMap { it.index })
+            exceptions.set(layout.projectDirectory.file("exceptions/platform-facilities.txt"))
         }
         val architectureCheck = tasks.register("checkArchitecture") {
             description = "Checks every rule on where code belongs and what it may use."

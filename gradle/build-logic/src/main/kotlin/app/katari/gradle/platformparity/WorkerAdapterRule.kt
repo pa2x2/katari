@@ -10,11 +10,11 @@ import app.katari.gradle.tasks.withoutCommentsAndStrings
  * `filter`, `flatMap`, `onEach` or `collect`.
  */
 
-internal fun workerAdapterFindings(sources: List<PlatformSource>): List<PlatformPlacementFinding> {
+internal fun workerAdapterFindings(sources: List<PlatformSource>): List<PlatformFinding> {
     return sources.filterNot { it.relativePath.isTestSource() }.flatMap(::workerFindings)
 }
 
-private fun workerFindings(source: PlatformSource): List<PlatformPlacementFinding> {
+private fun workerFindings(source: PlatformSource): List<PlatformFinding> {
     val code = source.content.withoutCommentsAndStrings()
     return CLASS.findAll(code).flatMap { declaration ->
         val bodyStart = code.bodyStart(declaration.range.last + 1) ?: return@flatMap emptyList()
@@ -24,7 +24,7 @@ private fun workerFindings(source: PlatformSource): List<PlatformPlacementFindin
         val body = code.bracketed(bodyStart, '{', '}')
         memberFindings(code, body, worker) + loopFindings(code, body, worker)
     }
-        .map { (offset, reason) -> PlatformPlacementFinding(source.relativePath, code.lineNumberAt(offset), reason) }
+        .map { (offset, reason) -> PlatformFinding(source.relativePath, code.lineNumberAt(offset), reason) }
         .toList()
 }
 

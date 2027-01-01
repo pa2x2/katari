@@ -1,19 +1,19 @@
 package app.katari.gradle.platformparity
 
 /*
- * A1. An Android class that implements a shared contract (an interface or abstract class of `commonMain`) answers that
- * contract for Android. If its file needs nothing Android has and desktop lacks, the answer is the same on desktop,
- * and leaving it Android-only is how desktop came to lack it or to copy it. Only the modules the Android app ships
- * count, so test apps and the showcase extension are out. Platform facilities are each platform's own by declaration,
- * so a file implementing one is bound to Android by definition, as [PlatformBinding] counts it.
+ * A1. A platform's class that implements a shared contract (an interface or abstract class of `commonMain`) answers
+ * that contract for its platform. If its file needs nothing another platform lacks, the answer is the same there, and
+ * keeping it to one platform is how the others come to lack it or to copy it. Only the modules the apps ship count,
+ * so test apps and the showcase extension are out. Platform facilities are each platform's own by declaration, so a
+ * file implementing one is bound to its platform by definition, as [PlatformBinding] counts it.
  */
 
 internal fun contractImplementationFindings(
     codebase: PlatformCodebase,
     binding: PlatformBinding,
-): List<PlatformPlacementFinding> {
+): List<PlatformFinding> {
     return codebase.files
-        .filter { it.platform == Platform.ANDROID && it.sourceSet.module.path in codebase.androidAppModules }
+        .filter { it.platform != null && it.sourceSet.module.path in codebase.appModules }
         .filterNot(binding::isBound)
         .flatMap { file ->
             file.types.filter { "actual" !in it.modifiers && it.kind != TypeKind.INTERFACE }.mapNotNull { type ->
@@ -23,11 +23,12 @@ internal fun contractImplementationFindings(
                     }
                     ?: return@mapNotNull null
                 val name = type.name ?: "An object"
-                PlatformPlacementFinding(
+                PlatformFinding(
                     relativePath = file.relativePath,
                     lineNumber = file.lineNumberAt(type.offset),
                     reason = "$name implements the shared ${contract.second.qualifiedName} but needs nothing only " +
-                        "Android has; move ${file.relativePath.substringAfterLast('/')} to commonMain",
+                        "${file.platform!!.name} has; move ${file.relativePath.substringAfterLast('/')} to commonMain",
+                    subject = "${file.platform!!.name} keeps ${type.qualifiedName ?: file.relativePath}",
                 )
             }
         }

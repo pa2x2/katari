@@ -7,39 +7,55 @@ package app.katari.gradle.platformparity
  */
 internal data class PlatformBuildFile(val modulePath: String, val content: String)
 
-internal enum class Platform(val label: String) {
-    ANDROID("Android"),
-    DESKTOP("desktop"),
-    ;
-
-    val other: Platform get() = if (this == ANDROID) DESKTOP else ANDROID
+/**
+ * A platform the app is built for, by the name its targets and source sets carry: `desktop` has `desktopMain`. The
+ * checks know the platforms `indexPlatformApis` has the libraries of ([PlatformApis.platforms]).
+ */
+internal data class Platform(val name: String) {
+    companion object {
+        val ANDROID = Platform("android")
+        val DESKTOP = Platform("desktop")
+    }
 }
-
-internal enum class ModuleKind { MULTIPLATFORM, ANDROID, DESKTOP }
 
 internal data class PlatformModule(
     val path: String,
-    val kind: ModuleKind,
+    /** The platform all of the module's code is for, or null for a multiplatform module. */
+    val platform: Platform?,
     val dependencies: Set<String>,
     val sharedCodeSeesAndroidApi: Boolean,
 )
 
-/** A production source set; [platform] is null for `commonMain`, which every platform compiles. */
+/** A production source set; [platform] is null for the code every platform compiles. */
 internal data class PlatformSourceSet(val module: PlatformModule, val name: String, val platform: Platform?) {
     val id: String = "${module.path}/src/$name"
 }
 
-internal class PlatformModules(buildFiles: List<PlatformBuildFile>) {
+/** Where a Kotlin file is, as far as the platform checks can tell. */
+internal sealed interface SourcePlacement {
+    data class Production(val sourceSet: PlatformSourceSet) : SourcePlacement
+
+    /** Tests, and the build's own code. */
+    data object NotShipped : SourcePlacement
+
+    /** Code no platform rule would read; [sourceSet] is the folder it is in and [problem] what to do about it. */
+    data class Unknown(val sourceSet: String, val problem: String) : SourcePlacement
+}
+
+internal class PlatformModules(buildFiles: List<PlatformBuildFile>, private val platforms: Set<Platform>) {
 
     val modules: Map<String, PlatformModule>
+
+    private val buildFileContents = buildFiles.associate { it.modulePath to it.content }
 
     init {
         val accessors = buildFiles.associate { it.modulePath.toProjectAccessor() to it.modulePath }
         modules = buildFiles.mapNotNull { buildFile ->
-            val kind = buildFile.content.moduleKind() ?: return@mapNotNull null
+            val platform = buildFile.content.modulePlatform()
+            if (platform == null && !buildFile.content.isMultiplatform()) return@mapNotNull null
             PlatformModule(
                 path = buildFile.modulePath,
-                kind = kind,
+                platform = platform,
                 dependencies = buildFile.content.productionProjectDependencies(accessors),
                 sharedCodeSeesAndroidApi = SHARED_CODE_AGAINST_ANDROID_API.containsMatchIn(buildFile.content),
             )
@@ -57,33 +73,51 @@ internal class PlatformModules(buildFiles: List<PlatformBuildFile>) {
         return reached
     }
 
-    /** The production source set [relativePath] belongs to, or null for tests, build scripts and unknown modules. */
-    fun sourceSetOf(relativePath: String): PlatformSourceSet? {
+    fun placementOf(relativePath: String): SourcePlacement {
+        if (relativePath.startsWith("gradle/")) return SourcePlacement.NotShipped
+        val folder = relativePath.substringBefore("/kotlin/").substringBefore("/java/")
+        if (folder.substringAfter("/src/").contains("test", ignoreCase = true)) return SourcePlacement.NotShipped
         val module = modules.values
             .filter { relativePath.startsWith("${it.path}/src/") }
             .maxByOrNull { it.path.length }
-            ?: return null
-        val name = relativePath.removePrefix("${module.path}/src/").substringBefore('/')
-        if (name.contains("test", ignoreCase = true)) return null
-        val platform = when (name) {
-            "commonMain" -> null
-            "androidMain" -> Platform.ANDROID
-            "desktopMain" -> Platform.DESKTOP
-            else -> when (module.kind) {
-                ModuleKind.ANDROID -> Platform.ANDROID
-                ModuleKind.DESKTOP -> Platform.DESKTOP
-                ModuleKind.MULTIPLATFORM -> return null
-            }
+            ?: return SourcePlacement.Unknown(folder, "its module applies no platform's convention plugin")
+        // A module may keep alternatives of its source sets in folders of their own, as `posthog/desktopMain`.
+        val name = folder.substringAfterLast('/')
+        val platform = when {
+            module.platform != null -> module.platform
+            name == SHARED_SOURCE_SET -> null
+            name.endsWith(MAIN_SUFFIX) -> Platform(name.removeSuffix(MAIN_SUFFIX))
+            // A folder the module adds to its platforms' source sets itself, so each of them compiles it.
+            "\"src/$name/" in buildFileContents.getValue(module.path) -> null
+            else -> return SourcePlacement.Unknown(
+                folder,
+                "it is neither $SHARED_SOURCE_SET nor a platform's source set, and its module's build file adds it " +
+                    "to none",
+            )
         }
-        return PlatformSourceSet(module, name, platform)
+        if (platform != null && platform !in platforms) {
+            return SourcePlacement.Unknown(
+                folder,
+                "indexPlatformApis has no libraries of the platform ${platform.name}, which tell what only it has; " +
+                    "add them there",
+            )
+        }
+        return SourcePlacement.Production(PlatformSourceSet(module, name, platform))
+    }
+
+    private companion object {
+        const val SHARED_SOURCE_SET = "commonMain"
+        const val MAIN_SUFFIX = "Main"
     }
 }
 
-private fun String.moduleKind(): ModuleKind? = when {
-    contains("katari.plugins.kotlin.multiplatform") -> ModuleKind.MULTIPLATFORM
-    contains("katari.plugins.android.") -> ModuleKind.ANDROID
-    contains("katari.plugins.desktop.application") || contains("katari.plugins.kotlin.jvm") -> ModuleKind.DESKTOP
-    else -> null
+private fun String.isMultiplatform(): Boolean = contains("katari.plugins.kotlin.multiplatform")
+
+/** The platform of a module that is for one alone, which its convention plugin is named after. */
+private fun String.modulePlatform(): Platform? = when {
+    isMultiplatform() -> null
+    contains("katari.plugins.kotlin.jvm") -> Platform.DESKTOP
+    else -> PLATFORM_PLUGIN.find(this)?.let { Platform(it.groupValues[1]) }
 }
 
 /**
@@ -122,6 +156,8 @@ private fun String.toProjectAccessor(): String = split('/').joinToString(".") { 
         if (index == 0) part else part.replaceFirstChar(Char::uppercase)
     }.joinToString("")
 }
+
+private val PLATFORM_PLUGIN = Regex("""\bkatari\.plugins\.(\w+)\.(?:application|library|test)\b""")
 
 private val PROJECT_ACCESSOR = Regex("""\bprojects\.([\w.]+)""")
 

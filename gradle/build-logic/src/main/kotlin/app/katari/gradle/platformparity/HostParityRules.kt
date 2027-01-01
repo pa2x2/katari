@@ -3,47 +3,47 @@ package app.katari.gradle.platformparity
 import app.katari.gradle.tasks.withoutCommentsAndStrings
 
 /*
- * Android and desktop each build the app from their own dependency graph and start it from their own host. Shared code
- * reaches both graphs through Metro contributions, except the binding containers a graph lists in `bindingContainers`
- * itself, such as the database and the Entry hosts, which validation graphs replace. A shared container one graph lists
- * and the other doesn't leaves that platform to answer its contracts with a copy of its own, or not at all, so every
- * container declared in a shared source set and listed by one production graph has to be listed by the other. For the
- * same reason a production graph excludes no contribution: the shared features answer for what a platform lacks from
- * the facilities it binds, so excluding one only makes room for a stand-in copy.
+ * Each platform builds the app from its own dependency graph and starts it from its own host ([hostModules]). Shared
+ * code reaches every graph through Metro contributions, except the binding containers a graph lists in
+ * `bindingContainers` itself, such as the database and the Entry hosts, which validation graphs replace. A shared
+ * container one graph lists and another doesn't leaves that platform to answer its contracts with a copy of its own, or
+ * not at all, so every container declared in a shared source set and listed by one production graph has to be listed by
+ * the others. For the same reason a production graph excludes no contribution: the shared features answer for what a
+ * platform lacks from the facilities it binds, so excluding one only makes room for a stand-in copy.
  *
  * Start-up and launch work written once reaches a platform only when its host calls it. Every function marked
- * `@HostEntryPoint` in a shared source set has to be called from both hosts' production code, so a host can't leave
+ * `@HostEntryPoint` in a shared source set has to be called from every host's production code, so a host can't leave
  * one out, as the desktop host once left out the extension update check and the start-up warmups.
  *
- * What every composition of the app's screens is given is provided once, by `AppUiRoot`, which both hosts call. A host
+ * What every composition of the app's screens is given is provided once, by `AppUiRoot`, which every host calls. A host
  * providing one of its locals itself, around it or inside it, is how the hosts drifted apart before it existed, so no
  * host provides a local `AppUiRoot` provides. Compose's own link and clipboard locals default to platform handlers
  * that bypass the app's link opener and clipboard, so nothing else provides them either.
  */
 
-internal data class HostParitySource(val relativePath: String, val content: String)
-
-internal data class HostParityFinding(val relativePath: String, val lineNumber: Int, val reason: String)
-
-internal fun checkHostParity(sources: List<HostParitySource>): List<HostParityFinding> {
+internal fun checkHostParity(sources: List<PlatformSource>): List<PlatformFinding> {
     val productionSources = sources.filterNot { it.relativePath.isTestSource() }
+    val hosts = hostModules(productionSources)
     return (
-        bindingContainerFindings(productionSources) +
-            excludeFindings(productionSources) +
-            hostEntryPointFindings(productionSources) +
-            compositionRootFindings(productionSources)
+        bindingContainerFindings(productionSources, hosts) +
+            excludeFindings(productionSources, hosts) +
+            hostEntryPointFindings(productionSources, hosts) +
+            compositionRootFindings(productionSources, hosts)
         )
         .sortedWith(compareBy({ it.relativePath }, { it.lineNumber }))
 }
 
-private fun bindingContainerFindings(productionSources: List<HostParitySource>): List<HostParityFinding> {
+private fun bindingContainerFindings(
+    productionSources: List<PlatformSource>,
+    hosts: Set<String>,
+): List<PlatformFinding> {
     val sharedDeclarations = productionSources
         .filter { SHARED_SOURCE_SET in it.relativePath }
         .flatMap { source -> source.content.withoutCommentsAndStrings().topLevelDeclarations() }
         .toSet()
-    val listingsByGraph = GRAPH_MODULES.mapValues { (module, _) ->
+    val listingsByGraph = hosts.associateWith { module ->
         productionSources
-            .filter { it.relativePath.startsWith("$module/src/main/") }
+            .filter { it.relativePath.isMainSourceOf(module) }
             .flatMap(::bindingContainerListings)
             .filter { it.qualifiedName in sharedDeclarations }
             .associateBy { it.qualifiedName }
@@ -52,44 +52,47 @@ private fun bindingContainerFindings(productionSources: List<HostParitySource>):
         val others = listingsByGraph.filterKeys { it != module }
         listings.values.flatMap { listing ->
             others.filterValues { listing.qualifiedName !in it }.keys.map { otherModule ->
-                HostParityFinding(
+                PlatformFinding(
                     relativePath = listing.relativePath,
                     lineNumber = listing.lineNumber,
                     reason = "${listing.qualifiedName} is declared in shared code and listed in the " +
-                        "${GRAPH_MODULES.getValue(module)} graph's bindingContainers but not in the " +
-                        "${GRAPH_MODULES.getValue(otherModule)} graph's; list it in both, or contribute it",
+                        "$module graph's bindingContainers but not in the $otherModule graph's; list it in " +
+                        "every graph, or contribute it",
                 )
             }
         }
     }
 }
 
-private fun excludeFindings(productionSources: List<HostParitySource>): List<HostParityFinding> {
+private fun excludeFindings(productionSources: List<PlatformSource>, hosts: Set<String>): List<PlatformFinding> {
     return productionSources
-        .filter { source -> GRAPH_MODULES.keys.any { source.relativePath.startsWith("$it/src/main/") } }
+        .filter { source -> hosts.any(source.relativePath::isMainSourceOf) }
         .flatMap { source ->
             val code = source.content.withoutCommentsAndStrings()
-            val platform = GRAPH_MODULES.getValue(source.relativePath.substringBefore('/'))
+            val module = source.relativePath.substringBefore("/src/")
             DEPENDENCY_GRAPH.findAll(code).mapNotNull { graph ->
                 val arguments = code.bracketed(graph.range.last, '(', ')')
                 val excludes = EXCLUDES.find(code.substring(arguments)) ?: return@mapNotNull null
                 val list = code.bracketed(arguments.first + excludes.range.last, '[', ']')
                 val excluded = CLASS_LITERAL.findAll(code.substring(list)).map { it.groupValues[1] }.toList()
                 if (excluded.isEmpty()) return@mapNotNull null
-                HostParityFinding(
+                PlatformFinding(
                     relativePath = source.relativePath,
                     lineNumber = code.lineNumberAt(arguments.first + excludes.range.first),
-                    reason = "the $platform graph excludes ${excluded.joinToString()}; production graphs exclude " +
+                    reason = "the $module graph excludes ${excluded.joinToString()}; production graphs exclude " +
                         "no contribution, so bind the platform facilities the shared bindings need instead",
                 )
             }
         }
 }
 
-private fun hostEntryPointFindings(productionSources: List<HostParitySource>): List<HostParityFinding> {
-    val hostCode = GRAPH_MODULES.mapValues { (module, _) ->
+private fun hostEntryPointFindings(
+    productionSources: List<PlatformSource>,
+    hosts: Set<String>,
+): List<PlatformFinding> {
+    val hostCode = hosts.associateWith { module ->
         productionSources
-            .filter { it.relativePath.startsWith("$module/src/main/") }
+            .filter { it.relativePath.isMainSourceOf(module) }
             .map { it.content.withoutCommentsAndStrings() }
     }
     return productionSources
@@ -100,18 +103,21 @@ private fun hostEntryPointFindings(productionSources: List<HostParitySource>): L
                 val name = match.groupValues[1]
                 val reference = Regex("""\b${Regex.escape(name)}\b""")
                 hostCode.filterValues { files -> files.none(reference::containsMatchIn) }.keys.map { module ->
-                    HostParityFinding(
+                    PlatformFinding(
                         relativePath = source.relativePath,
                         lineNumber = code.lineNumberAt(match.range.first),
-                        reason = "$name is a @HostEntryPoint, but the ${GRAPH_MODULES.getValue(module)} host " +
-                            "never calls it; call it from $module/src/main",
+                        reason = "$name is a @HostEntryPoint, but the $module host never calls it; call it " +
+                            "from that module's production code",
                     )
                 }
             }
         }
 }
 
-private fun compositionRootFindings(productionSources: List<HostParitySource>): List<HostParityFinding> {
+private fun compositionRootFindings(
+    productionSources: List<PlatformSource>,
+    hosts: Set<String>,
+): List<PlatformFinding> {
     val roots = productionSources.filter { source ->
         SHARED_SOURCE_SET in source.relativePath &&
             COMPOSITION_ROOT.containsMatchIn(source.content.withoutCommentsAndStrings())
@@ -123,7 +129,7 @@ private fun compositionRootFindings(productionSources: List<HostParitySource>): 
     return productionSources
         .filter { it.relativePath !in rootPaths }
         .flatMap { source ->
-            val isHost = GRAPH_MODULES.keys.any { source.relativePath.startsWith("$it/src/main/") }
+            val isHost = hosts.any(source.relativePath::isMainSourceOf)
             val code = source.content.withoutCommentsAndStrings()
             PROVIDED_LOCAL.findAll(code).mapNotNull { match ->
                 val local = match.groupValues[1]
@@ -135,20 +141,17 @@ private fun compositionRootFindings(productionSources: List<HostParitySource>): 
                             "provide it"
                     else -> return@mapNotNull null
                 }
-                HostParityFinding(source.relativePath, code.lineNumberAt(match.range.first), reason)
+                PlatformFinding(source.relativePath, code.lineNumberAt(match.range.first), reason)
             }
         }
 }
 
-/** The production graphs, by the module that declares each, with the platform it builds the app for. */
-private val GRAPH_MODULES = mapOf("app" to "Android", "desktop" to "desktop")
-
-private const val SHARED_SOURCE_SET = "/src/commonMain/"
+private const val SHARED_SOURCE_SET = "/commonMain/"
 
 private class BindingContainerListing(val qualifiedName: String, val relativePath: String, val lineNumber: Int)
 
 /** The containers each `@DependencyGraph` in [source] lists in `bindingContainers`, by their qualified names. */
-private fun bindingContainerListings(source: HostParitySource): List<BindingContainerListing> {
+private fun bindingContainerListings(source: PlatformSource): List<BindingContainerListing> {
     val code = source.content.withoutCommentsAndStrings()
     val packageName = PACKAGE.find(code)?.groupValues?.get(1).orEmpty()
     val imports = IMPORT.findAll(code).associate { match ->

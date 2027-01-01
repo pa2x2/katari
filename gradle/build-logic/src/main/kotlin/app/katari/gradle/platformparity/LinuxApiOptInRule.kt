@@ -13,21 +13,21 @@ import app.katari.gradle.tasks.withoutCommentsAndStrings
 internal fun linuxApiOptInFindings(
     sources: List<PlatformSource>,
     buildFiles: List<PlatformBuildFile>,
-): List<PlatformPlacementFinding> =
+): List<PlatformFinding> =
     sources.filterNot { it.relativePath.isTestSource() }.flatMap(::optInFindings) + buildFiles.mapNotNull { file ->
         val optIn = BUILD_OPT_IN.find(file.content) ?: return@mapNotNull null
-        PlatformPlacementFinding(
+        PlatformFinding(
             "${file.modulePath}/build.gradle.kts",
             file.content.lineNumberAt(optIn.range.first),
             "opts the whole module in to LinuxApi; opt in on the declaration that switches on the operating system",
         )
     }
 
-private fun optInFindings(source: PlatformSource): List<PlatformPlacementFinding> {
+private fun optInFindings(source: PlatformSource): List<PlatformFinding> {
     val code = source.content.withoutCommentsAndStrings()
     return OPT_IN.findAll(code).mapNotNull { optIn ->
         reasonAgainst(code, optIn)?.let {
-            PlatformPlacementFinding(source.relativePath, code.lineNumberAt(optIn.range.first), it)
+            PlatformFinding(source.relativePath, code.lineNumberAt(optIn.range.first), it)
         }
     }.toList()
 }

@@ -39,10 +39,12 @@ abstract class PlatformApiIndexTask : DefaultTask() {
     @TaskAction
     fun action() {
         PlatformApis(
-            desktop = indexClasspath(desktopLibraries) + indexRunningJdk(),
-            android = androidLibraryNames.files
-                .map { PlatformApiNames.read(it.readLines()) }
-                .fold(PlatformApiNames.EMPTY, PlatformApiNames::plus),
+            platforms = mapOf(
+                Platform.DESKTOP to indexClasspath(desktopLibraries) + indexRunningJdk(),
+                Platform.ANDROID to androidLibraryNames.files
+                    .map { PlatformApiNames.read(it.readLines()) }
+                    .fold(PlatformApiNames.EMPTY, PlatformApiNames::plus),
+            ),
             androidStandIns = indexClasspath(androidStandIns),
         ).write(index.get().asFile)
     }

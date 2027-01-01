@@ -13,24 +13,12 @@ abstract class HostParityCheckTask : DefaultTask() {
 
     @TaskAction
     fun action() {
-        val root = repositoryRoot.get().asFile
-        val sources = root.walkTopDown()
-            .onEnter { directory ->
-                directory == root || (directory.name !in SKIPPED_DIRECTORIES && !directory.isHidden)
-            }
-            .filter { it.isFile && it.extension == "kt" }
-            .map { HostParitySource(it.relativeTo(root).invariantSeparatorsPath, it.readText()) }
-            .toList()
-        val findings = checkHostParity(sources)
+        val findings = checkHostParity(repositoryRoot.get().asFile.platformSources())
         if (findings.isEmpty()) return
 
         throw GradleException(
             "Host parity check failed (${findings.size} findings):\n" +
                 findings.joinToString("\n") { "- ${it.relativePath}:${it.lineNumber}: ${it.reason}" },
         )
-    }
-
-    private companion object {
-        val SKIPPED_DIRECTORIES = setOf("build", "node_modules", "website")
     }
 }

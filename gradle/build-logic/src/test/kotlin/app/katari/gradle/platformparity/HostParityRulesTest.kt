@@ -9,7 +9,7 @@ class HostParityRulesTest {
     fun `a shared binding container listed by only one production graph is reported`() {
         val findings = checkHostParity(
             listOf(
-                HostParitySource(
+                PlatformSource(
                     "core/data/src/commonMain/kotlin/shared/di/SharedBindings.kt",
                     """
                         package shared.di
@@ -21,7 +21,7 @@ class HostParityRulesTest {
                         abstract class EntryHostBindings
                     """.trimIndent(),
                 ),
-                HostParitySource(
+                PlatformSource(
                     "app/src/main/java/app/di/AppGraph.kt",
                     """
                         package app.di
@@ -41,7 +41,7 @@ class HostParityRulesTest {
                         interface AppGraph
                     """.trimIndent(),
                 ),
-                HostParitySource(
+                PlatformSource(
                     "desktop/src/main/kotlin/desktop/di/DesktopGraph.kt",
                     """
                         package desktop.di
@@ -55,7 +55,7 @@ class HostParityRulesTest {
                         interface DesktopGraph
                     """.trimIndent(),
                 ),
-                HostParitySource(
+                PlatformSource(
                     "app/src/test/java/app/di/TestGraph.kt",
                     """
                         package app.di
@@ -77,7 +77,7 @@ class HostParityRulesTest {
     fun `a production graph excluding a contribution is reported`() {
         val findings = checkHostParity(
             listOf(
-                HostParitySource(
+                PlatformSource(
                     "app/src/main/java/app/di/AppGraph.kt",
                     """
                         package app.di
@@ -86,7 +86,7 @@ class HostParityRulesTest {
                         interface AppGraph
                     """.trimIndent(),
                 ),
-                HostParitySource(
+                PlatformSource(
                     "desktop/src/main/kotlin/desktop/di/DesktopGraph.kt",
                     """
                         package desktop.di
@@ -104,7 +104,7 @@ class HostParityRulesTest {
                         interface DesktopGraph
                     """.trimIndent(),
                 ),
-                HostParitySource(
+                PlatformSource(
                     "desktop/src/test/kotlin/desktop/di/TestGraph.kt",
                     "@DependencyGraph(AppScope::class, excludes = [DesktopBindings::class]) interface TestGraph",
                 ),
@@ -121,10 +121,10 @@ class HostParityRulesTest {
     }
 
     @Test
-    fun `a host entry point one host never calls is reported`() {
+    fun `a host entry point a host never calls is reported, whatever platform it is for`() {
         val findings = checkHostParity(
-            listOf(
-                HostParitySource(
+            APP_GRAPHS + listOf(
+                PlatformSource(
                     "app-ui/src/commonMain/kotlin/shared/host/AppStart.kt",
                     """
                         package shared.host
@@ -142,7 +142,7 @@ class HostParityRulesTest {
                         fun Home(onReady: () -> Unit) = Unit
                     """.trimIndent(),
                 ),
-                HostParitySource(
+                PlatformSource(
                     "app/src/main/java/app/App.kt",
                     """
                         package app
@@ -154,7 +154,7 @@ class HostParityRulesTest {
                         }
                     """.trimIndent(),
                 ),
-                HostParitySource(
+                PlatformSource(
                     "desktop/src/main/kotlin/desktop/Main.kt",
                     """
                         package desktop
@@ -166,7 +166,21 @@ class HostParityRulesTest {
                         }
                     """.trimIndent(),
                 ),
-                HostParitySource(
+                PlatformSource(
+                    "phone/src/phoneMain/kotlin/phone/Phone.kt",
+                    """
+                        package phone
+
+                        @DependencyGraph(AppScope::class)
+                        interface PhoneGraph
+
+                        fun start() {
+                            launch { AppStart.checkForUpdates() }
+                            show { Home(onReady = {}) }
+                        }
+                    """.trimIndent(),
+                ),
+                PlatformSource(
                     "desktop/src/test/kotlin/desktop/MainTest.kt",
                     "fun test() = AppStart.checkForUpdates()",
                 ),
@@ -174,7 +188,10 @@ class HostParityRulesTest {
         )
 
         assertEquals(
-            listOf("app-ui/src/commonMain/kotlin/shared/host/AppStart.kt:7 checkForUpdates desktop"),
+            listOf(
+                "app-ui/src/commonMain/kotlin/shared/host/AppStart.kt:4 installLogging phone",
+                "app-ui/src/commonMain/kotlin/shared/host/AppStart.kt:7 checkForUpdates desktop",
+            ),
             findings.map {
                 "${it.relativePath}:${it.lineNumber} ${it.reason.substringBefore(' ')} " +
                     it.reason.substringAfter("but the ").substringBefore(' ')
@@ -185,8 +202,8 @@ class HostParityRulesTest {
     @Test
     fun `a host providing a local the composition root provides, or a platform link handler, is reported`() {
         val findings = checkHostParity(
-            listOf(
-                HostParitySource(
+            APP_GRAPHS + listOf(
+                PlatformSource(
                     "app-ui/src/commonMain/kotlin/shared/host/AppUiRoot.kt",
                     """
                         package shared.host
@@ -202,7 +219,7 @@ class HostParityRulesTest {
                         }
                     """.trimIndent(),
                 ),
-                HostParitySource(
+                PlatformSource(
                     "desktop/src/main/kotlin/desktop/window/Window.kt",
                     """
                         package desktop.window
@@ -219,18 +236,18 @@ class HostParityRulesTest {
                         }
                     """.trimIndent(),
                 ),
-                HostParitySource(
+                PlatformSource(
                     "app/src/main/java/app/ViewExtensions.kt",
                     "fun setComposeContent() = setContent { AppUiRoot(appGraph) {} }",
                 ),
-                HostParitySource(
+                PlatformSource(
                     "features/translation/ui/src/androidMain/kotlin/translation/Host.kt",
                     """
                         @Composable
                         fun Host() = CompositionLocalProvider(LocalClipboardManager provides manager) {}
                     """.trimIndent(),
                 ),
-                HostParitySource(
+                PlatformSource(
                     "app/src/test/java/app/HostTest.kt",
                     "fun test() = CompositionLocalProvider(LocalAppUiGraph provides graph) {}",
                 ),

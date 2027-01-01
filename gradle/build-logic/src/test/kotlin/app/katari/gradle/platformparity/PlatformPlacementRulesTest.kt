@@ -75,8 +75,9 @@ class PlatformPlacementRulesTest {
                     """.trimIndent(),
                 ),
             ),
-            buildFiles = emptyList(),
-            apis = PlatformApis.EMPTY,
+            buildFiles = APP_BUILD_FILES,
+            apis = platformApis(),
+            exceptions = NO_EXCEPTIONS,
         )
 
         assertEquals(
@@ -95,9 +96,9 @@ class PlatformPlacementRulesTest {
     }
 
     @Test
-    fun `an Android class answering a shared contract with nothing only Android has is reported`() {
+    fun `a class answering a shared contract with nothing only its platform has is reported`() {
         val findings = checkPlatformPlacement(
-            listOf(
+            APP_GRAPHS + listOf(
                 PlatformSource("feature/src/commonMain/kotlin/feature/Clock.kt", "package feature\n\ninterface Clock"),
                 PlatformSource(
                     "feature/src/commonMain/kotlin/feature/Vibration.kt",
@@ -128,6 +129,22 @@ class PlatformPlacementRulesTest {
                         internal fun uptime(): Long = SystemClock.uptimeMillis()
                     """.trimIndent(),
                 ),
+                // The phone has no Timer, but the desktop has, so Android needn't keep the class to itself.
+                PlatformSource(
+                    "app/src/main/java/app/TimerClock.kt",
+                    """
+                        package app
+
+                        import feature.Clock
+                        import java.util.Timer
+
+                        class TimerClock(private val timer: Timer) : Clock
+                    """.trimIndent(),
+                ),
+                PlatformSource(
+                    "feature/src/desktopMain/kotlin/feature/TickingClock.kt",
+                    "package feature\n\nclass TickingClock : Clock",
+                ),
                 // Bound through the helper beside it, which needs Android.
                 PlatformSource(
                     "app/src/main/java/app/UptimeClock.kt",
@@ -153,17 +170,22 @@ class PlatformPlacementRulesTest {
                 ),
             ),
             buildFiles = APP_BUILD_FILES,
-            apis = PlatformApis(
-                desktop = PlatformApiNames.EMPTY,
-                android = PlatformApiNames(classes = setOf("android.os.SystemClock"), callables = emptySet()),
-                androidStandIns = PlatformApiNames.EMPTY,
+            apis = platformApis(
+                android = setOf("android.os.SystemClock", "java.util.Timer"),
+                desktop = setOf("java.util.Timer"),
+                PHONE to emptySet(),
             ),
+            exceptions = NO_EXCEPTIONS,
         )
 
         assertEquals(
             listOf(
+                "app/src/main/java/app/TimerClock.kt:6: TimerClock implements the shared feature.Clock but needs " +
+                    "nothing only android has; move TimerClock.kt to commonMain",
                 "app/src/main/java/app/WallClock.kt:5: WallClock implements the shared feature.Clock but needs " +
-                    "nothing only Android has; move WallClock.kt to commonMain",
+                    "nothing only android has; move WallClock.kt to commonMain",
+                "feature/src/desktopMain/kotlin/feature/TickingClock.kt:3: TickingClock implements the shared " +
+                    "feature.Clock but needs nothing only desktop has; move TickingClock.kt to commonMain",
             ),
             findings.map { "${it.relativePath}:${it.lineNumber}: ${it.reason}" },
         )
@@ -172,7 +194,7 @@ class PlatformPlacementRulesTest {
     @Test
     fun `a desktop binding that names nothing only desktop has is reported`() {
         val findings = checkPlatformPlacement(
-            listOf(
+            APP_GRAPHS + listOf(
                 PlatformSource(
                     "feature/src/commonMain/kotlin/feature/Clock.kt",
                     """
@@ -187,7 +209,7 @@ class PlatformPlacementRulesTest {
                 ),
                 PlatformSource(
                     "desktop/src/main/kotlin/desktop/DesktopTray.kt",
-                    "package desktop\n\nclass DesktopTray : feature.Tray",
+                    "package desktop\n\nclass DesktopTray(val frame: javax.swing.JFrame) : feature.Tray",
                 ),
                 PlatformSource(
                     "desktop/src/main/kotlin/desktop/DesktopBindings.kt",
@@ -216,11 +238,8 @@ class PlatformPlacementRulesTest {
                 ),
             ),
             buildFiles = APP_BUILD_FILES,
-            apis = PlatformApis(
-                desktop = PlatformApiNames(classes = setOf("javax.swing.JFrame"), callables = emptySet()),
-                android = PlatformApiNames.EMPTY,
-                androidStandIns = PlatformApiNames.EMPTY,
-            ),
+            apis = platformApis(desktop = setOf("javax.swing.JFrame")),
+            exceptions = NO_EXCEPTIONS,
         )
 
         assertEquals(
@@ -276,7 +295,7 @@ class PlatformPlacementRulesTest {
                     "package app\n\n@OptIn(LinuxApi::class)\nclass UPowerPowerSourceTest",
                 ),
             ),
-            buildFiles = listOf(
+            buildFiles = APP_BUILD_FILES + listOf(
                 PlatformBuildFile(
                     "features/tray",
                     "kotlin {\n    compilerOptions {\n" +
@@ -284,7 +303,8 @@ class PlatformPlacementRulesTest {
                         "    }\n}",
                 ),
             ),
-            apis = PlatformApis.EMPTY,
+            apis = platformApis(),
+            exceptions = NO_EXCEPTIONS,
         )
 
         assertEquals(
@@ -296,6 +316,38 @@ class PlatformPlacementRulesTest {
                 "features/tray/build.gradle.kts:3: opts the whole module in to LinuxApi",
             ),
             findings.map { "${it.relativePath}:${it.lineNumber}: ${it.reason.substringBefore(';')}" },
+        )
+    }
+
+    @Test
+    fun `code no platform rule would read is reported`() {
+        val findings = checkPlatformPlacement(
+            listOf(
+                "feature/src/phoneMain/kotlin/feature/PhoneClock.kt",
+                "feature/src/phoneMain/kotlin/feature/PhoneTray.kt",
+                "feature/src/phoneTest/kotlin/feature/PhoneClockTest.kt",
+                "feature/src/desktopMain/kotlin/feature/DesktopClock.kt",
+                "feature/src/alternative/desktopMain/kotlin/feature/OtherClock.kt",
+                "feature/src/added/kotlin/feature/AddedClock.kt",
+                "feature/src/stray/kotlin/feature/StrayClock.kt",
+                "phone/src/main/kotlin/phone/Main.kt",
+                "gradle/build-logic/src/main/kotlin/Plugin.kt",
+            ).map { PlatformSource(it, "package feature") },
+            buildFiles = listOf(
+                PlatformBuildFile(
+                    "feature",
+                    "plugins {\n    alias(katari.plugins.kotlin.multiplatform)\n}\n\n" +
+                        "kotlin.sourceSets.androidMain { kotlin.srcDir(\"src/added/kotlin\") }",
+                ),
+                PlatformBuildFile("phone", "plugins {\n    alias(libs.plugins.phone)\n}"),
+            ),
+            apis = platformApis(),
+            exceptions = NO_EXCEPTIONS,
+        )
+
+        assertEquals(
+            listOf("feature/src/phoneMain", "feature/src/stray", "phone/src/main"),
+            findings.map { it.reason.substringAfter("can't read ").substringBefore(':') },
         )
     }
 }

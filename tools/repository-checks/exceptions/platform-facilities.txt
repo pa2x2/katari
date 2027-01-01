@@ -1,0 +1,44 @@
+# Code that broke a rule of checkPlatformFacilities before the rule existed. Lines are only ever removed: the
+# check fails on one that nothing needs any more, and new code follows the rule instead of being added here.
+
+# Shared types that each platform's graph still builds itself
+android binds app.cash.sqldelight.db.SqlDriver
+android binds app.katari.model.engine.nets.NcnnNets
+android binds app.katari.profiles.sourcepreferences.SourcePreferenceFiles
+android binds eu.kanade.tachiyomi.data.cache.CoverCache
+android binds eu.kanade.tachiyomi.source.entry.webpage.WebPages
+android binds eu.kanade.tachiyomi.ui.browse.source.preferences.SourcePreferenceHosts
+android binds tachiyomi.domain.storage.service.StorageManager
+android binds tachiyomi.domain.storage.service.StoragePreferences
+desktop binds app.cash.sqldelight.db.SqlDriver
+desktop binds app.katari.model.engine.nets.NcnnNets
+desktop binds app.katari.profiles.sourcepreferences.SourcePreferenceFiles
+desktop binds coil3.PlatformContext
+desktop binds eu.kanade.tachiyomi.data.cache.CoverCache
+desktop binds eu.kanade.tachiyomi.source.entry.webpage.WebPages
+desktop binds eu.kanade.tachiyomi.ui.browse.source.preferences.SourcePreferenceHosts
+desktop binds tachiyomi.domain.storage.service.StorageManager
+desktop binds tachiyomi.domain.storage.service.StoragePreferences
+
+# What an entry type does on one platform only
+desktop lacks ANIME's EntryMediaCacheProvider
+
+# Facilities that a platform without a JVM couldn't implement
+app.katari.core.common.web.ChallengePage names okhttp3.HttpUrl
+app.katari.core.platform.locale.AppLocaleStore names java.util.Locale
+app.katari.core.platform.storage.AppPrivateDirectories names java.io.File
+app.katari.entry.interactions.reader.image.export.ReaderImageExport names java.io.InputStream
+app.katari.profiles.sourcepreferences.SourcePreferenceFileStore names android.content.SharedPreferences
+app.katari.translation.provider.server.ServerLocalNetworkGuard names okhttp3.OkHttpClient
+eu.kanade.presentation.more.settings.screen.data.StorageVolumes names java.io.File
+eu.kanade.tachiyomi.data.backup.storage.BackupWorkingFiles names java.io.File
+eu.kanade.tachiyomi.data.cache.CoverCacheDirectories names java.io.File
+eu.kanade.tachiyomi.data.coil.ExtensionIconSource names java.io.File
+eu.kanade.tachiyomi.extension.platform.ExtensionClassLoaders names java.lang.ClassLoader
+eu.kanade.tachiyomi.extension.platform.ExtensionFiles names java.io.File
+eu.kanade.tachiyomi.extension.platform.ExtensionPackageInstaller names java.io.File
+eu.kanade.tachiyomi.extension.platform.ExtensionPackages names java.io.File
+eu.kanade.tachiyomi.ui.entry.cover.EntryCoverDocuments names java.io.InputStream
+tachiyomi.core.common.storage.FolderProvider names java.io.File
+tachiyomi.core.common.storage.StorageFile names java.io.InputStream
+tachiyomi.core.common.storage.StorageFile names java.io.OutputStream

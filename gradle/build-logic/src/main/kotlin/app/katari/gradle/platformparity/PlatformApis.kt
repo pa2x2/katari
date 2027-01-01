@@ -7,13 +7,12 @@ import java.io.File
  * repository's own declarations aren't here: the checks read them from the sources, so editing a source file leaves
  * the index up to date.
  *
- * [androidStandIns] are the desktop stand-ins for the Android API and the stub of `android.jar` behind them. Desktop
- * code in the modules whose shared code compiles against the Android API (D063) sees them; everywhere else on desktop
- * an Android class stays unavailable.
+ * [androidStandIns] are the stand-ins for the Android API and the stub of `android.jar` behind them. Code of the
+ * platforms other than Android sees them in the modules whose shared code compiles against the Android API (D063);
+ * everywhere else there an Android class stays unavailable.
  */
 internal data class PlatformApis(
-    val desktop: PlatformApiNames,
-    val android: PlatformApiNames,
+    val platforms: Map<Platform, PlatformApiNames>,
     val androidStandIns: PlatformApiNames,
 ) {
     fun write(file: File) {
@@ -25,11 +24,10 @@ internal data class PlatformApis(
         }
     }
 
-    private fun sections() = listOf(DESKTOP to desktop, ANDROID to android, ANDROID_STAND_INS to androidStandIns)
+    private fun sections() =
+        platforms.map { (platform, names) -> platform.name to names } + (ANDROID_STAND_INS to androidStandIns)
 
     companion object {
-        val EMPTY = PlatformApis(PlatformApiNames.EMPTY, PlatformApiNames.EMPTY, PlatformApiNames.EMPTY)
-
         fun read(file: File): PlatformApis {
             val sections = mutableMapOf<String, MutableList<String>>()
             var section = mutableListOf<String>()
@@ -40,13 +38,14 @@ internal data class PlatformApis(
                     section += line
                 }
             }
-            fun names(name: String) = PlatformApiNames.read(sections[name].orEmpty())
-            return PlatformApis(names(DESKTOP), names(ANDROID), names(ANDROID_STAND_INS))
+            val names = sections.mapValues { PlatformApiNames.read(it.value) }
+            return PlatformApis(
+                platforms = (names - ANDROID_STAND_INS).mapKeys { Platform(it.key) },
+                androidStandIns = names.getValue(ANDROID_STAND_INS),
+            )
         }
 
         private const val SECTION_PREFIX = "# "
-        private const val DESKTOP = "desktop"
-        private const val ANDROID = "android"
         private const val ANDROID_STAND_INS = "android-stand-ins"
     }
 }
