@@ -3362,6 +3362,8 @@
     <string name="sync_use_signed_in">Вы вошли как %1$s на %2$s. Изменить это можно потом, в «Синхронизации».</string>
     <string name="sync_use_sync">Синхронизация и копии</string>
     <string name="sync_use_sync_summary">Библиотека, прогресс и настройки одинаковы на всех ваших устройствах. Первая синхронизация объединит это устройство с аккаунтом.</string>
+    <string name="sync_use_sync_only">Только синхронизация</string>
+    <string name="sync_use_sync_only_summary">Первая синхронизация объединит это устройство с аккаунтом. Резервные копии на сервер не отправляются.</string>
     <string name="sync_use_backups">Только копии</string>
     <string name="sync_use_backups_summary">Резервные копии этого устройства отправляются на сервер. Ничего не синхронизируется и не скачивается.</string>
     <string name="sync_use_change_failed">Не удалось изменить: нет связи с сервером</string>

@@ -22,6 +22,7 @@ import app.katari.sync.ui.signin.SyncJoinOrigin
 import app.katari.sync.ui.status.rememberSyncStatus
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.more.settings.screen.data.destination.BackupDestinationsViewModel
 import eu.kanade.presentation.util.Screen
@@ -29,9 +30,9 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * Asks, once a device joined an account it didn't sync with, whether it syncs there or only keeps its backups there
- * (D017). Either way its backups go to the server; syncing starts with the first sync. Leaving without an answer
- * leaves the device signed in without syncing, which the Sync page can change.
+ * Asks, once a device joined an account it didn't sync with, whether it syncs there, keeps its backups there or both
+ * (D017). Syncing starts with the first sync. Leaving without an answer leaves the device signed in without syncing,
+ * which the Sync page can change.
  */
 class ServerUseScreen : Screen() {
     @Composable
@@ -45,7 +46,7 @@ class ServerUseScreen : Screen() {
         val messages = rememberScreenMessages()
         val failed = stringResource(MR.strings.sync_use_change_failed)
         // Signing in syncs, as it did before a device could keep only backups
-        var syncs by rememberSaveable { mutableStateOf(true) }
+        var chosen by rememberSaveable { mutableStateOf(ServerUseOption.SYNC_AND_BACKUPS) }
 
         LaunchedEffect(changed) {
             when (val shown = changed) {
@@ -71,8 +72,8 @@ class ServerUseScreen : Screen() {
                 ScreenAction(
                     label = stringResource(MR.strings.action_continue),
                     onClick = {
-                        destinations.setAutomatic(SyncServerDestination.ID, automatic = true)
-                        model.setSyncing(syncs)
+                        destinations.setAutomatic(SyncServerDestination.ID, automatic = chosen.backsUp)
+                        model.setSyncing(chosen.syncs)
                     },
                     loading = changing,
                 ),
@@ -86,18 +87,42 @@ class ServerUseScreen : Screen() {
                         )
                     }
                 }
-                rowGroupItems(listOf(true, false), key = { "syncs-$it" }) { option ->
+                rowGroupItems(ServerUseOption.entries, key = { it.name }) { option ->
                     ChoiceRow(
-                        title = stringResource(if (option) MR.strings.sync_use_sync else MR.strings.sync_use_backups),
-                        subtitle = stringResource(
-                            if (option) MR.strings.sync_use_sync_summary else MR.strings.sync_use_backups_summary,
-                        ),
-                        selected = syncs == option,
-                        onClick = { syncs = option },
+                        title = stringResource(option.title),
+                        subtitle = stringResource(option.summary),
+                        selected = chosen == option,
+                        onClick = { chosen = option },
                         enabled = !changing,
                     )
                 }
             }
         }
     }
+}
+
+private enum class ServerUseOption(
+    val syncs: Boolean,
+    val backsUp: Boolean,
+    val title: StringResource,
+    val summary: StringResource,
+) {
+    SYNC_AND_BACKUPS(
+        syncs = true,
+        backsUp = true,
+        title = MR.strings.sync_use_sync,
+        summary = MR.strings.sync_use_sync_summary,
+    ),
+    SYNC(
+        syncs = true,
+        backsUp = false,
+        title = MR.strings.sync_use_sync_only,
+        summary = MR.strings.sync_use_sync_only_summary,
+    ),
+    BACKUPS(
+        syncs = false,
+        backsUp = true,
+        title = MR.strings.sync_use_backups,
+        summary = MR.strings.sync_use_backups_summary,
+    ),
 }

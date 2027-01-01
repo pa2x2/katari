@@ -3362,6 +3362,8 @@
     <string name="sync_use_signed_in">Sessão iniciada como %1$s em %2$s. Você pode mudar isso depois em Sincronização.</string>
     <string name="sync_use_sync">Sincronizar e fazer backup</string>
     <string name="sync_use_sync_summary">A biblioteca, o progresso e as configurações ficam iguais em todos os seus dispositivos. A primeira sincronização junta este dispositivo à conta.</string>
+    <string name="sync_use_sync_only">Só sincronizar</string>
+    <string name="sync_use_sync_only_summary">A primeira sincronização junta este dispositivo à conta. Os backups não vão para o servidor.</string>
     <string name="sync_use_backups">Só fazer backup</string>
     <string name="sync_use_backups_summary">Os backups deste dispositivo vão para o servidor. Nada é sincronizado nem baixado.</string>
     <string name="sync_use_change_failed">Não foi possível alterar: sem acesso ao servidor</string>

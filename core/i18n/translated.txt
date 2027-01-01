@@ -3831,6 +3831,8 @@ commonMain/string/sync_use_local_source_off defba4fe6759
 commonMain/string/sync_use_signed_in 193215bc623e
 commonMain/string/sync_use_sync 971b9d07ad72
 commonMain/string/sync_use_sync_off 0db2d5f105f8
+commonMain/string/sync_use_sync_only ee164ae0d63d
+commonMain/string/sync_use_sync_only_summary 2d7b37516f9c
 commonMain/string/sync_use_sync_summary ac2c75ee3fae
 commonMain/string/sync_use_title 4ce5bcd2bedc
 commonMain/string/sync_username_rule a5a77227e991
