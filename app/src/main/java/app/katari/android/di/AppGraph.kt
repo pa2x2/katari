@@ -44,7 +44,6 @@ import eu.kanade.tachiyomi.widget.WidgetGraph
         ProfileBindings::class,
         DatabaseBindings::class,
         RepositoryBindings::class,
-        SourceBindings::class,
         AppEntryHostBindings::class,
         AndroidEntryHostBindings::class,
         WorkBindings::class,

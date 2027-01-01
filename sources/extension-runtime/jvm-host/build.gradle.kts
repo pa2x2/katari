@@ -8,6 +8,7 @@ plugins {
 
 dependencies {
     api(projects.sources.extensionRuntime)
+    api(projects.sources.extensionRuntime.androidExtensions)
     api(projects.sources.extensionRuntime.androidCompat)
 
     implementation(projects.features.backup)

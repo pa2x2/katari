@@ -19,16 +19,21 @@ internal fun copySharedSourceSettings(
     val settings = defaultProfileFile.all + shared
     profileFiles.forEach { file ->
         val editor = file.edit()
-        settings.forEach { (key, value) ->
-            when (value) {
-                is String -> editor.putString(key, value)
-                is Int -> editor.putInt(key, value)
-                is Long -> editor.putLong(key, value)
-                is Float -> editor.putFloat(key, value)
-                is Boolean -> editor.putBoolean(key, value)
-                is Set<*> -> editor.putStringSet(key, value.filterIsInstance<String>().toSet())
-            }
-        }
+        settings.forEach { (key, value) -> editor.put(key, value) }
         editor.commit()
+    }
+}
+
+/** Sets [key] to [value], a type shared preferences hold, or removes it when [value] is null. */
+internal fun SharedPreferences.Editor.put(key: String, value: Any?) {
+    when (value) {
+        null -> remove(key)
+        is String -> putString(key, value)
+        is Int -> putInt(key, value)
+        is Long -> putLong(key, value)
+        is Float -> putFloat(key, value)
+        is Boolean -> putBoolean(key, value)
+        is Set<*> -> putStringSet(key, value.mapTo(LinkedHashSet()) { it as String })
+        else -> throw IllegalArgumentException("Preferences can't hold a ${value::class.simpleName}")
     }
 }

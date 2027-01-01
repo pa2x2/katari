@@ -1,7 +1,9 @@
 package app.katari.android.di
 
+import app.katari.core.platform.PlatformContext
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
+import dev.zacsweers.metro.Provides
 import eu.kanade.tachiyomi.extension.AndroidExtensionSystemPackages
 import eu.kanade.tachiyomi.extension.ExtensionSystemPackages
 import eu.kanade.tachiyomi.extension.platform.AndroidExtensionClassLoaders
@@ -12,6 +14,7 @@ import eu.kanade.tachiyomi.extension.platform.AndroidExtensionPackageInstaller
 import eu.kanade.tachiyomi.extension.platform.AndroidExtensionPackages
 import eu.kanade.tachiyomi.extension.platform.AndroidHostedExtensionFamilies
 import eu.kanade.tachiyomi.extension.platform.ExtensionClassLoaders
+import eu.kanade.tachiyomi.extension.platform.ExtensionContexts
 import eu.kanade.tachiyomi.extension.platform.ExtensionFiles
 import eu.kanade.tachiyomi.extension.platform.ExtensionHostStart
 import eu.kanade.tachiyomi.extension.platform.ExtensionInstallEvents
@@ -45,4 +48,10 @@ interface ExtensionBindings {
 
     @Binds
     val AndroidHostedExtensionFamilies.hostedExtensionFamilies: HostedExtensionFamilies
+
+    companion object {
+        // The screen's own activity
+        @Provides
+        fun extensionContexts(): ExtensionContexts = ExtensionContexts { context: PlatformContext -> context }
+    }
 }

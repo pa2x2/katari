@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.extension.kind
+package eu.kanade.tachiyomi.extension.code
 
 import eu.kanade.tachiyomi.source.adapter.asEntryMigrators
 import eu.kanade.tachiyomi.source.entry.SEntry

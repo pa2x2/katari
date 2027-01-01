@@ -93,6 +93,7 @@ dependencies {
     implementation(projects.sources.entrySourceApi)
     implementation(projects.features.entryViewerSettingsUi)
     implementation(projects.sources.extensionRuntime)
+    implementation(projects.sources.extensionRuntime.androidExtensions)
     implementation(projects.sources.extensionRuntime.jvmHost)
     implementation(projects.core.common)
     implementation(projects.core.image)

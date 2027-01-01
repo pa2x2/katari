@@ -268,6 +268,7 @@ dependencies {
     implementation(dependencies.project(mapOf("path" to projects.features.entryTranslationUi.path)))
     implementation(dependencies.project(mapOf("path" to projects.sources.entrySourceApi.path)))
     implementation(dependencies.project(mapOf("path" to projects.sources.extensionRuntime.path)))
+    implementation(dependencies.project(mapOf("path" to projects.sources.extensionRuntime.androidExtensions.path)))
     implementation(dependencies.project(mapOf("path" to projects.sources.sourceApi.path)))
     implementation(dependencies.project(mapOf("path" to projects.sources.sourceCompat.path)))
     implementation(dependencies.project(mapOf("path" to projects.sources.scriptRuntime.path)))

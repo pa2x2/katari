@@ -7,7 +7,7 @@ internal const val PRE_RELEASE_MARK = "pr"
  * An extension library version, `major.minor` with an optional patch or pre-release number, as Tachiyomi and Katari
  * extensions declare it.
  */
-internal data class LibVersion(
+data class LibVersion(
     val major: Int,
     val minor: Int,
     val patch: Int = 0,

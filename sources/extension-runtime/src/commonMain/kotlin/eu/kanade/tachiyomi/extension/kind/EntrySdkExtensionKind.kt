@@ -1,17 +1,11 @@
 package eu.kanade.tachiyomi.extension.kind
 
-import eu.kanade.tachiyomi.extension.platform.ExtensionClassLoaders
 import eu.kanade.tachiyomi.extension.platform.ExtensionMetaData
-import eu.kanade.tachiyomi.extension.platform.ExtensionPackage
 import tachiyomi.domain.source.identity.SourceIdScheme
 import tachiyomi.domain.source.identity.SourceProviderKind
 
 /** Extensions built against Katari's Entry SDK. */
 internal object EntrySdkExtensionKind : PackageExtensionKind {
-
-    // Entry source API extensions exchange Kotlin types with the app; a bundled Kotlin runtime would load as distinct
-    // classes and fail across that boundary with LinkageError or ClassCastException.
-    private val PARENT_FIRST_PACKAGES = listOf("kotlin.")
 
     override val feature = TACHIYOMI_EXTENSION_FEATURE
 
@@ -29,18 +23,4 @@ internal object EntrySdkExtensionKind : PackageExtensionKind {
 
     override fun describe(packageName: String, versionName: String, metaData: ExtensionMetaData, label: () -> String) =
         describeTachiyomiPackage(packageName, versionName, metaData, label, this)
-
-    override suspend fun createContents(
-        extensionPackage: ExtensionPackage,
-        classLoaders: ExtensionClassLoaders,
-        description: ExtensionDescription,
-        keys: LoadPassSourceKeys,
-    ): ExtensionContents {
-        val classLoader = classLoaders.classLoader(
-            extensionPackage = extensionPackage,
-            parentFirstPackagePrefixes = PARENT_FIRST_PACKAGES,
-            prefersPlatformLoader = false,
-        )
-        return createTachiyomiContents(description, classLoader)
-    }
 }

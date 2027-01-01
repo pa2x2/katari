@@ -2,8 +2,6 @@
 # check fails on one that nothing needs any more, and new code follows the rule instead of being added here.
 
 # Shared types that each platform's graph still builds itself
-android binds eu.kanade.tachiyomi.ui.browse.source.preferences.SourcePreferenceHosts
-desktop binds eu.kanade.tachiyomi.ui.browse.source.preferences.SourcePreferenceHosts
 
 # What an entry type does on one platform only
 
@@ -12,13 +10,11 @@ app.katari.core.common.web.ChallengePage names okhttp3.HttpUrl
 app.katari.core.platform.locale.AppLocaleStore names java.util.Locale
 app.katari.core.platform.storage.AppPrivateDirectories names java.io.File
 app.katari.entry.interactions.reader.image.export.ReaderImageExport names java.io.InputStream
-app.katari.profiles.sourcepreferences.SourcePreferenceFileStore names android.content.SharedPreferences
 app.katari.translation.provider.server.ServerLocalNetworkGuard names okhttp3.OkHttpClient
 eu.kanade.presentation.more.settings.screen.data.StorageVolumes names java.io.File
 eu.kanade.tachiyomi.data.backup.storage.BackupWorkingFiles names java.io.File
 eu.kanade.tachiyomi.data.cache.CoverCacheDirectories names java.io.File
 eu.kanade.tachiyomi.data.coil.ExtensionIconSource names java.io.File
-eu.kanade.tachiyomi.extension.platform.ExtensionClassLoaders names java.lang.ClassLoader
 eu.kanade.tachiyomi.extension.platform.ExtensionFiles names java.io.File
 eu.kanade.tachiyomi.extension.platform.ExtensionPackageInstaller names java.io.File
 eu.kanade.tachiyomi.extension.platform.ExtensionPackages names java.io.File

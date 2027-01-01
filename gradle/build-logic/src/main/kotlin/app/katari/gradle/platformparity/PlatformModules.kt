@@ -62,6 +62,17 @@ internal class PlatformModules(buildFiles: List<PlatformBuildFile>, private val 
         }.associateBy { it.path }
     }
 
+    /**
+     * The modules whose shared code every platform compiles. Those left out are a platform's own, and those whose
+     * shared code needs the Android API and which only the former or each other depend on: a platform that can't run
+     * code written for Android does without them.
+     */
+    val onEveryPlatform: Set<String> by lazy {
+        modules.values
+            .filter { it.platform == null && !it.sharedCodeSeesAndroidApi }
+            .flatMapTo(mutableSetOf()) { closure(it.path) }
+    }
+
     /** [root] and every module it depends on outside tests, directly or not. */
     fun closure(root: String): Set<String> {
         val reached = mutableSetOf<String>()

@@ -168,6 +168,7 @@ include(
     ":sources:entry-source-api",
     ":sources:extension-runtime",
     ":sources:extension-runtime:android-compat",
+    ":sources:extension-runtime:android-extensions",
     ":sources:extension-runtime:jvm-host",
     ":sources:local-title",
     ":sources:local-title-inside",

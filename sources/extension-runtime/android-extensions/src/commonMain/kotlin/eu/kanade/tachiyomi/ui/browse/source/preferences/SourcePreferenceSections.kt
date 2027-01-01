@@ -17,7 +17,7 @@ import tachiyomi.core.common.util.system.logcat
  */
 internal fun sourcePreferenceSections(
     root: PreferenceGroup,
-    host: SourcePreferenceHost,
+    host: AndroidSourcePreferenceHost,
 ): List<SourcePreferenceSection> {
     val sections = mutableListOf<SourcePreferenceSection>()
     fun collect(group: PreferenceGroup, title: String?) {
@@ -42,7 +42,7 @@ internal fun sourcePreferenceSections(
     return sections
 }
 
-private fun Preference.toNode(host: SourcePreferenceHost): SourcePreferenceNode {
+private fun Preference.toNode(host: AndroidSourcePreferenceHost): SourcePreferenceNode {
     val title = title?.toString().orEmpty()
     val summary = summaryText()
     return when (this) {

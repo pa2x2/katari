@@ -12,7 +12,6 @@ import androidx.preference.SeekBarPreference
 import androidx.preference.TwoStatePreference
 import app.katari.entry.interactions.source.EntrySourceSettingsPopulateResult
 import app.katari.entry.interactions.source.EntrySourceSettingsResolution
-import eu.kanade.tachiyomi.data.preference.SharedPreferencesDataStore
 import eu.kanade.tachiyomi.source.failure.runExtensionCode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,10 +32,10 @@ import tachiyomi.core.common.util.system.logcat
  *
  * @param context what the source builds its preferences with and their intents start from.
  */
-class SourcePreferenceHost(
+internal class AndroidSourcePreferenceHost(
     private val context: Context,
     settings: EntrySourceSettingsResolution.Available,
-) {
+) : SourcePreferenceHost {
     private val preferences = settings.preferences
 
     @SuppressLint("RestrictedApi")
@@ -47,16 +46,11 @@ class SourcePreferenceHost(
 
     private val changes = MutableStateFlow(0)
 
-    /** Moves on every change, so readers take fresh [sections] when a listener edits other preferences too. */
-    val revision: StateFlow<Int> = changes.asStateFlow()
+    override val revision: StateFlow<Int> = changes.asStateFlow()
 
     private val lastFailure = MutableStateFlow<Throwable?>(null)
 
-    /**
-     * What the source's own code failed with while listing its settings or taking the latest change; null when it didn't.
-     * A failure on a text goes to whoever [entered][SourcePreferenceNode.Text.enter] it instead.
-     */
-    val failure: StateFlow<Throwable?> = lastFailure.asStateFlow()
+    override val failure: StateFlow<Throwable?> = lastFailure.asStateFlow()
 
     private val onStoredChange = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
         changes.update { it + 1 }
@@ -82,15 +76,15 @@ class SourcePreferenceHost(
         preferences.registerOnSharedPreferenceChangeListener(onStoredChange)
     }
 
-    fun sections(): List<SourcePreferenceSection> = sourcePreferenceSections(screen, this)
+    override fun sections(): List<SourcePreferenceSection> = sourcePreferenceSections(screen, this)
 
-    fun release() {
+    override fun release() {
         preferences.unregisterOnSharedPreferenceChangeListener(onStoredChange)
         screen.onDetached()
     }
 
     /** What `performClick()` does for a switch: the change listener may veto the flip, then the click listener runs. */
-    internal fun toggle(preference: TwoStatePreference) = change {
+    fun toggle(preference: TwoStatePreference) = change {
         if (!preference.isEnabled || !preference.isSelectable) return@change
         val checked = !preference.isChecked
         if (preference.callChangeListener(checked)) preference.isChecked = checked
@@ -98,27 +92,27 @@ class SourcePreferenceHost(
     }
 
     /** What `performClick()` does for a plain preference: its click listener, else its intent. */
-    internal fun click(preference: Preference) = change {
+    fun click(preference: Preference) = change {
         if (!preference.isEnabled || !preference.isSelectable) return@change
         if (preference.onPreferenceClickListener?.onPreferenceClick(preference) == true) return@change
         preference.intent?.let(context::startActivity)
     }
 
-    internal fun choose(preference: ListPreference, value: String) = change {
+    fun choose(preference: ListPreference, value: String) = change {
         if (preference.callChangeListener(value)) preference.value = value
     }
 
-    internal fun choose(preference: MultiSelectListPreference, values: Set<String>) = change {
+    fun choose(preference: MultiSelectListPreference, values: Set<String>) = change {
         if (preference.callChangeListener(values)) preference.values = values
     }
 
-    internal fun editText(preference: EditTextPreference): SourceEditText = preference.sourceEditText(context)
+    fun editText(preference: EditTextPreference): SourceEditText = preference.sourceEditText(context)
 
-    internal fun enter(preference: EditTextPreference, text: String): Exception? = taking {
+    fun enter(preference: EditTextPreference, text: String): Exception? = taking {
         if (preference.callChangeListener(text)) preference.text = text
     }
 
-    internal fun slide(preference: SeekBarPreference, value: Int) = change {
+    fun slide(preference: SeekBarPreference, value: Int) = change {
         if (preference.callChangeListener(value)) preference.value = value
     }
 

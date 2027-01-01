@@ -13,11 +13,11 @@ import eu.kanade.tachiyomi.extension.kind.ExtensionKinds
 import eu.kanade.tachiyomi.extension.kind.LoadPassSourceKeys
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.InstalledForm
-import eu.kanade.tachiyomi.extension.platform.ExtensionClassLoaders
 import eu.kanade.tachiyomi.extension.platform.ExtensionFiles
 import eu.kanade.tachiyomi.extension.platform.ExtensionMetaData
 import eu.kanade.tachiyomi.extension.platform.ExtensionPackage
 import eu.kanade.tachiyomi.extension.platform.ExtensionPackages
+import eu.kanade.tachiyomi.extension.platform.PackageExtensionCode
 import eu.kanade.tachiyomi.source.entry.EntryCatalogueSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -51,7 +51,7 @@ private const val EXTENSIONS_LOADED_AT_ONCE = 4
 @Inject
 class ExtensionLoader(
     private val packages: ExtensionPackages,
-    private val classLoaders: ExtensionClassLoaders,
+    private val packageCode: PackageExtensionCode,
     private val files: ExtensionFiles,
     private val kinds: ExtensionKinds,
     private val sourcePreferences: SourcePreferences,
@@ -323,7 +323,7 @@ class ExtensionLoader(
         }
 
         val contents = try {
-            kind.createContents(extensionPackage, classLoaders, description, keys)
+            packageCode.createContents(kind.family, extensionPackage, description, keys)
         } catch (e: Throwable) {
             if (e is CancellationException) throw e
             logcat(LogPriority.ERROR, e) { "Extension load error: $extName ($pkgName)" }
@@ -331,7 +331,7 @@ class ExtensionLoader(
                 Extension.NotLoaded.Reason.Failed(
                     message = e.rootMessage,
                     stackTrace = e.stackTraceToString(),
-                    missingPlatformMember = classLoaders.missingPlatformMember(e),
+                    missingPlatformMember = packageCode.missingPlatformMember(e),
                 ),
             )
         }

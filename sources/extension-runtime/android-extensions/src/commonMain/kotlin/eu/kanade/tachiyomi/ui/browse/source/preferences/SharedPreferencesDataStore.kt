@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.data.preference
+package eu.kanade.tachiyomi.ui.browse.source.preferences
 
 import android.content.SharedPreferences
 import androidx.preference.PreferenceDataStore

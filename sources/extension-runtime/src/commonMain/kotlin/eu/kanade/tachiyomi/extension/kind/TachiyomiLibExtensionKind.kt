@@ -1,8 +1,6 @@
 package eu.kanade.tachiyomi.extension.kind
 
-import eu.kanade.tachiyomi.extension.platform.ExtensionClassLoaders
 import eu.kanade.tachiyomi.extension.platform.ExtensionMetaData
-import eu.kanade.tachiyomi.extension.platform.ExtensionPackage
 import tachiyomi.domain.source.identity.SourceIdScheme
 import tachiyomi.domain.source.identity.SourceProviderKind
 
@@ -23,18 +21,4 @@ internal object TachiyomiLibExtensionKind : PackageExtensionKind {
 
     override fun describe(packageName: String, versionName: String, metaData: ExtensionMetaData, label: () -> String) =
         describeTachiyomiPackage(packageName, versionName, metaData, label, this)
-
-    override suspend fun createContents(
-        extensionPackage: ExtensionPackage,
-        classLoaders: ExtensionClassLoaders,
-        description: ExtensionDescription,
-        keys: LoadPassSourceKeys,
-    ): ExtensionContents {
-        val classLoader = classLoaders.classLoader(
-            extensionPackage = extensionPackage,
-            parentFirstPackagePrefixes = emptyList(),
-            prefersPlatformLoader = true,
-        )
-        return createTachiyomiContents(description, classLoader)
-    }
 }

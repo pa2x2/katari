@@ -43,12 +43,6 @@ kotlin {
                 implementation(libs.okio)
             }
         }
-        getByName("desktopMain") {
-            dependencies {
-                // Source settings are Android's shared preferences, which the desktop gets as stand-ins
-                implementation(projects.sources.extensionRuntime.androidCompat)
-            }
-        }
         commonTest {
             dependencies {
                 implementation(libs.bundles.test)

@@ -27,8 +27,7 @@ import java.util.concurrent.CopyOnWriteArraySet
  * settings screen (through [ProfileSourcePreferenceProvider]), backups and restore open the same files here, so the
  * first open of a source moves its file from before profiles owned them into every profile before anything reads it.
  *
- * [watchWrites] hears what is written to the files from then on, by the extensions or anything else. A file is watched only
- * once its source's file from before profiles is moved, so the move itself is never heard.
+ * [watchWrites] hears nothing of the files while nobody watches, and a file is watched only once its source's file from before profiles is moved, so the move itself is never heard.
  */
 class SourcePreferenceFiles(
     private val fileStore: SourcePreferenceFileStore,
@@ -36,7 +35,7 @@ class SourcePreferenceFiles(
     private val profileDatabase: ProfileDatabase,
     private val identities: SourceIdentityRepository,
     scope: CoroutineScope,
-) {
+) : SourceSettings {
     private val resolving = ConcurrentHashMap<Long, ProfileResolvingSharedPreferences>()
     private val movedSourceIds = ConcurrentHashMap.newKeySet<Long>()
     private val openedFiles = ConcurrentHashMap<String, Pair<Long, Long>>()
@@ -69,11 +68,7 @@ class SourcePreferenceFiles(
         return file(profileId, sourceId).also { if (writeObservers.isNotEmpty()) watch(name, it) }
     }
 
-    /**
-     * Calls [listener] with every write to any profile's source settings, from every writer, as each happens, until
-     * the returned handle is closed. Nothing listens to the files while nobody watches.
-     */
-    fun watchWrites(listener: (SourceSettingWrite) -> Unit): AutoCloseable {
+    override fun watchWrites(listener: (SourceSettingWrite) -> Unit): AutoCloseable {
         writeObservers += listener
         fileStore.names().mapNotNull(::sourcePreferenceFileOwner).forEach { (profileId, sourceId) ->
             val _ = open(profileId, sourceId)
@@ -103,24 +98,29 @@ class SourcePreferenceFiles(
         }
     }
 
-    /** The own IDs of the sources [profileId] has a settings file of. */
-    fun sourceIdsOf(profileId: Long): List<Long> = fileStore.names()
+    override fun sourceIdsOf(profileId: Long): List<Long> = fileStore.names()
         .mapNotNull(::sourcePreferenceFileOwner)
         .filter { (owner, _) -> owner == profileId }
         .map { (_, sourceId) -> sourceId }
         .toList()
 
-    /** Deletes [profileId]'s settings of the source with its own ID [sourceId]; other profiles keep theirs. */
-    fun clear(profileId: Long, sourceId: Long) {
+    override fun values(profileId: Long, sourceId: Long): Map<String, *> = open(profileId, sourceId).all
+
+    override fun write(profileId: Long, sourceId: Long, key: String, value: Any?) {
+        val editor = open(profileId, sourceId).edit()
+        editor.put(key, value)
+        editor.commit()
+    }
+
+    override fun clear(profileId: Long, sourceId: Long) {
         open(profileId, sourceId).edit().clear().commit()
     }
 
-    /** The ID the source stored under [localKey] knows itself by, which its settings file is named after. */
-    suspend fun sourceIdOf(localKey: Long): Long {
+    override suspend fun sourceIdOf(localKey: Long): Long {
         return (identities.find(localKey)?.identity ?: SourceIdentity.ofLegacyKey(localKey)).externalId
     }
 
-    fun deleteProfile(profileId: Long) {
+    override fun deleteProfile(profileId: Long) {
         val prefix = profileSourcePreferenceFilePrefix(profileId)
         openedFiles.keys.removeIf { it.startsWith(prefix) }
         fileStore.names()

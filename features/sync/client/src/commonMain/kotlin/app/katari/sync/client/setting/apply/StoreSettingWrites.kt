@@ -1,7 +1,7 @@
 package app.katari.sync.client.setting.apply
 
 import app.katari.profiles.core.ProfileStore
-import app.katari.profiles.sourcepreferences.SourcePreferenceFiles
+import app.katari.profiles.sourcepreferences.SourceSettings
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
@@ -12,27 +12,15 @@ import tachiyomi.core.common.preference.PreferenceStore
 @ContributesBinding(AppScope::class)
 class StoreSettingWrites(
     private val profileStore: ProfileStore,
-    private val sourceFiles: SourcePreferenceFiles,
+    private val sourceSettings: SourceSettings,
 ) : SettingWrites {
     override fun writeProfileValue(profileId: Long, key: String, value: Any?) =
         profileStore.profileStore(profileId).write(key, value)
 
     override fun writeSharedValue(key: String, value: Any?) = profileStore.basePreferenceStore().write(key, value)
 
-    override fun writeSourceValue(profileId: Long, sourceId: Long, key: String, value: Any?) {
-        val editor = sourceFiles.open(profileId, sourceId).edit()
-        when (value) {
-            null -> editor.remove(key)
-            is String -> editor.putString(key, value)
-            is Int -> editor.putInt(key, value)
-            is Long -> editor.putLong(key, value)
-            is Float -> editor.putFloat(key, value)
-            is Boolean -> editor.putBoolean(key, value)
-            is Set<*> -> editor.putStringSet(key, value.mapTo(LinkedHashSet()) { it as String })
-            else -> throw IllegalArgumentException("Preferences can't hold a ${value::class.simpleName}")
-        }
-        editor.commit()
-    }
+    override fun writeSourceValue(profileId: Long, sourceId: Long, key: String, value: Any?) =
+        sourceSettings.write(profileId, sourceId, key, value)
 
     private fun PreferenceStore.write(key: String, value: Any?) {
         when (value) {

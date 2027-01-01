@@ -3,11 +3,14 @@ package app.katari.gradle.platformparity
 /*
  * B5. A facility is what a new platform implements, and not every platform the app could run on is a JVM: a contract
  * that takes or returns a `java.io.File` can't be implemented on one that isn't. Every platform so far is a JVM, so
- * the compiler accepts such a contract in `commonMain` and only this rule keeps the JVM's types out of it.
+ * the compiler accepts such a contract in `commonMain` and only this rule keeps the JVM's types out of it. What runs
+ * extensions written for Android can't do without them, and stays in modules not every platform compiles.
  */
 
 internal fun portableFacilityFindings(codebase: PlatformCodebase): List<PlatformFinding> {
-    return codebase.files.filter { it.platform == null }.flatMap { file ->
+    return codebase.files.filter {
+        it.platform == null && it.sourceSet.module.path in codebase.modules.onEveryPlatform
+    }.flatMap { file ->
         file.types.flatMap { type ->
             val name = type.qualifiedName ?: return@flatMap emptyList()
             val facility = codebase.facilities.firstOrNull { name == it || name.startsWith("$it.") }
