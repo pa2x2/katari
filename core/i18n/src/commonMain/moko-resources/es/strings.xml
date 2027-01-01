@@ -3362,6 +3362,8 @@
     <string name="sync_use_signed_in">Sesión iniciada como %1$s en %2$s. Puedes cambiar esto más adelante en Sincronización.</string>
     <string name="sync_use_sync">Sincronizar y hacer copias</string>
     <string name="sync_use_sync_summary">La biblioteca, el progreso y los ajustes son los mismos en todos tus dispositivos. La primera sincronización combina este dispositivo con la cuenta.</string>
+    <string name="sync_use_sync_only">Solo sincronizar</string>
+    <string name="sync_use_sync_only_summary">La primera sincronización combina este dispositivo con la cuenta. Las copias de seguridad no van al servidor.</string>
     <string name="sync_use_backups">Solo hacer copias</string>
     <string name="sync_use_backups_summary">Las copias de seguridad de este dispositivo van al servidor. No se sincroniza ni se descarga nada.</string>
     <string name="sync_use_change_failed">No se pudo cambiar: no hay conexión con el servidor</string>

@@ -10,8 +10,8 @@ interface SyncJoinOrigin
 
 /**
  * Leaves the screens of signing in or linking for the screen they were opened from, and goes on to what the device
- * asks next: whether it syncs or only keeps backups (D017), or the first-sync choices it has to make, so joining never
- * stops short of them (D027).
+ * asks next: what it uses the server for (D017), or the first-sync choices it has to make, so joining never stops short
+ * of them (D027).
  */
 internal fun Navigator.leaveJoined(joined: SyncJoinViewModel.JoinState.Joined) {
     popUntil { it is SyncJoinOrigin }

@@ -3725,6 +3725,8 @@
     <string name="sync_use_signed_in">Signed in as %1$s on %2$s. You can change this later on the Sync page.</string>
     <string name="sync_use_sync">Sync and back up</string>
     <string name="sync_use_sync_summary">Your library, progress and settings stay the same on all your devices. The first sync merges this device with the account.</string>
+    <string name="sync_use_sync_only">Only sync</string>
+    <string name="sync_use_sync_only_summary">The first sync merges this device with the account. No backups go to the server.</string>
     <string name="sync_use_backups">Only back up</string>
     <string name="sync_use_backups_summary">Backups of this device go to the server. Nothing is synced, and nothing is downloaded.</string>
     <string name="sync_use_change_failed">Couldn\'t change it: the server can\'t be reached</string>
