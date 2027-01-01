@@ -19,7 +19,7 @@ app, change it here too.
 - A filled-in length of time can arrive as «يومان» or «يوم واحد»: put it after a colon, not after «نحو», «بعد» or «خلال».
 - A field's label tells what to do: «اختر …».
 - «إبقاء على …» and «اضغط زر …» are wrong: «إبقاؤه على …», «اضغط على زر …».
-- Latin text that someone types as it stands and that starts with a sign has `&#x200E;` before it: without it, `-genre:romance` is drawn with its minus at the end.
+- Latin text that someone types as it stands and that starts with a sign has `&#x200E;` before it: without it, `-genre:romance` is drawn with its minus at the end. One that ends with a sign, such as «http://» or «Don't kill my app!», has it after. On the website, `<code>` and `<kbd>` need neither.
 - «من» stands in "3 من 10". «و» is written onto the next word: «المكتبة والمصادر».
 
 ## Words
@@ -33,7 +33,7 @@ app, change it here too.
 | Library, Updates, History, Browse, More, Settings | المكتبة، التحديثات، السجل، تصفح، المزيد، الإعدادات |
 | to update; an update | تحديث |
 | Upcoming | القادم |
-| Feed, Queues, Statistics, Recap, Overview | الخلاصة، قوائم الانتظار، الإحصائيات، الحصاد، نظرة عامة |
+| Feeds, Queues, Statistics, Recap, Overview | الخلاصات، قوائم الانتظار، الإحصائيات، الحصاد، نظرة عامة |
 | Appearance, Advanced, Data and storage, About | المظهر، إعدادات متقدمة، البيانات والتخزين، حول التطبيق |
 | extension, extension store | إضافة، متجر إضافات |
 | source, local source | مصدر، المصدر المحلي |
@@ -106,3 +106,17 @@ app, change it here too.
 | a failure standing alone | فشل; «تعذَّر» only with what failed |
 | switched off (a source, a category) | معطّل; «متوقف مؤقتًا» is paused |
 | edge, outline (of subtitle text) | حواف، حدود |
+
+## On the website
+- Docs: «الدليل». Developers: «للمطورين». Get started: «البداية». Learn more: «اقرأ المزيد».
+- Headings that are tasks: the imperative, as what the reader wants to do («أضف عملًا إلى مكتبتك»). Headings that are problems: the symptom («المصدر لا يظهر في القائمة»). A link to a page has the page's title, without «صفحة» where it reads well alone.
+- To select something on the screen: «اختر», with a phone or a computer. «اضغط» is for keys and buttons of the device.
+- «على Android», «على Linux»; «نظام» only where the sentence needs a word before the name («لنظامي Android وLinux»).
+- Press to type: names of keys stay as on the keyboard (Ctrl, Shift). Arrow keys: «مفاتيح الأسهم».
+- Source code: «الشيفرة المصدرية». Credits: «المساهمون والتراخيص». Screenshot: «لقطة شاشة».
+- web page, web address: «صفحة ويب»، «عنوان الويب». search field: «حقل البحث». home screen (of Katari): «الشاشة الرئيسية».
+- to sync, of things: «يتزامن». who runs the server: «من يدير الخادم», and «المشرف» only for the admin. the server's web page: «صفحة الخادم على الويب».
+- part (a volume or season folder): «جزء». details of a title: «تفاصيل العمل». to free up space: «إخلاء مساحة». to tick: «حدّد».
+- reverse proxy: «وكيل عكسي». Docker container, volume, image: «الحاوية»، «وحدة التخزين»، «الصورة». terminal: «الطرفية». port: «المنفذ».
+- version (of software): «إصدار»; of a title: «نسخة»; printed edition: «طبعة». first-time setup: «الإعداد الأولي». icon: «رمز». sidebar: «الشريط الجانبي».
+- mascot, tanuki: «تميمة»، «تانوكي». filler episodes: «حشو». spoilers: «حرق الأحداث».
