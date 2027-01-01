@@ -25,7 +25,7 @@ import kotlin.time.Duration.Companion.seconds
  *
  * OkHttp's interceptors can't wait asynchronously, so the request's thread blocks for up to [CHALLENGE_TIME_LIMIT].
  * A challenge that needs a person, fails or isn't found ends the wait early, and the request fails with
- * [WebViewInterceptorMessages.cloudflareCheckIncomplete], which screens follow with the offer to open the site in the
+ * [WebViewInterceptorMessages.cloudflareBypassFailed], which screens follow with the offer to open the site in the
  * web view.
  */
 internal class CloudflareChallengeSolver(
@@ -71,7 +71,7 @@ internal class CloudflareChallengeSolver(
         // Because OkHttp's enqueue only handles IOExceptions, wrap the exception so that
         // we don't crash the entire app
         catch (e: ChallengeUnsolvedException) {
-            throw IOException(messages.cloudflareCheckIncomplete(), e)
+            throw IOException(messages.cloudflareBypassFailed(), e)
         } catch (e: InterruptedException) {
             Thread.currentThread().interrupt()
             throw IOException(e)

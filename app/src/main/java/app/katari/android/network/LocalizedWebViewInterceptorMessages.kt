@@ -10,6 +10,6 @@ class LocalizedWebViewInterceptorMessages(private val context: Context) : WebVie
 
     override fun webViewOutdated(): String = context.stringResource(MR.strings.information_webview_outdated)
 
-    override fun cloudflareCheckIncomplete(): String =
+    override fun cloudflareBypassFailed(): String =
         context.stringResource(MR.strings.information_cloudflare_check_incomplete)
 }

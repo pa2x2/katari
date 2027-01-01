@@ -15,5 +15,5 @@ interface WebViewInterceptorMessages {
     fun webViewOutdated(): String
 
     /** The message of the IOException thrown when a Cloudflare challenge couldn't be solved. */
-    fun cloudflareCheckIncomplete(): String
+    fun cloudflareBypassFailed(): String
 }
