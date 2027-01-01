@@ -69,11 +69,13 @@ class AppUpdateController(
             version != state.value.update?.version
     }
 
-    /** Checks on the user's request: a found update opens the prompt, and a failure is reported. */
-    fun checkNow() = startCheck(CheckMode.User)
-
-    /** Checks again after the channel changed, updating what About shows without opening the prompt. */
-    fun refresh() = startCheck(CheckMode.Refresh)
+    /**
+     * Checks on the user's request, which changing the channel is too: a found update opens the prompt even if its
+     * version was skipped, and a failure is reported.
+     */
+    fun checkNow() {
+        scope.launch { val _ = check(CheckMode.User) }
+    }
 
     fun startUpdate() {
         val current = state.value
@@ -152,10 +154,6 @@ class AppUpdateController(
         }
     }
 
-    private fun startCheck(mode: CheckMode) {
-        scope.launch { val _ = check(mode) }
-    }
-
     /**
      * Returns false when the check failed and is worth retrying soon; one that had no need to run, that a newer check
      * replaced, or that found only a release it refuses, didn't.
@@ -184,7 +182,6 @@ class AppUpdateController(
                 val openSheet = update != null && when (mode) {
                     CheckMode.Automatic -> update.version != preferences.skippedVersion.get()
                     CheckMode.User -> true
-                    CheckMode.Refresh -> false
                 }
                 mutableState.update {
                     AppUpdateState(
@@ -257,7 +254,7 @@ class AppUpdateController(
         mutableState.update { it.copy(status = AppUpdateStatus.Failed(error)) }
     }
 
-    private enum class CheckMode { Automatic, User, Refresh }
+    private enum class CheckMode { Automatic, User }
 }
 
 /** A download or install is under way, or done and waiting for a restart, which a check must not replace. */
