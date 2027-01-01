@@ -189,6 +189,11 @@ internal fun VideoPlayerOverlay(
     // The bar's preview of a frame floats where the button sits
     val skipVisible = skipShown && !arranging && !isScrubbing && timelineHoverMs == null
 
+    val playbackToggleShown = rememberPlaybackToggleShown(
+        playWhenReady = playbackSnapshot.playWhenReady,
+        enabled = !transportVisible && !endScreenVisible,
+    )
+
     val posture = currentVideoPlayerPosture()
     // Half-open on a table, the picture keeps to the upper half and everything else to the lower one
     val pictureArea = when (posture) {
@@ -209,6 +214,7 @@ internal fun VideoPlayerOverlay(
                 topBarVisible = topBarVisible,
                 transportVisible = transportVisible,
                 centreVisible = transportVisible && !arranging,
+                playbackToggleVisible = playbackToggleShown,
                 lockedChromeVisible = lockedChromeVisible,
                 skipVisible = skipVisible,
                 skipOffer = skipOffer,
@@ -325,6 +331,12 @@ internal fun VideoPlayerOverlay(
                         onSeekForward = onSeekForward,
                     )
                 },
+                playbackToggle = {
+                    VideoPlayerPlaybackToggleIndicator(
+                        meansToPlay = playbackSnapshot.meansToPlay,
+                        isLoading = playbackSnapshot.isLoading,
+                    )
+                },
                 arrangingPanel = {
                     ViewerToolsArrangingPanel(
                         tools,
@@ -358,7 +370,7 @@ internal fun VideoPlayerOverlay(
             }
 
             AnimatedVisibility(
-                visible = playbackSnapshot.isLoading && !chromeVisible,
+                visible = playbackSnapshot.isLoading && !chromeVisible && !playbackToggleShown,
                 modifier = Modifier.align(Alignment.Center),
                 enter = fadeIn(animationSpec = overlayCenterFadeAnimationSpec),
                 exit = fadeOut(animationSpec = overlayCenterFadeAnimationSpec),
@@ -442,6 +454,7 @@ private fun BoxScope.VideoPlayerControls(
     topBarVisible: Boolean,
     transportVisible: Boolean,
     centreVisible: Boolean,
+    playbackToggleVisible: Boolean,
     lockedChromeVisible: Boolean,
     skipVisible: Boolean,
     skipOffer: VideoPlayerSkipOffer?,
@@ -457,6 +470,8 @@ private fun BoxScope.VideoPlayerControls(
     /** The bottom panel, given where to report where it is. */
     bottomPanel: @Composable (onPanelPlaced: (LayoutCoordinates) -> Unit) -> Unit,
     centre: @Composable () -> Unit,
+    /** Play or Pause where [centre] has it, for the moment it shows without the other controls. */
+    playbackToggle: @Composable () -> Unit,
     /** The arranging panel, between the bars while the tools are arranged. */
     arrangingPanel: @Composable BoxScope.() -> Unit,
     locked: @Composable () -> Unit,
@@ -584,14 +599,13 @@ private fun BoxScope.VideoPlayerControls(
         }
 
         if (posture !is VideoPlayerPosture.Tabletop) {
-            VideoPlayerCentreButtons(
-                visible = centreVisible,
-                modifier = when (posture) {
-                    is VideoPlayerPosture.Book -> Modifier.align(Alignment.CenterStart).width(posture.startHalfWidth)
-                    else -> Modifier.align(Alignment.Center)
-                }.zIndex(1f),
-                centre = centre,
-            )
+            val place = when (posture) {
+                is VideoPlayerPosture.Book -> Modifier.align(Alignment.CenterStart).width(posture.startHalfWidth)
+                else -> Modifier.align(Alignment.Center)
+            }.zIndex(1f)
+            VideoPlayerCentreButtons(visible = centreVisible, modifier = place, centre = centre)
+            // Not half-open on a table, where the controls never hide
+            VideoPlayerCentreButtons(visible = playbackToggleVisible, modifier = place, centre = playbackToggle)
         }
 
         AnimatedVisibility(

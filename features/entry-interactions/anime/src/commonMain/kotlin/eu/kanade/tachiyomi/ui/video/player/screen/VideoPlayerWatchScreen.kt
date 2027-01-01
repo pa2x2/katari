@@ -633,6 +633,7 @@ internal fun VideoPlayerWatchScreen(
                     input = inputTarget,
                     snapshot = ui.playbackSnapshot,
                     title = inputTarget.title,
+                    starting = ui.startupOverlayVisible,
                     endScreenVisible = endScreenVisible,
                     subtitles = { modifier ->
                         VideoPlayerSubtitles(

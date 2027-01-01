@@ -33,7 +33,8 @@ enum class OverlayStyle {
 
 /**
  * A pill floating over a full-screen view or media, holding controls or a label, such as a cover viewer's actions, a
- * player's play button or a lock mark on an avatar. Clickable when [onClick] is set.
+ * player's play button or a lock mark on an avatar. Clickable when [onClick] is set. One that only shows something for a
+ * moment, such as that the video was paused, lets presses through to what it floats over without [takesPresses].
  */
 @Composable
 fun OverlayPill(
@@ -41,9 +42,19 @@ fun OverlayPill(
     style: OverlayStyle = OverlayStyle.Chrome,
     onClick: (() -> Unit)? = null,
     enabled: Boolean = true,
+    takesPresses: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    Overlay(modifier, style, KatariTheme.shapes.full, onClick, enabled, content)
+    Overlay(
+        modifier = modifier,
+        style = style,
+        shape = KatariTheme.shapes.full,
+        onClick = onClick,
+        enabled = enabled,
+        content = content,
+        clipsContent = takesPresses,
+        takesPresses = takesPresses,
+    )
 }
 
 /**

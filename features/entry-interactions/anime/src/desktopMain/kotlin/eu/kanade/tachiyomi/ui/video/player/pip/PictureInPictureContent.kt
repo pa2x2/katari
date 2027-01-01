@@ -36,6 +36,8 @@ import app.katari.presentation.kit.surface.background
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerContentOverlay
+import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerPlaybackToggleIndicator
+import eu.kanade.tachiyomi.ui.video.player.components.rememberPlaybackToggleShown
 import eu.kanade.tachiyomi.ui.video.player.components.seekBackwardIcon
 import eu.kanade.tachiyomi.ui.video.player.components.seekForwardIcon
 import eu.kanade.tachiyomi.ui.video.player.gesture.PictureInPictureKeys
@@ -50,8 +52,8 @@ import tachiyomi.presentation.core.i18n.stringResource
  * The picture-in-picture window's content: [scene]'s picture, fitted, under its subtitles and the small end screen,
  * and while the pointer is over the window, its controls: back to the full player ([onReturn]), close ([onClose]),
  * previous episode, back and forward by the seek step, play/pause, next episode, and a thin line for how far the
- * episode has played. The end screen takes the controls' place while it shows. The window answers the player's keys
- * for what it shows ([PictureInPictureKeys]).
+ * episode has played. Without them, pausing or resuming shows Play or Pause a moment. The end screen takes the
+ * controls' place while it shows. The window answers the player's keys for what it shows ([PictureInPictureKeys]).
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -79,8 +81,23 @@ internal fun PictureInPictureContent(
         scene.subtitles(Modifier.fillMaxSize())
         VideoPlayerContentOverlay(dim = scene.pictureDim, color = null, colorBlendMode = null)
         val motion = KatariTheme.motion
+        val controlsVisible = pointerInside && !scene.endScreenVisible
         AnimatedVisibility(
-            visible = pointerInside && !scene.endScreenVisible,
+            visible = rememberPlaybackToggleShown(
+                playWhenReady = scene.snapshot.playWhenReady,
+                enabled = !controlsVisible && !scene.endScreenVisible && !scene.starting,
+            ),
+            enter = fadeIn(motion.fade()),
+            exit = fadeOut(motion.fade()),
+            modifier = Modifier.align(Alignment.Center),
+        ) {
+            VideoPlayerPlaybackToggleIndicator(
+                meansToPlay = scene.snapshot.meansToPlay,
+                isLoading = scene.snapshot.isLoading,
+            )
+        }
+        AnimatedVisibility(
+            visible = controlsVisible,
             enter = fadeIn(motion.fade()),
             exit = fadeOut(motion.fade()),
             modifier = Modifier.fillMaxSize(),

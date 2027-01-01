@@ -1,8 +1,11 @@
 package eu.kanade.tachiyomi.ui.video.player.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -19,6 +22,8 @@ import app.katari.icons.materialsymbols.roundedfilled.PlayArrow
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.focus.firstKeyLandsHere
 import app.katari.presentation.kit.progress.LoadingIndicator
+import app.katari.presentation.kit.surface.OverlayPill
+import app.katari.presentation.kit.surface.OverlayStyle
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerShortcuts
@@ -55,7 +60,6 @@ internal fun VideoPlayerCenterControls(
             )
         }
         val playback = stringResource(if (meansToPlay) MR.strings.action_pause else MR.strings.action_play)
-        // Loading stands in for Pause, which stays pressable; a stream paused while it loads shows Play
         VideoPlayerTransportButton(
             onClick = onTogglePlayback,
             contentSize = sizes.iconLarge,
@@ -63,19 +67,7 @@ internal fun VideoPlayerCenterControls(
             modifier = Modifier.firstKeyLandsHere(),
             shortcut = VideoPlayerShortcuts.PlayPause,
         ) {
-            if (isLoading && meansToPlay) {
-                LoadingIndicator(modifier = Modifier.fillMaxSize(), tone = ContentTone.OnMedia)
-            } else {
-                Icon(
-                    imageVector = if (meansToPlay) {
-                        MaterialSymbols.RoundedFilled.Pause
-                    } else {
-                        MaterialSymbols.RoundedFilled.PlayArrow
-                    },
-                    contentDescription = playback,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
+            PlaybackIcon(meansToPlay = meansToPlay, isLoading = isLoading, contentDescription = playback)
         }
         val seekForward = stringResource(MR.strings.anime_playback_seek_forward, seekStepSeconds)
         VideoPlayerTransportButton(
@@ -90,6 +82,37 @@ internal fun VideoPlayerCenterControls(
                 modifier = Modifier.fillMaxSize(),
             )
         }
+    }
+}
+
+/**
+ * The centre controls' Play or Pause without the rest of them, in the same place and look, for the moment
+ * [rememberPlaybackToggleShown] shows it. It can't be pressed: what is under it stays the picture's.
+ */
+@Composable
+internal fun VideoPlayerPlaybackToggleIndicator(meansToPlay: Boolean, isLoading: Boolean) {
+    OverlayPill(style = OverlayStyle.Scrim, takesPresses = false) {
+        Box(modifier = Modifier.padding(KatariTheme.spacing.l).size(KatariTheme.sizes.iconLarge)) {
+            PlaybackIcon(meansToPlay = meansToPlay, isLoading = isLoading, contentDescription = null)
+        }
+    }
+}
+
+/** Loading stands in for Pause, which stays pressable; a stream paused while it loads shows Play. */
+@Composable
+private fun PlaybackIcon(meansToPlay: Boolean, isLoading: Boolean, contentDescription: String?) {
+    if (isLoading && meansToPlay) {
+        LoadingIndicator(modifier = Modifier.fillMaxSize(), tone = ContentTone.OnMedia)
+    } else {
+        Icon(
+            imageVector = if (meansToPlay) {
+                MaterialSymbols.RoundedFilled.Pause
+            } else {
+                MaterialSymbols.RoundedFilled.PlayArrow
+            },
+            contentDescription = contentDescription,
+            modifier = Modifier.fillMaxSize(),
+        )
     }
 }
 
