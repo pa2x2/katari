@@ -14,6 +14,7 @@ class SearchedTextTest {
     @Test
     fun `accents don't matter, but marks that tell words apart in other scripts do`() {
         "Bibliothèque główny İndirmeler".searchWords() shouldBe listOf("bibliotheque", "glowny", "indirmeler")
+        "إعدادات مُنزَّلة أخرى".searchWords() shouldBe "اعدادات منزله اخري".searchWords()
         "हिन्दी".searchWords().size shouldBe 1
         SearchedText("ガス").match("カス".searchWords().single(), allowTypos = false) shouldBe null
     }

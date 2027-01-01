@@ -1,0 +1,2195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="cover_size_per_row">
+        <item quantity="zero">%1$s · %2$d في الصف</item>
+        <item quantity="one">%1$s · واحد في الصف</item>
+        <item quantity="two">%1$s · اثنان في الصف</item>
+        <item quantity="few">%1$s · %2$d في الصف</item>
+        <item quantity="many">%1$s · %2$d في الصف</item>
+        <item quantity="other">%1$s · %2$d في الصف</item>
+    </plurals>
+    <plurals name="reader_text_translate_downloads_offer">
+        <item quantity="zero">لا فصول منزَّلة من هذا العمل تنتظر الترجمة.</item>
+        <item quantity="one">في هذا العمل فصل منزَّل لم يُترجَم بعد.</item>
+        <item quantity="two">في هذا العمل فصلان منزَّلان لم يُترجَما بعد.</item>
+        <item quantity="few">في هذا العمل %d فصول منزَّلة لم تُترجَم بعد.</item>
+        <item quantity="many">في هذا العمل %d فصلًا منزَّلًا لم تُترجَم بعد.</item>
+        <item quantity="other">في هذا العمل %d فصل منزَّل لم تُترجَم بعد.</item>
+    </plurals>
+    <plurals name="image_enhancement_remove_model_series">
+        <item quantity="zero">لا يستخدمه أي عمل.</item>
+        <item quantity="one">يستخدمه عمل واحد. ستظهر صفحاته كما هي إلى أن تختار طريقة أخرى لرفع الدقة.</item>
+        <item quantity="two">يستخدمه عملان. ستظهر صفحاتهما كما هي إلى أن تختار طريقة أخرى لرفع الدقة.</item>
+        <item quantity="few">تستخدمه %d أعمال. ستظهر صفحاتها كما هي إلى أن تختار طريقة أخرى لرفع الدقة.</item>
+        <item quantity="many">يستخدمه %d عملًا. ستظهر صفحاتها كما هي إلى أن تختار طريقة أخرى لرفع الدقة.</item>
+        <item quantity="other">يستخدمه %d عمل. ستظهر صفحاتها كما هي إلى أن تختار طريقة أخرى لرفع الدقة.</item>
+    </plurals>
+    <plurals name="video_enhancement_remove_shader_series">
+        <item quantity="zero">لا يستخدمه أي عمل.</item>
+        <item quantity="one">يستخدمه عمل واحد. ستُشغَّل فيديوهاته دون رفع الدقة إلى أن تختار طريقة أخرى لرفعها.</item>
+        <item quantity="two">يستخدمه عملان. ستُشغَّل فيديوهاتهما دون رفع الدقة إلى أن تختار طريقة أخرى لرفعها.</item>
+        <item quantity="few">تستخدمه %d أعمال. ستُشغَّل فيديوهاتها دون رفع الدقة إلى أن تختار طريقة أخرى لرفعها.</item>
+        <item quantity="many">يستخدمه %d عملًا. ستُشغَّل فيديوهاتها دون رفع الدقة إلى أن تختار طريقة أخرى لرفعها.</item>
+        <item quantity="other">يستخدمه %d عمل. ستُشغَّل فيديوهاتها دون رفع الدقة إلى أن تختار طريقة أخرى لرفعها.</item>
+    </plurals>
+    <plurals name="profiles_count">
+        <item quantity="zero">لا ملفات شخصية</item>
+        <item quantity="one">ملف شخصي واحد</item>
+        <item quantity="two">ملفان شخصيان</item>
+        <item quantity="few">%d ملفات شخصية</item>
+        <item quantity="many">%d ملفًا شخصيًا</item>
+        <item quantity="other">%d ملف شخصي</item>
+    </plurals>
+    <plurals name="browse_feed_count">
+        <item quantity="zero">لا خلاصات</item>
+        <item quantity="one">خلاصة واحدة</item>
+        <item quantity="two">خلاصتان</item>
+        <item quantity="few">%d خلاصات</item>
+        <item quantity="many">%d خلاصة</item>
+        <item quantity="other">%d خلاصة</item>
+    </plurals>
+    <plurals name="merge_versions_count">
+        <item quantity="zero">لا نسخ</item>
+        <item quantity="one">نسخة واحدة</item>
+        <item quantity="two">نسختان</item>
+        <item quantity="few">%d نسخ</item>
+        <item quantity="many">%d نسخة</item>
+        <item quantity="other">%d نسخة</item>
+    </plurals>
+    <plurals name="merge_other_versions">
+        <item quantity="zero">لا نسخ أخرى</item>
+        <item quantity="one">نسخة أخرى</item>
+        <item quantity="two">نسختان أخريان</item>
+        <item quantity="few">%d نسخ أخرى</item>
+        <item quantity="many">%d نسخة أخرى</item>
+        <item quantity="other">%d نسخة أخرى</item>
+    </plurals>
+    <plurals name="merge_refresh_failures">
+        <item quantity="zero">تم تحديث كل المصادر</item>
+        <item quantity="one">تعذَّر تحديث مصدر واحد</item>
+        <item quantity="two">تعذَّر تحديث مصدرين</item>
+        <item quantity="few">تعذَّر تحديث %d مصادر</item>
+        <item quantity="many">تعذَّر تحديث %d مصدرًا</item>
+        <item quantity="other">تعذَّر تحديث %d مصدر</item>
+    </plurals>
+    <plurals name="remove_merged_entry_titles">
+        <item quantity="zero">يُزال %2$s من المكتبة.</item>
+        <item quantity="one">يُزال %2$s من المكتبة ومعه عمل واحد:</item>
+        <item quantity="two">يُزال %2$s من المكتبة ومعه عملان:</item>
+        <item quantity="few">يُزال %2$s من المكتبة ومعه %1$d أعمال:</item>
+        <item quantity="many">يُزال %2$s من المكتبة ومعه %1$d عملًا:</item>
+        <item quantity="other">يُزال %2$s من المكتبة ومعه %1$d عمل:</item>
+    </plurals>
+    <plurals name="remove_titles_from_library">
+        <item quantity="zero">لا أعمال لإزالتها من المكتبة</item>
+        <item quantity="one">هل تريد إزالة عمل واحد من المكتبة؟</item>
+        <item quantity="two">هل تريد إزالة عملين من المكتبة؟</item>
+        <item quantity="few">هل تريد إزالة %d أعمال من المكتبة؟</item>
+        <item quantity="many">هل تريد إزالة %d عملًا من المكتبة؟</item>
+        <item quantity="other">هل تريد إزالة %d عمل من المكتبة؟</item>
+    </plurals>
+    <plurals name="also_delete_downloaded_chapters">
+        <item quantity="zero">حذف الفصول المنزَّلة أيضًا</item>
+        <item quantity="one">حذف الفصل المنزَّل أيضًا</item>
+        <item quantity="two">حذف الفصلين المنزَّلين أيضًا</item>
+        <item quantity="few">حذف %d فصول منزَّلة أيضًا</item>
+        <item quantity="many">حذف %d فصلًا منزَّلًا أيضًا</item>
+        <item quantity="other">حذف %d فصل منزَّل أيضًا</item>
+    </plurals>
+    <plurals name="also_delete_downloaded_episodes">
+        <item quantity="zero">حذف الحلقات المنزَّلة أيضًا</item>
+        <item quantity="one">حذف الحلقة المنزَّلة أيضًا</item>
+        <item quantity="two">حذف الحلقتين المنزَّلتين أيضًا</item>
+        <item quantity="few">حذف %d حلقات منزَّلة أيضًا</item>
+        <item quantity="many">حذف %d حلقة منزَّلة أيضًا</item>
+        <item quantity="other">حذف %d حلقة منزَّلة أيضًا</item>
+    </plurals>
+    <plurals name="also_delete_downloaded_items">
+        <item quantity="zero">حذف الفصول المنزَّلة أيضًا</item>
+        <item quantity="one">حذف الفصل المنزَّل أيضًا</item>
+        <item quantity="two">حذف الفصلين المنزَّلين أيضًا</item>
+        <item quantity="few">حذف %d فصول منزَّلة أيضًا</item>
+        <item quantity="many">حذف %d فصلًا منزَّلًا أيضًا</item>
+        <item quantity="other">حذف %d فصل منزَّل أيضًا</item>
+    </plurals>
+    <plurals name="downloaded_chapters_are_deleted">
+        <item quantity="zero">لن يُحذف أي فصل من هذا الجهاز.</item>
+        <item quantity="one">سيُحذف فصل واحد من هذا الجهاز.</item>
+        <item quantity="two">سيُحذف فصلان من هذا الجهاز.</item>
+        <item quantity="few">ستُحذف %d فصول من هذا الجهاز.</item>
+        <item quantity="many">سيُحذف %d فصلًا من هذا الجهاز.</item>
+        <item quantity="other">سيُحذف %d فصل من هذا الجهاز.</item>
+    </plurals>
+    <plurals name="downloaded_episodes_are_deleted">
+        <item quantity="zero">لن تُحذف أي حلقة من هذا الجهاز.</item>
+        <item quantity="one">ستُحذف حلقة واحدة من هذا الجهاز.</item>
+        <item quantity="two">ستُحذف حلقتان من هذا الجهاز.</item>
+        <item quantity="few">ستُحذف %d حلقات من هذا الجهاز.</item>
+        <item quantity="many">ستُحذف %d حلقة من هذا الجهاز.</item>
+        <item quantity="other">ستُحذف %d حلقة من هذا الجهاز.</item>
+    </plurals>
+    <plurals name="downloaded_items_are_deleted">
+        <item quantity="zero">لن يُحذف أي فصل من هذا الجهاز.</item>
+        <item quantity="one">سيُحذف فصل واحد من هذا الجهاز.</item>
+        <item quantity="two">سيُحذف فصلان من هذا الجهاز.</item>
+        <item quantity="few">ستُحذف %d فصول من هذا الجهاز.</item>
+        <item quantity="many">سيُحذف %d فصلًا من هذا الجهاز.</item>
+        <item quantity="other">سيُحذف %d فصل من هذا الجهاز.</item>
+    </plurals>
+    <plurals name="downloaded_chapters_stay_for_profile">
+        <item quantity="zero">ستبقى الفصول المنزَّلة، لأن هذا العمل موجود أيضًا في الملف الشخصي «%2$s».</item>
+        <item quantity="one">سيبقى فصل منزَّل واحد، لأن هذا العمل موجود أيضًا في الملف الشخصي «%2$s».</item>
+        <item quantity="two">سيبقى فصلان منزَّلان، لأن هذا العمل موجود أيضًا في الملف الشخصي «%2$s».</item>
+        <item quantity="few">ستبقى %1$d فصول منزَّلة، لأن هذا العمل موجود أيضًا في الملف الشخصي «%2$s».</item>
+        <item quantity="many">سيبقى %1$d فصلًا منزَّلًا، لأن هذا العمل موجود أيضًا في الملف الشخصي «%2$s».</item>
+        <item quantity="other">سيبقى %1$d فصل منزَّل، لأن هذا العمل موجود أيضًا في الملف الشخصي «%2$s».</item>
+    </plurals>
+    <plurals name="downloaded_episodes_stay_for_profile">
+        <item quantity="zero">ستبقى الحلقات المنزَّلة، لأن هذا العمل موجود أيضًا في الملف الشخصي «%2$s».</item>
+        <item quantity="one">ستبقى حلقة منزَّلة واحدة، لأن هذا العمل موجود أيضًا في الملف الشخصي «%2$s».</item>
+        <item quantity="two">ستبقى حلقتان منزَّلتان، لأن هذا العمل موجود أيضًا في الملف الشخصي «%2$s».</item>
+        <item quantity="few">ستبقى %1$d حلقات منزَّلة، لأن هذا العمل موجود أيضًا في الملف الشخصي «%2$s».</item>
+        <item quantity="many">ستبقى %1$d حلقة منزَّلة، لأن هذا العمل موجود أيضًا في الملف الشخصي «%2$s».</item>
+        <item quantity="other">ستبقى %1$d حلقة منزَّلة، لأن هذا العمل موجود أيضًا في الملف الشخصي «%2$s».</item>
+    </plurals>
+    <plurals name="downloaded_items_stay_for_profile">
+        <item quantity="zero">ستبقى الفصول المنزَّلة، لأن هذا العمل موجود أيضًا في الملف الشخصي «%2$s».</item>
+        <item quantity="one">سيبقى فصل منزَّل واحد، لأن هذا العمل موجود أيضًا في الملف الشخصي «%2$s».</item>
+        <item quantity="two">سيبقى فصلان منزَّلان، لأن هذا العمل موجود أيضًا في الملف الشخصي «%2$s».</item>
+        <item quantity="few">ستبقى %1$d فصول منزَّلة، لأن هذا العمل موجود أيضًا في الملف الشخصي «%2$s».</item>
+        <item quantity="many">سيبقى %1$d فصلًا منزَّلًا، لأن هذا العمل موجود أيضًا في الملف الشخصي «%2$s».</item>
+        <item quantity="other">سيبقى %1$d فصل منزَّل، لأن هذا العمل موجود أيضًا في الملف الشخصي «%2$s».</item>
+    </plurals>
+    <plurals name="downloads_shared_with_profile">
+        <item quantity="zero">هذا العمل موجود أيضًا في الملف الشخصي «%1$s»، وستُحذف تنزيلاته منه كذلك.</item>
+        <item quantity="one">هذا العمل موجود أيضًا في الملف الشخصي «%1$s»، وسيُحذف التنزيل منه كذلك.</item>
+        <item quantity="two">هذا العمل موجود أيضًا في الملف الشخصي «%1$s»، وسيُحذف التنزيلان منه كذلك.</item>
+        <item quantity="few">هذا العمل موجود أيضًا في الملف الشخصي «%1$s»، وستُحذف التنزيلات منه كذلك.</item>
+        <item quantity="many">هذا العمل موجود أيضًا في الملف الشخصي «%1$s»، وستُحذف التنزيلات منه كذلك.</item>
+        <item quantity="other">هذا العمل موجود أيضًا في الملف الشخصي «%1$s»، وستُحذف التنزيلات منه كذلك.</item>
+    </plurals>
+    <plurals name="downloads_shared_with_any_profile">
+        <item quantity="zero">ستُحذف التنزيلات كذلك من أي ملف شخصي آخر فيه هذا العمل.</item>
+        <item quantity="one">سيُحذف التنزيل كذلك من أي ملف شخصي آخر فيه هذا العمل.</item>
+        <item quantity="two">سيُحذف التنزيلان كذلك من أي ملف شخصي آخر فيه هذا العمل.</item>
+        <item quantity="few">ستُحذف التنزيلات كذلك من أي ملف شخصي آخر فيه هذا العمل.</item>
+        <item quantity="many">ستُحذف التنزيلات كذلك من أي ملف شخصي آخر فيه هذا العمل.</item>
+        <item quantity="other">ستُحذف التنزيلات كذلك من أي ملف شخصي آخر فيه هذا العمل.</item>
+    </plurals>
+    <plurals name="chapters_stay_in_list">
+        <item quantity="zero">ستبقى الفصول في القائمة.</item>
+        <item quantity="one">سيبقى الفصل في القائمة.</item>
+        <item quantity="two">سيبقى الفصلان في القائمة.</item>
+        <item quantity="few">ستبقى الفصول في القائمة.</item>
+        <item quantity="many">ستبقى الفصول في القائمة.</item>
+        <item quantity="other">ستبقى الفصول في القائمة.</item>
+    </plurals>
+    <plurals name="episodes_stay_in_list">
+        <item quantity="zero">ستبقى الحلقات في القائمة.</item>
+        <item quantity="one">ستبقى الحلقة في القائمة.</item>
+        <item quantity="two">ستبقى الحلقتان في القائمة.</item>
+        <item quantity="few">ستبقى الحلقات في القائمة.</item>
+        <item quantity="many">ستبقى الحلقات في القائمة.</item>
+        <item quantity="other">ستبقى الحلقات في القائمة.</item>
+    </plurals>
+    <plurals name="items_stay_in_list">
+        <item quantity="zero">ستبقى الفصول في القائمة.</item>
+        <item quantity="one">سيبقى الفصل في القائمة.</item>
+        <item quantity="two">سيبقى الفصلان في القائمة.</item>
+        <item quantity="few">ستبقى الفصول في القائمة.</item>
+        <item quantity="many">ستبقى الفصول في القائمة.</item>
+        <item quantity="other">ستبقى الفصول في القائمة.</item>
+    </plurals>
+    <plurals name="delete_downloads_question">
+        <item quantity="zero">هل تريد حذف التنزيلات؟</item>
+        <item quantity="one">هل تريد حذف تنزيل واحد؟</item>
+        <item quantity="two">هل تريد حذف تنزيلين؟</item>
+        <item quantity="few">هل تريد حذف %d تنزيلات؟</item>
+        <item quantity="many">هل تريد حذف %d تنزيلًا؟</item>
+        <item quantity="other">هل تريد حذف %d تنزيل؟</item>
+    </plurals>
+    <plurals name="delete_translations_question">
+        <item quantity="zero">هل تريد حذف الترجمات؟</item>
+        <item quantity="one">هل تريد حذف ترجمة واحدة؟</item>
+        <item quantity="two">هل تريد حذف ترجمتين؟</item>
+        <item quantity="few">هل تريد حذف %d ترجمات؟</item>
+        <item quantity="many">هل تريد حذف %d ترجمة؟</item>
+        <item quantity="other">هل تريد حذف %d ترجمة؟</item>
+    </plurals>
+    <plurals name="deleting_translations_keeps_downloads">
+        <item quantity="zero">ستبقى التنزيلات. تستغرق إعادة الترجمة وقتًا، وقد تُحتسب عليها رسوم إذا كانت خدمة الترجمة على الإنترنت.</item>
+        <item quantity="one">سيبقى التنزيل. تستغرق إعادة الترجمة وقتًا، وقد تُحتسب عليها رسوم إذا كانت خدمة الترجمة على الإنترنت.</item>
+        <item quantity="two">سيبقى التنزيلان. تستغرق إعادة الترجمة وقتًا، وقد تُحتسب عليها رسوم إذا كانت خدمة الترجمة على الإنترنت.</item>
+        <item quantity="few">ستبقى التنزيلات. تستغرق إعادة الترجمة وقتًا، وقد تُحتسب عليها رسوم إذا كانت خدمة الترجمة على الإنترنت.</item>
+        <item quantity="many">ستبقى التنزيلات. تستغرق إعادة الترجمة وقتًا، وقد تُحتسب عليها رسوم إذا كانت خدمة الترجمة على الإنترنت.</item>
+        <item quantity="other">ستبقى التنزيلات. تستغرق إعادة الترجمة وقتًا، وقد تُحتسب عليها رسوم إذا كانت خدمة الترجمة على الإنترنت.</item>
+    </plurals>
+    <plurals name="translations_are_deleted_too">
+        <item quantity="zero">لن تُحذف أي ترجمة.</item>
+        <item quantity="one">ستُحذف ترجمة واحدة أيضًا.</item>
+        <item quantity="two">ستُحذف ترجمتان أيضًا.</item>
+        <item quantity="few">ستُحذف %d ترجمات أيضًا.</item>
+        <item quantity="many">ستُحذف %d ترجمة أيضًا.</item>
+        <item quantity="other">ستُحذف %d ترجمة أيضًا.</item>
+    </plurals>
+    <plurals name="translations_shared_with_profile">
+        <item quantity="zero">هذا العمل موجود أيضًا في الملف الشخصي «%1$s»، وستُحذف ترجماته منه كذلك.</item>
+        <item quantity="one">هذا العمل موجود أيضًا في الملف الشخصي «%1$s»، وستُحذف الترجمة منه كذلك.</item>
+        <item quantity="two">هذا العمل موجود أيضًا في الملف الشخصي «%1$s»، وستُحذف الترجمتان منه كذلك.</item>
+        <item quantity="few">هذا العمل موجود أيضًا في الملف الشخصي «%1$s»، وستُحذف الترجمات منه كذلك.</item>
+        <item quantity="many">هذا العمل موجود أيضًا في الملف الشخصي «%1$s»، وستُحذف الترجمات منه كذلك.</item>
+        <item quantity="other">هذا العمل موجود أيضًا في الملف الشخصي «%1$s»، وستُحذف الترجمات منه كذلك.</item>
+    </plurals>
+    <plurals name="translations_shared_with_any_profile">
+        <item quantity="zero">ستُحذف الترجمات كذلك من أي ملف شخصي آخر فيه هذا العمل.</item>
+        <item quantity="one">ستُحذف الترجمة كذلك من أي ملف شخصي آخر فيه هذا العمل.</item>
+        <item quantity="two">ستُحذف الترجمتان كذلك من أي ملف شخصي آخر فيه هذا العمل.</item>
+        <item quantity="few">ستُحذف الترجمات كذلك من أي ملف شخصي آخر فيه هذا العمل.</item>
+        <item quantity="many">ستُحذف الترجمات كذلك من أي ملف شخصي آخر فيه هذا العمل.</item>
+        <item quantity="other">ستُحذف الترجمات كذلك من أي ملف شخصي آخر فيه هذا العمل.</item>
+    </plurals>
+    <plurals name="delete_enhanced_pages_question">
+        <item quantity="zero">هل تريد حذف الصفحات المحسّنة؟</item>
+        <item quantity="one">هل تريد حذف الصفحات المحسّنة من فصل واحد؟</item>
+        <item quantity="two">هل تريد حذف الصفحات المحسّنة من فصلين؟</item>
+        <item quantity="few">هل تريد حذف الصفحات المحسّنة من %d فصول؟</item>
+        <item quantity="many">هل تريد حذف الصفحات المحسّنة من %d فصلًا؟</item>
+        <item quantity="other">هل تريد حذف الصفحات المحسّنة من %d فصل؟</item>
+    </plurals>
+    <plurals name="deleting_enhanced_pages_keeps_downloads">
+        <item quantity="zero">ستبقى التنزيلات. تستغرق إعادة تحسين الصفحات وقتًا.</item>
+        <item quantity="one">سيبقى التنزيل. تستغرق إعادة تحسين صفحاته وقتًا.</item>
+        <item quantity="two">سيبقى التنزيلان. تستغرق إعادة تحسين صفحاتهما وقتًا.</item>
+        <item quantity="few">ستبقى التنزيلات. تستغرق إعادة تحسين صفحاتها وقتًا.</item>
+        <item quantity="many">ستبقى التنزيلات. تستغرق إعادة تحسين صفحاتها وقتًا.</item>
+        <item quantity="other">ستبقى التنزيلات. تستغرق إعادة تحسين صفحاتها وقتًا.</item>
+    </plurals>
+    <plurals name="enhanced_pages_are_deleted_too">
+        <item quantity="zero">لن تُحذف أي صفحات محسّنة.</item>
+        <item quantity="one">ستُحذف أيضًا الصفحات المحسّنة من فصل واحد.</item>
+        <item quantity="two">ستُحذف أيضًا الصفحات المحسّنة من فصلين.</item>
+        <item quantity="few">ستُحذف أيضًا الصفحات المحسّنة من %d فصول.</item>
+        <item quantity="many">ستُحذف أيضًا الصفحات المحسّنة من %d فصلًا.</item>
+        <item quantity="other">ستُحذف أيضًا الصفحات المحسّنة من %d فصل.</item>
+    </plurals>
+    <plurals name="enhanced_pages_shared_with_profile">
+        <item quantity="zero">هذا العمل موجود أيضًا في الملف الشخصي «%1$s»، وستُحذف الصفحات المحسّنة منه كذلك.</item>
+        <item quantity="one">هذا العمل موجود أيضًا في الملف الشخصي «%1$s»، وستُحذف الصفحات المحسّنة منه كذلك.</item>
+        <item quantity="two">هذا العمل موجود أيضًا في الملف الشخصي «%1$s»، وستُحذف الصفحات المحسّنة منه كذلك.</item>
+        <item quantity="few">هذا العمل موجود أيضًا في الملف الشخصي «%1$s»، وستُحذف الصفحات المحسّنة منه كذلك.</item>
+        <item quantity="many">هذا العمل موجود أيضًا في الملف الشخصي «%1$s»، وستُحذف الصفحات المحسّنة منه كذلك.</item>
+        <item quantity="other">هذا العمل موجود أيضًا في الملف الشخصي «%1$s»، وستُحذف الصفحات المحسّنة منه كذلك.</item>
+    </plurals>
+    <plurals name="enhanced_pages_shared_with_any_profile">
+        <item quantity="zero">ستُحذف الصفحات المحسّنة كذلك من أي ملف شخصي آخر فيه هذا العمل.</item>
+        <item quantity="one">ستُحذف الصفحات المحسّنة كذلك من أي ملف شخصي آخر فيه هذا العمل.</item>
+        <item quantity="two">ستُحذف الصفحات المحسّنة كذلك من أي ملف شخصي آخر فيه هذا العمل.</item>
+        <item quantity="few">ستُحذف الصفحات المحسّنة كذلك من أي ملف شخصي آخر فيه هذا العمل.</item>
+        <item quantity="many">ستُحذف الصفحات المحسّنة كذلك من أي ملف شخصي آخر فيه هذا العمل.</item>
+        <item quantity="other">ستُحذف الصفحات المحسّنة كذلك من أي ملف شخصي آخر فيه هذا العمل.</item>
+    </plurals>
+    <plurals name="delete_downloads_of_titles">
+        <item quantity="zero">هل تريد حذف التنزيلات؟</item>
+        <item quantity="one">هل تريد حذف تنزيلات عمل واحد؟</item>
+        <item quantity="two">هل تريد حذف تنزيلات عملين؟</item>
+        <item quantity="few">هل تريد حذف تنزيلات %d أعمال؟</item>
+        <item quantity="many">هل تريد حذف تنزيلات %d عملًا؟</item>
+        <item quantity="other">هل تريد حذف تنزيلات %d عمل؟</item>
+    </plurals>
+    <plurals name="delete_category_titles_stay">
+        <item quantity="zero">ليس فيها أي عمل.</item>
+        <item quantity="one">فيها عمل واحد يبقى في المكتبة.</item>
+        <item quantity="two">فيها عملان يبقيان في المكتبة.</item>
+        <item quantity="few">فيها %d أعمال تبقى في المكتبة.</item>
+        <item quantity="many">فيها %d عملًا تبقى في المكتبة.</item>
+        <item quantity="other">فيها %d عمل تبقى في المكتبة.</item>
+    </plurals>
+    <plurals name="delete_category_titles_move_to_default">
+        <item quantity="zero">ليس فيها أي عمل.</item>
+        <item quantity="one">فيها عمل واحد يبقى في المكتبة ويصبح بلا فئة.</item>
+        <item quantity="two">فيها عملان يبقيان في المكتبة ويصبحان بلا فئة.</item>
+        <item quantity="few">فيها %d أعمال تبقى في المكتبة وتصبح بلا فئة.</item>
+        <item quantity="many">فيها %d عملًا تبقى في المكتبة وتصبح بلا فئة.</item>
+        <item quantity="other">فيها %d عمل تبقى في المكتبة وتصبح بلا فئة.</item>
+    </plurals>
+    <plurals name="delete_category_some_move_to_default">
+        <item quantity="zero">ولا يصبح أي منها بلا فئة.</item>
+        <item quantity="one">ويصبح واحد منها بلا فئة.</item>
+        <item quantity="two">ويصبح اثنان منها بلا فئة.</item>
+        <item quantity="few">وتصبح %d منها بلا فئة.</item>
+        <item quantity="many">ويصبح %d منها بلا فئة.</item>
+        <item quantity="other">ويصبح %d منها بلا فئة.</item>
+    </plurals>
+    <plurals name="titles_stay_in_library">
+        <item quantity="zero">ستبقى الأعمال في المكتبة.</item>
+        <item quantity="one">سيبقى العمل في المكتبة.</item>
+        <item quantity="two">سيبقى العملان في المكتبة.</item>
+        <item quantity="few">ستبقى الأعمال في المكتبة.</item>
+        <item quantity="many">ستبقى الأعمال في المكتبة.</item>
+        <item quantity="other">ستبقى الأعمال في المكتبة.</item>
+    </plurals>
+    <plurals name="remove_merged_entry_takes_titles">
+        <item quantity="zero">إزالة %2$s لا تشمل أعمالًا أخرى.</item>
+        <item quantity="one">إزالة %2$s تشمل عملًا واحدًا مدمجًا فيه.</item>
+        <item quantity="two">إزالة %2$s تشمل عملين مدمجين فيه.</item>
+        <item quantity="few">إزالة %2$s تشمل %1$d أعمال مدمجة فيه.</item>
+        <item quantity="many">إزالة %2$s تشمل %1$d عملًا مدمجًا فيه.</item>
+        <item quantity="other">إزالة %2$s تشمل %1$d عمل مدمج فيه.</item>
+    </plurals>
+    <plurals name="merge_editor_leaving">
+        <item quantity="zero">لن يخرج أي عمل من الدمج</item>
+        <item quantity="one">سيخرج عمل واحد من الدمج</item>
+        <item quantity="two">سيخرج عملان من الدمج</item>
+        <item quantity="few">ستخرج %d أعمال من الدمج</item>
+        <item quantity="many">سيخرج %d عملًا من الدمج</item>
+        <item quantity="other">سيخرج %d عمل من الدمج</item>
+    </plurals>
+    <plurals name="merge_editor_leaving_library">
+        <item quantity="zero">لن يخرج أي عمل من المكتبة</item>
+        <item quantity="one">سيخرج عمل واحد من الدمج ومن المكتبة، وتُحذف تنزيلاته</item>
+        <item quantity="two">سيخرج عملان من الدمج ومن المكتبة، وتُحذف تنزيلاتهما</item>
+        <item quantity="few">ستخرج %d أعمال من الدمج ومن المكتبة، وتُحذف تنزيلاتها</item>
+        <item quantity="many">سيخرج %d عملًا من الدمج ومن المكتبة، وتُحذف تنزيلاتها</item>
+        <item quantity="other">سيخرج %d عمل من الدمج ومن المكتبة، وتُحذف تنزيلاتها</item>
+    </plurals>
+    <plurals name="merge_unmerged">
+        <item quantity="zero">تم فك دمج %2$s</item>
+        <item quantity="one">تم فك دمج %2$s إلى عمل واحد</item>
+        <item quantity="two">تم فك دمج %2$s إلى عملين</item>
+        <item quantity="few">تم فك دمج %2$s إلى %1$d أعمال</item>
+        <item quantity="many">تم فك دمج %2$s إلى %1$d عملًا</item>
+        <item quantity="other">تم فك دمج %2$s إلى %1$d عمل</item>
+    </plurals>
+    <plurals name="merge_target_titles">
+        <item quantity="zero">لا أعمال</item>
+        <item quantity="one">عمل واحد</item>
+        <item quantity="two">عملان</item>
+        <item quantity="few">%d أعمال</item>
+        <item quantity="many">%d عملًا</item>
+        <item quantity="other">%d عمل</item>
+    </plurals>
+    <plurals name="chapter_translation_queued">
+        <item quantity="zero">لا فصول في انتظار الترجمة</item>
+        <item quantity="one">فصل واحد في انتظار الترجمة</item>
+        <item quantity="two">فصلان في انتظار الترجمة</item>
+        <item quantity="few">%d فصول في انتظار الترجمة</item>
+        <item quantity="many">%d فصلًا في انتظار الترجمة</item>
+        <item quantity="other">%d فصل في انتظار الترجمة</item>
+    </plurals>
+    <plurals name="chapter_enhancement_queued">
+        <item quantity="zero">لا فصول في انتظار التحسين</item>
+        <item quantity="one">فصل واحد في انتظار التحسين</item>
+        <item quantity="two">فصلان في انتظار التحسين</item>
+        <item quantity="few">%d فصول في انتظار التحسين</item>
+        <item quantity="many">%d فصلًا في انتظار التحسين</item>
+        <item quantity="other">%d فصل في انتظار التحسين</item>
+    </plurals>
+    <plurals name="text_recognition_settings_languages_choices">
+        <item quantity="zero">لا لغة لها اختيار خاص</item>
+        <item quantity="one">لغة واحدة لها اختيار خاص</item>
+        <item quantity="two">لغتان لهما اختيار خاص</item>
+        <item quantity="few">%d لغات لها اختيار خاص</item>
+        <item quantity="many">%d لغة لها اختيار خاص</item>
+        <item quantity="other">%d لغة لها اختيار خاص</item>
+    </plurals>
+    <plurals name="text_recognition_settings_regions">
+        <item quantity="zero">لا مناطق</item>
+        <item quantity="one">منطقة واحدة</item>
+        <item quantity="two">منطقتان</item>
+        <item quantity="few">%d مناطق</item>
+        <item quantity="many">%d منطقة</item>
+        <item quantity="other">%d منطقة</item>
+    </plurals>
+    <plurals name="model_artifacts_count">
+        <item quantity="zero">لا نماذج</item>
+        <item quantity="one">نموذج واحد</item>
+        <item quantity="two">نموذجان</item>
+        <item quantity="few">%d نماذج</item>
+        <item quantity="many">%d نموذجًا</item>
+        <item quantity="other">%d نموذج</item>
+    </plurals>
+    <plurals name="translation_series_languages_count">
+        <item quantity="zero">لا عمل له لغات خاصة</item>
+        <item quantity="one">عمل واحد له لغات خاصة</item>
+        <item quantity="two">عملان لهما لغات خاصة</item>
+        <item quantity="few">%d أعمال لها لغات خاصة</item>
+        <item quantity="many">%d عملًا لها لغات خاصة</item>
+        <item quantity="other">%d عمل لها لغات خاصة</item>
+    </plurals>
+    <plurals name="vote_count">
+        <item quantity="zero">لا أصوات</item>
+        <item quantity="one">صوت واحد</item>
+        <item quantity="two">صوتان</item>
+        <item quantity="few">%1$s أصوات</item>
+        <item quantity="many">%1$s صوتًا</item>
+        <item quantity="other">%1$s صوت</item>
+    </plurals>
+    <plurals name="view_count">
+        <item quantity="zero">لا مشاهدات</item>
+        <item quantity="one">مشاهدة واحدة</item>
+        <item quantity="two">مشاهدتان</item>
+        <item quantity="few">%1$s مشاهدات</item>
+        <item quantity="many">%1$s مشاهدة</item>
+        <item quantity="other">%1$s مشاهدة</item>
+    </plurals>
+    <plurals name="like_count">
+        <item quantity="zero">لا إعجابات</item>
+        <item quantity="one">إعجاب واحد</item>
+        <item quantity="two">إعجابان</item>
+        <item quantity="few">%1$s إعجابات</item>
+        <item quantity="many">%1$s إعجابًا</item>
+        <item quantity="other">%1$s إعجاب</item>
+    </plurals>
+    <plurals name="title_count">
+        <item quantity="zero">لا أعمال</item>
+        <item quantity="one">عمل واحد</item>
+        <item quantity="two">عملان</item>
+        <item quantity="few">%d أعمال</item>
+        <item quantity="many">%d عملًا</item>
+        <item quantity="other">%d عمل</item>
+    </plurals>
+    <plurals name="statistics_recap_hours">
+        <item quantity="zero">0 ساعة</item>
+        <item quantity="one">ساعة واحدة</item>
+        <item quantity="two">ساعتان</item>
+        <item quantity="few">%d ساعات</item>
+        <item quantity="many">%d ساعة</item>
+        <item quantity="other">%d ساعة</item>
+    </plurals>
+    <plurals name="statistics_recap_minutes">
+        <item quantity="zero">0 دقيقة</item>
+        <item quantity="one">دقيقة واحدة</item>
+        <item quantity="two">دقيقتان</item>
+        <item quantity="few">%d دقائق</item>
+        <item quantity="many">%d دقيقة</item>
+        <item quantity="other">%d دقيقة</item>
+    </plurals>
+    <plurals name="statistics_recap_hours_unit">
+        <item quantity="zero">ساعة</item>
+        <item quantity="one">ساعة</item>
+        <item quantity="two">ساعة</item>
+        <item quantity="few">ساعات</item>
+        <item quantity="many">ساعة</item>
+        <item quantity="other">ساعة</item>
+    </plurals>
+    <plurals name="statistics_recap_minutes_unit">
+        <item quantity="zero">دقيقة</item>
+        <item quantity="one">دقيقة</item>
+        <item quantity="two">دقيقة</item>
+        <item quantity="few">دقائق</item>
+        <item quantity="many">دقيقة</item>
+        <item quantity="other">دقيقة</item>
+    </plurals>
+    <plurals name="statistics_sessions_unit">
+        <item quantity="zero">جلسة</item>
+        <item quantity="one">جلسة</item>
+        <item quantity="two">جلسة</item>
+        <item quantity="few">جلسات</item>
+        <item quantity="many">جلسة</item>
+        <item quantity="other">جلسة</item>
+    </plurals>
+    <plurals name="statistics_finished_unit">
+        <item quantity="zero">ما أنهيته</item>
+        <item quantity="one">ما أنهيته</item>
+        <item quantity="two">ما أنهيته</item>
+        <item quantity="few">ما أنهيته</item>
+        <item quantity="many">ما أنهيته</item>
+        <item quantity="other">ما أنهيته</item>
+    </plurals>
+    <plurals name="statistics_recap_full_days">
+        <item quantity="zero">لم تبلغ يومًا كاملًا.</item>
+        <item quantity="one">كأنها يوم كامل بلا توقف.</item>
+        <item quantity="two">كأنها يومان كاملان بلا توقف.</item>
+        <item quantity="few">كأنها %d أيام كاملة بلا توقف.</item>
+        <item quantity="many">كأنها %d يومًا كاملًا بلا توقف.</item>
+        <item quantity="other">كأنها %d يوم كامل بلا توقف.</item>
+    </plurals>
+    <plurals name="statistics_recap_started_days_with">
+        <item quantity="zero">بدأته في %2$s.</item>
+        <item quantity="one">بدأته في %2$s وقضيت معه يومًا واحدًا.</item>
+        <item quantity="two">بدأته في %2$s وقضيت معه يومين.</item>
+        <item quantity="few">بدأته في %2$s وقضيت معه %1$d أيام.</item>
+        <item quantity="many">بدأته في %2$s وقضيت معه %1$d يومًا.</item>
+        <item quantity="other">بدأته في %2$s وقضيت معه %1$d يوم.</item>
+    </plurals>
+    <plurals name="statistics_recap_days_with">
+        <item quantity="zero">لم تقضِ معه أي يوم.</item>
+        <item quantity="one">قضيت معه يومًا واحدًا.</item>
+        <item quantity="two">قضيت معه يومين.</item>
+        <item quantity="few">قضيت معه %d أيام.</item>
+        <item quantity="many">قضيت معه %d يومًا.</item>
+        <item quantity="other">قضيت معه %d يوم.</item>
+    </plurals>
+    <plurals name="statistics_recap_active_days_text">
+        <item quantity="zero">ولم تقرأ أو تشاهد في أي يوم.</item>
+        <item quantity="one">وإجمالًا قرأت أو شاهدت في يوم واحد.</item>
+        <item quantity="two">وإجمالًا قرأت أو شاهدت في يومين.</item>
+        <item quantity="few">وإجمالًا قرأت أو شاهدت في %d أيام.</item>
+        <item quantity="many">وإجمالًا قرأت أو شاهدت في %d يومًا.</item>
+        <item quantity="other">وإجمالًا قرأت أو شاهدت في %d يوم.</item>
+    </plurals>
+    <plurals name="statistics_recap_finished_titles">
+        <item quantity="zero">أعمال أنهيتها</item>
+        <item quantity="one">عمل أنهيته</item>
+        <item quantity="two">أعمال أنهيتها</item>
+        <item quantity="few">أعمال أنهيتها</item>
+        <item quantity="many">عملًا أنهيته</item>
+        <item quantity="other">عمل أنهيته</item>
+    </plurals>
+    <plurals name="statistics_recap_new_titles">
+        <item quantity="zero">أعمال لم تفتحها من قبل.</item>
+        <item quantity="one">عمل لم تفتحه من قبل.</item>
+        <item quantity="two">أعمال لم تفتحها من قبل.</item>
+        <item quantity="few">أعمال لم تفتحها من قبل.</item>
+        <item quantity="many">عملًا لم تفتحه من قبل.</item>
+        <item quantity="other">عمل لم تفتحه من قبل.</item>
+    </plurals>
+    <plurals name="statistics_recap_types_led_months">
+        <item quantity="zero">لم تتصدَّر %1$s أي شهر.</item>
+        <item quantity="one">في الصدارة شهرًا واحدًا: %1$s.</item>
+        <item quantity="two">في الصدارة شهرين: %1$s.</item>
+        <item quantity="few">في الصدارة %2$d أشهر: %1$s.</item>
+        <item quantity="many">في الصدارة %2$d شهرًا: %1$s.</item>
+        <item quantity="other">في الصدارة %2$d شهر: %1$s.</item>
+    </plurals>
+    <plurals name="statistics_recap_times_time">
+        <item quantity="zero">ضعف وقتك في %s.</item>
+        <item quantity="one">ضعف وقتك في %s.</item>
+        <item quantity="two">ضعف وقتك في %s.</item>
+        <item quantity="few">أضعاف وقتك في %s.</item>
+        <item quantity="many">ضعفًا لوقتك في %s.</item>
+        <item quantity="other">ضعف لوقتك في %s.</item>
+    </plurals>
+    <plurals name="statistics_active_day_count">
+        <item quantity="zero">لا نشاط في أي يوم</item>
+        <item quantity="one">نشاط في يوم واحد</item>
+        <item quantity="two">نشاط في يومين</item>
+        <item quantity="few">نشاط في %d أيام</item>
+        <item quantity="many">نشاط في %d يومًا</item>
+        <item quantity="other">نشاط في %d يوم</item>
+    </plurals>
+    <plurals name="statistics_days_active_of">
+        <item quantity="zero">أيام النشاط: %1$d من %2$d</item>
+        <item quantity="one">أيام النشاط: %1$d من %2$d</item>
+        <item quantity="two">أيام النشاط: %1$d من %2$d</item>
+        <item quantity="few">أيام النشاط: %1$d من %2$d</item>
+        <item quantity="many">أيام النشاط: %1$d من %2$d</item>
+        <item quantity="other">أيام النشاط: %1$d من %2$d</item>
+    </plurals>
+    <plurals name="statistics_backlog_title_count">
+        <item quantity="zero">بلا أعمال</item>
+        <item quantity="one">في عمل واحد</item>
+        <item quantity="two">في عملين</item>
+        <item quantity="few">في %d أعمال</item>
+        <item quantity="many">في %d عملًا</item>
+        <item quantity="other">في %d عمل</item>
+    </plurals>
+    <plurals name="statistics_other_source_count">
+        <item quantity="zero">لا مصادر أخرى</item>
+        <item quantity="one">مصدر آخر</item>
+        <item quantity="two">مصدران آخران</item>
+        <item quantity="few">%d مصادر أخرى</item>
+        <item quantity="many">%d مصدرًا آخر</item>
+        <item quantity="other">%d مصدر آخر</item>
+    </plurals>
+    <plurals name="statistics_added_this_month">
+        <item quantity="zero">لا شيء هذا الشهر</item>
+        <item quantity="one">واحد هذا الشهر</item>
+        <item quantity="two">اثنان هذا الشهر</item>
+        <item quantity="few">%d هذا الشهر</item>
+        <item quantity="many">%d هذا الشهر</item>
+        <item quantity="other">%d هذا الشهر</item>
+    </plurals>
+    <plurals name="lock_after_mins">
+        <item quantity="zero">في الحال</item>
+        <item quantity="one">بعد دقيقة واحدة</item>
+        <item quantity="two">بعد دقيقتين</item>
+        <item quantity="few">بعد %1$s دقائق</item>
+        <item quantity="many">بعد %1$s دقيقة</item>
+        <item quantity="other">بعد %1$s دقيقة</item>
+    </plurals>
+    <plurals name="relative_time">
+        <item quantity="zero">اليوم</item>
+        <item quantity="one">أمس</item>
+        <item quantity="two">أول أمس</item>
+        <item quantity="few">قبل %1$d أيام</item>
+        <item quantity="many">قبل %1$d يومًا</item>
+        <item quantity="other">قبل %1$d يوم</item>
+    </plurals>
+    <plurals name="upcoming_relative_time">
+        <item quantity="zero">اليوم</item>
+        <item quantity="one">غدًا</item>
+        <item quantity="two">بعد غد</item>
+        <item quantity="few">بعد %1$d أيام</item>
+        <item quantity="many">بعد %1$d يومًا</item>
+        <item quantity="other">بعد %1$d يوم</item>
+    </plurals>
+    <plurals name="num_categories">
+        <item quantity="zero">لا فئات</item>
+        <item quantity="one">فئة واحدة</item>
+        <item quantity="two">فئتان</item>
+        <item quantity="few">%d فئات</item>
+        <item quantity="many">%d فئة</item>
+        <item quantity="other">%d فئة</item>
+    </plurals>
+    <plurals name="extension_filter_languages_count">
+        <item quantity="zero">لا لغات</item>
+        <item quantity="one">لغة واحدة</item>
+        <item quantity="two">لغتان</item>
+        <item quantity="few">%d لغات</item>
+        <item quantity="many">%d لغة</item>
+        <item quantity="other">%d لغة</item>
+    </plurals>
+    <plurals name="extension_filter_stores_count">
+        <item quantity="zero">لا متاجر إضافات</item>
+        <item quantity="one">متجر إضافات واحد</item>
+        <item quantity="two">متجرا إضافات</item>
+        <item quantity="few">%d متاجر إضافات</item>
+        <item quantity="many">%d متجر إضافات</item>
+        <item quantity="other">%d متجر إضافات</item>
+    </plurals>
+    <plurals name="tts_settings_voice_count">
+        <item quantity="zero">لا أصوات</item>
+        <item quantity="one">صوت واحد</item>
+        <item quantity="two">صوتان</item>
+        <item quantity="few">%d أصوات</item>
+        <item quantity="many">%d صوتًا</item>
+        <item quantity="other">%d صوت</item>
+    </plurals>
+    <plurals name="own_choice_always">
+        <item quantity="zero">دائمًا: %d</item>
+        <item quantity="one">دائمًا: %d</item>
+        <item quantity="two">دائمًا: %d</item>
+        <item quantity="few">دائمًا: %d</item>
+        <item quantity="many">دائمًا: %d</item>
+        <item quantity="other">دائمًا: %d</item>
+    </plurals>
+    <plurals name="own_choice_never">
+        <item quantity="zero">أبدًا: %d</item>
+        <item quantity="one">أبدًا: %d</item>
+        <item quantity="two">أبدًا: %d</item>
+        <item quantity="few">أبدًا: %d</item>
+        <item quantity="many">أبدًا: %d</item>
+        <item quantity="other">أبدًا: %d</item>
+    </plurals>
+    <plurals name="next_unread_chapters">
+        <item quantity="zero">لا شيء</item>
+        <item quantity="one">الفصل التالي غير المقروء</item>
+        <item quantity="two">الفصلان التاليان غير المقروءين</item>
+        <item quantity="few">%d فصول تالية غير مقروءة</item>
+        <item quantity="many">%d فصلًا تاليًا غير مقروء</item>
+        <item quantity="other">%d فصل تالٍ غير مقروء</item>
+    </plurals>
+    <plurals name="restore_completed_message">
+        <item quantity="zero">اكتملت خلال %1$s بلا أخطاء</item>
+        <item quantity="one">اكتملت خلال %1$s مع خطأ واحد</item>
+        <item quantity="two">اكتملت خلال %1$s مع خطأين</item>
+        <item quantity="few">اكتملت خلال %1$s مع %2$s أخطاء</item>
+        <item quantity="many">اكتملت خلال %1$s مع %2$s خطأً</item>
+        <item quantity="other">اكتملت خلال %1$s مع %2$s خطأ</item>
+    </plurals>
+    <plurals name="queues_remaining">
+        <item quantity="zero">لم يبقَ شيء</item>
+        <item quantity="one">بقي واحد</item>
+        <item quantity="two">بقي اثنان</item>
+        <item quantity="few">بقي %1$s</item>
+        <item quantity="many">بقي %1$s</item>
+        <item quantity="other">بقي %1$s</item>
+    </plurals>
+    <plurals name="day">
+        <item quantity="zero">0 يوم</item>
+        <item quantity="one">يوم واحد</item>
+        <item quantity="two">يومان</item>
+        <item quantity="few">%d أيام</item>
+        <item quantity="many">%d يومًا</item>
+        <item quantity="other">%d يوم</item>
+    </plurals>
+    <plurals name="statistics_chapters_read_count">
+        <item quantity="zero">لا فصول مقروءة</item>
+        <item quantity="one">فصل مقروء</item>
+        <item quantity="two">فصلان مقروءان</item>
+        <item quantity="few">%d فصول مقروءة</item>
+        <item quantity="many">%d فصلًا مقروءًا</item>
+        <item quantity="other">%d فصل مقروء</item>
+    </plurals>
+    <plurals name="statistics_episodes_watched_count">
+        <item quantity="zero">لا حلقات مشاهَدة</item>
+        <item quantity="one">حلقة مشاهَدة</item>
+        <item quantity="two">حلقتان مشاهَدتان</item>
+        <item quantity="few">%d حلقات مشاهَدة</item>
+        <item quantity="many">%d حلقة مشاهَدة</item>
+        <item quantity="other">%d حلقة مشاهَدة</item>
+    </plurals>
+    <plurals name="activity_completed_chapters">
+        <item quantity="zero">لم يكتمل أي فصل</item>
+        <item quantity="one">اكتمل فصل واحد</item>
+        <item quantity="two">اكتمل فصلان</item>
+        <item quantity="few">اكتملت %1$d فصول</item>
+        <item quantity="many">اكتمل %1$d فصلًا</item>
+        <item quantity="other">اكتمل %1$d فصل</item>
+    </plurals>
+    <plurals name="activity_completed_episodes">
+        <item quantity="zero">لم تكتمل أي حلقة</item>
+        <item quantity="one">اكتملت حلقة واحدة</item>
+        <item quantity="two">اكتملت حلقتان</item>
+        <item quantity="few">اكتملت %1$d حلقات</item>
+        <item quantity="many">اكتملت %1$d حلقة</item>
+        <item quantity="other">اكتملت %1$d حلقة</item>
+    </plurals>
+    <plurals name="activity_completed_items">
+        <item quantity="zero">لم يكتمل أي فصل</item>
+        <item quantity="one">اكتمل فصل واحد</item>
+        <item quantity="two">اكتمل فصلان</item>
+        <item quantity="few">اكتملت %1$d فصول</item>
+        <item quantity="many">اكتمل %1$d فصلًا</item>
+        <item quantity="other">اكتمل %1$d فصل</item>
+    </plurals>
+    <plurals name="pref_pages">
+        <item quantity="zero">لا صفحات</item>
+        <item quantity="one">صفحة واحدة</item>
+        <item quantity="two">صفحتان</item>
+        <item quantity="few">%1$s صفحات</item>
+        <item quantity="many">%1$s صفحة</item>
+        <item quantity="other">%1$s صفحة</item>
+    </plurals>
+    <plurals name="missing_chapters">
+        <item quantity="zero">لا ينقص شيء</item>
+        <item quantity="one">ينقص فصل واحد</item>
+        <item quantity="two">ينقص فصلان</item>
+        <item quantity="few">تنقص %1$s فصول</item>
+        <item quantity="many">ينقص %1$s فصلًا</item>
+        <item quantity="other">ينقص %1$s فصل</item>
+    </plurals>
+    <plurals name="missing_episodes">
+        <item quantity="zero">لا ينقص شيء</item>
+        <item quantity="one">تنقص حلقة واحدة</item>
+        <item quantity="two">تنقص حلقتان</item>
+        <item quantity="few">تنقص %1$s حلقات</item>
+        <item quantity="many">تنقص %1$s حلقة</item>
+        <item quantity="other">تنقص %1$s حلقة</item>
+    </plurals>
+    <plurals name="missing_items">
+        <item quantity="zero">لا ينقص شيء</item>
+        <item quantity="one">ينقص فصل واحد</item>
+        <item quantity="two">ينقص فصلان</item>
+        <item quantity="few">تنقص %1$s فصول</item>
+        <item quantity="many">ينقص %1$s فصلًا</item>
+        <item quantity="other">ينقص %1$s فصل</item>
+    </plurals>
+    <plurals name="hidden_chapters">
+        <item quantity="zero">لا فصول مخفية</item>
+        <item quantity="one">فصل واحد مخفي</item>
+        <item quantity="two">فصلان مخفيان</item>
+        <item quantity="few">%1$d فصول مخفية</item>
+        <item quantity="many">%1$d فصلًا مخفيًا</item>
+        <item quantity="other">%1$d فصل مخفي</item>
+    </plurals>
+    <plurals name="hidden_episodes">
+        <item quantity="zero">لا حلقات مخفية</item>
+        <item quantity="one">حلقة واحدة مخفية</item>
+        <item quantity="two">حلقتان مخفيتان</item>
+        <item quantity="few">%1$d حلقات مخفية</item>
+        <item quantity="many">%1$d حلقة مخفية</item>
+        <item quantity="other">%1$d حلقة مخفية</item>
+    </plurals>
+    <plurals name="hidden_items">
+        <item quantity="zero">لا فصول مخفية</item>
+        <item quantity="one">فصل واحد مخفي</item>
+        <item quantity="two">فصلان مخفيان</item>
+        <item quantity="few">%1$d فصول مخفية</item>
+        <item quantity="many">%1$d فصلًا مخفيًا</item>
+        <item quantity="other">%1$d فصل مخفي</item>
+    </plurals>
+    <plurals name="marked_chapters_read">
+        <item quantity="zero">لم يُعلَّم أي فصل كمقروء</item>
+        <item quantity="one">تم تعليم فصل واحد كمقروء</item>
+        <item quantity="two">تم تعليم فصلين كمقروءين</item>
+        <item quantity="few">تم تعليم %d فصول كمقروءة</item>
+        <item quantity="many">تم تعليم %d فصلًا كمقروء</item>
+        <item quantity="other">تم تعليم %d فصل كمقروء</item>
+    </plurals>
+    <plurals name="marked_chapters_unread">
+        <item quantity="zero">لم يُعلَّم أي فصل كغير مقروء</item>
+        <item quantity="one">تم تعليم فصل واحد كغير مقروء</item>
+        <item quantity="two">تم تعليم فصلين كغير مقروءين</item>
+        <item quantity="few">تم تعليم %d فصول كغير مقروءة</item>
+        <item quantity="many">تم تعليم %d فصلًا كغير مقروء</item>
+        <item quantity="other">تم تعليم %d فصل كغير مقروء</item>
+    </plurals>
+    <plurals name="marked_episodes_watched">
+        <item quantity="zero">لم تُعلَّم أي حلقة كمشاهَدة</item>
+        <item quantity="one">تم تعليم حلقة واحدة كمشاهَدة</item>
+        <item quantity="two">تم تعليم حلقتين كمشاهَدتين</item>
+        <item quantity="few">تم تعليم %d حلقات كمشاهَدة</item>
+        <item quantity="many">تم تعليم %d حلقة كمشاهَدة</item>
+        <item quantity="other">تم تعليم %d حلقة كمشاهَدة</item>
+    </plurals>
+    <plurals name="marked_episodes_unwatched">
+        <item quantity="zero">لم تُعلَّم أي حلقة كغير مشاهَدة</item>
+        <item quantity="one">تم تعليم حلقة واحدة كغير مشاهَدة</item>
+        <item quantity="two">تم تعليم حلقتين كغير مشاهَدتين</item>
+        <item quantity="few">تم تعليم %d حلقات كغير مشاهَدة</item>
+        <item quantity="many">تم تعليم %d حلقة كغير مشاهَدة</item>
+        <item quantity="other">تم تعليم %d حلقة كغير مشاهَدة</item>
+    </plurals>
+    <plurals name="marked_items_read">
+        <item quantity="zero">لم يُعلَّم أي فصل كمقروء</item>
+        <item quantity="one">تم تعليم فصل واحد كمقروء</item>
+        <item quantity="two">تم تعليم فصلين كمقروءين</item>
+        <item quantity="few">تم تعليم %d فصول كمقروءة</item>
+        <item quantity="many">تم تعليم %d فصلًا كمقروء</item>
+        <item quantity="other">تم تعليم %d فصل كمقروء</item>
+    </plurals>
+    <plurals name="marked_items_unread">
+        <item quantity="zero">لم يُعلَّم أي فصل كغير مقروء</item>
+        <item quantity="one">تم تعليم فصل واحد كغير مقروء</item>
+        <item quantity="two">تم تعليم فصلين كغير مقروءين</item>
+        <item quantity="few">تم تعليم %d فصول كغير مقروءة</item>
+        <item quantity="many">تم تعليم %d فصلًا كغير مقروء</item>
+        <item quantity="other">تم تعليم %d فصل كغير مقروء</item>
+    </plurals>
+    <plurals name="marked_titles_read">
+        <item quantity="zero">لم يُعلَّم أي عمل كمقروء</item>
+        <item quantity="one">تم تعليم عمل واحد كمقروء</item>
+        <item quantity="two">تم تعليم عملين كمقروءين</item>
+        <item quantity="few">تم تعليم %d أعمال كمقروءة</item>
+        <item quantity="many">تم تعليم %d عملًا كمقروء</item>
+        <item quantity="other">تم تعليم %d عمل كمقروء</item>
+    </plurals>
+    <plurals name="marked_titles_unread">
+        <item quantity="zero">لم يُعلَّم أي عمل كغير مقروء</item>
+        <item quantity="one">تم تعليم عمل واحد كغير مقروء</item>
+        <item quantity="two">تم تعليم عملين كغير مقروءين</item>
+        <item quantity="few">تم تعليم %d أعمال كغير مقروءة</item>
+        <item quantity="many">تم تعليم %d عملًا كغير مقروء</item>
+        <item quantity="other">تم تعليم %d عمل كغير مقروء</item>
+    </plurals>
+    <plurals name="marked_titles_watched">
+        <item quantity="zero">لم يُعلَّم أي عمل كمشاهَد</item>
+        <item quantity="one">تم تعليم عمل واحد كمشاهَد</item>
+        <item quantity="two">تم تعليم عملين كمشاهَدين</item>
+        <item quantity="few">تم تعليم %d أعمال كمشاهَدة</item>
+        <item quantity="many">تم تعليم %d عملًا كمشاهَد</item>
+        <item quantity="other">تم تعليم %d عمل كمشاهَد</item>
+    </plurals>
+    <plurals name="marked_titles_unwatched">
+        <item quantity="zero">لم يُعلَّم أي عمل كغير مشاهَد</item>
+        <item quantity="one">تم تعليم عمل واحد كغير مشاهَد</item>
+        <item quantity="two">تم تعليم عملين كغير مشاهَدين</item>
+        <item quantity="few">تم تعليم %d أعمال كغير مشاهَدة</item>
+        <item quantity="many">تم تعليم %d عملًا كغير مشاهَد</item>
+        <item quantity="other">تم تعليم %d عمل كغير مشاهَد</item>
+    </plurals>
+    <plurals name="unread_count">
+        <item quantity="zero">لا شيء غير مقروء</item>
+        <item quantity="one">واحد غير مقروء</item>
+        <item quantity="two">اثنان غير مقروءين</item>
+        <item quantity="few">%d غير مقروءة</item>
+        <item quantity="many">%d غير مقروء</item>
+        <item quantity="other">%d غير مقروء</item>
+    </plurals>
+    <plurals name="unwatched_count">
+        <item quantity="zero">لا شيء غير مشاهَد</item>
+        <item quantity="one">واحدة غير مشاهَدة</item>
+        <item quantity="two">اثنتان غير مشاهَدتين</item>
+        <item quantity="few">%d غير مشاهَدة</item>
+        <item quantity="many">%d غير مشاهَدة</item>
+        <item quantity="other">%d غير مشاهَدة</item>
+    </plurals>
+    <plurals name="downloaded_count">
+        <item quantity="zero">لا تنزيلات</item>
+        <item quantity="one">تنزيل واحد</item>
+        <item quantity="two">تنزيلان</item>
+        <item quantity="few">%d تنزيلات</item>
+        <item quantity="many">%d تنزيلًا</item>
+        <item quantity="other">%d تنزيل</item>
+    </plurals>
+    <plurals name="manga_num_chapters">
+        <item quantity="zero">لا فصول</item>
+        <item quantity="one">فصل واحد</item>
+        <item quantity="two">فصلان</item>
+        <item quantity="few">%1$s فصول</item>
+        <item quantity="many">%1$s فصلًا</item>
+        <item quantity="other">%1$s فصل</item>
+    </plurals>
+    <plurals name="anime_num_episodes">
+        <item quantity="zero">لا حلقات</item>
+        <item quantity="one">حلقة واحدة</item>
+        <item quantity="two">حلقتان</item>
+        <item quantity="few">%1$s حلقات</item>
+        <item quantity="many">%1$s حلقة</item>
+        <item quantity="other">%1$s حلقة</item>
+    </plurals>
+    <plurals name="playback_stats_frames">
+        <item quantity="zero">لا إطارات</item>
+        <item quantity="one">إطار واحد</item>
+        <item quantity="two">إطاران</item>
+        <item quantity="few">%d إطارات</item>
+        <item quantity="many">%d إطارًا</item>
+        <item quantity="other">%d إطار</item>
+    </plurals>
+    <plurals name="playback_stats_quality_of">
+        <item quantity="zero">%1$s من %2$d جودة</item>
+        <item quantity="one">%1$s من جودة واحدة</item>
+        <item quantity="two">%1$s من جودتين</item>
+        <item quantity="few">%1$s من %2$d جودات</item>
+        <item quantity="many">%1$s من %2$d جودة</item>
+        <item quantity="other">%1$s من %2$d جودة</item>
+    </plurals>
+    <plurals name="entry_num_items">
+        <item quantity="zero">لا فصول</item>
+        <item quantity="one">فصل واحد</item>
+        <item quantity="two">فصلان</item>
+        <item quantity="few">%1$s فصول</item>
+        <item quantity="many">%1$s فصلًا</item>
+        <item quantity="other">%1$s فصل</item>
+    </plurals>
+    <plurals name="download_amount">
+        <item quantity="zero">لا شيء</item>
+        <item quantity="one">الفصل التالي</item>
+        <item quantity="two">الفصلان التاليان</item>
+        <item quantity="few">%d فصول تالية</item>
+        <item quantity="many">%d فصلًا تاليًا</item>
+        <item quantity="other">%d فصل تالٍ</item>
+    </plurals>
+    <plurals name="download_amount_episodes">
+        <item quantity="zero">لا شيء</item>
+        <item quantity="one">الحلقة التالية</item>
+        <item quantity="two">الحلقتان التاليتان</item>
+        <item quantity="few">%d حلقات تالية</item>
+        <item quantity="many">%d حلقة تالية</item>
+        <item quantity="other">%d حلقة تالية</item>
+    </plurals>
+    <plurals name="download_amount_items">
+        <item quantity="zero">لا شيء</item>
+        <item quantity="one">الفصل التالي</item>
+        <item quantity="two">الفصلان التاليان</item>
+        <item quantity="few">%d فصول تالية</item>
+        <item quantity="many">%d فصلًا تاليًا</item>
+        <item quantity="other">%d فصل تالٍ</item>
+    </plurals>
+    <plurals name="chapter_unlocks_in_days">
+        <item quantity="zero">موعد الفتح: اليوم</item>
+        <item quantity="one">موعد الفتح: غدًا</item>
+        <item quantity="two">موعد الفتح: بعد يومين</item>
+        <item quantity="few">موعد الفتح: بعد %1$d أيام</item>
+        <item quantity="many">موعد الفتح: بعد %1$d يومًا</item>
+        <item quantity="other">موعد الفتح: بعد %1$d يوم</item>
+    </plurals>
+    <plurals name="locked_chapters_skipped">
+        <item quantity="zero">لا فصول مقفلة هنا</item>
+        <item quantity="one">سيُتخطى فصل واحد لأنه مقفل في مصدره</item>
+        <item quantity="two">سيُتخطى فصلان لأنهما مقفلان في مصدرهما</item>
+        <item quantity="few">ستُتخطى %d فصول لأنها مقفلة في مصدرها</item>
+        <item quantity="many">سيُتخطى %d فصلًا لأنها مقفلة في مصدرها</item>
+        <item quantity="other">سيُتخطى %d فصل لأنها مقفلة في مصدرها</item>
+    </plurals>
+    <plurals name="missing_chapters_warning">
+        <item quantity="zero">لا فصول ناقصة هنا</item>
+        <item quantity="one">سيُتخطى فصل واحد، إما لأنه غير موجود في المصدر أو لأن التصفية تخفيه</item>
+        <item quantity="two">سيُتخطى فصلان، إما لأنهما غير موجودين في المصدر أو لأن التصفية تخفيهما</item>
+        <item quantity="few">ستُتخطى %d فصول، إما لأنها غير موجودة في المصدر أو لأن التصفية تخفيها</item>
+        <item quantity="many">سيُتخطى %d فصلًا، إما لأنها غير موجودة في المصدر أو لأن التصفية تخفيها</item>
+        <item quantity="other">سيُتخطى %d فصل، إما لأنها غير موجودة في المصدر أو لأن التصفية تخفيها</item>
+    </plurals>
+    <plurals name="notification_new_items_summary">
+        <item quantity="zero">لا جديد</item>
+        <item quantity="one">في عمل واحد</item>
+        <item quantity="two">في عملين</item>
+        <item quantity="few">في %d أعمال</item>
+        <item quantity="many">في %d عملًا</item>
+        <item quantity="other">في %d عمل</item>
+    </plurals>
+    <plurals name="notification_chapters_generic">
+        <item quantity="zero">لا فصول جديدة</item>
+        <item quantity="one">فصل واحد جديد</item>
+        <item quantity="two">فصلان جديدان</item>
+        <item quantity="few">%1$d فصول جديدة</item>
+        <item quantity="many">%1$d فصلًا جديدًا</item>
+        <item quantity="other">%1$d فصل جديد</item>
+    </plurals>
+    <plurals name="notification_episodes_generic">
+        <item quantity="zero">لا حلقات جديدة</item>
+        <item quantity="one">حلقة واحدة جديدة</item>
+        <item quantity="two">حلقتان جديدتان</item>
+        <item quantity="few">%1$d حلقات جديدة</item>
+        <item quantity="many">%1$d حلقة جديدة</item>
+        <item quantity="other">%1$d حلقة جديدة</item>
+    </plurals>
+    <plurals name="notification_items_generic">
+        <item quantity="zero">لا فصول جديدة</item>
+        <item quantity="one">فصل واحد جديد</item>
+        <item quantity="two">فصلان جديدان</item>
+        <item quantity="few">%d فصول جديدة</item>
+        <item quantity="many">%d فصلًا جديدًا</item>
+        <item quantity="other">%d فصل جديد</item>
+    </plurals>
+    <plurals name="notification_updates_generic">
+        <item quantity="zero">لا تحديثات جديدة</item>
+        <item quantity="one">تحديث جديد</item>
+        <item quantity="two">تحديثان جديدان</item>
+        <item quantity="few">%1$d تحديثات جديدة</item>
+        <item quantity="many">%1$d تحديثًا جديدًا</item>
+        <item quantity="other">%1$d تحديث جديد</item>
+    </plurals>
+    <plurals name="browse_feed_new_items">
+        <item quantity="zero">لا جديد</item>
+        <item quantity="one">عمل جديد</item>
+        <item quantity="two">عملان جديدان</item>
+        <item quantity="few">%1$d أعمال جديدة</item>
+        <item quantity="many">%1$d عملًا جديدًا</item>
+        <item quantity="other">%1$d عمل جديد</item>
+    </plurals>
+    <plurals name="notification_chapters_multiple_and_more">
+        <item quantity="zero">الفصول %1$s</item>
+        <item quantity="one">الفصول %1$s وفصل آخر</item>
+        <item quantity="two">الفصول %1$s وفصلان آخران</item>
+        <item quantity="few">الفصول %1$s و%2$d فصول أخرى</item>
+        <item quantity="many">الفصول %1$s و%2$d فصلًا آخر</item>
+        <item quantity="other">الفصول %1$s و%2$d فصل آخر</item>
+    </plurals>
+    <plurals name="notification_episodes_multiple_and_more">
+        <item quantity="zero">الحلقات %1$s</item>
+        <item quantity="one">الحلقات %1$s وحلقة أخرى</item>
+        <item quantity="two">الحلقات %1$s وحلقتان أخريان</item>
+        <item quantity="few">الحلقات %1$s و%2$d حلقات أخرى</item>
+        <item quantity="many">الحلقات %1$s و%2$d حلقة أخرى</item>
+        <item quantity="other">الحلقات %1$s و%2$d حلقة أخرى</item>
+    </plurals>
+    <plurals name="notification_items_multiple_and_more">
+        <item quantity="zero">الفصول %1$s</item>
+        <item quantity="one">الفصول %1$s وفصل آخر</item>
+        <item quantity="two">الفصول %1$s وفصلان آخران</item>
+        <item quantity="few">الفصول %1$s و%2$d فصول أخرى</item>
+        <item quantity="many">الفصول %1$s و%2$d فصلًا آخر</item>
+        <item quantity="other">الفصول %1$s و%2$d فصل آخر</item>
+    </plurals>
+    <plurals name="update_check_notification_ext_updates">
+        <item quantity="zero">لا تحديثات للإضافات</item>
+        <item quantity="one">يتوفر تحديث لإحدى الإضافات</item>
+        <item quantity="two">يتوفر تحديثان لإضافتين</item>
+        <item quantity="few">تتوفر تحديثات لـ %d إضافات</item>
+        <item quantity="many">تتوفر تحديثات لـ %d إضافة</item>
+        <item quantity="other">تتوفر تحديثات لـ %d إضافة</item>
+    </plurals>
+    <plurals name="restore_extensions_installed">
+        <item quantity="zero">لم تُثبَّت إضافات من نسختك الاحتياطية</item>
+        <item quantity="one">تم تثبيت إضافة واحدة من نسختك الاحتياطية</item>
+        <item quantity="two">تم تثبيت إضافتين من نسختك الاحتياطية</item>
+        <item quantity="few">تم تثبيت %d إضافات من نسختك الاحتياطية</item>
+        <item quantity="many">تم تثبيت %d إضافة من نسختك الاحتياطية</item>
+        <item quantity="other">تم تثبيت %d إضافة من نسختك الاحتياطية</item>
+    </plurals>
+    <plurals name="extension_auto_update_notification_updated">
+        <item quantity="zero">لم تُحدَّث أي إضافة تلقائيًا</item>
+        <item quantity="one">تم تحديث إضافة واحدة تلقائيًا</item>
+        <item quantity="two">تم تحديث إضافتين تلقائيًا</item>
+        <item quantity="few">تم تحديث %d إضافات تلقائيًا</item>
+        <item quantity="many">تم تحديث %d إضافة تلقائيًا</item>
+        <item quantity="other">تم تحديث %d إضافة تلقائيًا</item>
+    </plurals>
+    <plurals name="num_repos">
+        <item quantity="zero">لا متاجر</item>
+        <item quantity="one">متجر واحد</item>
+        <item quantity="two">متجران</item>
+        <item quantity="few">%d متاجر</item>
+        <item quantity="many">%d متجرًا</item>
+        <item quantity="other">%d متجر</item>
+    </plurals>
+    <plurals name="migrationListScreen.migrateDialog.migrateTitle">
+        <item quantity="zero">لا أعمال لنقلها</item>
+        <item quantity="one">هل تريد نقل عمل واحد؟</item>
+        <item quantity="two">هل تريد نقل عملين؟</item>
+        <item quantity="few">هل تريد نقل %1$d أعمال؟</item>
+        <item quantity="many">هل تريد نقل %1$d عملًا؟</item>
+        <item quantity="other">هل تريد نقل %1$d عمل؟</item>
+    </plurals>
+    <plurals name="migrationListScreen.migrateDialog.copyTitle">
+        <item quantity="zero">لا أعمال لنسخها</item>
+        <item quantity="one">هل تريد نسخ عمل واحد؟</item>
+        <item quantity="two">هل تريد نسخ عملين؟</item>
+        <item quantity="few">هل تريد نسخ %1$d أعمال؟</item>
+        <item quantity="many">هل تريد نسخ %1$d عملًا؟</item>
+        <item quantity="other">هل تريد نسخ %1$d عمل؟</item>
+    </plurals>
+    <plurals name="migrationListScreen.migrateDialog.skipText">
+        <item quantity="zero">لم يُستثنَ أي عمل</item>
+        <item quantity="one">استُثني عمل واحد</item>
+        <item quantity="two">استُثني عملان</item>
+        <item quantity="few">استُثنيت %1$d أعمال</item>
+        <item quantity="many">استُثني %1$d عملًا</item>
+        <item quantity="other">استُثني %1$d عمل</item>
+    </plurals>
+    <plurals name="migrationEntriesScreen.mergedGroupSummary">
+        <item quantity="zero">عمل مدمج</item>
+        <item quantity="one">عمل مدمج • عمل واحد</item>
+        <item quantity="two">عمل مدمج • عملان</item>
+        <item quantity="few">عمل مدمج • %1$d أعمال</item>
+        <item quantity="many">عمل مدمج • %1$d عملًا</item>
+        <item quantity="other">عمل مدمج • %1$d عمل</item>
+    </plurals>
+    <plurals name="notification_update_error">
+        <item quantity="zero">تم تحديث كل الأعمال</item>
+        <item quantity="one">تعذَّر تحديث عمل واحد</item>
+        <item quantity="two">تعذَّر تحديث عملين</item>
+        <item quantity="few">تعذَّر تحديث %1$d أعمال</item>
+        <item quantity="many">تعذَّر تحديث %1$d عملًا</item>
+        <item quantity="other">تعذَّر تحديث %1$d عمل</item>
+    </plurals>
+    <plurals name="filter_problem_count">
+        <item quantity="zero">لا مشكلات</item>
+        <item quantity="one">مشكلة واحدة</item>
+        <item quantity="two">مشكلتان</item>
+        <item quantity="few">%1$d مشكلات</item>
+        <item quantity="many">%1$d مشكلة</item>
+        <item quantity="other">%1$d مشكلة</item>
+    </plurals>
+    <plurals name="filter_fix_problems_to_apply">
+        <item quantity="zero">لا مشكلات تمنع التطبيق</item>
+        <item quantity="one">يلزم حل مشكلة واحدة قبل التطبيق</item>
+        <item quantity="two">يلزم حل مشكلتين قبل التطبيق</item>
+        <item quantity="few">يلزم حل %1$d مشكلات قبل التطبيق</item>
+        <item quantity="many">يلزم حل %1$d مشكلة قبل التطبيق</item>
+        <item quantity="other">يلزم حل %1$d مشكلة قبل التطبيق</item>
+    </plurals>
+    <plurals name="library_updates_entries">
+        <item quantity="zero">لا أعمال</item>
+        <item quantity="one">عمل واحد</item>
+        <item quantity="two">عملان</item>
+        <item quantity="few">%d أعمال</item>
+        <item quantity="many">%d عملًا</item>
+        <item quantity="other">%d عمل</item>
+    </plurals>
+    <plurals name="library_updates_new_chapters">
+        <item quantity="zero">لا فصول جديدة</item>
+        <item quantity="one">فصل جديد واحد</item>
+        <item quantity="two">فصلان جديدان</item>
+        <item quantity="few">%d فصول جديدة</item>
+        <item quantity="many">%d فصلًا جديدًا</item>
+        <item quantity="other">%d فصل جديد</item>
+    </plurals>
+    <plurals name="search_sources_answered">
+        <item quantity="zero">أجاب %1$d من %2$d مصدر</item>
+        <item quantity="one">أجاب %1$d من مصدر واحد</item>
+        <item quantity="two">أجاب %1$d من مصدرين</item>
+        <item quantity="few">أجاب %1$d من %2$d مصادر</item>
+        <item quantity="many">أجاب %1$d من %2$d مصدرًا</item>
+        <item quantity="other">أجاب %1$d من %2$d مصدر</item>
+    </plurals>
+    <plurals name="download_count">
+        <item quantity="zero">لا تنزيلات</item>
+        <item quantity="one">تنزيل واحد</item>
+        <item quantity="two">تنزيلان</item>
+        <item quantity="few">%d تنزيلات</item>
+        <item quantity="many">%d تنزيلًا</item>
+        <item quantity="other">%d تنزيل</item>
+    </plurals>
+    <plurals name="downloads_failed">
+        <item quantity="zero">اكتملت كل التنزيلات</item>
+        <item quantity="one">تعذَّر إكمال تنزيل واحد</item>
+        <item quantity="two">تعذَّر إكمال تنزيلين</item>
+        <item quantity="few">تعذَّر إكمال %d تنزيلات</item>
+        <item quantity="many">تعذَّر إكمال %d تنزيلًا</item>
+        <item quantity="other">تعذَّر إكمال %d تنزيل</item>
+    </plurals>
+    <plurals name="translations_failed">
+        <item quantity="zero">تمت كل الترجمات</item>
+        <item quantity="one">تعذَّرت ترجمة فصل واحد</item>
+        <item quantity="two">تعذَّرت ترجمة فصلين</item>
+        <item quantity="few">تعذَّرت ترجمة %d فصول</item>
+        <item quantity="many">تعذَّرت ترجمة %d فصلًا</item>
+        <item quantity="other">تعذَّرت ترجمة %d فصل</item>
+    </plurals>
+    <plurals name="enhancements_failed">
+        <item quantity="zero">تمت كل التحسينات</item>
+        <item quantity="one">تعذَّر تحسين فصل واحد</item>
+        <item quantity="two">تعذَّر تحسين فصلين</item>
+        <item quantity="few">تعذَّر تحسين %d فصول</item>
+        <item quantity="many">تعذَّر تحسين %d فصلًا</item>
+        <item quantity="other">تعذَّر تحسين %d فصل</item>
+    </plurals>
+    <plurals name="and_more">
+        <item quantity="zero">ولا شيء غير ذلك</item>
+        <item quantity="one">وواحد آخر</item>
+        <item quantity="two">واثنان آخران</item>
+        <item quantity="few">و%d غيرها</item>
+        <item quantity="many">و%d غيرها</item>
+        <item quantity="other">و%d غيرها</item>
+    </plurals>
+    <plurals name="failed_count">
+        <item quantity="zero">لم يفشل شيء</item>
+        <item quantity="one">فشل واحد</item>
+        <item quantity="two">فشل اثنان</item>
+        <item quantity="few">فشل %d</item>
+        <item quantity="many">فشل %d</item>
+        <item quantity="other">فشل %d</item>
+    </plurals>
+    <plurals name="library_updates_skipped">
+        <item quantity="zero">لم يُتخطَّ شيء</item>
+        <item quantity="one">تم تخطي واحد</item>
+        <item quantity="two">تم تخطي اثنين</item>
+        <item quantity="few">تم تخطي %d</item>
+        <item quantity="many">تم تخطي %d</item>
+        <item quantity="other">تم تخطي %d</item>
+    </plurals>
+    <plurals name="library_updates_checks_of">
+        <item quantity="zero">سيُفحص %1$d من %2$d عمل</item>
+        <item quantity="one">سيُفحص %1$d من أصل عمل واحد</item>
+        <item quantity="two">سيُفحص %1$d من أصل عملين</item>
+        <item quantity="few">سيُفحص %1$d من %2$d أعمال</item>
+        <item quantity="many">سيُفحص %1$d من %2$d عملًا</item>
+        <item quantity="other">سيُفحص %1$d من %2$d عمل</item>
+    </plurals>
+    <plurals name="library_updates_manual_checks_of">
+        <item quantity="zero">إذا حدّثت الآن، فسيُفحص %1$d من %2$d عمل</item>
+        <item quantity="one">إذا حدّثت الآن، فسيُفحص %1$d من أصل عمل واحد</item>
+        <item quantity="two">إذا حدّثت الآن، فسيُفحص %1$d من أصل عملين</item>
+        <item quantity="few">إذا حدّثت الآن، فسيُفحص %1$d من %2$d أعمال</item>
+        <item quantity="many">إذا حدّثت الآن، فسيُفحص %1$d من %2$d عملًا</item>
+        <item quantity="other">إذا حدّثت الآن، فسيُفحص %1$d من %2$d عمل</item>
+    </plurals>
+    <plurals name="library_updates_sources_all_checked">
+        <item quantity="zero">لا مصادر</item>
+        <item quantity="one">يُفحص مصدر واحد</item>
+        <item quantity="two">يُفحص المصدران</item>
+        <item quantity="few">تُفحص كل المصادر (%d)</item>
+        <item quantity="many">تُفحص كل المصادر (%d)</item>
+        <item quantity="other">تُفحص كل المصادر (%d)</item>
+    </plurals>
+    <plurals name="library_updates_sources_some_off">
+        <item quantity="zero">لا يُفحص %1$d من %2$d مصدر</item>
+        <item quantity="one">لا يُفحص %1$d من أصل مصدر واحد</item>
+        <item quantity="two">لا يُفحص %1$d من أصل مصدرين</item>
+        <item quantity="few">لا يُفحص %1$d من %2$d مصادر</item>
+        <item quantity="many">لا يُفحص %1$d من %2$d مصدرًا</item>
+        <item quantity="other">لا يُفحص %1$d من %2$d مصدر</item>
+    </plurals>
+    <plurals name="library_updates_defers">
+        <item quantity="zero">لا يؤجَّل اليوم فحص أي عمل</item>
+        <item quantity="one">يؤجَّل اليوم فحص عمل واحد</item>
+        <item quantity="two">يؤجَّل اليوم فحص عملين</item>
+        <item quantity="few">يؤجَّل اليوم فحص %d أعمال</item>
+        <item quantity="many">يؤجَّل اليوم فحص %d عملًا</item>
+        <item quantity="other">يؤجَّل اليوم فحص %d عمل</item>
+    </plurals>
+    <plurals name="library_update_report_failed_in_a_row">
+        <item quantity="zero">%1$s · تعذَّر الفحص</item>
+        <item quantity="one">%1$s · تعذَّر الفحص مرة واحدة</item>
+        <item quantity="two">%1$s · تعذَّر الفحص مرتين متتاليتين</item>
+        <item quantity="few">%1$s · تعذَّر الفحص %2$d مرات متتالية</item>
+        <item quantity="many">%1$s · تعذَّر الفحص %2$d مرة متتالية</item>
+        <item quantity="other">%1$s · تعذَّر الفحص %2$d مرة متتالية</item>
+    </plurals>
+    <plurals name="library_update_report_source_entries">
+        <item quantity="zero">%1$s · لا أعمال</item>
+        <item quantity="one">%1$s · عمل واحد</item>
+        <item quantity="two">%1$s · عملان</item>
+        <item quantity="few">%1$s · %2$d أعمال</item>
+        <item quantity="many">%1$s · %2$d عملًا</item>
+        <item quantity="other">%1$s · %2$d عمل</item>
+    </plurals>
+    <plurals name="library_update_report_retry_entries">
+        <item quantity="zero">إعادة المحاولة</item>
+        <item quantity="one">إعادة المحاولة</item>
+        <item quantity="two">إعادة المحاولة (%d)</item>
+        <item quantity="few">إعادة المحاولة (%d)</item>
+        <item quantity="many">إعادة المحاولة (%d)</item>
+        <item quantity="other">إعادة المحاولة (%d)</item>
+    </plurals>
+    <plurals name="library_update_report_shared_failure">
+        <item quantity="zero">لا أعمال · المصادر: %2$d</item>
+        <item quantity="one">عمل واحد · المصادر: %2$d</item>
+        <item quantity="two">عملان · المصادر: %2$d</item>
+        <item quantity="few">%1$d أعمال · المصادر: %2$d</item>
+        <item quantity="many">%1$d عملًا · المصادر: %2$d</item>
+        <item quantity="other">%1$d عمل · المصادر: %2$d</item>
+    </plurals>
+    <plurals name="library_update_report_migrate_entries">
+        <item quantity="zero">نقل الأعمال</item>
+        <item quantity="one">نقل العمل</item>
+        <item quantity="two">نقل العملين</item>
+        <item quantity="few">نقل %d أعمال</item>
+        <item quantity="many">نقل %d عملًا</item>
+        <item quantity="other">نقل %d عمل</item>
+    </plurals>
+    <plurals name="library_update_report_fine">
+        <item quantity="zero">لا شيء</item>
+        <item quantity="one">واحد بلا مشاكل</item>
+        <item quantity="two">اثنان بلا مشاكل</item>
+        <item quantity="few">%d بلا مشاكل</item>
+        <item quantity="many">%d بلا مشاكل</item>
+        <item quantity="other">%d بلا مشاكل</item>
+    </plurals>
+    <plurals name="updates_paused_sources">
+        <item quantity="zero">لم تتوقف تحديثات المكتبة من أي مصدر</item>
+        <item quantity="one">تحديثات المكتبة من مصدر واحد متوقفة مؤقتًا</item>
+        <item quantity="two">تحديثات المكتبة من مصدرين متوقفة مؤقتًا</item>
+        <item quantity="few">تحديثات المكتبة من %d مصادر متوقفة مؤقتًا</item>
+        <item quantity="many">تحديثات المكتبة من %d مصدرًا متوقفة مؤقتًا</item>
+        <item quantity="other">تحديثات المكتبة من %d مصدر متوقفة مؤقتًا</item>
+    </plurals>
+    <plurals name="library_update_report_check_skipped">
+        <item quantity="zero">فحص ما تم تخطيه</item>
+        <item quantity="one">فحص العمل الذي تم تخطيه</item>
+        <item quantity="two">فحص العملين اللذين تم تخطيهما</item>
+        <item quantity="few">فحص ما تم تخطيه (%d)</item>
+        <item quantity="many">فحص ما تم تخطيه (%d)</item>
+        <item quantity="other">فحص ما تم تخطيه (%d)</item>
+    </plurals>
+    <plurals name="library_update_skipped_by_rules">
+        <item quantity="zero">لم تتخطَّ القواعد شيئًا</item>
+        <item quantity="one">تخطت القواعد عملًا واحدًا</item>
+        <item quantity="two">تخطت القواعد عملين</item>
+        <item quantity="few">تخطت القواعد %d أعمال</item>
+        <item quantity="many">تخطت القواعد %d عملًا</item>
+        <item quantity="other">تخطت القواعد %d عمل</item>
+    </plurals>
+    <plurals name="library_update_never_left_out">
+        <item quantity="zero">لم يُستبعد شيء</item>
+        <item quantity="one">استُبعد عمل لا يُفحص أبدًا</item>
+        <item quantity="two">استُبعد عملان لا يُفحصان أبدًا</item>
+        <item quantity="few">استُبعدت %d أعمال لا تُفحص أبدًا</item>
+        <item quantity="many">استُبعد %d عملًا لا يُفحص أبدًا</item>
+        <item quantity="other">استُبعد %d عمل لا يُفحص أبدًا</item>
+    </plurals>
+    <plurals name="library_update_switched_off">
+        <item quantity="zero">لم يُوقَف تحديث أي عمل في الإعدادات</item>
+        <item quantity="one">أُوقف تحديث عمل واحد في الإعدادات</item>
+        <item quantity="two">أُوقف تحديث عملين في الإعدادات</item>
+        <item quantity="few">أُوقف تحديث %d أعمال في الإعدادات</item>
+        <item quantity="many">أُوقف تحديث %d عملًا في الإعدادات</item>
+        <item quantity="other">أُوقف تحديث %d عمل في الإعدادات</item>
+    </plurals>
+    <plurals name="library_updates_title">
+        <item quantity="zero">تحديثات الأعمال</item>
+        <item quantity="one">تحديثات عمل واحد</item>
+        <item quantity="two">تحديثات عملين</item>
+        <item quantity="few">تحديثات %d أعمال</item>
+        <item quantity="many">تحديثات %d عملًا</item>
+        <item quantity="other">تحديثات %d عمل</item>
+    </plurals>
+    <plurals name="library_updates_choices_note">
+        <item quantity="zero">إذا لم يظهر اختيار في إعداد، فالأعمال تختلف فيه. ما تختاره يسري عليها كلها.</item>
+        <item quantity="one">ما تختاره يسري على هذا العمل.</item>
+        <item quantity="two">إذا لم يظهر اختيار في إعداد، فالعملان يختلفان فيه. ما تختاره يسري عليهما معًا.</item>
+        <item quantity="few">إذا لم يظهر اختيار في إعداد، فالأعمال تختلف فيه. ما تختاره يسري عليها كلها (%d).</item>
+        <item quantity="many">إذا لم يظهر اختيار في إعداد، فالأعمال تختلف فيه. ما تختاره يسري عليها كلها (%d).</item>
+        <item quantity="other">إذا لم يظهر اختيار في إعداد، فالأعمال تختلف فيه. ما تختاره يسري عليها كلها (%d).</item>
+    </plurals>
+    <plurals name="chapter_languages_hidden">
+        <item quantity="zero">لا لغات مخفية</item>
+        <item quantity="one">لغة واحدة مخفية</item>
+        <item quantity="two">لغتان مخفيتان</item>
+        <item quantity="few">%d لغات مخفية</item>
+        <item quantity="many">%d لغة مخفية</item>
+        <item quantity="other">%d لغة مخفية</item>
+    </plurals>
+    <plurals name="entries_selected_to_move">
+        <item quantity="zero">لا أعمال محدّدة</item>
+        <item quantity="one">عمل واحد محدّد</item>
+        <item quantity="two">عملان محدّدان</item>
+        <item quantity="few">%1$d أعمال محدّدة</item>
+        <item quantity="many">%1$d عملًا محدّدًا</item>
+        <item quantity="other">%1$d عمل محدّد</item>
+    </plurals>
+    <plurals name="scanlators_hidden">
+        <item quantity="zero">لا فرق مخفية</item>
+        <item quantity="one">فريق واحد مخفي</item>
+        <item quantity="two">فريقان مخفيان</item>
+        <item quantity="few">%d فرق مخفية</item>
+        <item quantity="many">%d فريقًا مخفيًا</item>
+        <item quantity="other">%d فريق مخفي</item>
+    </plurals>
+    <plurals name="updates_hidden">
+        <item quantity="zero">لا تحديثات مخفية</item>
+        <item quantity="one">تحديث واحد مخفي</item>
+        <item quantity="two">تحديثان مخفيان</item>
+        <item quantity="few">%d تحديثات مخفية</item>
+        <item quantity="many">%d تحديثًا مخفيًا</item>
+        <item quantity="other">%d تحديث مخفي</item>
+    </plurals>
+    <plurals name="library_search_hidden_by_filters">
+        <item quantity="zero">لا تخفي التصفية أي عمل يطابق «%2$s»</item>
+        <item quantity="one">تخفي التصفية عملًا واحدًا يطابق «%2$s»</item>
+        <item quantity="two">تخفي التصفية عملين يطابقان «%2$s»</item>
+        <item quantity="few">تخفي التصفية %1$d أعمال تطابق «%2$s»</item>
+        <item quantity="many">تخفي التصفية %1$d عملًا يطابق «%2$s»</item>
+        <item quantity="other">تخفي التصفية %1$d عمل يطابق «%2$s»</item>
+    </plurals>
+    <plurals name="library_search_hidden_by_sources">
+        <item quantity="zero">لا أعمال مخفية تطابق «%2$s»</item>
+        <item quantity="one">أُخفي عمل واحد يطابق «%2$s» لأن مصدره معطّل</item>
+        <item quantity="two">أُخفي عملان يطابقان «%2$s» لأن مصدريهما معطّلان</item>
+        <item quantity="few">أُخفيت %1$d أعمال تطابق «%2$s» لأن مصادرها معطّلة</item>
+        <item quantity="many">أُخفي %1$d عملًا يطابق «%2$s» لأن مصادرها معطّلة</item>
+        <item quantity="other">أُخفي %1$d عمل يطابق «%2$s» لأن مصادرها معطّلة</item>
+    </plurals>
+    <plurals name="library_search_more_hidden_by_sources">
+        <item quantity="zero">لا أعمال أخرى تطابق «%2$s»</item>
+        <item quantity="one">عمل آخر يطابق «%2$s»، لكن مصدره معطّل</item>
+        <item quantity="two">عملان آخران يطابقان «%2$s»، لكن مصدريهما معطّلان</item>
+        <item quantity="few">%1$d أعمال أخرى تطابق «%2$s»، لكن مصادرها معطّلة</item>
+        <item quantity="many">%1$d عملًا آخر يطابق «%2$s»، لكن مصادرها معطّلة</item>
+        <item quantity="other">%1$d عمل آخر يطابق «%2$s»، لكن مصادرها معطّلة</item>
+    </plurals>
+    <plurals name="titles_hidden">
+        <item quantity="zero">لا أعمال مخفية</item>
+        <item quantity="one">عمل واحد مخفي</item>
+        <item quantity="two">عملان مخفيان</item>
+        <item quantity="few">%d أعمال مخفية</item>
+        <item quantity="many">%d عملًا مخفيًا</item>
+        <item quantity="other">%d عمل مخفي</item>
+    </plurals>
+    <plurals name="titles_hidden_by_sources">
+        <item quantity="zero">لا أعمال مخفية</item>
+        <item quantity="one">أُخفي عمل واحد لأن مصدره معطّل</item>
+        <item quantity="two">أُخفي عملان لأن مصدريهما معطّلان</item>
+        <item quantity="few">أُخفيت %d أعمال لأن مصادرها معطّلة</item>
+        <item quantity="many">أُخفي %d عملًا لأن مصادرها معطّلة</item>
+        <item quantity="other">أُخفي %d عمل لأن مصادرها معطّلة</item>
+    </plurals>
+    <plurals name="titles_are_hidden">
+        <item quantity="zero">لا أعمال مخفية في المكتبة</item>
+        <item quantity="one">في المكتبة عمل واحد مخفي</item>
+        <item quantity="two">في المكتبة عملان مخفيان</item>
+        <item quantity="few">في المكتبة %d أعمال مخفية</item>
+        <item quantity="many">في المكتبة %d عملًا مخفيًا</item>
+        <item quantity="other">في المكتبة %d عمل مخفي</item>
+    </plurals>
+    <plurals name="titles_sources_turned_off">
+        <item quantity="zero">المصادر معطّلة.</item>
+        <item quantity="one">مصدره معطّل.</item>
+        <item quantity="two">مصدراهما معطّلان.</item>
+        <item quantity="few">مصادرها معطّلة.</item>
+        <item quantity="many">مصادرها معطّلة.</item>
+        <item quantity="other">مصادرها معطّلة.</item>
+    </plurals>
+    <plurals name="hidden_by_filters">
+        <item quantity="zero">لم تُخفِ التصفية شيئًا</item>
+        <item quantity="one">أخفت التصفية واحدًا</item>
+        <item quantity="two">أخفت التصفية اثنين</item>
+        <item quantity="few">أخفت التصفية %d</item>
+        <item quantity="many">أخفت التصفية %d</item>
+        <item quantity="other">أخفت التصفية %d</item>
+    </plurals>
+    <plurals name="more_hidden_by_sources">
+        <item quantity="zero">لا عناصر أخرى مخفية</item>
+        <item quantity="one">عنصر آخر مخفي، لأن مصدره معطّل</item>
+        <item quantity="two">عنصران آخران مخفيان، لأن مصدريهما معطّلان</item>
+        <item quantity="few">%d عناصر أخرى مخفية، لأن مصادرها معطّلة</item>
+        <item quantity="many">%d عنصرًا آخر مخفيًا، لأن مصادرها معطّلة</item>
+        <item quantity="other">%d عنصر آخر مخفي، لأن مصادرها معطّلة</item>
+    </plurals>
+    <plurals name="are_hidden">
+        <item quantity="zero">لا عناصر مخفية</item>
+        <item quantity="one">عنصر واحد مخفي</item>
+        <item quantity="two">عنصران مخفيان</item>
+        <item quantity="few">%d عناصر مخفية</item>
+        <item quantity="many">%d عنصرًا مخفيًا</item>
+        <item quantity="other">%d عنصر مخفي</item>
+    </plurals>
+    <plurals name="minutes_left">
+        <item quantity="zero">بقي أقل من دقيقة</item>
+        <item quantity="one">بقيت دقيقة</item>
+        <item quantity="two">بقيت دقيقتان</item>
+        <item quantity="few">بقي %d د</item>
+        <item quantity="many">بقي %d د</item>
+        <item quantity="other">بقي %d د</item>
+    </plurals>
+    <plurals name="book_reader_search_matches">
+        <item quantity="zero">لا نتائج</item>
+        <item quantity="one">نتيجة واحدة</item>
+        <item quantity="two">نتيجتان</item>
+        <item quantity="few">%d نتائج</item>
+        <item quantity="many">%d نتيجة</item>
+        <item quantity="other">%d نتيجة</item>
+    </plurals>
+    <plurals name="book_reader_search_chapters">
+        <item quantity="zero">%d فصل</item>
+        <item quantity="one">فصل واحد</item>
+        <item quantity="two">فصلين</item>
+        <item quantity="few">%d فصول</item>
+        <item quantity="many">%d فصلًا</item>
+        <item quantity="other">%d فصل</item>
+    </plurals>
+    <plurals name="book_text_rules_count">
+        <item quantity="zero">لا قواعد</item>
+        <item quantity="one">قاعدة واحدة</item>
+        <item quantity="two">قاعدتان</item>
+        <item quantity="few">%d قواعد</item>
+        <item quantity="many">%d قاعدة</item>
+        <item quantity="other">%d قاعدة</item>
+    </plurals>
+    <plurals name="sync_local_source_sending">
+        <item quantity="zero">لا أعمال قيد الإرسال</item>
+        <item quantity="one">جارٍ إرسال عمل واحد</item>
+        <item quantity="two">جارٍ إرسال عملين</item>
+        <item quantity="few">جارٍ إرسال %d أعمال</item>
+        <item quantity="many">جارٍ إرسال %d عملًا</item>
+        <item quantity="other">جارٍ إرسال %d عمل</item>
+    </plurals>
+    <plurals name="sync_files_too_large">
+        <item quantity="zero">لا ملفات أكبر مما يقبله الخادم</item>
+        <item quantity="one">ملف واحد أكبر مما يقبله الخادم</item>
+        <item quantity="two">ملفان أكبر مما يقبله الخادم</item>
+        <item quantity="few">%d ملفات أكبر مما يقبله الخادم</item>
+        <item quantity="many">%d ملفًا أكبر مما يقبله الخادم</item>
+        <item quantity="other">%d ملف أكبر مما يقبله الخادم</item>
+    </plurals>
+    <plurals name="sync_files_no_room">
+        <item quantity="zero">تتسع مساحتك على الخادم لكل الملفات</item>
+        <item quantity="one">ملف واحد لا تتسع له مساحتك على الخادم</item>
+        <item quantity="two">ملفان لا تتسع لهما مساحتك على الخادم</item>
+        <item quantity="few">%d ملفات لا تتسع لها مساحتك على الخادم</item>
+        <item quantity="many">%d ملفًا لا تتسع لها مساحتك على الخادم</item>
+        <item quantity="other">%d ملف لا تتسع لها مساحتك على الخادم</item>
+    </plurals>
+    <plurals name="count_of_files">
+        <item quantity="zero">%1$d من %2$d ملف</item>
+        <item quantity="one">%1$d من ملف واحد</item>
+        <item quantity="two">%1$d من ملفين</item>
+        <item quantity="few">%1$d من %2$d ملفات</item>
+        <item quantity="many">%1$d من %2$d ملفًا</item>
+        <item quantity="other">%1$d من %2$d ملف</item>
+    </plurals>
+    <plurals name="files_count">
+        <item quantity="zero">لا ملفات</item>
+        <item quantity="one">ملف واحد</item>
+        <item quantity="two">ملفان</item>
+        <item quantity="few">%d ملفات</item>
+        <item quantity="many">%d ملفًا</item>
+        <item quantity="other">%d ملف</item>
+    </plurals>
+    <plurals name="sync_local_title_downloaded_files">
+        <item quantity="zero">لا ملفات منزَّلة</item>
+        <item quantity="one">ملف منزَّل واحد</item>
+        <item quantity="two">ملفان منزَّلان</item>
+        <item quantity="few">%d ملفات منزَّلة</item>
+        <item quantity="many">%d ملفًا منزَّلًا</item>
+        <item quantity="other">%d ملف منزَّل</item>
+    </plurals>
+    <plurals name="sync_local_title_added_files">
+        <item quantity="zero">لا ملفات أضافها الجهاز</item>
+        <item quantity="one">ملف واحد أضافه الجهاز</item>
+        <item quantity="two">ملفان أضافهما الجهاز</item>
+        <item quantity="few">%d ملفات أضافها الجهاز</item>
+        <item quantity="many">%d ملفًا أضافها الجهاز</item>
+        <item quantity="other">%d ملف أضافها الجهاز</item>
+    </plurals>
+    <plurals name="sync_local_title_take_off_not_here">
+        <item quantity="zero">كل الملفات موجودة على هذا الجهاز.</item>
+        <item quantity="one">ملف واحد ليس على هذا الجهاز، وسيُحذف من الخادم. إذا أردت الاحتفاظ به فنزّله أولًا.</item>
+        <item quantity="two">ملفان ليسا على هذا الجهاز، وسيُحذفان من الخادم. إذا أردت الاحتفاظ بهما فنزّلهما أولًا.</item>
+        <item quantity="few">%1$d ملفات ليست على هذا الجهاز، وستُحذف من الخادم. إذا أردت الاحتفاظ بها فنزّلها أولًا.</item>
+        <item quantity="many">%1$d ملفًا ليست على هذا الجهاز، وستُحذف من الخادم. إذا أردت الاحتفاظ بها فنزّلها أولًا.</item>
+        <item quantity="other">%1$d ملف ليست على هذا الجهاز، وستُحذف من الخادم. إذا أردت الاحتفاظ بها فنزّلها أولًا.</item>
+    </plurals>
+    <plurals name="sync_local_source_take_type_off">
+        <item quantity="zero">عدم إزالة أي عمل من الخادم</item>
+        <item quantity="one">إزالة عمل واحد من الخادم أيضًا</item>
+        <item quantity="two">إزالة عملين من الخادم أيضًا</item>
+        <item quantity="few">إزالة %1$d أعمال من الخادم أيضًا</item>
+        <item quantity="many">إزالة %1$d عملًا من الخادم أيضًا</item>
+        <item quantity="other">إزالة %1$d عمل من الخادم أيضًا</item>
+    </plurals>
+    <plurals name="sync_local_files_free_up_text">
+        <item quantity="zero">لا ملفات منزَّلة لحذفها من هذا الجهاز.</item>
+        <item quantity="one">سيُحذف ملف منزَّل واحد من هذا الجهاز ويبقى على الخادم. أما ملفاتك الخاصة فتبقى هنا.</item>
+        <item quantity="two">سيُحذف ملفان منزَّلان من هذا الجهاز ويبقيان على الخادم. أما ملفاتك الخاصة فتبقى هنا.</item>
+        <item quantity="few">ستُحذف %1$d ملفات منزَّلة من هذا الجهاز وتبقى على الخادم. أما ملفاتك الخاصة فتبقى هنا.</item>
+        <item quantity="many">سيُحذف %1$d ملفًا منزَّلًا من هذا الجهاز وتبقى على الخادم. أما ملفاتك الخاصة فتبقى هنا.</item>
+        <item quantity="other">سيُحذف %1$d ملف منزَّل من هذا الجهاز وتبقى على الخادم. أما ملفاتك الخاصة فتبقى هنا.</item>
+    </plurals>
+    <plurals name="sync_files_to_move">
+        <item quantity="zero">نُقلت كل الأغلفة والخطوط والترجمات المصاحبة والنماذج</item>
+        <item quantity="one">بقي نقل ملف واحد (غلاف أو خط أو ترجمة مصاحبة أو نموذج)</item>
+        <item quantity="two">بقي نقل ملفين (أغلفة أو خطوط أو ترجمات مصاحبة أو نماذج)</item>
+        <item quantity="few">بقي نقل %d ملفات (أغلفة وخطوط وترجمات مصاحبة ونماذج)</item>
+        <item quantity="many">بقي نقل %d ملفًا (أغلفة وخطوط وترجمات مصاحبة ونماذج)</item>
+        <item quantity="other">بقي نقل %d ملف (أغلفة وخطوط وترجمات مصاحبة ونماذج)</item>
+    </plurals>
+    <plurals name="sync_files_missing">
+        <item quantity="zero">كل الأغلفة والخطوط والترجمات المصاحبة والنماذج على الخادم</item>
+        <item quantity="one">ينقص الخادم ملف واحد (غلاف أو خط أو ترجمة مصاحبة أو نموذج)</item>
+        <item quantity="two">ينقص الخادم ملفان (أغلفة أو خطوط أو ترجمات مصاحبة أو نماذج)</item>
+        <item quantity="few">ينقص الخادم %d ملفات (أغلفة وخطوط وترجمات مصاحبة ونماذج)</item>
+        <item quantity="many">ينقص الخادم %d ملفًا (أغلفة وخطوط وترجمات مصاحبة ونماذج)</item>
+        <item quantity="other">ينقص الخادم %d ملف (أغلفة وخطوط وترجمات مصاحبة ونماذج)</item>
+    </plurals>
+    <plurals name="sync_choice_synced_except">
+        <item quantity="zero">المزامنة مفعّلة</item>
+        <item quantity="one">المزامنة مفعّلة · يبقى إعداد واحد على هذا الجهاز</item>
+        <item quantity="two">المزامنة مفعّلة · يبقى إعدادان على هذا الجهاز</item>
+        <item quantity="few">المزامنة مفعّلة · تبقى %d إعدادات على هذا الجهاز</item>
+        <item quantity="many">المزامنة مفعّلة · يبقى %d إعدادًا على هذا الجهاز</item>
+        <item quantity="other">المزامنة مفعّلة · يبقى %d إعداد على هذا الجهاز</item>
+    </plurals>
+    <plurals name="sync_unsent">
+        <item quantity="zero">أُرسلت كل التغييرات</item>
+        <item quantity="one">تغيير واحد لم يُرسَل بعد</item>
+        <item quantity="two">تغييران لم يُرسَلا بعد</item>
+        <item quantity="few">%d تغييرات لم تُرسَل بعد</item>
+        <item quantity="many">%d تغييرًا لم تُرسَل بعد</item>
+        <item quantity="other">%d تغيير لم تُرسَل بعد</item>
+    </plurals>
+    <plurals name="sync_unsent_warning">
+        <item quantity="zero">وصلت كل تغييرات هذا الجهاز إلى %2$s.</item>
+        <item quantity="one">تغيير واحد أُجري هنا لم يصل إلى %2$s بعد، ولن يصل إلى أجهزتك الأخرى.</item>
+        <item quantity="two">تغييران أُجريا هنا لم يصلا إلى %2$s بعد، ولن يصلا إلى أجهزتك الأخرى.</item>
+        <item quantity="few">%1$d تغييرات أُجريت هنا لم تصل إلى %2$s بعد، ولن تصل إلى أجهزتك الأخرى.</item>
+        <item quantity="many">%1$d تغييرًا أُجريت هنا لم تصل إلى %2$s بعد، ولن تصل إلى أجهزتك الأخرى.</item>
+        <item quantity="other">%1$d تغيير أُجريت هنا لم تصل إلى %2$s بعد، ولن تصل إلى أجهزتك الأخرى.</item>
+    </plurals>
+    <plurals name="sync_arrived_summary">
+        <item quantity="zero">لا إعدادات في آخر 14 يومًا</item>
+        <item quantity="one">إعداد واحد في آخر 14 يومًا</item>
+        <item quantity="two">إعدادان في آخر 14 يومًا</item>
+        <item quantity="few">%d إعدادات في آخر 14 يومًا</item>
+        <item quantity="many">%d إعدادًا في آخر 14 يومًا</item>
+        <item quantity="other">%d إعداد في آخر 14 يومًا</item>
+    </plurals>
+    <plurals name="sync_choices_settings_count">
+        <item quantity="zero">أي إعداد</item>
+        <item quantity="one">إعدادًا واحدًا</item>
+        <item quantity="two">إعدادين</item>
+        <item quantity="few">%d إعدادات</item>
+        <item quantity="many">%d إعدادًا</item>
+        <item quantity="other">%d إعداد</item>
+    </plurals>
+    <plurals name="sync_devices_older">
+        <item quantity="zero">خيارات كل الأجهزة معروفة</item>
+        <item quantity="one">جهاز واحد إصداره أقدم ولا يُعرف خياره</item>
+        <item quantity="two">جهازان إصدارهما أقدم ولا يُعرف خيارهما</item>
+        <item quantity="few">%d أجهزة إصدارها أقدم ولا يُعرف خيارها</item>
+        <item quantity="many">%d جهازًا إصدارها أقدم ولا يُعرف خيارها</item>
+        <item quantity="other">%d جهاز إصدارها أقدم ولا يُعرف خيارها</item>
+    </plurals>
+    <plurals name="sync_arrived_settings">
+        <item quantity="zero">لم يُغيَّر أي إعداد على %2$s</item>
+        <item quantity="one">غُيّر إعداد واحد على %2$s</item>
+        <item quantity="two">غُيّر إعدادان على %2$s</item>
+        <item quantity="few">غُيّرت %1$d إعدادات على %2$s</item>
+        <item quantity="many">غُيّر %1$d إعدادًا على %2$s</item>
+        <item quantity="other">غُيّر %1$d إعداد على %2$s</item>
+    </plurals>
+    <plurals name="sync_arrived_unseen">
+        <item quantity="zero">لم يتغيّر هنا أي إعداد</item>
+        <item quantity="one">تغيّر هنا إعداد واحد</item>
+        <item quantity="two">تغيّر هنا إعدادان</item>
+        <item quantity="few">تغيّرت هنا %d إعدادات</item>
+        <item quantity="many">تغيّر هنا %d إعدادًا</item>
+        <item quantity="other">تغيّر هنا %d إعداد</item>
+    </plurals>
+    <plurals name="sync_keep_only_here_detail">
+        <item quantity="zero">تتوقف مزامنتها على هذا الجهاز</item>
+        <item quantity="one">تتوقف مزامنته على هذا الجهاز</item>
+        <item quantity="two">تتوقف مزامنتهما على هذا الجهاز</item>
+        <item quantity="few">تتوقف مزامنتها على هذا الجهاز</item>
+        <item quantity="many">تتوقف مزامنتها على هذا الجهاز</item>
+        <item quantity="other">تتوقف مزامنتها على هذا الجهاز</item>
+    </plurals>
+    <plurals name="sync_keep_everywhere_detail">
+        <item quantity="zero">تُرسَل إلى أجهزتك الأخرى</item>
+        <item quantity="one">يُرسَل إلى أجهزتك الأخرى</item>
+        <item quantity="two">يُرسَلان إلى أجهزتك الأخرى</item>
+        <item quantity="few">تُرسَل إلى أجهزتك الأخرى</item>
+        <item quantity="many">تُرسَل إلى أجهزتك الأخرى</item>
+        <item quantity="other">تُرسَل إلى أجهزتك الأخرى</item>
+    </plurals>
+    <plurals name="name_and_more">
+        <item quantity="zero">%1$s</item>
+        <item quantity="one">%1$s وواحد آخر</item>
+        <item quantity="two">%1$s واثنان آخران</item>
+        <item quantity="few">%1$s و%2$d غيرها</item>
+        <item quantity="many">%1$s و%2$d غيرها</item>
+        <item quantity="other">%1$s و%2$d غيرها</item>
+    </plurals>
+    <plurals name="sync_held_aside">
+        <item quantity="zero">طُبّقت كل التغييرات على هذا الجهاز.</item>
+        <item quantity="one">تعذَّر تطبيق تغيير واحد على هذا الجهاز. سيبقى محفوظًا إلى أن يُحدَّث Katari ثم تُعاد المحاولة، وتستمر مزامنة ما عداه كالمعتاد.</item>
+        <item quantity="two">تعذَّر تطبيق تغييرين على هذا الجهاز. سيبقيان محفوظين إلى أن يُحدَّث Katari ثم تُعاد المحاولة، وتستمر مزامنة ما عداهما كالمعتاد.</item>
+        <item quantity="few">تعذَّر تطبيق %d تغييرات على هذا الجهاز. ستبقى محفوظة إلى أن يُحدَّث Katari ثم تُعاد المحاولة، وتستمر مزامنة ما عداها كالمعتاد.</item>
+        <item quantity="many">تعذَّر تطبيق %d تغييرًا على هذا الجهاز. ستبقى محفوظة إلى أن يُحدَّث Katari ثم تُعاد المحاولة، وتستمر مزامنة ما عداها كالمعتاد.</item>
+        <item quantity="other">تعذَّر تطبيق %d تغيير على هذا الجهاز. ستبقى محفوظة إلى أن يُحدَّث Katari ثم تُعاد المحاولة، وتستمر مزامنة ما عداها كالمعتاد.</item>
+    </plurals>
+    <plurals name="sync_held_ahead">
+        <item quantity="zero">لا تغييرات بتوقيت متقدم على ساعة هذا الجهاز.</item>
+        <item quantity="one">وصل تغيير واحد بتوقيت متقدم على ساعة هذا الجهاز، وسيُطبَّق حين تتوافق الساعات. لحل ذلك، فعّل الضبط التلقائي للوقت على كل جهاز.</item>
+        <item quantity="two">وصل تغييران بتوقيت متقدم على ساعة هذا الجهاز، وسيُطبَّقان حين تتوافق الساعات. لحل ذلك، فعّل الضبط التلقائي للوقت على كل جهاز.</item>
+        <item quantity="few">وصلت %d تغييرات بتوقيت متقدم على ساعة هذا الجهاز، وستُطبَّق حين تتوافق الساعات. لحل ذلك، فعّل الضبط التلقائي للوقت على كل جهاز.</item>
+        <item quantity="many">وصل %d تغييرًا بتوقيت متقدم على ساعة هذا الجهاز، وستُطبَّق حين تتوافق الساعات. لحل ذلك، فعّل الضبط التلقائي للوقت على كل جهاز.</item>
+        <item quantity="other">وصل %d تغيير بتوقيت متقدم على ساعة هذا الجهاز، وستُطبَّق حين تتوافق الساعات. لحل ذلك، فعّل الضبط التلقائي للوقت على كل جهاز.</item>
+    </plurals>
+    <plurals name="sync_status_held_ahead">
+        <item quantity="zero">لا تغييرات تنتظر ضبط الساعة</item>
+        <item quantity="one">تغيير واحد ينتظر: ساعة أحد الأجهزة غير مضبوطة</item>
+        <item quantity="two">تغييران ينتظران: ساعة أحد الأجهزة غير مضبوطة</item>
+        <item quantity="few">%d تغييرات تنتظر: ساعة أحد الأجهزة غير مضبوطة</item>
+        <item quantity="many">%d تغييرًا تنتظر: ساعة أحد الأجهزة غير مضبوطة</item>
+        <item quantity="other">%d تغيير تنتظر: ساعة أحد الأجهزة غير مضبوطة</item>
+    </plurals>
+    <plurals name="sync_status_held_aside">
+        <item quantity="zero">لا تغييرات تنتظر تحديث Katari</item>
+        <item quantity="one">تغيير واحد ينتظر تحديث Katari</item>
+        <item quantity="two">تغييران ينتظران تحديث Katari</item>
+        <item quantity="few">%d تغييرات تنتظر تحديث Katari</item>
+        <item quantity="many">%d تغييرًا تنتظر تحديث Katari</item>
+        <item quantity="other">%d تغيير تنتظر تحديث Katari</item>
+    </plurals>
+    <plurals name="sync_download_requested_later">
+        <item quantity="zero">يصل الطلب إلى %1$s إذا تمت مزامنته اليوم</item>
+        <item quantity="one">يصل الطلب إلى %1$s إذا تمت مزامنته خلال يوم واحد</item>
+        <item quantity="two">يصل الطلب إلى %1$s إذا تمت مزامنته خلال يومين</item>
+        <item quantity="few">يصل الطلب إلى %1$s إذا تمت مزامنته خلال %2$d أيام</item>
+        <item quantity="many">يصل الطلب إلى %1$s إذا تمت مزامنته خلال %2$d يومًا</item>
+        <item quantity="other">يصل الطلب إلى %1$s إذا تمت مزامنته خلال %2$d يوم</item>
+    </plurals>
+    <plurals name="sync_download_device_away">
+        <item quantity="zero">%1$s · تنتهي مهلة الطلب اليوم</item>
+        <item quantity="one">%1$s · تنتهي مهلة الطلب بعد يوم واحد</item>
+        <item quantity="two">%1$s · تنتهي مهلة الطلب بعد يومين</item>
+        <item quantity="few">%1$s · تنتهي مهلة الطلب بعد %2$d أيام</item>
+        <item quantity="many">%1$s · تنتهي مهلة الطلب بعد %2$d يومًا</item>
+        <item quantity="other">%1$s · تنتهي مهلة الطلب بعد %2$d يوم</item>
+    </plurals>
+    <plurals name="sync_questions_waiting">
+        <item quantity="zero">لا أسئلة تنتظر إجابتك</item>
+        <item quantity="one">سؤال واحد ينتظر إجابتك</item>
+        <item quantity="two">سؤالان ينتظران إجابتك</item>
+        <item quantity="few">%d أسئلة تنتظر إجابتك</item>
+        <item quantity="many">%d سؤالًا تنتظر إجابتك</item>
+        <item quantity="other">%d سؤال تنتظر إجابتك</item>
+    </plurals>
+    <plurals name="sync_question_removal_title">
+        <item quantity="zero">لم يُزَل أي عمل</item>
+        <item quantity="one">أُزيل عمل واحد</item>
+        <item quantity="two">أُزيل عملان</item>
+        <item quantity="few">أُزيلت %d أعمال</item>
+        <item quantity="many">أُزيل %d عملًا</item>
+        <item quantity="other">أُزيل %d عمل</item>
+    </plurals>
+    <plurals name="sync_question_profile_removal_text">
+        <item quantity="zero">حُذف على %2$s ولا يضم أي عمل، ويبقى هنا حتى تجيب. إذا أبقيته عاد إلى كل أجهزتك.</item>
+        <item quantity="one">حُذف على %2$s وهو يضم عملًا واحدًا، ويبقى هنا حتى تجيب. إذا أبقيته عاد إلى كل أجهزتك.</item>
+        <item quantity="two">حُذف على %2$s وهو يضم عملين، ويبقى هنا حتى تجيب. إذا أبقيته عاد إلى كل أجهزتك.</item>
+        <item quantity="few">حُذف على %2$s وهو يضم %1$d أعمال، ويبقى هنا حتى تجيب. إذا أبقيته عاد إلى كل أجهزتك.</item>
+        <item quantity="many">حُذف على %2$s وهو يضم %1$d عملًا، ويبقى هنا حتى تجيب. إذا أبقيته عاد إلى كل أجهزتك.</item>
+        <item quantity="other">حُذف على %2$s وهو يضم %1$d عمل، ويبقى هنا حتى تجيب. إذا أبقيته عاد إلى كل أجهزتك.</item>
+    </plurals>
+    <plurals name="sync_question_removal_done">
+        <item quantity="zero">لم يُزَل أي عمل</item>
+        <item quantity="one">تمت إزالة عمل واحد</item>
+        <item quantity="two">تمت إزالة عملين</item>
+        <item quantity="few">تمت إزالة %d أعمال</item>
+        <item quantity="many">تمت إزالة %d عملًا</item>
+        <item quantity="other">تمت إزالة %d عمل</item>
+    </plurals>
+    <plurals name="sync_minutes">
+        <item quantity="zero">أقل من دقيقة</item>
+        <item quantity="one">دقيقة واحدة</item>
+        <item quantity="two">دقيقتين</item>
+        <item quantity="few">%d دقائق</item>
+        <item quantity="many">%d دقيقة</item>
+        <item quantity="other">%d دقيقة</item>
+    </plurals>
+    <plurals name="sync_first_sync_titles">
+        <item quantity="zero">لا أعمال</item>
+        <item quantity="one">عمل واحد</item>
+        <item quantity="two">عملان</item>
+        <item quantity="few">%d أعمال</item>
+        <item quantity="many">%d عملًا</item>
+        <item quantity="other">%d عمل</item>
+    </plurals>
+    <plurals name="extension_store_delete_kept">
+        <item quantity="zero">لا إضافات مثبّتة منه.</item>
+        <item quantity="one">لن تصل تحديثات بعد الآن إلى الإضافة المثبّتة منه، لكنها تواصل العمل إن أبقيتها.</item>
+        <item quantity="two">لن تصل تحديثات بعد الآن إلى الإضافتين المثبّتتين منه، لكنهما تواصلان العمل إن أبقيتهما.</item>
+        <item quantity="few">لن تصل تحديثات بعد الآن إلى %d إضافات مثبّتة منه، لكنها تواصل العمل إن أبقيتها.</item>
+        <item quantity="many">لن تصل تحديثات بعد الآن إلى %d إضافة مثبّتة منه، لكنها تواصل العمل إن أبقيتها.</item>
+        <item quantity="other">لن تصل تحديثات بعد الآن إلى %d إضافة مثبّتة منه، لكنها تواصل العمل إن أبقيتها.</item>
+    </plurals>
+    <plurals name="extension_store_delete_uninstall">
+        <item quantity="zero">إلغاء تثبيتها أيضًا</item>
+        <item quantity="one">إلغاء تثبيتها أيضًا</item>
+        <item quantity="two">إلغاء تثبيتهما أيضًا</item>
+        <item quantity="few">إلغاء تثبيتها أيضًا</item>
+        <item quantity="many">إلغاء تثبيتها أيضًا</item>
+        <item quantity="other">إلغاء تثبيتها أيضًا</item>
+    </plurals>
+    <plurals name="extension_store_delete_uninstall_everywhere">
+        <item quantity="zero">إلغاء تثبيتها على كل أجهزتك</item>
+        <item quantity="one">إلغاء تثبيتها على كل أجهزتك</item>
+        <item quantity="two">إلغاء تثبيتهما على كل أجهزتك</item>
+        <item quantity="few">إلغاء تثبيتها على كل أجهزتك</item>
+        <item quantity="many">إلغاء تثبيتها على كل أجهزتك</item>
+        <item quantity="other">إلغاء تثبيتها على كل أجهزتك</item>
+    </plurals>
+    <plurals name="extension_store_delete_titles">
+        <item quantity="zero">لا أعمال من هذا المتجر في مكتبتك</item>
+        <item quantity="one">في مكتبتك عمل واحد من هذا المتجر</item>
+        <item quantity="two">في مكتبتك عملان من هذا المتجر</item>
+        <item quantity="few">في مكتبتك %d أعمال من هذا المتجر</item>
+        <item quantity="many">في مكتبتك %d عملًا من هذا المتجر</item>
+        <item quantity="other">في مكتبتك %d عمل من هذا المتجر</item>
+    </plurals>
+    <plurals name="extension_uninstall_titles">
+        <item quantity="zero">لا يأتي منها أي عمل في مكتبتك.</item>
+        <item quantity="one">يأتي منها عمل واحد في مكتبتك. سيبقى في المكتبة، لكن لن يصله جديد حتى تثبّت الإضافة من جديد.</item>
+        <item quantity="two">يأتي منها عملان في مكتبتك. سيبقيان في المكتبة، لكن لن يصلهما جديد حتى تثبّت الإضافة من جديد.</item>
+        <item quantity="few">يأتي منها %d أعمال في مكتبتك. ستبقى في المكتبة، لكن لن يصلها جديد حتى تثبّت الإضافة من جديد.</item>
+        <item quantity="many">يأتي منها %d عملًا في مكتبتك. ستبقى في المكتبة، لكن لن يصلها جديد حتى تثبّت الإضافة من جديد.</item>
+        <item quantity="other">يأتي منها %d عمل في مكتبتك. ستبقى في المكتبة، لكن لن يصلها جديد حتى تثبّت الإضافة من جديد.</item>
+    </plurals>
+    <plurals name="extensions_uninstall_title">
+        <item quantity="zero">هل تريد إلغاء تثبيت الإضافات؟</item>
+        <item quantity="one">هل تريد إلغاء تثبيت إضافة واحدة؟</item>
+        <item quantity="two">هل تريد إلغاء تثبيت إضافتين؟</item>
+        <item quantity="few">هل تريد إلغاء تثبيت %d إضافات؟</item>
+        <item quantity="many">هل تريد إلغاء تثبيت %d إضافة؟</item>
+        <item quantity="other">هل تريد إلغاء تثبيت %d إضافة؟</item>
+    </plurals>
+    <plurals name="extensions_uninstall_titles">
+        <item quantity="zero">لا يأتي منها أي عمل في مكتبتك.</item>
+        <item quantity="one">يأتي منها عمل واحد في مكتبتك. سيبقى في المكتبة، لكن لن يصله جديد حتى تثبّت إضافته من جديد.</item>
+        <item quantity="two">يأتي منها عملان في مكتبتك. سيبقيان في المكتبة، لكن لن يصلهما جديد حتى تثبّت الإضافات من جديد.</item>
+        <item quantity="few">يأتي منها %d أعمال في مكتبتك. ستبقى في المكتبة، لكن لن يصلها جديد حتى تثبّت الإضافات من جديد.</item>
+        <item quantity="many">يأتي منها %d عملًا في مكتبتك. ستبقى في المكتبة، لكن لن يصلها جديد حتى تثبّت الإضافات من جديد.</item>
+        <item quantity="other">يأتي منها %d عمل في مكتبتك. ستبقى في المكتبة، لكن لن يصلها جديد حتى تثبّت الإضافات من جديد.</item>
+    </plurals>
+    <plurals name="local_source_loose_files">
+        <item quantity="zero">تظهر كل الملفات</item>
+        <item quantity="one">ملف واحد لا يظهر: ضعه في مجلد خاص به</item>
+        <item quantity="two">ملفان لا يظهران: ضع كلًا منهما في مجلد خاص به</item>
+        <item quantity="few">%d ملفات لا تظهر: ضع كلًا منها في مجلد خاص به</item>
+        <item quantity="many">%d ملفًا لا يظهر: ضع كلًا منها في مجلد خاص به</item>
+        <item quantity="other">%d ملف لا يظهر: ضع كلًا منها في مجلد خاص به</item>
+    </plurals>
+    <plurals name="sources_turned_off_count">
+        <item quantity="zero">لا مصادر معطّلة</item>
+        <item quantity="one">مصدر واحد معطّل</item>
+        <item quantity="two">مصدران معطّلان</item>
+        <item quantity="few">%d مصادر معطّلة</item>
+        <item quantity="many">%d مصدرًا معطّلًا</item>
+        <item quantity="other">%d مصدر معطّل</item>
+    </plurals>
+    <plurals name="missing_extensions_titles">
+        <item quantity="zero">لا أعمال</item>
+        <item quantity="one">عمل واحد</item>
+        <item quantity="two">عملان</item>
+        <item quantity="few">%d أعمال</item>
+        <item quantity="many">%d عملًا</item>
+        <item quantity="other">%d عمل</item>
+    </plurals>
+    <plurals name="missing_extensions_notice">
+        <item quantity="zero">كل إضافات المكتبة مثبّتة هنا</item>
+        <item quantity="one">في المكتبة عمل يحتاج إلى إضافة غير مثبّتة هنا</item>
+        <item quantity="two">في المكتبة عملان يحتاجان إلى إضافات غير مثبّتة هنا</item>
+        <item quantity="few">في المكتبة %d أعمال تحتاج إلى إضافات غير مثبّتة هنا</item>
+        <item quantity="many">في المكتبة %d عملًا تحتاج إلى إضافات غير مثبّتة هنا</item>
+        <item quantity="other">في المكتبة %d عمل تحتاج إلى إضافات غير مثبّتة هنا</item>
+    </plurals>
+    <plurals name="missing_extensions_notice_profiles">
+        <item quantity="zero">كل إضافات ملفاتك الشخصية مثبّتة هنا</item>
+        <item quantity="one">في ملف شخصي آخر عمل يحتاج إلى إضافة غير مثبّتة هنا</item>
+        <item quantity="two">في ملفاتك الشخصية عملان يحتاجان إلى إضافات غير مثبّتة هنا</item>
+        <item quantity="few">في ملفاتك الشخصية %d أعمال تحتاج إلى إضافات غير مثبّتة هنا</item>
+        <item quantity="many">في ملفاتك الشخصية %d عملًا تحتاج إلى إضافات غير مثبّتة هنا</item>
+        <item quantity="other">في ملفاتك الشخصية %d عمل تحتاج إلى إضافات غير مثبّتة هنا</item>
+    </plurals>
+    <plurals name="untrusted_extensions_notice">
+        <item quantity="zero">كل إضافات المكتبة موثوقة هنا</item>
+        <item quantity="one">في المكتبة عمل يحتاج إلى إضافة لم تثق بها هنا بعد</item>
+        <item quantity="two">في المكتبة عملان يحتاجان إلى إضافات لم تثق بها هنا بعد</item>
+        <item quantity="few">في المكتبة %d أعمال تحتاج إلى إضافات لم تثق بها هنا بعد</item>
+        <item quantity="many">في المكتبة %d عملًا تحتاج إلى إضافات لم تثق بها هنا بعد</item>
+        <item quantity="other">في المكتبة %d عمل تحتاج إلى إضافات لم تثق بها هنا بعد</item>
+    </plurals>
+    <plurals name="untrusted_extensions_notice_profiles">
+        <item quantity="zero">كل إضافات ملفاتك الشخصية موثوقة هنا</item>
+        <item quantity="one">في ملف شخصي آخر عمل يحتاج إلى إضافة لم تثق بها هنا بعد</item>
+        <item quantity="two">في ملفاتك الشخصية عملان يحتاجان إلى إضافات لم تثق بها هنا بعد</item>
+        <item quantity="few">في ملفاتك الشخصية %d أعمال تحتاج إلى إضافات لم تثق بها هنا بعد</item>
+        <item quantity="many">في ملفاتك الشخصية %d عملًا تحتاج إلى إضافات لم تثق بها هنا بعد</item>
+        <item quantity="other">في ملفاتك الشخصية %d عمل تحتاج إلى إضافات لم تثق بها هنا بعد</item>
+    </plurals>
+    <plurals name="onboarding_finish_missing">
+        <item quantity="zero">لا تحتاج أعمالك إلى إضافات أخرى.</item>
+        <item quantity="one">يحتاج عمل واحد إلى إضافة يمكنك تثبيتها هنا.</item>
+        <item quantity="two">يحتاج عملان إلى إضافات يمكنك تثبيتها هنا.</item>
+        <item quantity="few">تحتاج %d أعمال إلى إضافات يمكنك تثبيتها هنا.</item>
+        <item quantity="many">يحتاج %d عملًا إلى إضافات يمكنك تثبيتها هنا.</item>
+        <item quantity="other">يحتاج %d عمل إلى إضافات يمكنك تثبيتها هنا.</item>
+    </plurals>
+    <plurals name="onboarding_finish_missing_so_far">
+        <item quantity="zero">حتى الآن، لا تحتاج أعمالك إلى إضافات أخرى.</item>
+        <item quantity="one">حتى الآن، يحتاج عمل واحد إلى إضافة يمكنك تثبيتها هنا.</item>
+        <item quantity="two">حتى الآن، يحتاج عملان إلى إضافات يمكنك تثبيتها هنا.</item>
+        <item quantity="few">حتى الآن، تحتاج %d أعمال إلى إضافات يمكنك تثبيتها هنا.</item>
+        <item quantity="many">حتى الآن، يحتاج %d عملًا إلى إضافات يمكنك تثبيتها هنا.</item>
+        <item quantity="other">حتى الآن، يحتاج %d عمل إلى إضافات يمكنك تثبيتها هنا.</item>
+    </plurals>
+    <plurals name="restore_status_done_errors">
+        <item quantity="zero">تمت استعادة المكتبة بلا أخطاء</item>
+        <item quantity="one">تمت استعادة المكتبة مع خطأ واحد</item>
+        <item quantity="two">تمت استعادة المكتبة مع خطأين</item>
+        <item quantity="few">تمت استعادة المكتبة مع %d أخطاء</item>
+        <item quantity="many">تمت استعادة المكتبة مع %d خطأً</item>
+        <item quantity="other">تمت استعادة المكتبة مع %d خطأ</item>
+    </plurals>
+    <plurals name="onboarding_finish_stores_unreadable">
+        <item quantity="zero">تعذَّر البحث في المتاجر عن إضافات لأعمالك.</item>
+        <item quantity="one">تعذَّر البحث في المتاجر عن الإضافة التي يحتاج إليها عمل واحد.</item>
+        <item quantity="two">تعذَّر البحث في المتاجر عن الإضافات التي يحتاج إليها عملان.</item>
+        <item quantity="few">تعذَّر البحث في المتاجر عن الإضافات التي تحتاج إليها %d أعمال.</item>
+        <item quantity="many">تعذَّر البحث في المتاجر عن الإضافات التي يحتاج إليها %d عملًا.</item>
+        <item quantity="other">تعذَّر البحث في المتاجر عن الإضافات التي يحتاج إليها %d عمل.</item>
+    </plurals>
+    <plurals name="missing_extensions_install">
+        <item quantity="zero">تثبيت</item>
+        <item quantity="one">تثبيت واحدة</item>
+        <item quantity="two">تثبيت اثنتين</item>
+        <item quantity="few">تثبيت %d</item>
+        <item quantity="many">تثبيت %d</item>
+        <item quantity="other">تثبيت %d</item>
+    </plurals>
+    <plurals name="other_device_extensions_uninstall">
+        <item quantity="zero">إلغاء التثبيت</item>
+        <item quantity="one">إلغاء تثبيت واحدة</item>
+        <item quantity="two">إلغاء تثبيت اثنتين</item>
+        <item quantity="few">إلغاء تثبيت %d</item>
+        <item quantity="many">إلغاء تثبيت %d</item>
+        <item quantity="other">إلغاء تثبيت %d</item>
+    </plurals>
+    <plurals name="asked_uninstalls_notice_store">
+        <item quantity="zero">أُزيل متجر %1$s، ولا إضافات منه هنا.</item>
+        <item quantity="one">أُزيل متجر %1$s. هل تريد إلغاء تثبيت إضافته هنا أيضًا؟</item>
+        <item quantity="two">أُزيل متجر %1$s. هل تريد إلغاء تثبيت إضافتيه هنا أيضًا؟</item>
+        <item quantity="few">أُزيل متجر %1$s. هل تريد إلغاء تثبيت %2$d إضافات منه هنا أيضًا؟</item>
+        <item quantity="many">أُزيل متجر %1$s. هل تريد إلغاء تثبيت %2$d إضافة منه هنا أيضًا؟</item>
+        <item quantity="other">أُزيل متجر %1$s. هل تريد إلغاء تثبيت %2$d إضافة منه هنا أيضًا؟</item>
+    </plurals>
+    <plurals name="backup_conversion_entries_so_far">
+        <item quantity="zero">لا أعمال حتى الآن</item>
+        <item quantity="one">عمل واحد حتى الآن</item>
+        <item quantity="two">عملان حتى الآن</item>
+        <item quantity="few">%d أعمال حتى الآن</item>
+        <item quantity="many">%d عملًا حتى الآن</item>
+        <item quantity="other">%d عمل حتى الآن</item>
+    </plurals>
+    <plurals name="backup_conversion_entry_summary">
+        <item quantity="zero">نسخ احتياطية من %1$s والتطبيقات المبنية عليها</item>
+        <item quantity="one">نسخ احتياطية من %1$s والتطبيقات المبنية عليه</item>
+        <item quantity="two">نسخ احتياطية من %1$s والتطبيقات المبنية عليهما</item>
+        <item quantity="few">نسخ احتياطية من %1$s والتطبيقات المبنية عليها</item>
+        <item quantity="many">نسخ احتياطية من %1$s والتطبيقات المبنية عليها</item>
+        <item quantity="other">نسخ احتياطية من %1$s والتطبيقات المبنية عليها</item>
+    </plurals>
+    <plurals name="backup_conversion_count_entries">
+        <item quantity="zero">لا أعمال</item>
+        <item quantity="one">عمل واحد</item>
+        <item quantity="two">عملان</item>
+        <item quantity="few">%d أعمال</item>
+        <item quantity="many">%d عملًا</item>
+        <item quantity="other">%d عمل</item>
+    </plurals>
+    <plurals name="backup_conversion_count_categories">
+        <item quantity="zero">لا فئات</item>
+        <item quantity="one">فئة واحدة</item>
+        <item quantity="two">فئتان</item>
+        <item quantity="few">%d فئات</item>
+        <item quantity="many">%d فئة</item>
+        <item quantity="other">%d فئة</item>
+    </plurals>
+    <plurals name="backup_conversion_count_settings">
+        <item quantity="zero">لا إعدادات</item>
+        <item quantity="one">إعداد واحد</item>
+        <item quantity="two">إعدادان</item>
+        <item quantity="few">%d إعدادات</item>
+        <item quantity="many">%d إعدادًا</item>
+        <item quantity="other">%d إعداد</item>
+    </plurals>
+    <plurals name="backup_conversion_count_sources">
+        <item quantity="zero">لا مصادر</item>
+        <item quantity="one">مصدر واحد</item>
+        <item quantity="two">مصدران</item>
+        <item quantity="few">%d مصادر</item>
+        <item quantity="many">%d مصدرًا</item>
+        <item quantity="other">%d مصدر</item>
+    </plurals>
+    <plurals name="backup_conversion_count_stores">
+        <item quantity="zero">لا متاجر</item>
+        <item quantity="one">متجر واحد</item>
+        <item quantity="two">متجران</item>
+        <item quantity="few">%d متاجر</item>
+        <item quantity="many">%d متجرًا</item>
+        <item quantity="other">%d متجر</item>
+    </plurals>
+    <plurals name="backup_conversion_count_extensions">
+        <item quantity="zero">لا إضافات</item>
+        <item quantity="one">إضافة واحدة</item>
+        <item quantity="two">إضافتان</item>
+        <item quantity="few">%d إضافات</item>
+        <item quantity="many">%d إضافة</item>
+        <item quantity="other">%d إضافة</item>
+    </plurals>
+    <plurals name="backup_conversion_count_items">
+        <item quantity="zero">لا عناصر</item>
+        <item quantity="one">عنصر واحد</item>
+        <item quantity="two">عنصران</item>
+        <item quantity="few">%d عناصر</item>
+        <item quantity="many">%d عنصرًا</item>
+        <item quantity="other">%d عنصر</item>
+    </plurals>
+    <plurals name="backup_conversion_count_parts">
+        <item quantity="zero">لا أجزاء</item>
+        <item quantity="one">جزء واحد</item>
+        <item quantity="two">جزآن</item>
+        <item quantity="few">%d أجزاء</item>
+        <item quantity="many">%d جزءًا</item>
+        <item quantity="other">%d جزء</item>
+    </plurals>
+    <plurals name="action_show_more">
+        <item quantity="zero">عرض المزيد</item>
+        <item quantity="one">عرض المزيد (%d)</item>
+        <item quantity="two">عرض المزيد (%d)</item>
+        <item quantity="few">عرض المزيد (%d)</item>
+        <item quantity="many">عرض المزيد (%d)</item>
+        <item quantity="other">عرض المزيد (%d)</item>
+    </plurals>
+    <plurals name="backup_kept">
+        <item quantity="zero">لا نسخ محفوظة</item>
+        <item quantity="one">نسخة محفوظة واحدة</item>
+        <item quantity="two">نسختان محفوظتان</item>
+        <item quantity="few">%d نسخ محفوظة</item>
+        <item quantity="many">%d نسخة محفوظة</item>
+        <item quantity="other">%d نسخة محفوظة</item>
+    </plurals>
+    <plurals name="backup_count">
+        <item quantity="zero">لا نسخ احتياطية</item>
+        <item quantity="one">نسخة احتياطية واحدة</item>
+        <item quantity="two">نسختان احتياطيتان</item>
+        <item quantity="few">%d نسخ احتياطية</item>
+        <item quantity="many">%d نسخة احتياطية</item>
+        <item quantity="other">%d نسخة احتياطية</item>
+    </plurals>
+    <plurals name="backup_device_count">
+        <item quantity="zero">لا أجهزة</item>
+        <item quantity="one">جهاز واحد</item>
+        <item quantity="two">جهازان</item>
+        <item quantity="few">%d أجهزة</item>
+        <item quantity="many">%d جهازًا</item>
+        <item quantity="other">%d جهاز</item>
+    </plurals>
+    <plurals name="backup_profile_count">
+        <item quantity="zero">لا ملفات شخصية</item>
+        <item quantity="one">ملف شخصي واحد</item>
+        <item quantity="two">ملفان شخصيان</item>
+        <item quantity="few">%d ملفات شخصية</item>
+        <item quantity="many">%d ملفًا شخصيًا</item>
+        <item quantity="other">%d ملف شخصي</item>
+    </plurals>
+    <plurals name="subtitle_search_downloads_a_day_anonymous">
+        <item quantity="zero">لا تنزيلات دون حساب</item>
+        <item quantity="one">تنزيل واحد في اليوم دون حساب</item>
+        <item quantity="two">تنزيلان في اليوم دون حساب</item>
+        <item quantity="few">%d تنزيلات في اليوم دون حساب</item>
+        <item quantity="many">%d تنزيلًا في اليوم دون حساب</item>
+        <item quantity="other">%d تنزيل في اليوم دون حساب</item>
+    </plurals>
+    <plurals name="subtitle_search_downloads_left_anonymous">
+        <item quantity="zero">لم يبقَ اليوم أي تنزيل من %2$d دون حساب</item>
+        <item quantity="one">بقي اليوم تنزيل واحد من %2$d دون حساب</item>
+        <item quantity="two">بقي اليوم تنزيلان من %2$d دون حساب</item>
+        <item quantity="few">بقي اليوم %1$d تنزيلات من %2$d دون حساب</item>
+        <item quantity="many">بقي اليوم %1$d تنزيلًا من %2$d دون حساب</item>
+        <item quantity="other">بقي اليوم %1$d تنزيل من %2$d دون حساب</item>
+    </plurals>
+    <plurals name="subtitle_search_downloads_a_day">
+        <item quantity="zero">لا تنزيلات</item>
+        <item quantity="one">تنزيل واحد في اليوم</item>
+        <item quantity="two">تنزيلان في اليوم</item>
+        <item quantity="few">%d تنزيلات في اليوم</item>
+        <item quantity="many">%d تنزيلًا في اليوم</item>
+        <item quantity="other">%d تنزيل في اليوم</item>
+    </plurals>
+    <plurals name="subtitle_search_downloads_left">
+        <item quantity="zero">لم يبقَ اليوم أي تنزيل من %2$d</item>
+        <item quantity="one">بقي اليوم تنزيل واحد من %2$d</item>
+        <item quantity="two">بقي اليوم تنزيلان من %2$d</item>
+        <item quantity="few">بقي اليوم %1$d تنزيلات من %2$d</item>
+        <item quantity="many">بقي اليوم %1$d تنزيلًا من %2$d</item>
+        <item quantity="other">بقي اليوم %1$d تنزيل من %2$d</item>
+    </plurals>
+    <plurals name="subtitle_search_download_count">
+        <item quantity="zero">لا تنزيلات</item>
+        <item quantity="one">تنزيل واحد</item>
+        <item quantity="two">تنزيلان</item>
+        <item quantity="few">%s تنزيلات</item>
+        <item quantity="many">%s تنزيلًا</item>
+        <item quantity="other">%s تنزيل</item>
+    </plurals>
+    <plurals name="move_entries_moved">
+        <item quantity="zero">لم يُنقل شيء إلى %2$s</item>
+        <item quantity="one">تم نقل عمل واحد إلى %2$s</item>
+        <item quantity="two">تم نقل عملين إلى %2$s</item>
+        <item quantity="few">تم نقل %1$d أعمال إلى %2$s</item>
+        <item quantity="many">تم نقل %1$d عملًا إلى %2$s</item>
+        <item quantity="other">تم نقل %1$d عمل إلى %2$s</item>
+    </plurals>
+    <plurals name="move_entries_stayed">
+        <item quantity="zero">ولم يبقَ شيء</item>
+        <item quantity="one">وبقي عمل واحد</item>
+        <item quantity="two">وبقي عملان</item>
+        <item quantity="few">وبقيت %1$d أعمال</item>
+        <item quantity="many">وبقي %1$d عملًا</item>
+        <item quantity="other">وبقي %1$d عمل</item>
+    </plurals>
+    <plurals name="series_moved_to">
+        <item quantity="zero">لم ينتقل أي عمل إلى %2$s</item>
+        <item quantity="one">انتقل عمل واحد إلى %2$s</item>
+        <item quantity="two">انتقل عملان إلى %2$s</item>
+        <item quantity="few">انتقلت %1$d أعمال إلى %2$s</item>
+        <item quantity="many">انتقل %1$d عملًا إلى %2$s</item>
+        <item quantity="other">انتقل %1$d عمل إلى %2$s</item>
+    </plurals>
+    <plurals name="series_not_moved_to">
+        <item quantity="zero">انتقلت كل الأعمال إلى %2$s</item>
+        <item quantity="one">تعذَّر نقل عمل واحد إلى %2$s</item>
+        <item quantity="two">تعذَّر نقل عملين إلى %2$s</item>
+        <item quantity="few">تعذَّر نقل %1$d أعمال إلى %2$s</item>
+        <item quantity="many">تعذَّر نقل %1$d عملًا إلى %2$s</item>
+        <item quantity="other">تعذَّر نقل %1$d عمل إلى %2$s</item>
+    </plurals>
+    <plurals name="series_joined_library">
+        <item quantity="zero">لم ينضم أي منها إلى عمل في المكتبة</item>
+        <item quantity="one">انضم واحد إلى عمل في المكتبة</item>
+        <item quantity="two">انضم اثنان إلى أعمال في المكتبة</item>
+        <item quantity="few">انضمت %1$d إلى أعمال في المكتبة</item>
+        <item quantity="many">انضم %1$d إلى أعمال في المكتبة</item>
+        <item quantity="other">انضم %1$d إلى أعمال في المكتبة</item>
+    </plurals>
+    <plurals name="series_not_moved">
+        <item quantity="zero">انتقلت كلها</item>
+        <item quantity="one">تعذَّر نقل واحد</item>
+        <item quantity="two">تعذَّر نقل اثنين</item>
+        <item quantity="few">تعذَّر نقل %1$d</item>
+        <item quantity="many">تعذَّر نقل %1$d</item>
+        <item quantity="other">تعذَّر نقل %1$d</item>
+    </plurals>
+    <plurals name="anime_playback_seek_backward">
+        <item quantity="zero">ترجيع 0 ثانية</item>
+        <item quantity="one">ترجيع ثانية واحدة</item>
+        <item quantity="two">ترجيع ثانيتين</item>
+        <item quantity="few">ترجيع %d ثوانٍ</item>
+        <item quantity="many">ترجيع %d ثانية</item>
+        <item quantity="other">ترجيع %d ثانية</item>
+    </plurals>
+    <plurals name="anime_playback_seek_forward">
+        <item quantity="zero">تقديم 0 ثانية</item>
+        <item quantity="one">تقديم ثانية واحدة</item>
+        <item quantity="two">تقديم ثانيتين</item>
+        <item quantity="few">تقديم %d ثوانٍ</item>
+        <item quantity="many">تقديم %d ثانية</item>
+        <item quantity="other">تقديم %d ثانية</item>
+    </plurals>
+</resources>
