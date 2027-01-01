@@ -35,7 +35,7 @@ fun appUpdateAboutRows(
     var askingForNightly by rememberSaveable { mutableStateOf(false) }
     val switchTo = { channel: AppUpdateChannel ->
         preferences.channel.set(channel)
-        controller.refresh()
+        controller.checkNow()
     }
     // Makes way for the backup page and is there again after it. The channel changes only after the backup, which holds
     // it: restored on Stable, it would otherwise switch to Nightly.
