@@ -18,6 +18,7 @@ import app.katari.sync.client.status.SyncStatus
 import app.katari.sync.ui.guide.SyncGuide
 import app.katari.sync.ui.guide.SyncGuideAction
 import app.katari.sync.ui.link.rememberLinkCodeEntry
+import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import tachiyomi.i18n.*
@@ -65,9 +66,10 @@ internal fun setUpPreferences(
     if (!canKeepSignIn) {
         add(
             Preference.PreferenceItem.CustomPreference(title = "keyring", framed = false) {
+                val note = LocalAppUiGraph.current.secretStore.texts.unavailableNote ?: return@CustomPreference
                 Column {
                     RowGroupGap()
-                    NoticeCard(stringResource(MR.strings.sync_no_keyring), NoticeTone.Warning)
+                    NoticeCard(stringResource(note), NoticeTone.Warning)
                 }
             },
         )

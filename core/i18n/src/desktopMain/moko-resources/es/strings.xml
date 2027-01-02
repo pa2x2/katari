@@ -24,6 +24,6 @@
     <string name="pref_keep_running_in_tray_no_tray">Este escritorio no tiene bandeja del sistema, así que al cerrar la ventana se cierra Katari</string>
     <string name="pref_start_at_login">Abrir al iniciar sesión en el equipo</string>
     <string name="pref_start_at_login_summary">Se abre oculta en la bandeja, y la sincronización y las tareas en segundo plano funcionan desde el principio</string>
-    <string name="subtitle_account_needs_keyring">Para iniciar sesión se necesita un depósito de claves, y no hay ninguno iniciado. Inicia uno, como GNOME Keyring o KWallet.</string>
+    <string name="sign_in_needs_keyring">Para iniciar sesión se necesita un depósito de claves, y no hay ninguno iniciado. Inicia uno, como GNOME Keyring o KWallet.</string>
     <string name="source_web_view_unavailable">Esta fuente necesita una vista web y Katari no puede abrirla.</string>
 </resources>

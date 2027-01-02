@@ -54,7 +54,7 @@ internal class SecretServiceStore : SecretStore {
     override val texts = SecretStoreTexts(
         serverKeyNote = MR.strings.server_connection_security_description_keyring,
         passwordNote = PlatformStrings.subtitle_account_password_note,
-        unavailableNote = PlatformStrings.subtitle_account_needs_keyring,
+        unavailableNote = PlatformStrings.sign_in_needs_keyring,
         syncSignInUnreadable = PlatformStrings.sync_status_token_unreadable,
         syncSignInUnreadableHelp = PlatformStrings.sync_token_unreadable_help,
         readAgain = PlatformStrings.sync_action_unlock_keyring,

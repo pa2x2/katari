@@ -24,6 +24,6 @@
     <string name="pref_start_at_login">Start at login</string>
     <string name="pref_start_at_login_summary">Starts hidden in the tray when you sign in, so sync and background work run from the start</string>
     <string name="subtitle_account_password_note">Your password is kept in your desktop\'s keyring, so Katari can sign in again each day.</string>
-    <string name="subtitle_account_needs_keyring">Signing in needs a keyring, and none is running. Start one, such as GNOME Keyring or KWallet, to sign in.</string>
+    <string name="sign_in_needs_keyring">Signing in needs a keyring, and none is running. Start one, such as GNOME Keyring or KWallet, to sign in.</string>
     <string name="source_web_view_unavailable">This source needs a web view, and Katari can\'t open one for it.</string>
 </resources>

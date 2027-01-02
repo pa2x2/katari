@@ -24,6 +24,6 @@
     <string name="pref_keep_running_in_tray_no_tray">Seu ambiente não tem bandeja do sistema, então fechar a janela encerra o Katari</string>
     <string name="pref_start_at_login">Abrir ao iniciar a sessão</string>
     <string name="pref_start_at_login_summary">Abre oculto na bandeja quando você entra no sistema, para que a sincronização e as tarefas em segundo plano já comecem</string>
-    <string name="subtitle_account_needs_keyring">Para entrar é preciso um chaveiro, e nenhum está em execução. Inicie um, como o GNOME Keyring ou o KWallet.</string>
+    <string name="sign_in_needs_keyring">Para entrar é preciso um chaveiro, e nenhum está em execução. Inicie um, como o GNOME Keyring ou o KWallet.</string>
     <string name="source_web_view_unavailable">Esta fonte precisa de uma visualização da web, e o Katari não consegue abrir uma para ela.</string>
 </resources>

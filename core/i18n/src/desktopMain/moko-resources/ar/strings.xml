@@ -24,6 +24,6 @@
     <string name="pref_start_at_login">التشغيل عند تسجيل الدخول</string>
     <string name="pref_start_at_login_summary">يبدأ Katari مخفيًا في شريط النظام عند تسجيل الدخول إلى الكمبيوتر، فتعمل المزامنة ومهام الخلفية من البداية</string>
     <string name="subtitle_account_password_note">تُحفظ كلمة المرور في مخزن مفاتيح النظام، ليتمكن Katari من تسجيل الدخول من جديد كل يوم.</string>
-    <string name="subtitle_account_needs_keyring">يحتاج تسجيل الدخول إلى مخزن مفاتيح، ولا يعمل أي مخزن الآن. شغّل واحدًا، مثل GNOME Keyring أو KWallet.</string>
+    <string name="sign_in_needs_keyring">يحتاج تسجيل الدخول إلى مخزن مفاتيح، ولا يعمل أي مخزن الآن. شغّل واحدًا، مثل GNOME Keyring أو KWallet.</string>
     <string name="source_web_view_unavailable">يحتاج هذا المصدر إلى صفحة ويب لا يستطيع Katari فتحها.</string>
 </resources>

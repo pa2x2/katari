@@ -386,9 +386,9 @@
     <string name="translation_source_automatic_detected_declared">Detected %1$s · marked as %2$s</string>
     <string name="translation_languages_unpairable">Not available from %1$s</string>
     <string name="translation_models_required">Language data is required before translation can continue.</string>
-    <string name="translation_service_disabled">Enable the Android translation service to continue.</string>
+    <string name="translation_service_disabled">Turn on the device\'s translation service to continue.</string>
     <string name="translation_setup_in_progress">Translation setup is in progress…</string>
-    <string name="translation_service_missing">This device does not provide the Android translation service.</string>
+    <string name="translation_service_missing">This device has no translation service of its own.</string>
     <string name="translation_unsupported_language">The language %s is not supported.</string>
     <string name="translation_unsupported_shown_pair_suggestions">Translation between these languages is not supported. Translate to:</string>
     <string name="translation_unsupported_shown_pair_engine_suggestions">%1$s can\'t translate between these languages. Translate to:</string>
@@ -3336,7 +3336,7 @@
     <string name="app_update_now">Update now</string>
     <string name="app_update_skip_version">Skip this version</string>
     <string name="app_update_allow_installs">Allow installs</string>
-    <string name="app_update_permission_note">Android needs your permission for Katari to install updates. Allow Katari to install apps, then come back. You only need to do this once.</string>
+    <string name="app_update_permission_note">Katari needs your permission to install updates. Allow it to install apps, then come back. You only need to do this once.</string>
     <string name="app_update_installing">Installing…</string>
     <string name="app_update_installing_note">Katari closes to finish the update. Open it again to use the new version.</string>
     <string name="app_update_preparing">Preparing the new version…</string>
@@ -3361,12 +3361,12 @@
     <string name="app_update_error_github_unexpected">GitHub didn\'t answer the update check as expected. Try again later.</string>
     <string name="app_update_error_download">The download failed.</string>
     <string name="app_update_error_download_detail">The download failed: %1$s</string>
-    <string name="app_update_error_signature">This update is signed with a different key than the installed app, so Android won\'t install it over this build. Install it from GitHub instead.</string>
+    <string name="app_update_error_signature">This update is signed with a different key than the installed app, so it can\'t be installed over this build. Install it from GitHub instead.</string>
     <string name="app_update_error_storage">There isn\'t enough free storage to install the update.</string>
     <string name="app_update_error_install">The update couldn\'t be installed.</string>
     <string name="app_update_error_install_detail">The update couldn\'t be installed: %1$s</string>
     <string name="app_update_error_unsigned">This update isn\'t signed with Katari\'s release key, so Katari won\'t install it.</string>
-    <string name="app_update_error_not_replaceable">Katari can\'t replace its AppImage at %1$s. Move it to a folder you can write to, or download the update from its release page.</string>
+    <string name="app_update_error_not_replaceable">Katari can\'t replace its own file at %1$s. Move it to a folder you can write to, or download the update from its release page.</string>
     <!-- mpv add-on -->
     <string name="mpv_addon">mpv add-on</string>
     <string name="mpv_addon_section">Add-on</string>
@@ -3937,7 +3937,6 @@
     <string name="sync_action_sign_in_with_address">Sign in with server address</string>
     <string name="sync_scan_code">Scan a code</string>
     <string name="sync_enter_code">Enter a code</string>
-    <string name="sync_no_keyring">No keyring found. Sync keeps its sign-in in the desktop keyring (Secret Service); start one, such as GNOME Keyring or KWallet, then sign in.</string>
 
     <!-- Sync: signing in -->
     <string name="sync_sign_in_title">Sign in to sync</string>

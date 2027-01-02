@@ -10,6 +10,7 @@ import app.katari.sync.client.server.shownAddress
 import app.katari.sync.protocol.version.ProtocolCompatibility
 import app.katari.sync.ui.guide.ServerFix
 import app.katari.sync.ui.guide.ServerFixAction
+import app.katari.ui.di.LocalAppUiGraph
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
@@ -30,7 +31,8 @@ fun joinProblemText(result: JoinResult, path: JoinPath): String? = when (result)
     is JoinResult.Joined -> null
     is JoinResult.ServerNotReady -> serverCheckProblemText(result.check)
     JoinResult.Unreachable -> stringResource(MR.strings.sync_server_unreachable)
-    JoinResult.NoSecretStore -> stringResource(MR.strings.sync_no_keyring)
+    JoinResult.NoSecretStore ->
+        LocalAppUiGraph.current.secretStore.texts.unavailableNote?.let { stringResource(it) }
     is JoinResult.Refused -> when (val reason = result.reason) {
         Refusal.NotAccepted, Refusal.TokenNotAccepted -> stringResource(
             when (path) {

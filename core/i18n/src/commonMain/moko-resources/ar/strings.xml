@@ -358,9 +358,9 @@
     <string name="translation_source_automatic_detected_declared">اللغة المكتشفة: %1$s · بحسب بيانات النص: %2$s</string>
     <string name="translation_languages_unpairable">لا تتوفر الترجمة إليها من %1$s</string>
     <string name="translation_models_required">يجب تنزيل بيانات اللغة قبل متابعة الترجمة.</string>
-    <string name="translation_service_disabled">فعّل خدمة الترجمة في Android للمتابعة.</string>
+    <string name="translation_service_disabled">فعّل خدمة الترجمة على الجهاز للمتابعة.</string>
     <string name="translation_setup_in_progress">جارٍ إعداد الترجمة…</string>
-    <string name="translation_service_missing">خدمة الترجمة في Android غير متاحة على هذا الجهاز.</string>
+    <string name="translation_service_missing">لا توجد على هذا الجهاز خدمة ترجمة مدمجة.</string>
     <string name="translation_unsupported_language">اللغة %s غير مدعومة.</string>
     <string name="translation_unsupported_shown_pair_suggestions">الترجمة بين هاتين اللغتين غير مدعومة. الترجمة إلى:</string>
     <string name="translation_unsupported_shown_pair_engine_suggestions">لا يترجم %1$s بين هاتين اللغتين. الترجمة إلى:</string>
@@ -2978,7 +2978,7 @@
     <string name="app_update_now">التحديث الآن</string>
     <string name="app_update_skip_version">تخطي هذا الإصدار</string>
     <string name="app_update_allow_installs">السماح بالتثبيت</string>
-    <string name="app_update_permission_note">يحتاج Katari إلى إذن من Android لتثبيت التحديثات. اسمح له بتثبيت التطبيقات ثم عُد إلى هنا. لن تحتاج إلى ذلك إلا مرة واحدة.</string>
+    <string name="app_update_permission_note">يحتاج Katari إلى إذنك لتثبيت التحديثات. اسمح له بتثبيت التطبيقات ثم عُد إلى هنا. لن تحتاج إلى ذلك إلا مرة واحدة.</string>
     <string name="app_update_installing">جارٍ التثبيت…</string>
     <string name="app_update_installing_note">سيُغلق Katari لإكمال التحديث. افتحه من جديد لاستخدام الإصدار الجديد.</string>
     <string name="app_update_preparing">جارٍ تجهيز الإصدار الجديد…</string>
@@ -3003,12 +3003,12 @@
     <string name="app_update_error_github_unexpected">جاء رد غير متوقع من GitHub عند البحث عن تحديث. حاول مرة أخرى لاحقًا.</string>
     <string name="app_update_error_download">تعذَّر تنزيل التحديث.</string>
     <string name="app_update_error_download_detail">تعذَّر تنزيل التحديث: %1$s</string>
-    <string name="app_update_error_signature">مفتاح توقيع هذا التحديث يختلف عن مفتاح التطبيق المثبّت، لذلك لن يثبّته Android فوقه. ثبّته من GitHub بدلًا من ذلك.</string>
+    <string name="app_update_error_signature">مفتاح توقيع هذا التحديث يختلف عن مفتاح التطبيق المثبّت، لذلك لا يمكن تثبيته فوقه. ثبّته من GitHub بدلًا من ذلك.</string>
     <string name="app_update_error_storage">لا توجد مساحة تخزين كافية لتثبيت التحديث.</string>
     <string name="app_update_error_install">تعذَّر تثبيت التحديث.</string>
     <string name="app_update_error_install_detail">تعذَّر تثبيت التحديث: %1$s</string>
     <string name="app_update_error_unsigned">هذا التحديث غير موقّع بمفتاح إصدارات Katari، لذلك لن يُثبَّت.</string>
-    <string name="app_update_error_not_replaceable">لا يستطيع Katari استبدال ملف AppImage الخاص به في %1$s. انقله إلى مجلد يمكنك الكتابة فيه، أو نزّل التحديث من صفحة الإصدار.</string>
+    <string name="app_update_error_not_replaceable">لا يستطيع Katari استبدال ملفه في %1$s. انقله إلى مجلد يمكنك الكتابة فيه، أو نزّل التحديث من صفحة الإصدار.</string>
     <string name="mpv_addon">ملحق mpv</string>
     <string name="mpv_addon_section">الملحق</string>
     <string name="mpv_addon_summary">يشغّل صيغًا وترجمات مصاحبة منسّقة لا يشغّلها المشغّل المضمَّن، ويرفع دقة الفيديوهات ويزيد حدّتها</string>
@@ -3513,7 +3513,6 @@
     <string name="sync_action_sign_in_with_address">تسجيل الدخول بعنوان الخادم</string>
     <string name="sync_scan_code">مسح رمز</string>
     <string name="sync_enter_code">إدخال رمز</string>
-    <string name="sync_no_keyring">لم يُعثر على مخزن مفاتيح. تُحفظ بيانات دخول المزامنة في مخزن مفاتيح سطح المكتب (Secret Service)، فشغّل مخزنًا مثل GNOME Keyring أو KWallet ثم سجّل الدخول.</string>
     <string name="sync_sign_in_title">تسجيل الدخول إلى المزامنة</string>
     <string name="sync_server_address">عنوان الخادم</string>
     <string name="sync_server_checking">جارٍ التحقق من الخادم…</string>

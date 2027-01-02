@@ -24,6 +24,6 @@
     <string name="pref_keep_running_in_tray_no_tray">В вашей системе нет трея, поэтому Katari завершается вместе с окном</string>
     <string name="pref_start_at_login">Запускать при входе в систему</string>
     <string name="pref_start_at_login_summary">Katari запускается скрыто, в трее, поэтому синхронизация и фоновые задачи работают сразу</string>
-    <string name="subtitle_account_needs_keyring">Чтобы войти, нужна связка ключей, а она не запущена. Запустите её, например GNOME Keyring или KWallet.</string>
+    <string name="sign_in_needs_keyring">Чтобы войти, нужна связка ключей, а она не запущена. Запустите её, например GNOME Keyring или KWallet.</string>
     <string name="source_web_view_unavailable">Этому источнику нужен веб-просмотр, но Katari не может его открыть.</string>
 </resources>

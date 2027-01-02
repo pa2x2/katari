@@ -358,9 +358,9 @@
     <string name="translation_source_automatic_detected_declared">Detectado: %1$s · indicado: %2$s</string>
     <string name="translation_languages_unpairable">Não disponíveis a partir de: %1$s</string>
     <string name="translation_models_required">Para traduzir, primeiro são necessários os dados de idioma.</string>
-    <string name="translation_service_disabled">Ative o serviço de tradução do Android para continuar.</string>
+    <string name="translation_service_disabled">Ative o serviço de tradução do dispositivo para continuar.</string>
     <string name="translation_setup_in_progress">Configurando a tradução…</string>
-    <string name="translation_service_missing">Este dispositivo não tem o serviço de tradução do Android.</string>
+    <string name="translation_service_missing">Este dispositivo não tem um serviço de tradução próprio.</string>
     <string name="translation_unsupported_language">Idioma não compatível: %s.</string>
     <string name="translation_unsupported_shown_pair_suggestions">Não há tradução entre estes idiomas. Traduzir para:</string>
     <string name="translation_unsupported_shown_pair_engine_suggestions">%1$s não traduz entre estes idiomas. Traduzir para:</string>
@@ -2978,7 +2978,7 @@
     <string name="app_update_now">Atualizar agora</string>
     <string name="app_update_skip_version">Pular esta versão</string>
     <string name="app_update_allow_installs">Permitir instalações</string>
-    <string name="app_update_permission_note">O Android exige sua permissão para o Katari instalar atualizações. Permita a instalação de aplicativos e volte aqui. Só é preciso fazer isso uma vez.</string>
+    <string name="app_update_permission_note">O Katari precisa da sua permissão para instalar atualizações. Permita a instalação de aplicativos e volte aqui. Só é preciso fazer isso uma vez.</string>
     <string name="app_update_installing">Instalando…</string>
     <string name="app_update_installing_note">O Katari fecha para concluir a atualização. Abra de novo para usar a nova versão.</string>
     <string name="app_update_preparing">Preparando a nova versão…</string>
@@ -3003,12 +3003,12 @@
     <string name="app_update_error_github_unexpected">O GitHub deu uma resposta inesperada à busca por atualizações. Tente mais tarde.</string>
     <string name="app_update_error_download">Não foi possível baixar.</string>
     <string name="app_update_error_download_detail">Não foi possível baixar: %1$s</string>
-    <string name="app_update_error_signature">Esta atualização foi assinada com uma chave diferente da do aplicativo instalado, e o Android não vai instalá-la por cima. Instale pelo GitHub.</string>
+    <string name="app_update_error_signature">Esta atualização foi assinada com uma chave diferente da do aplicativo instalado e não pode ser instalada por cima. Instale pelo GitHub.</string>
     <string name="app_update_error_storage">Não há espaço livre suficiente para instalar a atualização.</string>
     <string name="app_update_error_install">Não foi possível instalar a atualização.</string>
     <string name="app_update_error_install_detail">Não foi possível instalar a atualização: %1$s</string>
     <string name="app_update_error_unsigned">Esta atualização não foi assinada com a chave oficial do Katari e não será instalada.</string>
-    <string name="app_update_error_not_replaceable">O Katari não consegue substituir o AppImage em %1$s. Mova-o para uma pasta com permissão de gravação ou baixe a atualização na página da versão.</string>
+    <string name="app_update_error_not_replaceable">O Katari não consegue substituir o próprio arquivo em %1$s. Mova-o para uma pasta com permissão de gravação ou baixe a atualização na página da versão.</string>
     <string name="mpv_addon">Complemento mpv</string>
     <string name="mpv_addon_section">Complemento</string>
     <string name="mpv_addon_summary">Reproduz formatos e legendas estilizadas que o player integrado não consegue, além de fazer upscaling e aumentar a nitidez dos vídeos</string>
@@ -3513,7 +3513,6 @@
     <string name="sync_action_sign_in_with_address">Entrar com o endereço do servidor</string>
     <string name="sync_scan_code">Escanear um código</string>
     <string name="sync_enter_code">Digitar um código</string>
-    <string name="sync_no_keyring">Nenhum chaveiro encontrado. A sincronização guarda o login no chaveiro do sistema (Secret Service). Inicie um, como o GNOME Keyring ou o KWallet, e entre.</string>
     <string name="sync_sign_in_title">Entrar na sincronização</string>
     <string name="sync_server_address">Endereço do servidor</string>
     <string name="sync_server_checking">Verificando o servidor…</string>

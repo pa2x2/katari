@@ -358,9 +358,9 @@
     <string name="translation_source_automatic_detected_declared">Определён: %1$s · указан: %2$s</string>
     <string name="translation_languages_unpairable">Недоступны для языка оригинала: %1$s</string>
     <string name="translation_models_required">Чтобы перевести, сначала нужны языковые данные.</string>
-    <string name="translation_service_disabled">Чтобы продолжить, включите службу перевода Android.</string>
+    <string name="translation_service_disabled">Чтобы продолжить, включите службу перевода на устройстве.</string>
     <string name="translation_setup_in_progress">Идёт настройка перевода…</string>
-    <string name="translation_service_missing">На этом устройстве нет службы перевода Android.</string>
+    <string name="translation_service_missing">На этом устройстве нет своей службы перевода.</string>
     <string name="translation_unsupported_language">Язык не поддерживается: %s.</string>
     <string name="translation_unsupported_shown_pair_suggestions">Перевод между этими языками не поддерживается. Перевести на:</string>
     <string name="translation_unsupported_shown_pair_engine_suggestions">%1$s не поддерживает перевод между этими языками. Перевести на:</string>
@@ -2978,7 +2978,7 @@
     <string name="app_update_now">Обновить сейчас</string>
     <string name="app_update_skip_version">Пропустить эту версию</string>
     <string name="app_update_allow_installs">Разрешить установку</string>
-    <string name="app_update_permission_note">Android просит разрешить Katari устанавливать обновления. Разрешите установку приложений и вернитесь сюда. Это нужно сделать один раз.</string>
+    <string name="app_update_permission_note">Чтобы устанавливать обновления, Katari нужно разрешение. Разрешите установку приложений и вернитесь сюда. Это нужно сделать один раз.</string>
     <string name="app_update_installing">Установка…</string>
     <string name="app_update_installing_note">Katari закроется, чтобы завершить обновление. Откройте приложение снова — это будет уже новая версия.</string>
     <string name="app_update_preparing">Подготовка новой версии…</string>
@@ -3003,12 +3003,12 @@
     <string name="app_update_error_github_unexpected">GitHub ответил на проверку обновлений не так, как ожидалось. Повторите позже.</string>
     <string name="app_update_error_download">Не удалось скачать.</string>
     <string name="app_update_error_download_detail">Не удалось скачать: %1$s</string>
-    <string name="app_update_error_signature">Обновление подписано не тем ключом, что установленное приложение, поэтому Android не установит его поверх. Установите версию с GitHub.</string>
+    <string name="app_update_error_signature">Обновление подписано не тем ключом, что установленное приложение, поэтому поверх него не установится. Установите версию с GitHub.</string>
     <string name="app_update_error_storage">Не хватает места, чтобы установить обновление.</string>
     <string name="app_update_error_install">Не удалось установить обновление.</string>
     <string name="app_update_error_install_detail">Не удалось установить обновление: %1$s</string>
     <string name="app_update_error_unsigned">Обновление не подписано ключом Katari, поэтому не будет установлено.</string>
-    <string name="app_update_error_not_replaceable">Не удаётся заменить AppImage: %1$s. Переместите его в папку, доступную для записи, или скачайте обновление со страницы выпуска.</string>
+    <string name="app_update_error_not_replaceable">Не удаётся заменить файл Katari: %1$s. Переместите его в папку, доступную для записи, или скачайте обновление со страницы выпуска.</string>
     <string name="mpv_addon">Аддон mpv</string>
     <string name="mpv_addon_section">Аддон</string>
     <string name="mpv_addon_summary">Воспроизводит форматы и оформленные субтитры, с которыми не справляется встроенный плеер, делает апскейлинг и повышает резкость видео</string>
@@ -3513,7 +3513,6 @@
     <string name="sync_action_sign_in_with_address">Войти, используя адрес сервера</string>
     <string name="sync_scan_code">Отсканировать код</string>
     <string name="sync_enter_code">Ввести код</string>
-    <string name="sync_no_keyring">Связка ключей не найдена, а Katari хранит в ней логин синхронизации. Запустите её (Secret Service), например GNOME Keyring или KWallet, и войдите.</string>
     <string name="sync_sign_in_title">Вход в синхронизацию</string>
     <string name="sync_server_address">Адрес сервера</string>
     <string name="sync_server_checking">Проверка сервера…</string>
