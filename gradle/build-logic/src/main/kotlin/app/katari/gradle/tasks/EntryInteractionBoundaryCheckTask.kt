@@ -927,7 +927,6 @@ private class EntryInteractionBoundaryRules(
                             return@forEach
                         }
 
-                        if (file.isPublicTypeModuleApiPath()) return@forEach
                         if (declaration.isBindingContainer(file)) return@forEach
                         if (declaration.isGraphEntryPoint(file)) return@forEach
 
@@ -1021,10 +1020,6 @@ private class EntryInteractionBoundaryRules(
 
     private fun KotlinSourceFile.isTypeBranchAllowedPath(): Boolean {
         return isRootOrTypeModuleOrTestPath()
-    }
-
-    private fun KotlinSourceFile.isPublicTypeModuleApiPath(): Boolean {
-        return relativePath in PUBLIC_TYPE_MODULE_ANDROID_COMPONENT_FILES
     }
 
     private fun KotlinSourceFile.isTestPath(): Boolean {
@@ -1202,15 +1197,6 @@ private class EntryInteractionBoundaryRules(
 
         private val ACTIVE_PROFILE_STORE_ACCESS = Regex(
             """\.(?:profileStore|privateStore|appStateStore)\(\s*\)""",
-        )
-
-        private val PUBLIC_TYPE_MODULE_ANDROID_COMPONENT_FILES = setOf(
-            "features/entry-interactions/anime/src/main/java/eu/kanade/tachiyomi/ui/video/player/" +
-                "VideoPlayerActivity.kt",
-            "features/entry-interactions/manga/src/main/java/eu/kanade/tachiyomi/ui/reader/ReaderActivity.kt",
-            "features/entry-interactions/manga/src/main/java/eu/kanade/tachiyomi/ui/reader/" +
-                "ReaderNavigationOverlayView.kt",
-            "features/entry-interactions/manga/src/main/java/eu/kanade/tachiyomi/ui/reader/viewer/ReaderButton.kt",
         )
     }
 }

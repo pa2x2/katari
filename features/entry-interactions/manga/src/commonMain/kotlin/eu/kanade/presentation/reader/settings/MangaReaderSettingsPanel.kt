@@ -78,7 +78,11 @@ internal fun MangaReaderSettingsPanel(
     ) { section, sharedRows ->
         when (section) {
             ReaderSettingsSection.Reading -> ReadingSettingsPage(screenModel, sharedRows)
-            ReaderSettingsSection.Appearance -> AppearanceSettingsPage(screenModel, showsImageEnhancement)
+            ReaderSettingsSection.Appearance -> AppearanceSettingsPage(
+                screenModel,
+                deviceControls,
+                showsImageEnhancement,
+            )
             ReaderSettingsSection.Controls -> ControlsSettingsPage(
                 screenModel,
                 deviceControls,

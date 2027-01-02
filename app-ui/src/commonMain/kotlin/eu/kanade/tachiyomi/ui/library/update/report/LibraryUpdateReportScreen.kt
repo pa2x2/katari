@@ -25,7 +25,6 @@ import eu.kanade.presentation.library.update.report.LibraryUpdateReportContent
 import eu.kanade.presentation.library.update.report.OtherDeviceUpdateReportContent
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
-import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpenMessages
 import kotlinx.coroutines.launch
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.i18n.*
@@ -47,7 +46,6 @@ class LibraryUpdateReportScreen(private val thisDevice: Boolean = false) : Scree
         val state by viewModel.state.collectAsState()
         val snackbarHostState = remember { SnackbarHostState() }
         val context = currentPlatformContext()
-        val openMessages = rememberEntryOpenMessages()
 
         // A started recheck shows up in this report as it runs, so only a queued or refused start needs a message.
         val updateStarter = rememberLibraryUpdateStarter(snackbarHostState, onViewRunning = null)
@@ -102,9 +100,7 @@ class LibraryUpdateReportScreen(private val thisDevice: Boolean = false) : Scree
                             onCheckSkipped = { scope.launch { val _ = updateStarter.start(viewModel::checkSkipped) } },
                             onStopUpdate = viewModel::stopUpdate,
                             onOpenChapter = { entry, chapter ->
-                                scope.launch {
-                                    openMessages.report(entry.type, viewModel.openChapter(context, entry, chapter))
-                                }
+                                scope.launch { val _ = viewModel.openChapter(context, entry, chapter) }
                             },
                         ),
                     )

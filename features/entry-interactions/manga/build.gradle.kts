@@ -70,6 +70,8 @@ kotlin {
                 implementation(libs.compose.multiplatform.runtime)
                 implementation(libs.compose.multiplatform.ui)
                 implementation(libs.diskLruCache)
+                // The reader's ViewModel, made with its arguments in the screen that shows it
+                implementation(libs.metrox.viewmodel.compose)
                 api(libs.metrox.viewmodel)
             }
         }
@@ -97,12 +99,6 @@ kotlin {
                 implementation(libs.bundles.androidx.lifecycle)
                 implementation(libs.bundles.coil)
                 implementation(libs.material)
-            }
-        }
-        getByName("desktopMain") {
-            dependencies {
-                // The reader's ViewModel, made with its arguments in the screen that shows it
-                implementation(libs.metrox.viewmodel.compose)
             }
         }
         getByName("androidHostTest") {

@@ -53,7 +53,6 @@ internal class DefaultEntryContinueFeature(
             EntryContinueTargetResult.NoNext -> EntryContinueResult.NoNext
             is EntryContinueTargetResult.Available -> when (openFeature.open(context, entry, target.chapter)) {
                 EntryOpenResult.Opened -> EntryContinueResult.Opened(target.chapter)
-                EntryOpenResult.ViewerUnavailable -> EntryContinueResult.ViewerUnavailable
                 EntryOpenResult.Inapplicable -> error("Continue applies to ${entry.type}, but opening doesn't")
             }
         }

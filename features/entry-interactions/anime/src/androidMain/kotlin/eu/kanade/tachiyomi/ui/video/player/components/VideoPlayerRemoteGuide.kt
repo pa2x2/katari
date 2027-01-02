@@ -22,18 +22,18 @@ internal fun VideoPlayerRemoteGuide(
         hints = listOf(
             InputGuideHint(
                 icon = MaterialSymbols.Rounded.SwapHoriz,
-                title = stringResource(PlatformStrings.anime_guide_remote_seek, seekStepSeconds),
-                details = listOf(stringResource(PlatformStrings.anime_guide_remote_hold_seek)),
+                title = stringResource(MR.strings.anime_guide_remote_seek, seekStepSeconds),
+                details = listOf(stringResource(MR.strings.anime_guide_remote_hold_seek)),
             ),
             InputGuideHint(
                 icon = MaterialSymbols.Rounded.PlayArrow,
-                title = stringResource(PlatformStrings.anime_guide_remote_play),
+                title = stringResource(MR.strings.anime_guide_remote_play),
                 details = listOf(stringResource(MR.strings.anime_guide_hold)),
             ),
             InputGuideHint(
                 icon = MaterialSymbols.Rounded.UnfoldMore,
-                title = stringResource(PlatformStrings.anime_guide_remote_controls),
-                details = listOf(stringResource(PlatformStrings.anime_guide_remote_back)),
+                title = stringResource(MR.strings.anime_guide_remote_controls),
+                details = listOf(stringResource(MR.strings.anime_guide_remote_back)),
             ),
         ),
         onDismiss = onDismiss,

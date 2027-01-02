@@ -82,7 +82,6 @@ import eu.kanade.tachiyomi.ui.deeplink.searchScreen
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import eu.kanade.tachiyomi.ui.entry.entrySelectionActionLabels
 import eu.kanade.tachiyomi.ui.entry.merge.MergeWithSheets
-import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpenMessages
 import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpener
 import eu.kanade.tachiyomi.ui.home.LocalHomeContentReadiness
 import eu.kanade.tachiyomi.ui.home.navigation.rememberBarSyncAction
@@ -118,7 +117,6 @@ data object LibraryTab : Tab {
         val opener = rememberEntryOpener()
         val context = currentPlatformContext()
         val scope = rememberCoroutineScope()
-        val openMessages = rememberEntryOpenMessages()
         val haptic = LocalHapticFeedback.current
         val graph = LocalAppUiGraph.current
         val profileManager = remember { graph.profileManager }
@@ -345,8 +343,7 @@ data object LibraryTab : Tab {
                         },
                         onContinueReadingClicked = { item: LibraryItem ->
                             scope.launch {
-                                val result = viewModel.continueEntry(context, item.entry)
-                                openMessages.report(item.entry.type, result)
+                                val _ = viewModel.continueEntry(context, item.entry)
                             }
                             Unit
                         }.takeIf { state.showContinueButton },

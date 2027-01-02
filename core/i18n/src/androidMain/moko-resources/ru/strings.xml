@@ -1,15 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="anime_guide_brightness">Проведите, чтобы изменить яркость</string>
-    <string name="anime_guide_volume">Проведите, чтобы изменить громкость</string>
-    <string name="anime_guide_tap">Нажмите, чтобы показать управление</string>
-    <string name="anime_guide_double_tap_back">Двойное нажатие: назад на %d с</string>
-    <string name="anime_guide_double_tap_forward">Двойное нажатие: вперёд на %d с</string>
-    <string name="anime_guide_remote_seek">Влево и вправо: назад и вперёд на %d с</string>
-    <string name="anime_guide_remote_hold_seek">Удерживайте, чтобы двигаться по шкале</string>
-    <string name="anime_guide_remote_play">OK: начать или приостановить</string>
-    <string name="anime_guide_remote_controls">Вверх или вниз: показать управление</string>
-    <string name="anime_guide_remote_back">Кнопка «Назад»: скрыть его</string>
     <string name="pref_load_ahead_only_over_wifi">Загружать наперёд только по Wi-Fi</string>
     <string name="pref_chapter_work_only_over_wifi">Только по Wi-Fi</string>
     <string name="sync_changes_on_mobile_data">Отправлять и получать изменения через мобильный интернет</string>

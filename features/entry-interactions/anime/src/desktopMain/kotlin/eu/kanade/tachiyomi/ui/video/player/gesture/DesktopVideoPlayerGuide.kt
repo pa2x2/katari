@@ -22,27 +22,27 @@ internal fun DesktopVideoPlayerGuide(seekStepSeconds: Int, onDismiss: () -> Unit
         hints = listOf(
             InputGuideHint(
                 icon = platformPresentation.pointerIcon,
-                title = stringResource(PlatformStrings.anime_guide_click),
+                title = stringResource(MR.strings.anime_guide_click),
                 details = listOf(
-                    stringResource(PlatformStrings.anime_guide_double_click),
+                    stringResource(MR.strings.anime_guide_double_click),
                     stringResource(MR.strings.anime_guide_hold),
-                    stringResource(PlatformStrings.anime_guide_right_click),
+                    stringResource(MR.strings.anime_guide_right_click),
                 ),
             ),
             InputGuideHint(
                 icon = MaterialSymbols.Rounded.SwipeVertical,
-                title = stringResource(PlatformStrings.anime_guide_scroll_volume),
+                title = stringResource(MR.strings.anime_guide_scroll_volume),
                 details = listOf(
-                    stringResource(PlatformStrings.anime_guide_scroll_dim),
-                    stringResource(PlatformStrings.guide_scroll_zoom),
+                    stringResource(MR.strings.anime_guide_scroll_dim),
+                    stringResource(MR.strings.guide_scroll_zoom),
                 ),
             ),
             InputGuideHint(
                 icon = MaterialSymbols.Rounded.Keyboard,
-                title = stringResource(PlatformStrings.anime_guide_keys_play),
+                title = stringResource(MR.strings.anime_guide_keys_play),
                 details = listOf(
-                    stringResource(PlatformStrings.anime_guide_keys_seek, seekStepSeconds),
-                    stringResource(PlatformStrings.guide_keys_list),
+                    stringResource(MR.strings.anime_guide_keys_seek, seekStepSeconds),
+                    stringResource(MR.strings.guide_keys_list),
                 ),
             ),
         ),

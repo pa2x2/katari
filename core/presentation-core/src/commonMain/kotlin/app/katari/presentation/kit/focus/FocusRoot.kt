@@ -77,9 +77,8 @@ internal fun FocusRootScope(
         LaunchedEffect(root) { root.takeKeyboard() }
     }
     KeysWithoutFocus(root, isAppWindow = !overlay)
-    val seesPresses = overlay || !LocalPressesPassThrough.current
     Box(
-        modifier = if (seesPresses) root.modifier.then(root.pressObserver) else root.modifier,
+        modifier = root.modifier.then(root.pressObserver),
         propagateMinConstraints = true,
     ) {
         CompositionLocalProvider(LocalFocusRoot provides root, LocalInFocusArea provides false) {
@@ -506,12 +505,6 @@ private val KeyDirections = setOf(
     FocusDirection.Left,
     FocusDirection.Right,
 )
-
-/**
- * Whether the window lies over another view that takes the presses its own controls don't, as the manga reader's bars
- * lie over its pages on Android. A window that follows every press would keep them all from that view.
- */
-val LocalPressesPassThrough = staticCompositionLocalOf { false }
 
 /** Null outside the app's window, such as in a preview. */
 internal val LocalFocusRoot = staticCompositionLocalOf<FocusRoot?> { null }

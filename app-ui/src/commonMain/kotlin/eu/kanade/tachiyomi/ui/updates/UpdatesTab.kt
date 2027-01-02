@@ -48,7 +48,6 @@ import eu.kanade.tachiyomi.ui.browse.BrowseTab
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import eu.kanade.tachiyomi.ui.entry.chapters.selected.rememberSelectedChapter
 import eu.kanade.tachiyomi.ui.entry.entrySelectionActionLabels
-import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpenMessages
 import eu.kanade.tachiyomi.ui.home.LocalHomeContentReadiness
 import eu.kanade.tachiyomi.ui.home.navigation.rememberBarSyncAction
 import eu.kanade.tachiyomi.ui.library.update.report.LibraryUpdateReportScreen
@@ -86,7 +85,6 @@ data object UpdatesTab : Tab {
         val graph = LocalAppUiGraph.current
         val contentReadiness = LocalHomeContentReadiness.current
         val scope = androidx.compose.runtime.rememberCoroutineScope()
-        val openMessages = rememberEntryOpenMessages()
         val viewModel = metroViewModel<UpdatesViewModel>()
         val settingsViewModel = metroViewModel<UpdatesSettingsViewModel>()
         val state by viewModel.state.collectAsStateWithLifecycle()
@@ -119,8 +117,7 @@ data object UpdatesTab : Tab {
         var showsDetails by rememberSaveable { mutableStateOf(false) }
         val openUpdate = { item: UpdatesItem ->
             val _ = scope.launch {
-                val result = viewModel.openUpdate(context, item) ?: return@launch
-                openMessages.report(item.update.entryType, result)
+                val _ = viewModel.openUpdate(context, item)
             }
         }
         val actionLabels = selected.map { it.update.entryType }.entrySelectionActionLabels()

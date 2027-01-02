@@ -73,7 +73,6 @@ internal object MangaEntryTypePresentationProvider : EntryTypePresentationProvid
         noScanlatorsFoundLabel = MR.strings.no_scanlators_found,
         scanlatorNotCreditedLabel = MR.strings.scanlator_not_credited,
         noNextChildLabel = MR.strings.no_next_chapter,
-        viewerUnavailableLabel = MR.strings.viewer_unavailable_reading,
         settingsTitle = MR.strings.chapter_settings,
         setSettingsAsDefaultLabel = MR.strings.action_set_as_default,
         confirmSetSettingsAsDefaultLabel = MR.strings.confirm_set_chapter_settings,

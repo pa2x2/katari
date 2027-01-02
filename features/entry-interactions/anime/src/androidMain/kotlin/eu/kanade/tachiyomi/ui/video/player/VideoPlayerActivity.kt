@@ -18,6 +18,7 @@ import androidx.lifecycle.lifecycleScope
 import app.katari.core.common.device.isTv
 import app.katari.core.metro.metroGraph
 import app.katari.entry.interactions.media.session.ViewerScreenNames
+import app.katari.entry.interactions.player.AnimePlayerRequest
 import app.katari.entry.interactions.player.PlaybackSpeed
 import app.katari.entry.interactions.runtime.EntryInteractionActivityGraph
 import app.katari.entry.interactions.runtime.keepEntryInteractionAwake
@@ -61,7 +62,7 @@ import tachiyomi.i18n.context.stringResource
  * screen itself is the shared [VideoPlayerScreen], which gets Android's engines, touch input, picture-in-picture, media
  * controls, brightness, volume and orientation from it.
  */
-class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
+internal class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
     override val shownScreenName get() = ViewerScreenNames.ANIME_PLAYER
 
     private val viewModel by viewModels<VideoPlayerViewModel> { metroGraph<ViewModelGraph>().metroViewModelFactory }
@@ -327,22 +328,14 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
         private const val EXTRA_START_POSITION_MS = "start_position_ms"
         private const val INVALID_ID = -1L
 
-        fun newIntent(
-            context: Context,
-            entry: tachiyomi.domain.entry.model.Entry,
-            chapter: tachiyomi.domain.entry.model.EntryChapter,
-            ownerEntryId: Long = chapter.entryId,
-            bypassMerge: Boolean = false,
-            startPositionMs: Long? = null,
-        ): Intent {
-            return Intent(context, VideoPlayerActivity::class.java).apply {
+        fun newIntent(context: Context, request: AnimePlayerRequest): Intent =
+            Intent(context, VideoPlayerActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                putExtra(EXTRA_VIDEO_ID, entry.id)
-                putExtra(EXTRA_OWNER_VIDEO_ID, ownerEntryId)
-                putExtra(EXTRA_EPISODE_ID, chapter.id)
-                putExtra(EXTRA_BYPASS_MERGE, bypassMerge)
-                startPositionMs?.let { putExtra(EXTRA_START_POSITION_MS, it) }
+                putExtra(EXTRA_VIDEO_ID, request.entryId)
+                putExtra(EXTRA_OWNER_VIDEO_ID, request.ownerEntryId)
+                putExtra(EXTRA_EPISODE_ID, request.episodeId)
+                putExtra(EXTRA_BYPASS_MERGE, request.bypassMerge)
+                request.startPositionMs?.let { putExtra(EXTRA_START_POSITION_MS, it) }
             }
-        }
     }
 }

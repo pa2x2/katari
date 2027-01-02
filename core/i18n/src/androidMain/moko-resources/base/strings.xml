@@ -1,15 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="anime_guide_brightness">Swipe for brightness</string>
-    <string name="anime_guide_volume">Swipe for volume</string>
-    <string name="anime_guide_tap">Tap to show controls</string>
-    <string name="anime_guide_double_tap_back">Double tap: back %d s</string>
-    <string name="anime_guide_double_tap_forward">Double tap: forward %d s</string>
-    <string name="anime_guide_remote_seek">Left and right: back and forward %d s</string>
-    <string name="anime_guide_remote_hold_seek">Hold to move along the timeline</string>
-    <string name="anime_guide_remote_play">OK to play or pause</string>
-    <string name="anime_guide_remote_controls">Up or down for the controls</string>
-    <string name="anime_guide_remote_back">Back to hide them</string>
     <string name="information_cloudflare_help">Tap here for help with Cloudflare</string>
     <string name="action_show_errors">Tap to see details</string>
     <string name="notification_large_update_warning">Large updates harm sources and may lead to slower updates and also increased battery usage. Tap to choose what updates check.</string>

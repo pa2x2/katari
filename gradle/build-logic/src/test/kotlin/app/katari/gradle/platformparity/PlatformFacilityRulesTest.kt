@@ -184,7 +184,7 @@ class PlatformFacilityRulesTest {
     }
 
     @Test
-    fun `an entry type's viewer or processor a platform binds neither itself nor as a stand-in is reported`() {
+    fun `an entry type's processor only some platforms bind is reported`() {
         fun bindings(platform: String, vararg elements: Pair<String, String>) = PlatformSource(
             "feature/src/${platform}Main/kotlin/feature/$platform/Viewers.kt",
             elements.joinToString("\n\n", "package feature.$platform\n\nobject Viewers {\n", "\n}") { (type, element) ->
@@ -197,7 +197,7 @@ class PlatformFacilityRulesTest {
             FACILITIES + listOf(
                 bindings("common", "MANGA" to "EntryDownloadProcessor"),
                 bindings("android", "BOOK" to "EntryOpenProcessor", "ANIME" to "EntryOpenProcessor"),
-                bindings("desktop", "BOOK" to "EntryOpenProcessor", "ANIME" to "EntryViewerStandIn"),
+                bindings("desktop", "BOOK" to "EntryOpenProcessor", "ANIME" to "EntryOpenProcessor"),
                 bindings("phone", "ANIME" to "EntryOpenProcessor"),
             ),
             APP_BUILD_FILES,
@@ -206,7 +206,7 @@ class PlatformFacilityRulesTest {
 
         assertEquals(
             listOf("BOOK's EntryOpenProcessor is bound on android, but phone"),
-            findings.map { it.reason.substringBefore(" binds neither") },
+            findings.map { it.reason.substringBefore(" doesn't bind") },
         )
     }
 

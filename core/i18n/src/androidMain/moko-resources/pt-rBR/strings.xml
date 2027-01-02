@@ -1,15 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="anime_guide_brightness">Deslize para ajustar o brilho</string>
-    <string name="anime_guide_volume">Deslize para ajustar o volume</string>
-    <string name="anime_guide_tap">Toque para mostrar os controles</string>
-    <string name="anime_guide_double_tap_back">Toque duplo: voltar %d s</string>
-    <string name="anime_guide_double_tap_forward">Toque duplo: avançar %d s</string>
-    <string name="anime_guide_remote_seek">Esquerda e direita: voltar e avançar %d s</string>
-    <string name="anime_guide_remote_hold_seek">Mantenha pressionado para percorrer a linha do tempo</string>
-    <string name="anime_guide_remote_play">OK para reproduzir ou pausar</string>
-    <string name="anime_guide_remote_controls">Para cima ou para baixo: mostrar os controles</string>
-    <string name="anime_guide_remote_back">Botão Voltar: ocultar os controles</string>
     <string name="pref_load_ahead_only_over_wifi">Pré-carregar só no Wi-Fi</string>
     <string name="pref_chapter_work_only_over_wifi">Só no Wi-Fi</string>
     <string name="sync_changes_on_mobile_data">Usar dados móveis para alterações</string>

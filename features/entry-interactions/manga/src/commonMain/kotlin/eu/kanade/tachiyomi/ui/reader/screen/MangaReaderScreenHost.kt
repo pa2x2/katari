@@ -1,17 +1,13 @@
 package eu.kanade.tachiyomi.ui.reader.screen
 
-import androidx.compose.runtime.Composable
 import app.katari.core.platform.PlatformContext
+import app.katari.core.platform.clipboard.TextClipboard
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.viewer.settings.shared.ReaderSharedSettingsRegistry
 import app.katari.entry.viewer.settings.ui.device.ViewerDeviceControls
-import eu.kanade.presentation.reader.appbars.ReaderMenuBounds
 
-/**
- * What the reader screen gets from the platform that hosts it: what the platform does its own way, and the actions
- * that reach outside the screen.
- */
+/** What the reader's screen gets from the window it is in: what the platform can do, and the ways out of the screen. */
 internal class MangaReaderScreenHost(
     /** The window that saves, shares and copies page images. */
     val context: PlatformContext,
@@ -20,19 +16,14 @@ internal class MangaReaderScreenHost(
     val webViewActions: List<EntryChildWebViewAction>,
     /** Which of the device's controls the settings sheet offers rows for. */
     val deviceControls: ViewerDeviceControls,
-    /** Leaves the reader from its back arrow. */
-    val onNavigateUp: () -> Unit,
-    /** Closes the reader when its chapter couldn't open. */
+    /** Where the translations over the pages are copied to. */
+    val clipboard: TextClipboard,
     val onClose: () -> Unit,
     val onOpenEntry: () -> Unit,
     /** Leaves the reader for another title, picked at the end of the one it shows. */
     val onOpenRelated: (entryId: Long) -> Unit,
     val onOpenWebView: (EntryChildWebViewAction, EntryChildWebViewResolution.Available) -> Unit,
+    val onOpenLink: (url: String) -> Unit,
     /** The reader's own settings screen, from the settings sheet's menu. */
     val onOpenDefaultSettings: () -> Unit,
-    /**
-     * The text features' controls, translations and sheets over the pages, given whether the reader's controls show
-     * and where they are; null where the platform can't recognize text, which leaves out their button too.
-     */
-    val textLayer: (@Composable (menuVisible: Boolean, menuBounds: ReaderMenuBounds) -> Unit)?,
 )

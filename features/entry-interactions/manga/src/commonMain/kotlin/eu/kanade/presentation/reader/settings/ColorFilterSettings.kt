@@ -11,6 +11,7 @@ import app.katari.entry.viewer.settings.ui.binding.ViewerSettingChipsRow
 import app.katari.entry.viewer.settings.ui.binding.ViewerSettingToggleRow
 import app.katari.entry.viewer.settings.ui.color.PageFilterChannel
 import app.katari.entry.viewer.settings.ui.color.PageFilterColorSlider
+import app.katari.entry.viewer.settings.ui.device.ViewerDeviceControls
 import app.katari.entry.viewer.settings.updateEntry
 import app.katari.presentation.kit.content.PageFilterSwatch
 import app.katari.presentation.kit.list.RowGroup
@@ -24,9 +25,13 @@ import tachiyomi.presentation.core.util.collectAsState
 
 /** The brightness and colour filters drawn over the comic's pages, and its grayscale and inverted colours. */
 @Composable
-internal fun ColumnScope.ColorFilterSettings(screenModel: ReaderSettingsScreenModel) {
+internal fun ColumnScope.ColorFilterSettings(
+    screenModel: ReaderSettingsScreenModel,
+    deviceControls: ViewerDeviceControls,
+) {
     val settings = screenModel.settings
     val scope = rememberCoroutineScope()
+    val brightest = if (deviceControls.screenBrightness) 100 else 0
 
     val customBrightness by settings.customBrightness.state.collectAsState()
     val customBrightnessValue by settings.customBrightnessValue.state.collectAsState()
@@ -36,17 +41,12 @@ internal fun ColumnScope.ColorFilterSettings(screenModel: ReaderSettingsScreenMo
 
     RowGroup {
         row { ViewerSettingToggleRow(stringResource(MR.strings.pref_custom_brightness), settings.customBrightness) }
-        /*
-         * Sets the brightness of the screen. Range is [-75, 100].
-         * From -75 to -1 a semi-transparent black view is shown at the top with the minimum brightness.
-         * From 1 to 100 it sets that value as brightness.
-         * 0 sets system brightness and hides the overlay.
-         */
+        // Under 0 the pages are dimmed, which needs no say over the screen ([brightness])
         if (customBrightness.effectiveValue) {
             row {
                 SliderRow(
-                    value = customBrightnessValue.effectiveValue,
-                    valueRange = -75..100,
+                    value = customBrightnessValue.effectiveValue.coerceAtMost(brightest),
+                    valueRange = -75..brightest,
                     steps = 0,
                     title = stringResource(MR.strings.pref_custom_brightness),
                     onValueChange = { value -> scope.launch { settings.customBrightnessValue.updateEntry(value) } },

@@ -621,7 +621,7 @@ internal class ReaderViewModel(
         }
     }
 
-    // Cleared once the reader is left for good, when its activity finishes or its desktop screen leaves the navigation
+    // Cleared once the reader is left for good, when the screen showing it closes
     override fun onCleared() {
         sessionReport.endReading(effectiveReadingMode.value)
         saveChapterProgress()
@@ -1551,10 +1551,6 @@ internal class ReaderViewModel(
         mutableState.update { it.copy(dialog = null) }
     }
 
-    fun setBrightnessOverlayValue(value: Int) {
-        mutableState.update { it.copy(brightnessOverlayValue = value) }
-    }
-
     /** Saves the selected page's image into the pictures folder, in a folder per series when the user wants one. */
     fun saveImage(context: PlatformContext) {
         val page = (state.value.dialog as? Dialog.PageActions)?.page
@@ -1682,7 +1678,6 @@ internal class ReaderViewModel(
 
         val dialog: Dialog? = null,
         val menuVisible: Boolean = false,
-        @IntRange(from = -100, to = 100) val brightnessOverlayValue: Int = 0,
         /** Where another device got to, offered until it is taken, dismissed or a page is turned. */
         val progressOffer: ReaderProgressOffer? = null,
     ) {

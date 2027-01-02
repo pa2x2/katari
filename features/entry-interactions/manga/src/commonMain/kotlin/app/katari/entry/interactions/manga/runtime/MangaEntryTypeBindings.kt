@@ -51,9 +51,7 @@ import tachiyomi.domain.entry.repository.EntryProgressRepository
 
 /**
  * What manga contributes on every platform: reading state, the chapter list, the chapter continuing opens, library
- * progress, labels, statistics, migration and the reader's settings. The reader, downloads and page store, and what
- * needs them, such as the media session events only the reader sends, are contributed by the Android part,
- * `MangaEntryInteractionProviderBindings`; desktop stands in for the reader with `MangaViewerStandInBindings`.
+ * progress, labels, statistics, migration and the reader's settings. The reader is in [MangaReaderBindings].
  */
 @ContributesTo(AppScope::class)
 @BindingContainer

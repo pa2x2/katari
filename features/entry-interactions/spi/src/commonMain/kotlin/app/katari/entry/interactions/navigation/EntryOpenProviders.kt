@@ -1,14 +1,12 @@
 package app.katari.entry.interactions.navigation
 
-import app.katari.core.common.platform.PlatformFacility
 import app.katari.core.platform.PlatformContext
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryProgressState
 import tachiyomi.domain.entry.service.MergeKind
 
-/** Opens a child in the type's viewer, its reader or player, on a platform that has it. */
-@PlatformFacility
+/** Opens a child in the type's viewer, its reader or player, through the destination the platform puts it in. */
 interface EntryOpenProcessor {
     fun open(context: PlatformContext, entry: Entry, chapter: EntryChapter, options: EntryOpenOptions)
 }
@@ -29,11 +27,3 @@ interface EntryContinueProcessor {
         mergeKind: MergeKind,
     ): EntryChapter?
 }
-
-/**
- * Stands in for a type's viewer on a platform that doesn't have it yet, under the type's key in place of its
- * [EntryOpenProcessor]. The type's children stay openable there, and opening one answers that the platform has no
- * viewer for it. A type with neither can't be opened at all.
- */
-@PlatformFacility
-data object EntryViewerStandIn

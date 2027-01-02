@@ -58,18 +58,14 @@ import tachiyomi.i18n.*
  * auto scroll, moving between pages and chapters from the controls, the chapter's web page, the e-ink refreshes, and
  * the text features' link to the pages on screen.
  *
- * Each platform's host makes one in its window's [scope], gives it the viewer for the reading mode through
- * [setViewer], forwards the viewer's and the window's events to it, and shows [notices].
+ * The reader's host ([eu.kanade.tachiyomi.ui.reader.window.MangaReaderHost]) makes one in its screen's [scope], gives
+ * it the viewer for the reading mode through [setViewer] and forwards the window's events to it.
  */
 @Stable
 internal class MangaReaderController(
     val viewModel: ReaderViewModel,
     private val scope: CoroutineScope,
     val eInkRefresh: EInkRefreshState,
-    /** The window position of the layer that hosts the translation popup. */
-    overlayOrigin: () -> Pair<Float, Float>,
-    /** Called once the viewer has been given its chapters, such as to take down a loading indicator. */
-    private val onChaptersSet: () -> Unit = {},
 ) {
     private val mutableViewer = MutableStateFlow<ReaderViewer?>(null)
     val viewer: StateFlow<ReaderViewer?> = mutableViewer.asStateFlow()
@@ -99,7 +95,6 @@ internal class MangaReaderController(
         visibleSurfaces = { viewer.value?.visibleTextSurfaces().orEmpty() },
         preloadedSurfaces = { viewer.value?.preloadedTextSurfaces().orEmpty() },
         processAheadAllowed = viewModel::textProcessAheadAllowed,
-        overlayOrigin = overlayOrigin,
         scope = scope,
     )
 
@@ -156,7 +151,6 @@ internal class MangaReaderController(
 
     private fun setChapters(viewerChapters: ViewerChapters) {
         viewer.value?.setChapters(viewerChapters)
-        onChaptersSet()
 
         val chapterId = viewerChapters.current.chapter.id
         chapterWebView = null

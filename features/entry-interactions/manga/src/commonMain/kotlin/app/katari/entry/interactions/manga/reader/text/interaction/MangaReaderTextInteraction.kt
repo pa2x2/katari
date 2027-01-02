@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
  * Turns reader gestures into text actions: a tap on a recognized region or an outlined area is translated with the
  * translation popup anchored where that text appears.
  *
- * Coordinates are window coordinates. [overlayOrigin] is the window position of the layer that hosts the popup.
+ * Coordinates are window coordinates.
  */
 internal class MangaReaderTextInteraction(
     private val session: MangaReaderTextSession,
@@ -26,7 +26,6 @@ internal class MangaReaderTextInteraction(
     private val visibleSurfaces: () -> List<MangaPageTextSurface>,
     private val preloadedSurfaces: () -> List<MangaPageTextSurface>,
     private val processAheadAllowed: () -> Boolean,
-    private val overlayOrigin: () -> Pair<Float, Float>,
     private val scope: CoroutineScope,
 ) {
     private val mutableAreaResult = MutableStateFlow<AreaResult?>(null)
@@ -139,15 +138,8 @@ internal class MangaReaderTextInteraction(
         )
     }
 
-    private fun anchor(window: Rect): TranslationSelectionAnchor {
-        val (originX, originY) = overlayOrigin()
-        return TranslationSelectionAnchor(
-            left = window.left - originX,
-            top = window.top - originY,
-            right = window.right - originX,
-            bottom = window.bottom - originY,
-        )
-    }
+    private fun anchor(window: Rect) =
+        TranslationSelectionAnchor(left = window.left, top = window.top, right = window.right, bottom = window.bottom)
 
     private fun TextRecognitionResult.pageText(): String = regions.joinToString("\n") { it.text }
 
