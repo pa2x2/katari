@@ -23,7 +23,6 @@ kotlin {
                 api(projects.core.i18n)
 
                 implementation(projects.sources.entrySourceApi)
-                implementation(projects.sources.sourceApi)
                 api(projects.sources.localTitle)
                 implementation(projects.core.common)
                 implementation(projects.core.metro)

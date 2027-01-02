@@ -14,6 +14,7 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
 import org.junit.jupiter.api.Test
+import tachiyomi.domain.source.service.ExtensionCodeException
 import java.io.IOException
 
 class ExtensionSourceContainmentTest {

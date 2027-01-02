@@ -54,7 +54,6 @@ kotlin {
                 implementation(projects.core.icons.materialSymbols)
                 implementation(projects.core.presentationCore)
                 implementation(projects.sources.sourceLocal)
-                implementation(projects.sources.sourceApi)
                 implementation(projects.features.videoEngine.dash)
                 implementation(projects.features.videoEngine.spi)
                 implementation(libs.bundles.serialization)

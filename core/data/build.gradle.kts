@@ -20,7 +20,6 @@ kotlin {
             dependencies {
                 implementation(projects.features.entryViewerSettingsApi)
                 implementation(projects.sources.entrySourceApi)
-                implementation(projects.sources.sourceApi)
                 implementation(projects.core.domain)
                 implementation(projects.core.common)
                 implementation(projects.core.metro)

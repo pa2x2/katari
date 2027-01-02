@@ -12,10 +12,10 @@ import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.network.HttpException
 import eu.kanade.tachiyomi.source.entry.SignInRequiredException
 import eu.kanade.tachiyomi.source.entry.SourceSettingsRequiredException
-import eu.kanade.tachiyomi.source.failure.ExtensionCodeException
 import eu.kanade.tachiyomi.ui.browse.source.preferences.SourcePreferencesDestination
 import eu.kanade.tachiyomi.ui.webview.WebViewDestination
 import tachiyomi.domain.source.model.SourceNotInstalledException
+import tachiyomi.domain.source.service.ExtensionCodeException
 import tachiyomi.domain.source.service.SourceErrorMessages
 import tachiyomi.domain.source.service.SourceFix
 import tachiyomi.domain.source.service.SourceManager
