@@ -103,9 +103,14 @@ internal class PlatformCodebase(
     /** The modules the apps ship: each host's, with what it depends on. */
     val appModules: Set<String> = hostModules(sources).flatMapTo(mutableSetOf(), modules::closure)
 
-    /** The shared types marked `@PlatformFacility`: the contracts each platform answers on its own. */
-    val facilities: Set<String> = types.filterValues { declarations ->
-        declarations.any { (file, type) -> file.platform == null && FACILITY_ANNOTATION in type.annotations }
+    /** The shared types marked `@OptionalPlatformFacility`: what only some platforms have to answer with. */
+    val optionalFacilities: Set<String> = sharedTypesMarked("OptionalPlatformFacility")
+
+    /** The contracts each platform answers on its own: those it has to, and the [optionalFacilities]. */
+    val facilities: Set<String> = sharedTypesMarked("PlatformFacility") + optionalFacilities
+
+    private fun sharedTypesMarked(annotation: String): Set<String> = types.filterValues { declarations ->
+        declarations.any { (file, type) -> file.platform == null && annotation in type.annotations }
     }.keys
 
     /** Resolves [name] as [file] writes it to the repository types it can stand for. */
@@ -209,10 +214,6 @@ internal class PlatformCodebase(
         val packageName = segments.take(classIndex).joinToString(".")
         val className = segments.take(classIndex + 1).joinToString(".")
         return packageName in sharedPackages && className !in declarations
-    }
-
-    companion object {
-        const val FACILITY_ANNOTATION = "PlatformFacility"
     }
 }
 

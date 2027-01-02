@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <plurals name="sync_files_waiting_for_unmetered">
-        <item quantity="one">%d capa, fonte de texto, legenda ou modelo espera uma rede ilimitada</item>
-        <item quantity="many">%d capas, fontes de texto, legendas e modelos esperam uma rede ilimitada</item>
-        <item quantity="other">%d capas, fontes de texto, legendas e modelos esperam uma rede ilimitada</item>
-    </plurals>
-</resources>

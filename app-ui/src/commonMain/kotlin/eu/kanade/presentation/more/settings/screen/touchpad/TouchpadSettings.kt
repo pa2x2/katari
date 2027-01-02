@@ -1,14 +1,14 @@
 package eu.kanade.presentation.more.settings.screen.touchpad
 
 import androidx.compose.runtime.Composable
-import app.katari.core.common.platform.PlatformFacility
+import app.katari.core.common.platform.OptionalPlatformFacility
 import eu.kanade.presentation.more.settings.Preference
 
 /**
- * The settings of the Touchpad page, which a platform offers where it reads touchpads itself
- * (`platformPresentation.touchpadSettings`).
+ * The Touchpad page of a platform that reads touchpads itself, rather than being handed their swipes as touches, as
+ * Android is.
  */
-@PlatformFacility
+@OptionalPlatformFacility
 interface TouchpadSettings {
     @Composable
     fun preferences(): List<Preference>

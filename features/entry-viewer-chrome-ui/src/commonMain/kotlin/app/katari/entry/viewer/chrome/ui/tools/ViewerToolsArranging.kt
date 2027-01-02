@@ -204,7 +204,7 @@ private fun <T : Enum<T>> ShortArrangingNote(state: ViewerToolsState<T>, byTool:
 @Composable
 private fun InstructionsNote() {
     Text(
-        text = stringResource(platformPresentation.viewerToolsArrangingInstructions),
+        text = stringResource(platformPresentation.pointer.viewerToolsArrangingInstructions),
         role = TextRole.Supporting,
         tone = ContentTone.Secondary,
     )

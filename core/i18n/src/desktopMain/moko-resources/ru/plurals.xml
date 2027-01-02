@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <plurals name="sync_files_waiting_for_unmetered">
-        <item quantity="one">%d файл ждёт неограниченной сети</item>
-        <item quantity="few">%d файла ждут неограниченной сети</item>
-        <item quantity="many">%d файлов ждут неограниченной сети</item>
-        <item quantity="other">%d файлов ждут неограниченной сети</item>
-    </plurals>
-</resources>

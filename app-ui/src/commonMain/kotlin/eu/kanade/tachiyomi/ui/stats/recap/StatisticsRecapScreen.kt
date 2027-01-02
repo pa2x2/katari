@@ -6,7 +6,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import app.katari.core.image.encode.writeLossless
 import app.katari.core.platform.currentPlatformContext
+import app.katari.core.platform.picture.ExportedPicture
 import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.LoadingScreen
@@ -26,6 +29,8 @@ import eu.kanade.presentation.more.stats.recap.story.recapPagePalettes
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.ui.stats.recap.period.StatisticsRecapPeriod
 import logcat.LogPriority
+import okio.Buffer
+import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -38,7 +43,6 @@ data class StatisticsRecapScreen(private val period: StatisticsRecapPeriod) : Sc
         val navigator = LocalNavigator.currentOrThrow
         val context = currentPlatformContext()
         val graph = LocalAppUiGraph.current
-        val imageSharing = graph.imageSharing
         val messages = rememberScreenMessages()
         val viewModel = assistedMetroViewModel<StatisticsRecapViewModel, StatisticsRecapViewModel.Factory> {
             create(period)
@@ -79,17 +83,16 @@ data class StatisticsRecapScreen(private val period: StatisticsRecapPeriod) : Sc
                     onIncludeNsfwChange = viewModel::setIncludeNsfw,
                     onHide = viewModel::hide,
                     onShowAgain = viewModel::showAgain,
-                    onShare = if (imageSharing.isAvailable) {
+                    onShare = graph.shareSheet?.let { shareSheet ->
                         { image ->
                             try {
-                                imageSharing.share(context, image, IMAGE_FILE_NAME)
+                                val file = withIOContext { image.toPng() }
+                                shareSheet.sharePicture(context, ExportedPicture(IMAGE_NAME, file::copy))
                             } catch (error: Exception) {
                                 logcat(LogPriority.ERROR, error)
                                 messages.show(MR.strings.statistics_recap_share_failed)
                             }
                         }
-                    } else {
-                        null
                     },
                     onClose = navigator::pop,
                 )
@@ -114,7 +117,12 @@ data class StatisticsRecapScreen(private val period: StatisticsRecapPeriod) : Sc
     }
 }
 
-private const val IMAGE_FILE_NAME = "statistics_recap.png"
+private const val IMAGE_NAME = "statistics_recap"
+
+private fun ImageBitmap.toPng(): Buffer {
+    val pixels = IntArray(width * height).also { readPixels(it) }
+    return Buffer().also { writeLossless(width, height, pixels, it.outputStream()) }
+}
 
 /** How [period] reads above its story and on its pages. */
 @Composable

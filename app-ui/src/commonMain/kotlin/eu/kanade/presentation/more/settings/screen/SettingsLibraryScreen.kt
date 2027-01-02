@@ -137,7 +137,7 @@ class SettingsLibraryScreen : SearchableSettings() {
                         LibraryPreferences.ChapterSwipeAction.Download to
                             stringResource(MR.strings.action_download),
                     ),
-                    title = stringResource(platformPresentation.chapterSwipeToEndLabel),
+                    title = stringResource(platformPresentation.pointer.chapterSwipeToEndLabel),
                 ),
                 Preference.PreferenceItem.ListPreference(
                     preference = libraryPreferences.swipeToStartAction,
@@ -151,7 +151,7 @@ class SettingsLibraryScreen : SearchableSettings() {
                         LibraryPreferences.ChapterSwipeAction.Download to
                             stringResource(MR.strings.action_download),
                     ),
-                    title = stringResource(platformPresentation.chapterSwipeToStartLabel),
+                    title = stringResource(platformPresentation.pointer.chapterSwipeToStartLabel),
                 ),
                 Preference.PreferenceItem.MultiSelectListPreference(
                     preference = globalLibraryPreferences.markDuplicateReadChapterAsRead,

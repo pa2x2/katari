@@ -12,6 +12,9 @@ actual fun writeLossy(width: Int, height: Int, argb: IntArray, quality: Int, out
     compress(width, height, argb, format, quality, output)
 }
 
+actual fun writeJpeg(width: Int, height: Int, argb: IntArray, quality: Int, output: OutputStream) =
+    compress(width, height, argb, Bitmap.CompressFormat.JPEG, quality, output)
+
 // PNG ignores the quality
 actual fun writeLossless(width: Int, height: Int, argb: IntArray, output: OutputStream) =
     compress(width, height, argb, Bitmap.CompressFormat.PNG, quality = 100, output)

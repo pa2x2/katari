@@ -79,7 +79,7 @@ private fun DestinationTile(
     modifier: Modifier = Modifier,
 ) {
     val title = homeNavigationTitle(tab)
-    val moveHint = stringResource(platformPresentation.navigationDestinationMoveHint, title)
+    val moveHint = stringResource(platformPresentation.pointer.navigationDestinationMoveHint, title)
     Card(
         modifier = modifier.semantics { contentDescription = moveHint },
         style = CardStyle.Outlined,

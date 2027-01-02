@@ -78,7 +78,7 @@ class StatsScreen : Screen() {
                         if (success != null) {
                             // Share recap opens the window's summary card to share, so it's hidden where sharing isn't.
                             val shownWindow = (success.activity as? ActivityState.Available)?.data?.window
-                                ?.takeIf { graph.imageSharing.isAvailable }
+                                ?.takeIf { graph.shareSheet != null }
                             AppBarActions(
                                 listOfNotNull(
                                     syncAction,

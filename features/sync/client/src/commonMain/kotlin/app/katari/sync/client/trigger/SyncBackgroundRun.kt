@@ -28,17 +28,17 @@ class SyncBackgroundRun(
     private val connection: SyncConnection,
     private val statusFlow: SyncStatusFlow,
     private val work: SyncBackgroundWork,
-    private val access: SyncBackgroundAccess,
     private val preferences: SyncPreferences,
     private val localTitles: LocalSendingProgress,
     private val network: NetworkConnectivity,
+    private val access: SyncBackgroundAccess? = null,
 ) {
     /**
      * A periodic sync, unless the person turned background sync off or the system restricts background work now;
      * the next period tries again, so it never asks to be retried.
      */
     suspend fun periodic(): WorkOutcome {
-        if (!preferences.syncInBackground.get() || !access.allowsBackgroundSync()) return WorkOutcome.Done
+        if (!preferences.syncInBackground.get() || access?.allowsBackgroundSync() == false) return WorkOutcome.Done
         val _ = runs.runAndWait(SyncRequest())
         return WorkOutcome.Done
     }

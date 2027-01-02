@@ -61,7 +61,7 @@ object MangaDownloadBindings {
         cache: DownloadCache,
         sourceManager: SourceManager,
         pageImageCache: EntryPageImageCache,
-        mediaScanner: MediaScanner,
+        mediaScanner: MediaScanner? = null,
         downloadPreferences: DownloadPreferences,
         xml: XML,
         getCategories: GetCategories,

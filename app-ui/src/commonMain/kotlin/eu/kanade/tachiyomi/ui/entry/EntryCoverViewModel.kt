@@ -3,6 +3,9 @@ package eu.kanade.tachiyomi.ui.entry
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.katari.core.platform.PlatformContext
+import app.katari.core.platform.picture.ExportedPicture
+import app.katari.core.platform.picture.PictureExport
+import app.katari.core.platform.share.ShareSheet
 import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.ui.di.AppUiScope
@@ -16,7 +19,7 @@ import eu.kanade.domain.entry.model.hasCustomCover
 import eu.kanade.presentation.entry.components.EntryCoverPage
 import eu.kanade.tachiyomi.data.cache.CoverCache
 import eu.kanade.tachiyomi.data.coil.SourceImage
-import eu.kanade.tachiyomi.ui.entry.cover.EntryCoverExport
+import eu.kanade.tachiyomi.ui.entry.cover.CoverPictureFiles
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -28,6 +31,7 @@ import logcat.LogPriority
 import okio.buffer
 import tachiyomi.core.common.storage.StorageFileResolver
 import tachiyomi.core.common.util.lang.launchIO
+import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.interactor.GetEntry
 import tachiyomi.domain.entry.interactor.UpdateEntry
@@ -44,11 +48,13 @@ import kotlin.time.Duration.Companion.seconds
 class EntryCoverViewModel(
     @Assisted private val entryId: Long,
     private val getEntry: GetEntry,
-    private val coverExport: EntryCoverExport,
+    private val pictureFiles: CoverPictureFiles,
+    private val pictureExport: PictureExport,
     private val files: StorageFileResolver,
     private val localCoverManager: LocalCoverManager,
     private val coverCache: CoverCache,
     private val updateEntry: UpdateEntry,
+    private val shareSheet: ShareSheet? = null,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -65,29 +71,37 @@ class EntryCoverViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), null)
 
     val isSharingAvailable: Boolean
-        get() = coverExport.isSharingAvailable
+        get() = shareSheet != null
 
-    /** True where Save asks for the file to save to, named after [documentName], and saves through [saveImageTo]. */
+    /**
+     * True where there is no pictures folder, so Save asks for the file to save to, named after [documentName], and
+     * saves through [saveImageTo].
+     */
     val savesToPickedDocument: Boolean
-        get() = coverExport.savesToPickedDocument
+        get() = !pictureExport.offersSaving
 
     fun hasCustomCover(entry: Entry): Boolean = entry.hasCustomCover(coverCache)
 
     fun documentName(page: EntryCoverPage): String = "${imageOf(page)?.name ?: "cover"}.jpg"
 
     fun saveImage(context: PlatformContext, page: EntryCoverPage) {
-        save(context, page) { data, name -> coverExport.saveToPictures(context, data, name) }
+        save(context, page) { picture -> pictureExport.save(picture, notifies = false) }
     }
 
     fun saveImageTo(context: PlatformContext, page: EntryCoverPage, document: DocumentUri) {
-        save(context, page) { data, _ -> coverExport.saveToDocument(context, data, document) }
+        save(context, page) { picture ->
+            withIOContext {
+                val file = checkNotNull(files.fromUri(document.value)) { "No storage opens the picked file" }
+                picture.open().use { source -> file.sink().buffer().use { it.writeAll(source) } }
+            }
+        }
     }
 
-    private fun save(context: PlatformContext, page: EntryCoverPage, write: suspend (data: Any, name: String) -> Unit) {
+    private fun save(context: PlatformContext, page: EntryCoverPage, write: suspend (ExportedPicture) -> Unit) {
         viewModelScope.launch {
             try {
                 val image = checkNotNull(imageOf(page)) { "No $page to save" }
-                write(image.data, image.name)
+                write(image.exported())
                 snackbarHostState.showSnackbar(
                     context.stringResource(
                         when (page) {
@@ -111,7 +125,7 @@ class EntryCoverViewModel(
         viewModelScope.launch {
             try {
                 val image = checkNotNull(imageOf(page)) { "No $page to share" }
-                coverExport.share(context, image.data, image.name)
+                shareSheet?.sharePicture(context, image.exported())
             } catch (e: Throwable) {
                 logcat(LogPriority.ERROR, e)
                 snackbarHostState.showSnackbar(
@@ -121,6 +135,8 @@ class EntryCoverViewModel(
             }
         }
     }
+
+    private suspend fun CoverImage.exported() = ExportedPicture(name, pictureFiles.jpeg(data))
 
     /** The cover or background art shown on [page], with the name a file of it is saved under. */
     private fun imageOf(page: EntryCoverPage): CoverImage? {

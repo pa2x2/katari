@@ -15,8 +15,7 @@ interface SecretStore {
      */
     val isAvailable: Boolean
 
-    /** What a server setup screen tells the user about where the key is kept. */
-    val description: StringResource
+    val texts: SecretStoreTexts
 
     /**
      * The key saved for [connection], or null when none is saved. Throws [java.io.IOException] when the store can't be

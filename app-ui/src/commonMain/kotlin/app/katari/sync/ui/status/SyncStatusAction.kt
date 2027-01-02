@@ -89,7 +89,7 @@ private fun statusAction(headline: SyncHeadline, title: String, onClick: () -> U
                 ?.let(ButtonBadge::Count),
         )
         headline is SyncHeadline.FirstDownloadWaitsForWifi || headline is SyncHeadline.ChangesWaitForWifi ->
-            AppBar.Action(title = title, icon = platformPresentation.unmeteredNetworkIcon, onClick = onClick)
+            AppBar.Action(title = title, icon = platformPresentation.network.unmeteredIcon, onClick = onClick)
         headline is SyncHeadline.Paused ->
             AppBar.Action(title = title, icon = MaterialSymbols.Rounded.SyncDisabled, onClick = onClick)
         headline is SyncHeadline.Offline || headline is SyncHeadline.Unreachable ->

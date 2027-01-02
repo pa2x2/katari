@@ -25,7 +25,7 @@ import tachiyomi.presentation.core.util.collectAsState
  * are neither.
  */
 internal class PermissionStep(
-    private val permissions: OnboardingPermissions,
+    private val permissions: OnboardingPermissions?,
     private val privacyPreferences: PrivacyPreferences,
     private val telemetryIncluded: Boolean,
 ) : OnboardingStep {
@@ -41,7 +41,7 @@ internal class PermissionStep(
     @Composable
     override fun Content() {
         Column {
-            if (permissions.isOffered) {
+            if (permissions != null) {
                 val requests = permissions.rememberRequests()
                 RowGroup(
                     rows = requests.map { request ->
@@ -57,7 +57,7 @@ internal class PermissionStep(
                 )
             }
             if (telemetryIncluded) {
-                if (permissions.isOffered) RowGroupGap()
+                if (permissions != null) RowGroupGap()
                 RowGroup(
                     rows = listOf(
                         {

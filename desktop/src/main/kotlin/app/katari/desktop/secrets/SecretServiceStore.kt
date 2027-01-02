@@ -6,12 +6,11 @@ import app.katari.desktop.dbus.DbusConnection
 import app.katari.desktop.dbus.DbusException
 import app.katari.desktop.dbus.Variant
 import app.katari.translation.provider.server.SecretStore
+import app.katari.translation.provider.server.SecretStoreTexts
 import app.katari.translation.provider.server.ServerConnectionId
-import dev.icerock.moko.resources.StringResource
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
-import tachiyomi.i18n.MR
-import tachiyomi.i18n.server_connection_security_description_keyring
+import tachiyomi.i18n.*
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration.Companion.minutes
@@ -54,7 +53,14 @@ class SecretServiceStore : SecretStore {
             }
         } ?: false
 
-    override val description: StringResource = MR.strings.server_connection_security_description_keyring
+    override val texts = SecretStoreTexts(
+        serverKeyNote = MR.strings.server_connection_security_description_keyring,
+        passwordNote = PlatformStrings.subtitle_account_password_note,
+        unavailableNote = PlatformStrings.subtitle_account_needs_keyring,
+        syncSignInUnreadable = PlatformStrings.sync_status_token_unreadable,
+        syncSignInUnreadableHelp = PlatformStrings.sync_token_unreadable_help,
+        readAgain = PlatformStrings.sync_action_unlock_keyring,
+    )
 
     override fun read(connection: ServerConnectionId): String? {
         remembered[connection.apiKeyAlias]?.let { return it.value }

@@ -47,8 +47,8 @@ class SettingsDownloadScreen : SearchableSettings() {
         return listOfNotNull(
             Preference.PreferenceItem.SwitchPreference(
                 preference = downloadPreferences.downloadOnlyOverWifi,
-                title = stringResource(platformPresentation.downloadOnlyOnUnmeteredLabel),
-                subtitle = platformPresentation.downloadOnlyOnUnmeteredSummary?.let { stringResource(it) },
+                title = stringResource(platformPresentation.network.downloadOnlyOnUnmeteredLabel),
+                subtitle = platformPresentation.network.downloadOnlyOnUnmeteredSummary?.let { stringResource(it) },
             ),
             getSpecializedDownloadGroup(
                 downloadPreferences = downloadPreferences,

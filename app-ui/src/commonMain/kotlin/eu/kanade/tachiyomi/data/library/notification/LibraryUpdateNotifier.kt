@@ -210,9 +210,9 @@ class LibraryUpdateNotifier(
             websiteLinks.inAppLanguage(LibraryUpdateNotifications.LARGE_UPDATE_HELP_URL),
         )
         val text = if (rulesProfileId != null) {
-            platformPresentation.largeLibraryUpdateWarning
+            platformPresentation.pointer.largeLibraryUpdateWarning
         } else {
-            platformPresentation.largeLibraryUpdateHelpWarning
+            platformPresentation.pointer.largeLibraryUpdateHelpWarning
         }
         notifications.post(
             WARNING,
@@ -241,7 +241,7 @@ class LibraryUpdateNotifier(
             AppNotification(
                 kind = AppNotificationKind.LIBRARY_ERRORS,
                 title = context.pluralStringResource(MR.plurals.notification_update_error, failed, failed),
-                body = context.stringResource(platformPresentation.showErrorsLabel),
+                body = context.stringResource(platformPresentation.pointer.showErrorsLabel),
                 subtitle = profile.label,
                 urgency = NotificationUrgency.Low,
                 onClick = NotificationResponse.Open(HomeDestination.LibraryUpdateReport(profile.id)),

@@ -8,7 +8,7 @@ import app.katari.entry.interactions.manga.reader.settings.MangaReaderPreference
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Keyboard
 import app.katari.icons.materialsymbols.rounded.SwipeVertical
-import app.katari.platform.presentation.platformPresentation
+import app.katari.platform.presentation.MouseWording
 import app.katari.presentation.kit.gesture.InputGuide
 import app.katari.presentation.kit.gesture.InputGuideHint
 import app.katari.presentation.kit.shortcut.LocalKeyboardShortcuts
@@ -35,10 +35,10 @@ internal fun MangaReaderInputGuide(preferences: MangaReaderPreferences) {
     InputGuide(
         hints = listOf(
             InputGuideHint(
-                icon = platformPresentation.pointerIcon,
+                icon = MouseWording.icon,
                 title = stringResource(MR.strings.reader_guide_click),
                 details = listOf(
-                    stringResource(PlatformStrings.pref_double_tap_zoom),
+                    stringResource(MouseWording.doubleTapZoomLabel),
                     stringResource(MR.strings.reader_guide_right_click),
                 ),
             ),

@@ -36,7 +36,6 @@ class ProfileManager(
     private val profileDatabase: ProfileDatabase,
     private val profileStore: ProfileStore,
     private val profilesPreferences: ProfilesPreferences,
-    private val legacyPreferenceKeys: LegacyProfilePreferenceKeys,
     private val extensions: ProfileExtensions,
     private val deletion: ProfileDeletion,
     private val backupBeforeChange: BackupBeforeChange,
@@ -45,6 +44,7 @@ class ProfileManager(
     private val libraryUpdateSchedule: LibraryUpdateSchedule,
     private val statisticsRecapSchedule: StatisticsRecapSchedule,
     @AppCoroutineScope appScope: CoroutineScope,
+    private val legacyPreferenceKeys: LegacyProfilePreferenceKeys? = null,
 ) {
     private val scope = appScope + Dispatchers.Default
     private val switchRequests = MutableStateFlow(profilesPreferences.activeProfileId.get())
@@ -230,16 +230,22 @@ class ProfileManager(
         val currentVersion = profilesPreferences.legacyPreferenceMigrationVersion.get()
         if (currentVersion >= LEGACY_PROFILE_MIGRATION_VERSION) return
 
-        legacyPreferenceKeys.migrate(fromVersion = currentVersion) {
-            migrateLegacyProfileUnlockSettings()
-            migrateLegacySourceListPreferences()
-            seedPreferencesOf(
-                profileDatabase.getProfiles(includeArchived = true)
-                    .map(Profile::id)
-                    .ifEmpty { listOf(ProfileConstants.DEFAULT_PROFILE_ID) },
-            )
+        if (legacyPreferenceKeys == null) {
+            migrateProfileStores()
+        } else {
+            legacyPreferenceKeys.migrate(currentVersion, ::migrateProfileStores)
         }
         profilesPreferences.legacyPreferenceMigrationVersion.set(LEGACY_PROFILE_MIGRATION_VERSION)
+    }
+
+    private suspend fun migrateProfileStores() {
+        migrateLegacyProfileUnlockSettings()
+        migrateLegacySourceListPreferences()
+        seedPreferencesOf(
+            profileDatabase.getProfiles(includeArchived = true)
+                .map(Profile::id)
+                .ifEmpty { listOf(ProfileConstants.DEFAULT_PROFILE_ID) },
+        )
     }
 
     private suspend fun migrateLegacyProfileUnlockSettings() {

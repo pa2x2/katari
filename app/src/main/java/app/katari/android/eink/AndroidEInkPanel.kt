@@ -9,8 +9,6 @@ import dev.zacsweers.metro.Inject
 /** E-ink readers run Android, and some of their builds let apps ask for a full refresh ([EInkPanelRefreshHook]). */
 @Inject
 class AndroidEInkPanel : EInkPanel {
-    override val offered: Boolean = true
-
     @Composable
     override fun fullRefresh(): (() -> Unit)? {
         val hook = EInkPanelRefreshHook.device ?: return null

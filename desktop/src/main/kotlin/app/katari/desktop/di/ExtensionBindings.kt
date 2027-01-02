@@ -1,6 +1,5 @@
 package app.katari.desktop.di
 
-import app.katari.desktop.extension.NoExtensionSystemPackages
 import app.katari.desktop.storage.DesktopDirectories
 import app.katari.extension.runtime.jvm.DesktopHostedExtensionFamilies
 import app.katari.extension.runtime.jvm.apk.DesktopExtensionPackages
@@ -15,7 +14,6 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
-import eu.kanade.tachiyomi.extension.ExtensionSystemPackages
 import eu.kanade.tachiyomi.extension.platform.ExtensionClassLoaders
 import eu.kanade.tachiyomi.extension.platform.ExtensionFiles
 import eu.kanade.tachiyomi.extension.platform.ExtensionHostStart
@@ -29,9 +27,6 @@ import okio.Path.Companion.toOkioPath
 /** The desktop host's answers to what the shared extension host asks the platform. */
 @BindingContainer
 interface ExtensionBindings {
-    @Binds
-    val NoExtensionSystemPackages.extensionSystemPackages: ExtensionSystemPackages
-
     @Binds
     val DesktopExtensionHostStart.extensionHostStart: ExtensionHostStart
 

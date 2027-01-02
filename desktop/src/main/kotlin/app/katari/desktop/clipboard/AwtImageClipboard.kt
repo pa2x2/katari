@@ -1,6 +1,5 @@
 package app.katari.desktop.clipboard
 
-import app.katari.core.platform.clipboard.ImageClipboard
 import app.katari.presentation.kit.feedback.AppMessages
 import dev.zacsweers.metro.Inject
 import logcat.LogPriority
@@ -18,8 +17,8 @@ import java.awt.image.BufferedImage
 
 /** Images on the system clipboard through AWT, as [AwtTextClipboard] puts text there, confirmed in [messages]. */
 @Inject
-class AwtImageClipboard(private val messages: AppMessages) : ImageClipboard {
-    override fun copy(image: BufferedImage) {
+class AwtImageClipboard(private val messages: AppMessages) {
+    fun copy(image: BufferedImage) {
         try {
             Toolkit.getDefaultToolkit().systemClipboard.setContents(ImageSelection(image), null)
             messages.show(stringResource(MR.strings.copied_to_clipboard_plain))

@@ -50,7 +50,7 @@ internal fun ColumnScope.ControlsSettingsPage(
         if (strip) {
             row {
                 ViewerSettingToggleRow(
-                    stringResource(platformPresentation.doubleTapZoomLabel),
+                    stringResource(platformPresentation.pointer.doubleTapZoomLabel),
                     settings.webtoonDoubleTapZoom,
                 )
             }
@@ -63,7 +63,7 @@ internal fun ColumnScope.ControlsSettingsPage(
         } else {
             row { ViewerSettingToggleRow(stringResource(MR.strings.pref_navigate_pan), settings.navigateToPan) }
         }
-        platformPresentation.pageActionsOnLongPressLabel?.let { label ->
+        platformPresentation.pointer.pageActionsOnLongPressLabel?.let { label ->
             row { ViewerSettingToggleRow(stringResource(label), settings.readWithLongTap) }
         }
         if (deviceControls.volumeKeys) {
@@ -82,7 +82,13 @@ internal fun ColumnScope.ControlsSettingsPage(
                 ViewerSettingToggleRow(
                     stringResource(MR.strings.pref_enable_auto_scroll),
                     settings.autoScrollEnabled,
-                    subtitle = stringResource(platformPresentation.autoScrollSummary),
+                    subtitle = stringResource(
+                        if (deviceControls.volumeKeys) {
+                            MR.strings.pref_auto_scroll_summary_volume_keys
+                        } else {
+                            MR.strings.pref_auto_scroll_summary
+                        },
+                    ),
                 )
             }
             if (autoScroll.effectiveValue) row { AutoScrollSpeedRow(screenModel) }

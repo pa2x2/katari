@@ -1,5 +1,7 @@
 package app.katari.tts.runtime.playback
 
+import app.katari.core.platform.audio.AudioFocusChange
+import app.katari.core.platform.audio.AudioFocusHold
 import app.katari.tts.api.playback.TtsPlaybackFailureReason
 import app.katari.tts.api.playback.TtsPlaybackSession
 import app.katari.tts.api.playback.TtsPlaybackStart
@@ -8,7 +10,6 @@ import app.katari.tts.api.playback.TtsStopReason
 import app.katari.tts.api.playback.TtsStopResult
 import app.katari.tts.api.playback.TtsTextRange
 import app.katari.tts.api.preparation.TtsPreparation
-import app.katari.tts.runtime.audio.TtsAudioFocus
 import app.katari.tts.spi.engine.TtsEngine
 import app.katari.tts.spi.engine.TtsEngineExecution
 import app.katari.tts.spi.engine.TtsEnginePlayback
@@ -31,7 +32,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 internal class TtsPlaybackCoordinator(
     private val scope: CoroutineScope,
-    private val audioFocus: TtsAudioFocus,
+    /** Null where every app is heard at once. */
+    private val audioFocus: AudioFocusHold?,
     private val mapPreparation: (RuntimeReadyTts, TtsEnginePreparation) -> TtsPreparation,
 ) {
     private val mutex = Mutex()
@@ -47,7 +49,7 @@ internal class TtsPlaybackCoordinator(
         val replacedSession = current
         val replaceResult = replacedSession?.stopInternal(TtsStopReason.Replaced)
         current = null
-        audioFocus.abandon()
+        audioFocus?.release()
         if (replaceResult is TtsStopResult.Failed) {
             return@withLock TtsPlaybackStart.Failed(
                 TtsPlaybackFailureReason.ProviderFailure(
@@ -60,7 +62,7 @@ internal class TtsPlaybackCoordinator(
             retainedEngine?.let { engine -> release(engine) }
             retainedEngine = null
         }
-        if (audioFocus.isOffered && !audioFocus.request(onLost = ::onAudioFocusLost)) {
+        if (audioFocus?.take(::onAudioFocusChange) == false) {
             return@withLock TtsPlaybackStart.Failed(TtsPlaybackFailureReason.AudioFocusUnavailable)
         }
 
@@ -80,12 +82,12 @@ internal class TtsPlaybackCoordinator(
             }
 
             is TtsEngineExecution.PreparationChanged -> {
-                audioFocus.abandon()
+                audioFocus?.release()
                 TtsPlaybackStart.PreparationChanged(mapPreparation(ready, execution.preparation))
             }
 
             is TtsEngineExecution.Failed -> {
-                audioFocus.abandon()
+                audioFocus?.release()
                 TtsPlaybackStart.Failed(
                     TtsPlaybackFailureReason.ProviderFailure(
                         engine = ready.engine.catalogEntry.id,
@@ -96,12 +98,14 @@ internal class TtsPlaybackCoordinator(
         }
     }
 
-    private fun onAudioFocusLost() {
+    private fun onAudioFocusChange(change: AudioFocusChange) {
+        // Speech stops for any other sound, as half a sentence lost under it can't be made up for
+        if (change == AudioFocusChange.Regained) return
         scope.launch {
             mutex.withLock {
                 val _ = current?.stopInternal(TtsStopReason.AudioFocusLost)
                 current = null
-                audioFocus.abandon()
+                audioFocus?.release()
             }
         }
     }
@@ -114,7 +118,7 @@ internal class TtsPlaybackCoordinator(
             session.stopInternal(TtsStopReason.Requested)
         } finally {
             current = null
-            audioFocus.abandon()
+            audioFocus?.release()
         }
     }
 
@@ -123,7 +127,7 @@ internal class TtsPlaybackCoordinator(
             mutex.withLock {
                 if (current === session) {
                     current = null
-                    audioFocus.abandon()
+                    audioFocus?.release()
                 }
             }
         }

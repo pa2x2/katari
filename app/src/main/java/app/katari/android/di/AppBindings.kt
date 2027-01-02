@@ -56,7 +56,6 @@ import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.data.cache.AndroidCoverCacheDirectories
 import eu.kanade.tachiyomi.data.cache.CoverCacheDirectories
-import eu.kanade.tachiyomi.data.saver.ImageSaver
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.NetworkPreferences
 import eu.kanade.tachiyomi.network.interceptor.WebViewInterceptorMessages
@@ -143,23 +142,19 @@ interface AppBindings {
             LocalizedWebViewInterceptorMessages(context)
 
         @Provides
-        fun localNetworkPermission(context: Context): LocalNetworkPermission = AndroidLocalNetworkPermission(context)
+        fun localNetworkPermission(context: Context): LocalNetworkPermission? = AndroidLocalNetworkPermission(context)
 
         @Provides
         fun storageFileResolver(context: Context): StorageFileResolver = UniFileStorageFileResolver(context)
 
         @Provides
-        fun mediaScanner(context: Context): MediaScanner = AndroidMediaScanner(context)
+        fun mediaScanner(context: Context): MediaScanner? = AndroidMediaScanner(context)
 
         @Provides
         fun archiveOpener(context: Context): ArchiveOpener = AndroidArchiveOpener(context)
 
         @Provides
         fun pdfOpener(context: Context): PdfOpener = AndroidPdfOpener(context)
-
-        @Provides
-        @SingleIn(AppScope::class)
-        fun imageSaver(context: Context): ImageSaver = ImageSaver(context)
 
         @Provides
         @SingleIn(AppScope::class)

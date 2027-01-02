@@ -24,7 +24,7 @@ object StorageBindings {
     @SingleIn(AppScope::class)
     fun storageManager(
         storageFiles: StorageFileResolver,
-        mediaScanner: MediaScanner,
+        mediaScanner: MediaScanner? = null,
         storagePreferences: StoragePreferences,
         folderProvider: FolderProvider,
         @AppCoroutineScope scope: CoroutineScope,

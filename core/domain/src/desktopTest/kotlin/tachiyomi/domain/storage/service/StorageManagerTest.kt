@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import tachiyomi.core.common.preference.InMemoryPreferenceStore
 import tachiyomi.core.common.storage.FolderProvider
-import tachiyomi.core.common.storage.NoMediaScanner
 import tachiyomi.core.common.storage.PathStorageFileResolver
 import tachiyomi.core.common.storage.toPath
 import java.nio.file.Path
@@ -31,7 +30,7 @@ class StorageManagerTest {
             preferenceStore = InMemoryPreferenceStore(),
         )
         val storage =
-            StorageManager(PathStorageFileResolver(), NoMediaScanner, preferences, ownFolder = null, TestScope())
+            StorageManager(PathStorageFileResolver(), mediaScanner = null, preferences, ownFolder = null, TestScope())
 
         storage.getAutomaticBackupsDirectory().shouldBeNull()
         storage.getLocalSourceDirectory(EntryType.MANGA).shouldBeNull()

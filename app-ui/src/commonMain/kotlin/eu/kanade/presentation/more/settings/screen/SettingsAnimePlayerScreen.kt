@@ -42,7 +42,7 @@ class SettingsAnimePlayerScreen : AppEntryViewerSettingsScreenProjection() {
         val windowLayout = currentWindowLayout()
         val animePlayerPreferences = surfaceSettings() as AnimePlayerPreferences
         val devicePreferences = graph.animePlayerDevicePreferences
-        val engineAddonItems = graph.playerEngineAddon.settingsItems()
+        val engineAddonItems = graph.playerEngineAddon?.settingsItems()
         val deviceControls = graph.viewerDeviceControls
         val settingBinder = graph.viewerSettingBinder
         val pictureInPicture = remember(animePlayerPreferences, settingBinder) {
@@ -149,7 +149,7 @@ class SettingsAnimePlayerScreen : AppEntryViewerSettingsScreenProjection() {
                     stringResource(MR.strings.seconds_short, it)
                 },
                 title = stringResource(MR.strings.pref_anime_seek_step),
-                subtitle = stringResource(platformPresentation.seekStepSummary),
+                subtitle = stringResource(platformPresentation.pointer.seekStepSummary),
             ),
         )
 
@@ -187,7 +187,7 @@ class SettingsAnimePlayerScreen : AppEntryViewerSettingsScreenProjection() {
                     Preference.PreferenceItem.SwitchPreference(
                         preference = devicePreferences.rememberBrightness,
                         title = stringResource(MR.strings.pref_anime_remember_brightness),
-                        subtitle = platformPresentation.rememberBrightnessSummary?.let { stringResource(it) },
+                        subtitle = stringResource(MR.strings.pref_anime_remember_brightness_summary),
                     ),
                 ),
             ),
@@ -206,8 +206,8 @@ class SettingsAnimePlayerScreen : AppEntryViewerSettingsScreenProjection() {
             // chip from its title onto the playback group.
             Preference.PreferenceGroup(
                 title = stringResource(MR.strings.mpv_addon_section),
-                visible = engineAddonItems.isNotEmpty(),
-                preferenceItems = engineAddonItems,
+                visible = engineAddonItems != null,
+                preferenceItems = engineAddonItems.orEmpty(),
             ),
         )
     }

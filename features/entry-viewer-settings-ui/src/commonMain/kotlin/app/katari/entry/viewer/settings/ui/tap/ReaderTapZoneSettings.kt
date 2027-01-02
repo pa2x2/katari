@@ -34,7 +34,7 @@ fun <T> ReaderTapZoneSettings(
     val mirroring by inversion.state.collectAsState()
     val inversionIndex = inversionValues.indexOf(mirroring.effectiveValue)
     ViewerSettingTiles(
-        title = stringResource(platformPresentation.pageZonesLabel),
+        title = stringResource(platformPresentation.pointer.pageZonesLabel),
         binding = zones,
         values = readerTapZoneLabels.indices.toList(),
         label = { stringResource(readerTapZoneLabels[it]) },
@@ -47,7 +47,7 @@ fun <T> ReaderTapZoneSettings(
     TapZoneLegend(roles)
     if (layout.effectiveValue != DISABLED_TAP_ZONES) {
         ViewerSettingChipsRow(
-            title = stringResource(platformPresentation.invertPageZonesLabel),
+            title = stringResource(platformPresentation.pointer.invertPageZonesLabel),
             binding = inversion,
             values = inversionValues,
             label = { stringResource(readerTapInversionLabels[inversionValues.indexOf(it)]) },

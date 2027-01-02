@@ -3,8 +3,9 @@ package app.katari.gradle.platformparity
 /*
  * A platform may answer a shared contract with a class of its own only where the contract is a platform facility: an
  * operating-system or platform service, a viewer or player until the platform has one, or a fact of the platform's own
- * history. Facilities carry `@PlatformFacility`, and a platform's stand-in for one reports itself not offered through
- * the contract. Everywhere else the platforms bind the shared implementation, which answers from the facilities.
+ * history. Facilities carry `@PlatformFacility`, or `@OptionalPlatformFacility` where a platform may have nothing to
+ * answer with and then binds nothing. Everywhere else the platforms bind the shared implementation, which answers from
+ * the facilities.
  *
  * B1: a class a platform's graph hands out, contributed, bound or built by a binding in a platform-only source set,
  * implements only the shared interfaces that are facilities. The one other answer it may give is as an element of a
@@ -20,7 +21,8 @@ package app.katari.gradle.platformparity
  * apps ship count.
  *
  * B3 ([platformContractFindings]), B4 ([entryTypeCoverageFindings]) and B5 ([portableFacilityFindings]) keep the
- * facilities a complete list of what a new platform implements, and one it can implement.
+ * facilities a complete list of what a new platform implements, and one it can implement. B6
+ * ([optionalFacilityFindings]) keeps an optional facility's answer from getting lost unnoticed.
  */
 
 internal fun checkPlatformFacilities(
@@ -35,6 +37,7 @@ internal fun checkPlatformFacilities(
         platformContractFindings(codebase),
         entryTypeCoverageFindings(codebase),
         portableFacilityFindings(codebase),
+        optionalFacilityFindings(codebase),
     ).flatten().sortedWith(compareBy({ it.relativePath }, { it.lineNumber }))
 }
 

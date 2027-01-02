@@ -13,5 +13,5 @@ interface AuthenticationBindings {
     val AndroidSettingChangeAuthentication.settingChangeAuthentication: SettingChangeAuthentication
 
     @Binds
-    val AndroidSecureScreen.secureScreen: SecureScreen
+    val AndroidSecureScreen.secureScreen: SecureScreen?
 }

@@ -56,7 +56,7 @@ import dev.zacsweers.metro.Provides
         ImageBindings::class,
         LinkBindings::class,
         ClipboardBindings::class,
-        ShareBindings::class,
+        PictureBindings::class,
         FileChooserBindings::class,
         ThemeBindings::class,
         DisplayBindings::class,
@@ -82,7 +82,6 @@ import dev.zacsweers.metro.Provides
         AboutBindings::class,
         AppUpdateBindings::class,
         DataSettingsBindings::class,
-        OnboardingBindings::class,
         SyncBindings::class,
     ],
 )

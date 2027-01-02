@@ -15,9 +15,13 @@ import tachiyomi.i18n.platform.stringResource
 @Inject
 class ServerLocalNetworkGuard(
     private val context: PlatformContext,
-    private val permission: LocalNetworkPermission,
+    private val permission: LocalNetworkPermission? = null,
 ) {
-    fun guard(client: OkHttpClient): OkHttpClient = client.guardedBy(permission) { host ->
-        context.stringResource(MR.strings.local_network_access_denied, host)
+    fun guard(client: OkHttpClient): OkHttpClient = if (permission == null) {
+        client
+    } else {
+        client.guardedBy(permission) { host ->
+            context.stringResource(MR.strings.local_network_access_denied, host)
+        }
     }
 }

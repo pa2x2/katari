@@ -18,10 +18,11 @@ kotlin {
                 // For @PlatformFacility, which the compiler drops, so core/common isn't needed at run time.
                 compileOnly(projects.core.common)
                 implementation(libs.compose.multiplatform.runtime)
+                implementation(libs.compose.multiplatform.ui)
                 // NetworkConnectivity reports the network as a Flow.
                 api(libs.kotlinx.coroutines.core)
-                // ImageSharing takes the image as Compose draws it.
-                api(libs.compose.multiplatform.ui)
+                // ExportedPicture hands a picture's bytes over as a Source.
+                api(libs.okio)
             }
         }
     }

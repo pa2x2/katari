@@ -10,5 +10,5 @@ val EntryDownloadWait.label: StringResource
     get() = when (this) {
         EntryDownloadWait.StorageGone, EntryDownloadWait.StorageReadOnly -> MR.strings.waiting_for_storage
         EntryDownloadWait.Network -> MR.strings.waiting_for_network
-        EntryDownloadWait.Wifi -> platformPresentation.waitsForUnmeteredLabel
+        EntryDownloadWait.Wifi -> platformPresentation.network.waitsForUnmeteredLabel
     }

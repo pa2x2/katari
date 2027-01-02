@@ -25,7 +25,7 @@ class SdWebUiSetupViewModel internal constructor(
 
     val initialEndpoint: String = configuration.endpoint?.toString().orEmpty()
     val initialSignIn: String = configuration.askForApiKey().orEmpty()
-    val keyStorage = secrets.description
+    val keyStorage = secrets.texts.serverKeyNote
 
     val coordinator = ServerSetupCoordinator(
         tryOut = { endpoint, signIn ->

@@ -29,7 +29,7 @@ import app.katari.core.platform.clipboard.TextClipboard
 import app.katari.core.platform.currentPlatformContext
 import app.katari.core.platform.link.LinkOpener
 import app.katari.core.platform.power.ScreenIdleInhibitor
-import app.katari.core.platform.share.LinkSharing
+import app.katari.core.platform.share.ShareSheet
 import app.katari.entry.interactions.manga.reader.settings.MangaReaderPreferences
 import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBindings
 import app.katari.entry.interactions.reader.eink.EInkPanel
@@ -74,12 +74,12 @@ internal class MangaReaderHost(
     private val sharedSettingsRegistry: ReaderSharedSettingsRegistry,
     preferenceStore: PreferenceStore,
     private val linkOpener: LinkOpener,
-    private val linkSharing: LinkSharing,
+    private val shareSheet: ShareSheet? = null,
     private val textClipboard: TextClipboard,
     private val screenIdleInhibitor: ScreenIdleInhibitor,
     private val deviceControls: ViewerDeviceControls,
     private val eInkPreferences: ReaderEInkPreferences,
-    private val eInkPanel: EInkPanel,
+    private val eInkPanel: EInkPanel? = null,
 ) : MangaReader {
     private val preferences = MangaReaderPreferences(preferenceStore)
 
@@ -178,7 +178,7 @@ internal class MangaReaderHost(
     ): MangaReaderScreenHost {
         val webViewActions = EntryChildWebViewActions(
             linkOpener = linkOpener,
-            linkSharing = linkSharing,
+            shareSheet = shareSheet,
             openWebView = navigation::openWebView.takeIf { navigation.webViewAvailable },
         )
         return MangaReaderScreenHost(

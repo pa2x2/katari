@@ -286,13 +286,23 @@ internal fun attentionRows(
             },
         )
         is SyncHeadline.Failed -> listOf(
-            Preference.PreferenceItem.InfoPreference(stringResource(platformPresentation.syncFailedHelp)),
+            Preference.PreferenceItem.InfoPreference(
+                stringResource(
+                    if (LocalAppUiGraph.current.deviceDiagnostics.savesLogsToPickedDocument) {
+                        MR.strings.sync_failed_help_save_logs
+                    } else {
+                        MR.strings.sync_failed_help_share_logs
+                    },
+                ),
+            ),
         )
         // Reads it again as Sync now does, which may ask to unlock a keyring the person turned down; runs in the
         // background never ask again
         SyncHeadline.TokenUnreadable -> listOf(
-            attentionRow(stringResource(platformPresentation.syncTokenUnreadableAction), actions.syncNow),
-            Preference.PreferenceItem.InfoPreference(stringResource(platformPresentation.syncTokenUnreadableHelp)),
+            attentionRow(stringResource(LocalAppUiGraph.current.secretStore.texts.readAgain), actions.syncNow),
+            Preference.PreferenceItem.InfoPreference(
+                stringResource(LocalAppUiGraph.current.secretStore.texts.syncSignInUnreadableHelp),
+            ),
         )
         is SyncHeadline.ServerTooOld -> serverUpdateRows(MR.strings.sync_server_needs_update)
         is SyncHeadline.ServerIsBehind -> serverUpdateRows(MR.strings.sync_server_behind_text)
@@ -453,13 +463,15 @@ internal fun syncOptionsGroup(
     val instant by preferences.instant.collectAsState()
     val interval by preferences.backgroundInterval.collectAsState()
     val instantSetup = LocalAppUiGraph.current.instantSyncSetup
+    // There the periodic sync only adds to the live updates, which never stop while the app runs
+    val runsOnWhenLeft = LocalAppUiGraph.current.syncBackgroundAccess == null
     var settingUpInstant by rememberSaveable { mutableStateOf(false) }
     // A dialog over the page, whichever row of it is on screen
     if (settingUpInstant) {
-        instantSetup.Setup(onTurnOn = { preferences.instant.set(true) }, onClose = { settingUpInstant = false })
+        instantSetup?.Setup(onTurnOn = { preferences.instant.set(true) }, onClose = { settingUpInstant = false })
     }
     val modes = buildMap {
-        if (instantSetup.isOffered) put(INSTANT_MODE, stringResource(MR.strings.sync_mode_instant))
+        if (instantSetup != null) put(INSTANT_MODE, stringResource(MR.strings.sync_mode_instant))
         SyncPreferences.BACKGROUND_INTERVALS.forEach { put(it.toString(), stringResource(intervalName(it))) }
     }
     return Preference.PreferenceGroup(
@@ -472,21 +484,25 @@ internal fun syncOptionsGroup(
             ),
             Preference.PreferenceItem.SwitchPreference(
                 preference = preferences.useMobileData,
-                title = stringResource(platformPresentation.syncFilesOnMeteredLabel),
-                subtitle = platformPresentation.syncFilesOnMeteredSummary?.let { stringResource(it) },
+                title = stringResource(platformPresentation.network.syncFilesOnMeteredLabel),
+                subtitle = platformPresentation.network.syncFilesOnMeteredSummary?.let { stringResource(it) },
             ),
             Preference.PreferenceItem.SwitchPreference(
                 preference = preferences.changesOnMobileData,
-                title = stringResource(platformPresentation.syncChangesOnMeteredLabel),
-                subtitle = stringResource(platformPresentation.syncChangesOnMeteredSummary),
+                title = stringResource(platformPresentation.network.syncChangesOnMeteredLabel),
+                subtitle = stringResource(platformPresentation.network.syncChangesOnMeteredSummary),
             ),
             Preference.PreferenceItem.SwitchPreference(
                 preference = preferences.syncInBackground,
-                title = stringResource(platformPresentation.syncInBackgroundLabel),
-                subtitle = stringResource(platformPresentation.syncInBackgroundSummary),
+                title = stringResource(
+                    if (runsOnWhenLeft) MR.strings.sync_on_schedule else MR.strings.sync_in_background,
+                ),
+                subtitle = stringResource(
+                    if (runsOnWhenLeft) MR.strings.sync_on_schedule_summary else MR.strings.sync_in_background_summary,
+                ),
             ),
             Preference.PreferenceItem.BasicListPreference(
-                value = if (instant && instantSetup.isOffered) INSTANT_MODE else interval.toString(),
+                value = if (instant && instantSetup != null) INSTANT_MODE else interval.toString(),
                 entries = modes,
                 title = stringResource(MR.strings.sync_mode),
                 visible = inBackground,

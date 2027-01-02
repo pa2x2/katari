@@ -7,9 +7,7 @@ import app.katari.desktop.presence.DesktopAppPresence
 import app.katari.desktop.presence.FreedesktopScreenLock
 import app.katari.desktop.presence.ScreenLock
 import app.katari.desktop.profile.DesktopProfileUnlock
-import app.katari.desktop.profile.NoLegacyProfilePreferenceKeys
 import app.katari.profiles.core.FileProfileStore
-import app.katari.profiles.core.LegacyProfilePreferenceKeys
 import app.katari.profiles.core.ProfileStore
 import app.katari.profiles.ui.ProfileUnlock
 import app.katari.ui.host.AppPresence
@@ -28,9 +26,6 @@ interface ProfileBindings {
 
     @Binds
     val FileProfileStore.activeProfileProvider: ActiveProfileProvider
-
-    @Binds
-    val NoLegacyProfilePreferenceKeys.legacyProfilePreferenceKeys: LegacyProfilePreferenceKeys
 
     @Binds
     val DesktopProfileUnlock.profileUnlock: ProfileUnlock

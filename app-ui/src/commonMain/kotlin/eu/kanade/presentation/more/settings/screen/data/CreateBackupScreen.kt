@@ -123,7 +123,7 @@ class CreateBackupScreen : Screen() {
             ),
         ) { contentPadding ->
             RowList(contentPadding = contentPadding) {
-                if (backupSystemWarning.applies) {
+                if (backupSystemWarning?.applies == true) {
                     item {
                         NoticeCard(stringResource(MR.strings.restore_miui_warning), NoticeTone.Warning)
                     }
@@ -146,7 +146,7 @@ class CreateBackupScreen : Screen() {
                     options = state.options,
                     onProfileChange = model::toggleProfile,
                     onOptionChange = model::setOptions,
-                    lockedLabel = { stringResource(platformPresentation.backupLockedProfileLabel) },
+                    lockedLabel = { stringResource(platformPresentation.pointer.backupLockedProfileLabel) },
                 )
             }
         }

@@ -1,5 +1,6 @@
 package eu.kanade.presentation.more.onboarding
 
+import dev.zacsweers.metro.OptionalBinding
 import eu.kanade.domain.base.OnboardingPreferences
 import eu.kanade.tachiyomi.core.security.PrivacyPreferences
 
@@ -7,5 +8,7 @@ import eu.kanade.tachiyomi.core.security.PrivacyPreferences
 interface OnboardingGraph {
     val onboardingPreferences: OnboardingPreferences
     val privacyPreferences: PrivacyPreferences
-    val onboardingPermissions: OnboardingPermissions
+
+    @OptionalBinding
+    val onboardingPermissions: OnboardingPermissions? get() = null
 }

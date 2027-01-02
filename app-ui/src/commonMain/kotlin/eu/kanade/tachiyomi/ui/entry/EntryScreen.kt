@@ -136,7 +136,7 @@ class EntryScreen(
         val entryCatalogueFeature = remember { graph.entryCatalogueFeature }
         val webViewDestination = remember { graph.webViewDestination }
         val textClipboard = remember { graph.textClipboard }
-        val linkSharing = remember { graph.linkSharing }
+        val shareSheet = remember { graph.shareSheet }
         val viewModel = assistedMetroViewModel<EntryViewModel, EntryViewModel.Factory> {
             create(
                 context = context,
@@ -488,8 +488,8 @@ class EntryScreen(
             },
             onCoverClicked = { viewModel.showCoverDialog(EntryCoverPage.Cover) },
             onArtClicked = { viewModel.showCoverDialog(EntryCoverPage.Art) },
-            onShareClicked = { linkSharing.share(context, checkNotNull(availableWebView).url) }.takeIf {
-                availableWebView != null && linkSharing.isAvailable
+            onShareClicked = shareSheet?.let { sheet ->
+                availableWebView?.let { page -> { sheet.shareLink(context, page.url) } }
             },
             onDownloadActionClicked = viewModel.downloads::runBulkAction
                 .takeIf { bulkDownloadsAvailable },

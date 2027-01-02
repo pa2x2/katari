@@ -1,5 +1,7 @@
 package app.katari.tts.runtime.playback
 
+import app.katari.core.platform.audio.AudioFocusChange
+import app.katari.core.platform.audio.AudioFocusHold
 import app.katari.language.api.tag.LanguageTag
 import app.katari.tts.api.engine.KnownTtsEngine
 import app.katari.tts.api.engine.TtsEngineArtwork
@@ -23,7 +25,6 @@ import app.katari.tts.api.request.TtsParameters
 import app.katari.tts.api.voice.TtsVoice
 import app.katari.tts.api.voice.TtsVoiceId
 import app.katari.tts.api.voice.TtsVoiceInspection
-import app.katari.tts.runtime.audio.TtsAudioFocus
 import app.katari.tts.runtime.request.TtsTextSegment
 import app.katari.tts.spi.engine.ReadyTtsEngineRequest
 import app.katari.tts.spi.engine.TtsEngine
@@ -161,19 +162,17 @@ class TtsPlaybackCoordinatorTest {
         }
     }
 
-    private class RecordingAudioFocus : TtsAudioFocus {
+    private class RecordingAudioFocus : AudioFocusHold {
         private var held = false
         var abandonCount = 0
             private set
 
-        override val isOffered = true
-
-        override fun request(onLost: () -> Unit): Boolean {
+        override fun take(onChange: (AudioFocusChange) -> Unit): Boolean {
             held = true
             return true
         }
 
-        override fun abandon() {
+        override fun release() {
             if (!held) return
             held = false
             abandonCount += 1

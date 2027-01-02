@@ -178,7 +178,7 @@ class SettingsBrowseScreen : SearchableSettings() {
             title = stringResource(MR.strings.pref_behavior),
             preferenceItems = listOf(
                 Preference.PreferenceItem.TextPreference(
-                    title = stringResource(platformPresentation.browseLongPressPriorityLabel),
+                    title = stringResource(platformPresentation.pointer.browseLongPressPriorityLabel),
                     subtitle = browseLongPressPrioritySummary(storedPriority),
                     storedPreference = customPreferences.browseLongPressActionPriority,
                     opensPage = true,

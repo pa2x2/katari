@@ -1,9 +1,10 @@
 package app.katari.tts.runtime.di
 
+import app.katari.core.platform.audio.AudioFocus
+import app.katari.core.platform.audio.FocusedSound
 import app.katari.language.api.identification.TextLanguageDetector
 import app.katari.tts.api.TtsFeature
 import app.katari.tts.api.host.TtsHostActions
-import app.katari.tts.runtime.audio.TtsAudioFocus
 import app.katari.tts.runtime.feature.DefaultTtsFeature
 import app.katari.tts.runtime.host.DefaultTtsHostActions
 import app.katari.tts.runtime.preference.ProfileTtsPreferences
@@ -75,14 +76,14 @@ object TtsBindings {
         registry: DefaultTtsEngineRegistry,
         preferences: ProfileTtsPreferences,
         textLanguageDetectors: Set<TextLanguageDetector>,
-        audioFocus: TtsAudioFocus,
+        audioFocus: AudioFocus? = null,
     ): TtsFeature = DefaultTtsFeature(
         engineRegistry = registry,
         knownEngineCatalog = registry,
         textLanguageDetectors = textLanguageDetectors.toList(),
         preferences = preferences,
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
-        audioFocus = audioFocus,
+        audioFocus = audioFocus?.of(FocusedSound.Speech),
     )
 
     @Provides

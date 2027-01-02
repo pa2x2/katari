@@ -1208,4 +1208,12 @@
         <item quantity="one">Forward %d second</item>
         <item quantity="other">Forward %d seconds</item>
     </plurals>
+    <plurals name="sync_files_waiting_for_wifi">
+        <item quantity="one">%d cover, font, subtitle or model waits for Wi-Fi</item>
+        <item quantity="other">%d covers, fonts, subtitles and models wait for Wi-Fi</item>
+    </plurals>
+    <plurals name="sync_files_waiting_for_unmetered">
+        <item quantity="one">%d cover, font, subtitle or model waits for an unmetered network</item>
+        <item quantity="other">%d covers, fonts, subtitles and models wait for an unmetered network</item>
+    </plurals>
 </resources>

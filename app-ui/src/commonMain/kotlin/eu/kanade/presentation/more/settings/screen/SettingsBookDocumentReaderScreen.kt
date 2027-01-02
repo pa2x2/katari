@@ -159,13 +159,13 @@ class SettingsBookDocumentReaderScreen : AppEntryViewerSettingsScreenProjection(
                     ),
                     Preference.PreferenceItem.ListPreference(
                         preference = tapZones,
-                        title = stringResource(platformPresentation.pageZonesLabel),
+                        title = stringResource(platformPresentation.pointer.pageZonesLabel),
                         entries = readerTapZoneLabels
                             .mapIndexed { index, label -> index to stringResource(label) }.toMap(),
                     ),
                     Preference.PreferenceItem.ListPreference(
                         preference = tapInversion,
-                        title = stringResource(platformPresentation.invertPageZonesLabel),
+                        title = stringResource(platformPresentation.pointer.invertPageZonesLabel),
                         entries = readerTapInversionLabels
                             .mapIndexed { index, label -> index to stringResource(label) }.toMap(),
                         visible = tapZoneLayout != DISABLED_TAP_ZONES,

@@ -8,7 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.platform.LocalUriHandler
-import app.katari.platform.presentation.platformPresentation
 import app.katari.presentation.kit.content.LinkText
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.field.PasswordField
@@ -53,7 +52,7 @@ fun SubtitleSignInFields(
             supportingText = problem,
             isError = problem != null,
         )
-        Text(stringResource(platformPresentation.subtitleAccountPasswordNote), role = TextRole.Supporting)
+        Text(stringResource(signIn.account.passwordNote), role = TextRole.Supporting)
         LinkText(
             text = stringResource(MR.strings.subtitle_search_create_account),
             onClick = { uriHandler.openUri(signIn.account.createAccountUrl) },

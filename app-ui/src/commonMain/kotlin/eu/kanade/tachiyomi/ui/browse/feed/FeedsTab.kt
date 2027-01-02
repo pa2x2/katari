@@ -274,9 +274,12 @@ private fun Screen.FeedsScreen(
         if (shown != null) {
             add(
                 AppBar.OverflowAction(
-                    title = stringResource(platformPresentation.longPressActionsForSourceLabel, shown.source.name),
+                    title = stringResource(
+                        platformPresentation.pointer.longPressActionsForSourceLabel,
+                        shown.source.name,
+                    ),
                     onClick = { navigator.push(BrowseLongPressActionsScreen(shown.source.id)) },
-                    icon = platformPresentation.pointerIcon,
+                    icon = platformPresentation.pointer.icon,
                     group = 1,
                 ),
             )

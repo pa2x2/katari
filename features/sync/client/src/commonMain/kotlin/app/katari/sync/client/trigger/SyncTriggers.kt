@@ -84,7 +84,6 @@ class SyncTriggers(
     private val live: LiveUpdates,
     private val localChanges: LocalChanges,
     private val work: SyncBackgroundWork,
-    private val access: SyncBackgroundAccess,
     private val connection: SyncConnection,
     private val preferences: SyncPreferences,
     private val handler: DatabaseHandler,
@@ -97,6 +96,7 @@ class SyncTriggers(
     private val localTitles: LocalTitleUpkeep,
     private val localProgress: LocalSendingProgress,
     private val network: NetworkConnectivity,
+    private val access: SyncBackgroundAccess? = null,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val isOpen = MutableStateFlow(false)
@@ -151,7 +151,7 @@ class SyncTriggers(
             }
                 .distinctUntilChanged()
                 // Told again whenever the app opens: a platform may only let the app start it from the front
-                .collect { (connected, _) -> access.keepConnected(connected) }
+                .collect { (connected, _) -> access?.keepConnected(connected) }
         }
         scope.launch { runs.ends.collect { outcome -> if (outcome.leavesWork) work.retry() } }
         scope.launch {

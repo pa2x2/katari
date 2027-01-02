@@ -67,7 +67,7 @@ internal fun GroupFilterBody(
             }
             if (children.any { it is EntryFilter.TriState }) {
                 Text(
-                    text = stringResource(platformPresentation.triStateChipHint),
+                    text = stringResource(platformPresentation.pointer.triStateChipHint),
                     modifier = Modifier.padding(
                         horizontal = currentRowInset,
                         vertical = KatariTheme.spacing.xs,

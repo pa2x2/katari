@@ -29,7 +29,7 @@ internal fun syncMarkHint(items: List<Preference>): Preference.PreferenceItem.Cu
     return Preference.PreferenceItem.CustomPreference(title = "", framed = false) {
         Column {
             NoticeCard(
-                text = stringResource(platformPresentation.syncMarkHint),
+                text = stringResource(platformPresentation.device.syncMarkHint),
                 tone = NoticeTone.Info,
                 icon = MaterialSymbols.Rounded.CloudSync,
                 dismissLabel = stringResource(MR.strings.action_got_it),

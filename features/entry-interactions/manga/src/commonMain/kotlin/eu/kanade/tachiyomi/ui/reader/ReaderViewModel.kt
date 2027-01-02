@@ -7,8 +7,13 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.katari.core.platform.PlatformContext
+import app.katari.core.platform.audio.AudioFocus
+import app.katari.core.platform.audio.FocusedSound
 import app.katari.core.platform.network.NetworkConnectivity
+import app.katari.core.platform.picture.ExportedPicture
+import app.katari.core.platform.picture.PictureExport
 import app.katari.core.platform.power.PowerSource
+import app.katari.core.platform.share.ShareSheet
 import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.enhancement.api.ImageEnhancementFeature
 import app.katari.enhancement.api.user.UserUpscalers
@@ -20,7 +25,6 @@ import app.katari.entry.interactions.manga.enhancement.artifact.MangaChapterEnha
 import app.katari.entry.interactions.manga.media.session.MangaMediaSessionProcessor
 import app.katari.entry.interactions.manga.reader.image.enhancement.ReaderPageEnhancement
 import app.katari.entry.interactions.manga.reader.music.ReaderChapterMusic
-import app.katari.entry.interactions.manga.reader.music.ReaderMusicFocus
 import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBindings
 import app.katari.entry.interactions.manga.reader.stored.MangaReaderStoredResults
 import app.katari.entry.interactions.manga.reader.text.session.MangaReaderTextSession
@@ -40,7 +44,6 @@ import app.katari.entry.interactions.media.session.EntryMediaSessionActivitySess
 import app.katari.entry.interactions.media.session.EntryMediaSessionEvent
 import app.katari.entry.interactions.media.session.ReadingClock
 import app.katari.entry.interactions.newchapters.EntryNewChaptersFeature
-import app.katari.entry.interactions.reader.image.export.ReaderImageExport
 import app.katari.entry.interactions.reader.navigation.EntryReaderNavigationPresentation
 import app.katari.entry.interactions.reader.navigation.EntryReaderNavigationPresenter
 import app.katari.entry.interactions.reader.preparation.ReaderChapterPreparationPolicy
@@ -236,11 +239,12 @@ internal class ReaderViewModel(
     modelArtifactStore: ModelArtifactStore,
     networkConnectivity: NetworkConnectivity,
     powerSource: PowerSource,
-    private val pageImageExport: ReaderImageExport,
+    private val pictureExport: PictureExport,
+    private val shareSheet: ShareSheet?,
     private val progressOffers: EntryProgressOffers,
     internal val sessionReport: ReadingSessionReport,
     videoEngine: VideoEngine,
-    musicFocus: ReaderMusicFocus,
+    audioFocus: AudioFocus?,
     singleTitles: ViewedSingleTitles,
     private val chapterArrivals: ChapterArrivals,
 ) : ViewModel() {
@@ -286,7 +290,7 @@ internal class ReaderViewModel(
         .map { ReadingMode.fromPreference(it.effectiveReadingMode) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, ReadingMode.fromPreference(state.value.effectiveReadingMode))
 
-    val offersPageSaving: Boolean get() = pageImageExport.offersSaving
+    val offersPageSaving: Boolean get() = pictureExport.offersSaving
 
     private val keptEnhancements = MangaReaderStoredResults(
         downloadManager = downloadManager,
@@ -307,8 +311,7 @@ internal class ReaderViewModel(
         kept = keptEnhancements::of,
         scope = viewModelScope,
     )
-    val offersPageSharing: Boolean get() = pageImageExport.offersSharing
-    val offersPageCopying: Boolean get() = pageImageExport.offersCopying
+    val offersPageSharing: Boolean get() = shareSheet != null
 
     private val readAhead = ReaderReadAhead(LoadAheadNetworkPolicy(networkConnectivity))
 
@@ -340,7 +343,7 @@ internal class ReaderViewModel(
 
     val chapterMusic = ReaderChapterMusic(
         engine = videoEngine,
-        focus = musicFocus,
+        focus = audioFocus?.of(FocusedSound.Music),
         settings = settingsBindings.filterNotNull(),
         speaking = textTranslationSpeech.state.map { it.phase != null },
         scope = viewModelScope,
@@ -1552,16 +1555,17 @@ internal class ReaderViewModel(
     }
 
     /** Saves the selected page's image into the pictures folder, in a folder per series when the user wants one. */
-    fun saveImage(context: PlatformContext) {
+    fun saveImage() {
         val page = (state.value.dialog as? Dialog.PageActions)?.page
         if (page?.status != Page.State.Ready) return
         val manga = manga ?: return
         val stream = page.stream ?: return
+        val picture = ExportedPicture(generateFilename(manga, page)) { stream().source() }
         val folder = StorageFileNames.buildValidFilename(manga.displayTitle)
             .takeIf { readerSettings.folderPerManga.effectiveValue }
         viewModelScope.launchNonCancellable {
             val result = try {
-                pageImageExport.save(context, { stream().source() }, generateFilename(manga, page), folder)
+                pictureExport.save(picture, folder, notifies = true)
                 SaveImageResult.Success
             } catch (e: Throwable) {
                 SaveImageResult.Error(e)
@@ -1576,11 +1580,11 @@ internal class ReaderViewModel(
         if (page?.status != Page.State.Ready) return
         val manga = manga ?: return
         val stream = page.stream ?: return
-        val name = generateFilename(manga, page)
+        val picture = ExportedPicture(generateFilename(manga, page)) { stream().source() }
         viewModelScope.launchNonCancellable {
             try {
                 if (copyToClipboard) {
-                    pageImageExport.copy(context, { stream().source() }, name)
+                    pictureExport.copy(picture)
                 } else {
                     val message = context.stringResource(
                         MR.strings.share_page_info,
@@ -1588,7 +1592,7 @@ internal class ReaderViewModel(
                         page.chapter.chapter.name,
                         page.number,
                     )
-                    pageImageExport.share(context, { stream().source() }, name, message)
+                    shareSheet?.sharePicture(context, picture, message)
                 }
             } catch (e: Throwable) {
                 logcat(LogPriority.ERROR, e)

@@ -15,8 +15,8 @@ interface ViewerSettingsBindings {
     val AndroidViewerDeviceControls.viewerDeviceControls: ViewerDeviceControls
 
     @Binds
-    val AndroidEInkPanel.eInkPanel: EInkPanel
+    val AndroidEInkPanel.eInkPanel: EInkPanel?
 
     @Binds
-    val MpvPlayerEngineAddon.playerEngineAddon: PlayerEngineAddon
+    val MpvPlayerEngineAddon.playerEngineAddon: PlayerEngineAddon?
 }

@@ -1,9 +1,13 @@
 package eu.kanade.tachiyomi.ui.video.player.gesture
 
-import android.view.KeyEvent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
 import app.katari.video.engine.spi.player.VideoPlayer
 import eu.kanade.tachiyomi.ui.video.player.volume.DeviceStreamVolume
 
@@ -12,13 +16,15 @@ import eu.kanade.tachiyomi.ui.video.player.volume.DeviceStreamVolume
  * shows it in place of the system's bar. While the meter wouldn't be seen, or they are for another volume than the
  * video's, they are left to the system and its bar.
  */
-internal class HandheldVideoPlayerInput(private val volume: DeviceStreamVolume) :
-    KeyedVideoPlayerInput,
-    VideoPlayerInput by TouchVideoPlayerInput {
+internal class HandheldVideoPlayerInput(
+    private val touch: TouchVideoPlayerInput,
+    private val volume: DeviceStreamVolume,
+) : KeyedVideoPlayerInput,
+    VideoPlayerInput by touch {
     private var picture: WatchedPicture? = null
 
     /** The button whose last press was taken here, so its release is too. */
-    private var takenKey: Int? = null
+    private var takenKey: Key? = null
 
     /** Whether holding the button may boost: a hold that began below full volume stops there. */
     private var boosts = false
@@ -30,30 +36,30 @@ internal class HandheldVideoPlayerInput(private val volume: DeviceStreamVolume) 
             picture = shown
             onDispose { if (picture === shown) picture = null }
         }
-        TouchVideoPlayerInput.Picture(player, target, modifier)
+        touch.Picture(player, target, modifier)
     }
 
     override fun onKey(event: KeyEvent): Boolean {
-        if (event.keyCode !in VolumeKeys) return false
-        if (event.action == KeyEvent.ACTION_UP) {
-            val taken = takenKey == event.keyCode
+        if (event.key !in VolumeKeys) return false
+        if (event.type == KeyEventType.KeyUp) {
+            val taken = takenKey == event.key
             takenKey = null
             return taken
         }
         val picture = picture?.takeIf { it.target.levelsInView && volume.setByButtons }
-        takenKey = event.keyCode.takeIf { picture != null }
+        takenKey = event.key.takeIf { picture != null }
         if (picture == null) return false
-        onPressed(picture, event.keyCode, held = event.repeatCount > 0)
+        onPressed(picture, event.key, held = event.nativeKeyEvent.repeatCount > 0)
         return true
     }
 
-    private fun onPressed(picture: WatchedPicture, keyCode: Int, held: Boolean) {
+    private fun onPressed(picture: WatchedPicture, key: Key, held: Boolean) {
         val (player, target) = picture
         volume.sync(player)
         if (!held) boosts = volume.isFull
-        val shows = when (keyCode) {
-            KeyEvent.KEYCODE_VOLUME_UP -> volume.raise(player, boosts)
-            KeyEvent.KEYCODE_VOLUME_DOWN -> {
+        val shows = when (key) {
+            Key.VolumeUp -> volume.raise(player, boosts)
+            Key.VolumeDown -> {
                 volume.lower(player)
                 true
             }
@@ -68,5 +74,5 @@ internal class HandheldVideoPlayerInput(private val volume: DeviceStreamVolume) 
     private data class WatchedPicture(val player: VideoPlayer, val target: VideoPlayerInputTarget)
 }
 
-private val VolumeKeys =
-    setOf(KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE)
+internal val VolumeKeys =
+    setOf(Key.VolumeUp, Key.VolumeDown, Key.VolumeMute)

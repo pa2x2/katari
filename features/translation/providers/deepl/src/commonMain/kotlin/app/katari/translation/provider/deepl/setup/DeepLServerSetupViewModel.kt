@@ -26,7 +26,7 @@ class DeepLServerSetupViewModel internal constructor(
 
     val initialEndpoint: String = configuration.endpoint?.toString().orEmpty()
     val initialApiKey: String = configuration.askForApiKey().orEmpty()
-    val keyStorage = secrets.description
+    val keyStorage = secrets.texts.serverKeyNote
 
     val coordinator = ServerSetupCoordinator(
         tryOut = { endpoint, apiKey -> connection.client(endpoint, apiKey).tryOut() },

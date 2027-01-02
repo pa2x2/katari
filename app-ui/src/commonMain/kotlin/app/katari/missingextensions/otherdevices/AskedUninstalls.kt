@@ -32,9 +32,9 @@ class AskedUninstalls(
     otherDevices: OtherDeviceExtensions,
     getExtensionStores: GetExtensionStores,
     private val extensions: ExtensionManagement,
-    private val systemPackages: ExtensionSystemPackages,
     private val preferences: GlobalSourcePreferences,
     @AppCoroutineScope private val scope: CoroutineScope,
+    private val systemPackages: ExtensionSystemPackages? = null,
 ) {
     /** What is still to go here. */
     internal val pending: Flow<List<AskedUninstall>> = combine(
@@ -56,14 +56,14 @@ class AskedUninstalls(
 
     /** What waits for the person, as the system asks them about each. */
     val waiting: Flow<List<AskedUninstall>> = pending
-        .map { all -> all.filter { systemPackages.asksBeforeUninstall(it.extension) } }
+        .map { all -> all.filter { it.asksHere() } }
         .distinctUntilChanged()
 
     /** Starts doing the ones the app can, for as long as it runs. */
     fun start() {
         scope.launch {
             pending.collect { all ->
-                val possible = all.filter { !systemPackages.asksBeforeUninstall(it.extension) }
+                val possible = all.filterNot { it.asksHere() }
                 possible.forEach { extensions.uninstall(it.extension) }
                 if (possible.isNotEmpty()) answer(possible)
             }
@@ -83,6 +83,8 @@ class AskedUninstalls(
     /** Whether this came from the removed [store] and no store of [added] serves it; always without a store. */
     private fun Extension.Installed.wentWith(store: RemovedStore?, added: List<ExtensionStore>): Boolean =
         store == null || (isServedBy(store.indexUrl, store.signingKey) && added.none(::isServedBy))
+
+    private fun AskedUninstall.asksHere() = systemPackages?.asksBeforeUninstall(extension) == true
 
     private fun answer(asked: List<AskedUninstall>) {
         preferences.answeredExtensionRemovals.getAndSet { answered -> answered + asked.map { it.key } }

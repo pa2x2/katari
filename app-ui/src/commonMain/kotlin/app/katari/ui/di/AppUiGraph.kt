@@ -3,14 +3,13 @@ package app.katari.ui.di
 import app.katari.core.platform.clipboard.TextClipboard
 import app.katari.core.platform.link.LinkOpener
 import app.katari.core.platform.power.ScreenIdleInhibitor
-import app.katari.core.platform.share.ImageSharing
-import app.katari.core.platform.share.LinkSharing
-import app.katari.core.platform.share.TextSharing
+import app.katari.core.platform.share.ShareSheet
 import app.katari.presentation.kit.theme.PlatformKatariThemeGraph
 import app.katari.profiles.ui.ProfilesGraph
 import app.katari.sync.ui.SyncUiGraph
 import app.katari.ui.buildinfo.AppBuild
 import app.katari.ui.link.WebsiteLinks
+import dev.zacsweers.metro.OptionalBinding
 import dev.zacsweers.metrox.viewmodel.MetroViewModelFactory
 import dev.zacsweers.metrox.viewmodel.ViewModelGraph
 import eu.kanade.presentation.browse.BrowsePresentationGraph
@@ -93,11 +92,11 @@ interface AppUiGraph :
     val linkOpener: LinkOpener
     val websiteLinks: WebsiteLinks
     val textClipboard: TextClipboard
-    val imageSharing: ImageSharing
-    val linkSharing: LinkSharing
-    val textSharing: TextSharing
     val screenIdleInhibitor: ScreenIdleInhibitor
     val appBuild: AppBuild
     val sourceRows: SourceRows
     val systemClockFormat: SystemClockFormat
+
+    @OptionalBinding
+    val shareSheet: ShareSheet? get() = null
 }

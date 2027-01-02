@@ -93,7 +93,7 @@ internal class Downloader(
     private val cache: DownloadCache,
     private val sourceManager: SourceManager,
     private val pageImageCache: EntryPageImageCache,
-    private val mediaScanner: MediaScanner,
+    private val mediaScanner: MediaScanner?,
     private val downloadPreferences: DownloadPreferences,
     private val xml: XML,
     private val getCategories: GetCategories,
@@ -452,7 +452,7 @@ internal class Downloader(
                 ) {
                     reportWarning(
                         message = EntryDownloadMessage.Resource(
-                            resource = platformPresentation.downloadQueueSizeWarning,
+                            resource = platformPresentation.pointer.downloadQueueSizeWarning,
                             args = listOf(context.stringResource(MR.strings.app_name)),
                         ),
                         timeoutMillis = WARNING_NOTIF_TIMEOUT_MS,
@@ -574,7 +574,7 @@ internal class Downloader(
             if (downloadPreferences.saveChaptersAsCBZ.get()) {
                 archiveChapter(mangaDir, chapterDirname, tmpDir)
             } else {
-                mediaScanner.exclude(tmpDir)
+                mediaScanner?.exclude(tmpDir)
                 publishChapterDirectory(mangaDir, chapterDirname, tmpDir, download)
             }
             cache.addChapter(chapterDirname, mangaDir, download.entry)

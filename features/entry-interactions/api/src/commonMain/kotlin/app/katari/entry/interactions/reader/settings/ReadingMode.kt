@@ -19,7 +19,7 @@ enum class ReadingMode(
     val direction: Direction? = null,
     val type: ViewerType? = null,
 ) {
-    DEFAULT(MR.strings.label_default, platformPresentation.defaultReadingModeIcon, 0x00000000),
+    DEFAULT(MR.strings.label_default, platformPresentation.device.defaultReadingModeIcon, 0x00000000),
     LEFT_TO_RIGHT(
         MR.strings.left_to_right_viewer,
         CustomMaterialSymbols.Rounded.ReaderLeftToRight,

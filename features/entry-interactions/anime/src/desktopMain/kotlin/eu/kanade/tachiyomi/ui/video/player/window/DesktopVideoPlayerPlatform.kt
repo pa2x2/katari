@@ -12,7 +12,7 @@ import eu.kanade.tachiyomi.ui.video.player.brightness.PlayerOwnBrightness
 import eu.kanade.tachiyomi.ui.video.player.gesture.PointerVideoPlayerInput
 import eu.kanade.tachiyomi.ui.video.player.mediacontrols.DesktopMediaControls
 import eu.kanade.tachiyomi.ui.video.player.pip.WindowPictureInPicture
-import eu.kanade.tachiyomi.ui.video.player.surface.ComposeSeekPreviewSurface
+import eu.kanade.tachiyomi.ui.video.player.surface.DesktopVideoSurfaces
 import eu.kanade.tachiyomi.ui.video.player.volume.PlayerOwnVolume
 import kotlinx.coroutines.flow.flowOf
 
@@ -37,8 +37,8 @@ internal class DesktopVideoPlayerPlatform(
         return remember(visit, mediaControls) {
             val volume = PlayerOwnVolume(devicePreferences)
             VideoPlayerParts(
-                input = PointerVideoPlayerInput,
-                seekPreviewSurface = ComposeSeekPreviewSurface,
+                input = PointerVideoPlayerInput(DesktopVideoSurfaces),
+                surfaces = DesktopVideoSurfaces,
                 pictureInPicture = WindowPictureInPicture(pictureInPictureWindow, stage, close),
                 mediaControls = mediaControls,
                 volume = volume,

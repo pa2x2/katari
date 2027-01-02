@@ -31,7 +31,7 @@ internal fun platformContractFindings(codebase: PlatformCodebase): List<Platform
         }
 }
 
-private fun BindingDeclaration.bindsAlone(): Boolean =
+internal fun BindingDeclaration.bindsAlone(): Boolean =
     annotations.any { it == "Binds" || it == "Provides" } && annotations.none { it in MULTIBINDING_ANNOTATIONS }
 
 /** Whether only [file]'s platform has the type it writes as [name]. */

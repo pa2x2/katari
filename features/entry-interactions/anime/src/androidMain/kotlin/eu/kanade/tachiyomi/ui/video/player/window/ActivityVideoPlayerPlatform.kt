@@ -3,12 +3,15 @@ package eu.kanade.tachiyomi.ui.video.player.window
 import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
-import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
 import androidx.core.app.PictureInPictureModeChangedInfo
 import androidx.core.util.Consumer
 import androidx.lifecycle.DefaultLifecycleObserver
@@ -29,8 +32,10 @@ import eu.kanade.tachiyomi.ui.video.player.brightness.WindowBrightness
 import eu.kanade.tachiyomi.ui.video.player.engine.InstalledMpvAddonEngine
 import eu.kanade.tachiyomi.ui.video.player.gesture.HandheldVideoPlayerInput
 import eu.kanade.tachiyomi.ui.video.player.gesture.RemoteVideoPlayerInput
+import eu.kanade.tachiyomi.ui.video.player.gesture.TouchVideoPlayerInput
+import eu.kanade.tachiyomi.ui.video.player.gesture.VolumeKeys
 import eu.kanade.tachiyomi.ui.video.player.pip.ActivityPictureInPicture
-import eu.kanade.tachiyomi.ui.video.player.surface.TextureSeekPreviewSurface
+import eu.kanade.tachiyomi.ui.video.player.surface.AndroidVideoSurfaces
 import eu.kanade.tachiyomi.ui.video.player.volume.DeviceStreamVolume
 import tachiyomi.i18n.*
 import tachiyomi.i18n.context.stringResource
@@ -62,7 +67,7 @@ internal class ActivityVideoPlayerPlatform(
 
     private fun parts(visit: VideoPlayerVisit, activity: ComponentActivity, owned: ActivityParts) = VideoPlayerParts(
         input = owned.input,
-        seekPreviewSurface = TextureSeekPreviewSurface,
+        surfaces = AndroidVideoSurfaces,
         pictureInPicture = owned.pictureInPicture,
         mediaControls = owned.background,
         volume = owned.volume,
@@ -93,7 +98,9 @@ private class ActivityParts(
 ) {
     val byRemote = activity.isTv
     val volume = DeviceStreamVolume(activity.audioManager)
-    val input = if (byRemote) RemoteVideoPlayerInput() else HandheldVideoPlayerInput(volume)
+    val input = TouchVideoPlayerInput(AndroidVideoSurfaces).let { touch ->
+        if (byRemote) RemoteVideoPlayerInput(touch) else HandheldVideoPlayerInput(touch, volume)
+    }
     val pictureInPicture = ActivityPictureInPicture(activity) { visit.playback.player }
     val background = VideoPlayerBackgroundPlayback(activity)
     val brightness = WindowBrightness(activity.window, activity.contentResolver, devicePreferences)
@@ -113,7 +120,7 @@ private class ActivityParts(
         activity.addOnNewIntentListener(onIntent)
         brightness.registerObserver()
         pictureInPicture.registerActionReceiver()
-        val keys = window.takeKeys { onKey(it.nativeKeyEvent) }
+        val keys = window.takeKeys(::onKey)
         return AutoCloseable {
             keys.close()
             activity.lifecycle.removeObserver(lifecycle)
@@ -129,7 +136,7 @@ private class ActivityParts(
     private fun onKey(event: KeyEvent): Boolean {
         val handled = input.onKey(event)
         // The system has set the volume by the time a button it was left to is let go
-        if (event.action == KeyEvent.ACTION_UP && event.keyCode in VolumeKeys) volume.sync(visit.playback.player)
+        if (event.type == KeyEventType.KeyUp && event.key in VolumeKeys) volume.sync(visit.playback.player)
         return handled
     }
 
@@ -162,8 +169,5 @@ private class ActivityParts(
         }
     }
 }
-
-private val VolumeKeys =
-    setOf(KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE)
 
 private val Context.audioManager get() = getSystemService(Context.AUDIO_SERVICE) as AudioManager

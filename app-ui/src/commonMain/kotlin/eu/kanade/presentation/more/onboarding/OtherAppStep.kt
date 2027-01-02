@@ -7,12 +7,12 @@ import androidx.compose.ui.Modifier
 import app.katari.backupconversion.BringOverScreen
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.SwapHoriz
-import app.katari.platform.presentation.platformPresentation
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.feedback.GuidePageHeading
 import app.katari.presentation.kit.list.ControlRow
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupNote
+import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import tachiyomi.i18n.*
@@ -48,7 +48,10 @@ internal class OtherAppStep : OnboardingStep {
                     }
                 }
             }
-            platformPresentation.otherAppExtensionsNote?.let { RowGroupNote(stringResource(it)) }
+            // Only the system installs an extension for every app, and keeps it there when one of them goes
+            if (LocalAppUiGraph.current.extensionSystemPackages != null) {
+                RowGroupNote(stringResource(MR.strings.onboarding_other_app_extensions))
+            }
         }
     }
 }

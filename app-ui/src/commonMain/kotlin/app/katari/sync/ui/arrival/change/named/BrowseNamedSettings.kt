@@ -25,7 +25,7 @@ import tachiyomi.presentation.core.i18n.stringResource
  * content warning, catalog display modes and cover sizes, the migration screens' sort and options, and the anime preview.
  */
 internal val browseNamedSettings = listOf(
-    valueSetting(platformPresentation.browseLongPressPriorityLabel, {
+    valueSetting(platformPresentation.pointer.browseLongPressPriorityLabel, {
         CustomPreferences(it).browseLongPressActionPriority
     }) { browseLongPressPrioritySummary(it) },
     sourceOverridesSetting({ CustomPreferences(it).browseLongPressActionOverrides }) {

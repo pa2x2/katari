@@ -23,10 +23,10 @@ internal fun DownloadQueueNotice(
     when (waitingFor) {
         EntryDownloadWait.Wifi -> NoticeCard(
             text = stringResource(waitingFor.label),
-            detail = stringResource(platformPresentation.downloadsWaitForUnmeteredNote),
+            detail = stringResource(platformPresentation.network.downloadsWaitForUnmeteredNote),
             tone = NoticeTone.Info,
             modifier = modifier,
-            actionLabel = stringResource(platformPresentation.downloadOnMeteredAction),
+            actionLabel = stringResource(platformPresentation.network.downloadOnMeteredAction),
             onAction = onAllowAnyNetwork,
         )
         EntryDownloadWait.StorageGone, EntryDownloadWait.StorageReadOnly -> {

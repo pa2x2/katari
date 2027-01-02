@@ -38,6 +38,7 @@ internal data class BindingDeclaration(
     val inputTypes: List<String>,
     /** The type names in the bound (return or property) type. */
     val boundTypes: List<String>,
+    val bindsNullable: Boolean,
     /** Every identifier the body uses. */
     val bodyNames: Set<String>,
     /** Where the body is in the file's code; empty for a binding without one. */
@@ -254,6 +255,7 @@ private fun String.functionBinding(header: Header, from: Int): BindingDeclaratio
         offset = header.start,
         inputTypes = (listOf(receiver) + parameterTypes).flatMap { it.typeNames() },
         boundTypes = returnType.typeNames(),
+        bindsNullable = returnType.trimEnd().endsWith('?'),
         bodyNames = substring(body).identifiers(),
         body = body,
     )
@@ -275,6 +277,7 @@ private fun String.propertyBinding(header: Header, from: Int): BindingDeclaratio
         offset = header.start,
         inputTypes = receiver.typeNames(),
         boundTypes = substring(colon + 1, typeEnd).typeNames(),
+        bindsNullable = substring(colon + 1, typeEnd).trimEnd().endsWith('?'),
         bodyNames = substring(body).identifiers(),
         body = body,
     )

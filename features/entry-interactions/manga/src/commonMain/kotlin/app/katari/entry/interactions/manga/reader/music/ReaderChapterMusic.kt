@@ -1,5 +1,7 @@
 package app.katari.entry.interactions.manga.reader.music
 
+import app.katari.core.platform.audio.AudioFocusChange
+import app.katari.core.platform.audio.AudioFocusHold
 import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBindings
 import app.katari.entry.viewer.settings.updateEntry
 import app.katari.video.engine.spi.VideoEngine
@@ -42,7 +44,8 @@ import kotlin.math.roundToInt
  */
 internal class ReaderChapterMusic(
     private val engine: VideoEngine,
-    private val focus: ReaderMusicFocus,
+    /** Null where every app is heard at once. */
+    private val focus: AudioFocusHold?,
     settings: Flow<MangaReaderSettingsBindings>,
     speaking: Flow<Boolean>,
     private val scope: CoroutineScope,
@@ -255,7 +258,7 @@ internal class ReaderChapterMusic(
         // The reader's own read-aloud holds the sound now, and taking it would stop the speech; it's taken once the
         // speech ends
         if (speaking) return true
-        held = focus.request(::onFocusChange)
+        held = focus?.take(::onFocusChange) ?: true
         return held
     }
 
@@ -264,25 +267,25 @@ internal class ReaderChapterMusic(
     }
 
     private fun releaseFocus() {
-        if (held) focus.release()
+        if (held) focus?.release()
         held = false
         lostForNow = false
         quieter = false
         applyPause()
     }
 
-    private fun onFocusChange(change: ReaderMusicFocusChange) {
+    private fun onFocusChange(change: AudioFocusChange) {
         when (change) {
-            ReaderMusicFocusChange.Lost -> {
+            AudioFocusChange.Lost -> {
                 // Another app's sound starts, or the headphones came out: the music stops at once, as players do
                 stopped = true
                 silence()
                 publishState()
                 return
             }
-            ReaderMusicFocusChange.LostForNow -> lostForNow = true
-            ReaderMusicFocusChange.Quieter -> quieter = true
-            ReaderMusicFocusChange.Regained -> {
+            AudioFocusChange.LostForNow -> lostForNow = true
+            AudioFocusChange.Quieter -> quieter = true
+            AudioFocusChange.Regained -> {
                 lostForNow = false
                 quieter = false
             }
@@ -294,8 +297,8 @@ internal class ReaderChapterMusic(
     private fun onSpeaking(speaking: Boolean) {
         this.speaking = speaking
         if (!speaking && !held && voices.isNotEmpty()) {
-            held = focus.request(::onFocusChange)
-            if (!held) onFocusChange(ReaderMusicFocusChange.Lost)
+            held = focus?.take(::onFocusChange) ?: true
+            if (!held) onFocusChange(AudioFocusChange.Lost)
         }
         applyPause()
         voices.forEach(::applyGain)

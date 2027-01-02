@@ -75,7 +75,7 @@ class RecapScenes {
         // The dashboard offers a recap only until it has been watched once.
         tapAction(MR.strings.statistics_recaps)
         tap(byText(MR.strings.statistics_recap_year_so_far, "2026"))
-        find(byText(PlatformStrings.statistics_recap_tap_to_start))
+        find(byText(MR.strings.statistics_recap_start_touch))
     }
 
     /**

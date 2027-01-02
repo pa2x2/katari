@@ -4,7 +4,8 @@ import app.katari.core.metro.StartupWarmup
 import app.katari.core.platform.storage.AppPrivateDirectories
 import app.katari.entry.interactions.anime.media.immersive.AnimeClipPlatform
 import app.katari.entry.interactions.anime.media.immersive.ClipMediaControls
-import app.katari.entry.interactions.anime.media.immersive.PointerAnimeClipPlatform
+import app.katari.entry.interactions.anime.media.immersive.DesktopAnimeClipPlatform
+import app.katari.entry.interactions.anime.media.immersive.PointerAnimeClipInput
 import app.katari.entry.interactions.player.AnimePlayerMediaControls
 import app.katari.entry.interactions.settings.AnimePlayerDevicePreferences
 import app.katari.entry.interactions.settings.AnimePlayerPreferences
@@ -55,9 +56,8 @@ object AnimeDesktopPlayerBindings {
         preferences: AnimePlayerPreferences,
         devicePreferences: AnimePlayerDevicePreferences,
         mediaControls: AnimePlayerMediaControls,
-    ): AnimeClipPlatform = PointerAnimeClipPlatform(
-        binder,
-        preferences,
+    ): AnimeClipPlatform = DesktopAnimeClipPlatform(
+        PointerAnimeClipInput(binder, preferences),
         devicePreferences,
         ClipMediaControls(mediaControls),
     )

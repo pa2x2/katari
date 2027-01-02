@@ -32,7 +32,7 @@ fun OnboardingScreen(onComplete: () -> Unit) {
     var currentStep by rememberSaveable { mutableIntStateOf(0) }
     var start by rememberSaveable { mutableStateOf(OnboardingStart.New) }
     val steps = remember(graph, start) {
-        val hasPermissionStep = graph.onboardingPermissions.isOffered || Telemetry.isIncluded
+        val hasPermissionStep = graph.onboardingPermissions != null || Telemetry.isIncluded
         listOfNotNull(
             WelcomeStep(start = start, onStartChange = { start = it }),
             when (start) {

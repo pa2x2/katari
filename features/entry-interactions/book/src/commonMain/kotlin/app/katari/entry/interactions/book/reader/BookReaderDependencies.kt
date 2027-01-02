@@ -2,7 +2,9 @@ package app.katari.entry.interactions.book.reader
 
 import app.katari.core.platform.clipboard.TextClipboard
 import app.katari.core.platform.link.LinkOpener
+import app.katari.core.platform.picture.PictureExport
 import app.katari.core.platform.power.PowerSource
+import app.katari.core.platform.share.ShareSheet
 import app.katari.entry.interactions.book.document.reader.font.BookDocumentReaderFontStore
 import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReaderSettingsProvider
 import app.katari.entry.interactions.book.document.resource.BookDocumentResourceDecoding
@@ -14,7 +16,6 @@ import app.katari.entry.interactions.download.EntryDownloadActionFeature
 import app.katari.entry.interactions.media.handoff.EntryProgressOffers
 import app.katari.entry.interactions.reader.eink.EInkPanel
 import app.katari.entry.interactions.reader.eink.ReaderEInkPreferences
-import app.katari.entry.interactions.reader.image.export.ReaderImageExport
 import app.katari.entry.interactions.runtime.usage.ReadingSessionReports
 import app.katari.entry.interactions.source.EntryChildUnlocking
 import app.katari.entry.interactions.source.EntryWebViewFeature
@@ -61,18 +62,19 @@ internal class BookReaderDependencies(
     fontStore: Lazy<BookDocumentReaderFontStore>,
     textClipboard: Lazy<TextClipboard>,
     resourceDecoding: Lazy<BookDocumentResourceDecoding>,
-    imageExport: Lazy<ReaderImageExport>,
+    pictureExport: Lazy<PictureExport>,
     storageFiles: Lazy<StorageFileResolver>,
     powerSource: Lazy<PowerSource>,
     linkOpener: Lazy<LinkOpener>,
     sharedSettingsRegistry: Lazy<ReaderSharedSettingsRegistry>,
     deviceControls: Lazy<ViewerDeviceControls>,
     eInkPreferences: Lazy<ReaderEInkPreferences>,
-    eInkPanel: Lazy<EInkPanel>,
     progressOffers: Lazy<EntryProgressOffers>,
     readingSessionReports: Lazy<ReadingSessionReports>,
     singleTitles: Lazy<ViewedSingleTitles>,
     downloadActions: Lazy<EntryDownloadActionFeature>,
+    val eInkPanel: EInkPanel? = null,
+    val shareSheet: ShareSheet? = null,
 ) {
     val hostResolver by hostResolver
     val sessionFactory by sessionFactory
@@ -96,14 +98,13 @@ internal class BookReaderDependencies(
     val fontStore by fontStore
     val textClipboard by textClipboard
     val resourceDecoding by resourceDecoding
-    val imageExport by imageExport
+    val pictureExport by pictureExport
     val storageFiles by storageFiles
     val powerSource by powerSource
     val linkOpener by linkOpener
     val sharedSettingsRegistry by sharedSettingsRegistry
     val deviceControls by deviceControls
     val eInkPreferences by eInkPreferences
-    val eInkPanel by eInkPanel
     val progressOffers by progressOffers
     val readingSessionReports by readingSessionReports
     val singleTitles by singleTitles

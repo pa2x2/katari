@@ -230,10 +230,9 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
         )
         is ReaderViewModel.Dialog.PageActions -> {
             val onCopy = { viewModel.shareImage(host.context, copyToClipboard = true) }
-                .takeIf { viewModel.offersPageCopying }
             val onShare = { viewModel.shareImage(host.context, copyToClipboard = false) }
                 .takeIf { viewModel.offersPageSharing }
-            val onSave = { viewModel.saveImage(host.context) }.takeIf { viewModel.offersPageSaving }
+            val onSave = { viewModel.saveImage() }.takeIf { viewModel.offersPageSaving }
             val menuAt = dialog.menuAt
             if (menuAt != null) {
                 ReaderPageActionsMenu(menuAt, onDismissRequest, viewModel::setAsCover, onCopy, onShare, onSave)

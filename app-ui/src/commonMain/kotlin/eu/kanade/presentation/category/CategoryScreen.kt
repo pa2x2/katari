@@ -68,7 +68,7 @@ fun CategoryScreen(
     ) { paddingValues ->
         if (state.isEmpty) {
             EmptyScreen(
-                stringRes = platformPresentation.emptyCategoriesLabel,
+                stringRes = platformPresentation.pointer.emptyCategoriesLabel,
                 modifier = Modifier.padding(paddingValues),
             )
             return@Scaffold

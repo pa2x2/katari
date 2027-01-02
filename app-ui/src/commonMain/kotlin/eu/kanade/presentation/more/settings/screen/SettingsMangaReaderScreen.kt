@@ -75,7 +75,7 @@ class SettingsMangaReaderScreen : AppEntryViewerSettingsScreenProjection() {
                     500 to stringResource(MR.strings.double_tap_anim_speed_normal),
                     250 to stringResource(MR.strings.double_tap_anim_speed_fast),
                 ),
-                title = stringResource(platformPresentation.doubleTapAnimationSpeedLabel),
+                title = stringResource(platformPresentation.pointer.doubleTapAnimationSpeedLabel),
             ),
             Preference.PreferenceItem.SwitchPreference(
                 preference = settings.profilePreference(settingBinder, settings.display.showReadingMode),
@@ -87,7 +87,7 @@ class SettingsMangaReaderScreen : AppEntryViewerSettingsScreenProjection() {
                     settingBinder,
                     settings.display.showNavigationOverlayOnStart,
                 ),
-                title = stringResource(platformPresentation.showPageZonesOverlayLabel),
+                title = stringResource(platformPresentation.pointer.showPageZonesOverlayLabel),
                 subtitle = stringResource(MR.strings.pref_show_navigation_mode_summary),
             ),
             Preference.PreferenceItem.ListPreference(
@@ -97,14 +97,14 @@ class SettingsMangaReaderScreen : AppEntryViewerSettingsScreenProjection() {
             ),
             Preference.PreferenceItem.SwitchPreference(
                 preference = settings.profilePreference(settingBinder, settings.reading.loadAheadOnlyOverWifi),
-                title = stringResource(platformPresentation.loadAheadOnlyOnUnmeteredLabel),
+                title = stringResource(platformPresentation.network.loadAheadOnlyOnUnmeteredLabel),
             ),
             getDisplayGroup(settings, settingBinder, deviceControls, defaultOrientation),
             getReadingGroup(settings, settingBinder),
             getPagedGroup(settings, settingBinder),
             getWebtoonGroup(settings, settingBinder),
             getNavigationGroup(settings, settingBinder, deviceControls),
-            getAutoScrollGroup(settings, settingBinder),
+            getAutoScrollGroup(settings, settingBinder, deviceControls),
             getPageTextGroup(settings, settingBinder),
             getActionsGroup(settings, settingBinder),
         )
@@ -279,13 +279,13 @@ class SettingsMangaReaderScreen : AppEntryViewerSettingsScreenProjection() {
                     entries = MangaReaderSettings.TapZones
                         .mapIndexed { index, it -> index to stringResource(it) }
                         .toMap(),
-                    title = stringResource(platformPresentation.pageZonesLabel),
+                    title = stringResource(platformPresentation.pointer.pageZonesLabel),
                 ),
                 Preference.PreferenceItem.ListPreference(
                     preference = settings.profilePreference(settingBinder, settings.pager.navigationInverted),
                     entries = MangaReaderSettings.TappingInvertMode.entries
                         .associateWith { stringResource(it.titleRes) },
-                    title = stringResource(platformPresentation.invertPageZonesLabel),
+                    title = stringResource(platformPresentation.pointer.invertPageZonesLabel),
                     visible = navMode != DISABLED_TAP_ZONES,
                 ),
                 Preference.PreferenceItem.ListPreference(
@@ -371,13 +371,13 @@ class SettingsMangaReaderScreen : AppEntryViewerSettingsScreenProjection() {
                     entries = MangaReaderSettings.TapZones
                         .mapIndexed { index, it -> index to stringResource(it) }
                         .toMap(),
-                    title = stringResource(platformPresentation.pageZonesLabel),
+                    title = stringResource(platformPresentation.pointer.pageZonesLabel),
                 ),
                 Preference.PreferenceItem.ListPreference(
                     preference = settings.profilePreference(settingBinder, settings.webtoon.navigationInverted),
                     entries = MangaReaderSettings.TappingInvertMode.entries
                         .associateWith { stringResource(it.titleRes) },
-                    title = stringResource(platformPresentation.invertPageZonesLabel),
+                    title = stringResource(platformPresentation.pointer.invertPageZonesLabel),
                     visible = navMode != DISABLED_TAP_ZONES,
                 ),
                 Preference.PreferenceItem.SliderPreference(
@@ -435,7 +435,7 @@ class SettingsMangaReaderScreen : AppEntryViewerSettingsScreenProjection() {
                 ),
                 Preference.PreferenceItem.SwitchPreference(
                     preference = settings.profilePreference(settingBinder, settings.webtoon.doubleTapZoom),
-                    title = stringResource(platformPresentation.doubleTapZoomLabel),
+                    title = stringResource(platformPresentation.pointer.doubleTapZoomLabel),
                 ),
                 Preference.PreferenceItem.SwitchPreference(
                     preference = settings.profilePreference(settingBinder, settings.webtoon.disableZoomOut),
@@ -501,6 +501,7 @@ class SettingsMangaReaderScreen : AppEntryViewerSettingsScreenProjection() {
     private fun getAutoScrollGroup(
         settings: MangaReaderSettings,
         settingBinder: ViewerSettingBinder,
+        deviceControls: ViewerDeviceControls,
     ): Preference.PreferenceGroup {
         val autoScrollEnabledPref = settings.profilePreference(settingBinder, settings.navigation.autoScrollEnabled)
         val autoScrollEnabled by autoScrollEnabledPref.collectAsState()
@@ -512,7 +513,13 @@ class SettingsMangaReaderScreen : AppEntryViewerSettingsScreenProjection() {
                 Preference.PreferenceItem.SwitchPreference(
                     preference = autoScrollEnabledPref,
                     title = stringResource(MR.strings.pref_enable_auto_scroll),
-                    subtitle = stringResource(platformPresentation.autoScrollSummary),
+                    subtitle = stringResource(
+                        if (deviceControls.volumeKeys) {
+                            MR.strings.pref_auto_scroll_summary_volume_keys
+                        } else {
+                            MR.strings.pref_auto_scroll_summary
+                        },
+                    ),
                 ),
                 Preference.PreferenceItem.SliderPreference(
                     preference = autoScrollSpeedPref,
@@ -536,7 +543,7 @@ class SettingsMangaReaderScreen : AppEntryViewerSettingsScreenProjection() {
                 Preference.PreferenceItem.SwitchPreference(
                     preference = settings.profilePreference(settingBinder, settings.pageText.translationOverlay),
                     title = stringResource(MR.strings.pref_page_text_translation_overlay),
-                    subtitle = stringResource(platformPresentation.translateEveryTextSummary),
+                    subtitle = stringResource(platformPresentation.pointer.translateEveryTextSummary),
                 ),
                 Preference.PreferenceItem.SwitchPreference(
                     preference = settings.profilePreference(
@@ -566,7 +573,7 @@ class SettingsMangaReaderScreen : AppEntryViewerSettingsScreenProjection() {
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.pref_reader_actions),
             preferenceItems = listOfNotNull(
-                platformPresentation.pageActionsOnLongPressLabel?.let { label ->
+                platformPresentation.pointer.pageActionsOnLongPressLabel?.let { label ->
                     Preference.PreferenceItem.SwitchPreference(
                         preference = settings.profilePreference(settingBinder, settings.reading.readWithLongTap),
                         title = stringResource(label),

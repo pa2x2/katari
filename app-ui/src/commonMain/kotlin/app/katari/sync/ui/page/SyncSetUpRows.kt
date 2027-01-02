@@ -56,7 +56,7 @@ internal fun setUpPreferences(
             TextPreferenceWidget(
                 title = stringResource(MR.strings.sync_what_stays_title),
                 subtitle = stringResource(MR.strings.sync_what_stays),
-                icon = platformPresentation.thisDeviceIcon,
+                icon = platformPresentation.device.icon,
                 opensPage = true,
                 onPreferenceClick = actions.openWhatSyncs,
             )
@@ -93,7 +93,7 @@ internal fun endedPreferences(link: SyncStatus.Link.Ended, actions: SyncPageActi
                 },
             ),
             subtitle = stringResource(MR.strings.sync_ended_text, link.server?.host.orEmpty()),
-            icon = platformPresentation.thisDeviceRemovedIcon,
+            icon = platformPresentation.device.removedIcon,
             iconAlert = true,
         )
     },

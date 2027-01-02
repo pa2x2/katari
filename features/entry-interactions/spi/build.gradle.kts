@@ -33,12 +33,6 @@ kotlin {
                 implementation(libs.compose.multiplatform.foundation)
             }
         }
-        getByName("desktopMain") {
-            dependencies {
-                // Copying an image to the clipboard decodes it the way the readers draw it.
-                implementation(projects.core.image)
-            }
-        }
         androidMain {
             dependencies {
                 api(libs.androidx.appCompat)

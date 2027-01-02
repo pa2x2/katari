@@ -92,7 +92,6 @@ import app.katari.sync.client.server.SyncServerClients
 import app.katari.sync.client.status.SyncStatusFlow
 import app.katari.sync.client.trigger.LiveUpdates
 import app.katari.sync.client.trigger.LocalChanges
-import app.katari.sync.client.trigger.SyncBackgroundAccess
 import app.katari.sync.client.trigger.SyncBackgroundWork
 import app.katari.sync.client.trigger.SyncTriggers
 import app.katari.sync.protocol.device.DeviceId
@@ -396,7 +395,6 @@ internal class SyncingTestDevice(
         live,
         LocalChanges(local.driver),
         SyncBackgroundWork(mockk(relaxed = true)),
-        FreeBackgroundAccess,
         connection,
         preferences,
         local.handler,
@@ -551,11 +549,5 @@ internal class SyncingTestDevice(
         }
 
         override val tellsWifiApart = true
-    }
-
-    object FreeBackgroundAccess : SyncBackgroundAccess {
-        override fun keepConnected(connected: Boolean) = Unit
-
-        override fun allowsBackgroundSync() = true
     }
 }

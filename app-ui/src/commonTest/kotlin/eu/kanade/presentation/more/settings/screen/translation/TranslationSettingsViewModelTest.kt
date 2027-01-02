@@ -220,7 +220,10 @@ class TranslationSettingsViewModelTest {
             return TranslationPreparation.SystemSetupRequired(
                 engine = engine,
                 presentation = PRESENTATION,
-                reason = TranslationSystemSetupReason.LanguageModelsRequired(listOf(LanguageTag.require("ja"))),
+                reason = TranslationSystemSetupReason.LanguageModelsRequired(
+                    languages = listOf(LanguageTag.require("ja")),
+                    settingsHint = MR.strings.translation_engine_needs_languages,
+                ),
             )
         }
 

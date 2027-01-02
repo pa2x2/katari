@@ -243,7 +243,7 @@ class BackupNotifier(
                 onClick = errorLog,
                 actions = listOfNotNull(
                     errorLog?.let {
-                        NotificationAction(context.stringResource(platformPresentation.showErrorsLabel), it)
+                        NotificationAction(context.stringResource(platformPresentation.pointer.showErrorsLabel), it)
                     },
                 ),
             ),

@@ -2,7 +2,7 @@ package app.katari.entry.interactions.source
 
 import app.katari.core.platform.PlatformContext
 import app.katari.core.platform.link.LinkOpener
-import app.katari.core.platform.share.LinkSharing
+import app.katari.core.platform.share.ShareSheet
 
 /**
  * The actions a reader or player offers for the web page of the chapter or episode it shows, and what each does.
@@ -11,13 +11,13 @@ import app.katari.core.platform.share.LinkSharing
  */
 class EntryChildWebViewActions(
     private val linkOpener: LinkOpener,
-    private val linkSharing: LinkSharing,
+    private val shareSheet: ShareSheet?,
     private val openWebView: ((url: String, title: String?, sourceId: Long) -> Unit)?,
 ) {
     val offered: List<EntryChildWebViewAction> = buildList {
         if (openWebView != null) add(EntryChildWebViewAction.OPEN_IN_WEB_VIEW)
         add(EntryChildWebViewAction.OPEN_IN_BROWSER)
-        if (linkSharing.isAvailable) add(EntryChildWebViewAction.SHARE)
+        if (shareSheet != null) add(EntryChildWebViewAction.SHARE)
     }
 
     /** Throws when the web view can't be opened; the browser and the share sheet report their own failures. */
@@ -31,7 +31,8 @@ class EntryChildWebViewActions(
             EntryChildWebViewAction.OPEN_IN_WEB_VIEW ->
                 checkNotNull(openWebView) { "This host has no web view" }(resolution.url, title, resolution.sourceId)
             EntryChildWebViewAction.OPEN_IN_BROWSER -> linkOpener.open(context, resolution.url)
-            EntryChildWebViewAction.SHARE -> linkSharing.share(context, resolution.url)
+            EntryChildWebViewAction.SHARE ->
+                checkNotNull(shareSheet) { "This platform has no share sheet" }.shareLink(context, resolution.url)
         }
     }
 

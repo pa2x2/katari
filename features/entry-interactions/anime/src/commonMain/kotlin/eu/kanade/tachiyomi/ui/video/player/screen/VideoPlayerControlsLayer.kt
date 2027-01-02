@@ -141,7 +141,6 @@ internal fun VideoPlayerControlsLayer(
         },
     )
     VideoPlayerSeekDismissal(ui.seekFeedbackState) {
-        ui.ignoreNextGestureSeekTapUp = false
         ui.seekFeedbackState = null
     }
     if (shown) {
@@ -174,7 +173,7 @@ internal fun VideoPlayerControlsLayer(
             seekFeedbackState = ui.seekFeedbackState,
             seekPreviewState = seekPreview.state,
             seekPreviewPicture = seekPreview.player?.let { player ->
-                { modifier -> host.seekPreviewSurface.Picture(player, modifier) }
+                { modifier -> host.surfaces.SeekPreview(player, modifier) }
             },
             seekPreviewAspectRatio = seekPreview.aspectRatio,
             sideGestureFeedbackState = ui.sideGestureFeedbackState,

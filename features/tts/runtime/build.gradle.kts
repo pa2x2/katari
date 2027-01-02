@@ -23,6 +23,7 @@ kotlin {
                 api(projects.features.tts.api)
 
                 implementation(projects.core.common)
+                implementation(projects.core.platform)
                 implementation(projects.features.language.runtime)
                 implementation(projects.features.tts.spi)
                 implementation(libs.kotlinx.coroutines.core)

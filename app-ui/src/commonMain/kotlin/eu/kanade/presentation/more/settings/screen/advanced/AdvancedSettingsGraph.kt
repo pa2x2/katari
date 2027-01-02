@@ -6,6 +6,7 @@ import app.katari.core.image.progressive.ProgressiveImagePreferences
 import app.katari.entry.interactions.download.EntryDownloadMaintenanceFeature
 import app.katari.entry.interactions.merge.EntryMergeConsequenceStatusFeature
 import app.katari.entry.interactions.reader.settings.ReaderBasePreferences
+import dev.zacsweers.metro.OptionalBinding
 import eu.kanade.domain.extension.interactor.TrustExtension
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.NetworkPreferences
@@ -24,6 +25,10 @@ interface AdvancedSettingsGraph {
     val readerBasePreferences: ReaderBasePreferences
     val progressiveImagePreferences: ProgressiveImagePreferences
     val progressiveImageEngine: ProgressiveImageEngine
-    val hardwareBitmapSetting: HardwareBitmapSetting
-    val extensionInstallerSetting: ExtensionInstallerSetting
+
+    @OptionalBinding
+    val hardwareBitmapSetting: HardwareBitmapSetting? get() = null
+
+    @OptionalBinding
+    val extensionInstallerSetting: ExtensionInstallerSetting? get() = null
 }

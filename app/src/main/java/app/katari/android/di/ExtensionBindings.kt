@@ -26,7 +26,7 @@ import eu.kanade.tachiyomi.extension.platform.HostedExtensionFamilies
 @BindingContainer
 interface ExtensionBindings {
     @Binds
-    val AndroidExtensionSystemPackages.extensionSystemPackages: ExtensionSystemPackages
+    val AndroidExtensionSystemPackages.extensionSystemPackages: ExtensionSystemPackages?
 
     @Binds
     val AndroidExtensionPackages.extensionPackages: ExtensionPackages

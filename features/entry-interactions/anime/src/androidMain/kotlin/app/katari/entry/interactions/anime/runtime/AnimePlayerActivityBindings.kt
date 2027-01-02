@@ -1,8 +1,8 @@
 package app.katari.entry.interactions.anime.runtime
 
 import android.content.Context
+import app.katari.entry.interactions.anime.media.immersive.AndroidAnimeClipPlatform
 import app.katari.entry.interactions.anime.media.immersive.AnimeClipPlatform
-import app.katari.entry.interactions.anime.media.immersive.TouchAnimeClipPlatform
 import app.katari.entry.interactions.player.AnimePlayerDestination
 import app.katari.entry.interactions.player.AnimePlayerRequest
 import dev.zacsweers.metro.AppScope
@@ -24,7 +24,7 @@ object AnimePlayerActivityBindings {
     internal fun playerPlatform(platform: ActivityVideoPlayerPlatform): VideoPlayerPlatform = platform
 
     @Provides
-    internal fun clipPlatform(): AnimeClipPlatform = TouchAnimeClipPlatform
+    internal fun clipPlatform(): AnimeClipPlatform = AndroidAnimeClipPlatform
 }
 
 private object VideoPlayerActivityDestination : AnimePlayerDestination {

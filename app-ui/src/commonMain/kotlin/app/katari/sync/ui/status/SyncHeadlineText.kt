@@ -15,6 +15,7 @@ import app.katari.icons.materialsymbols.rounded.SyncProblem
 import app.katari.platform.presentation.platformPresentation
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.sync.client.run.SyncStep
+import app.katari.ui.di.LocalAppUiGraph
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.util.relativeTimeSpanString
 import tachiyomi.i18n.*
@@ -40,7 +41,7 @@ fun syncHeadlineText(headline: SyncHeadline): String = when (headline) {
     is SyncHeadline.ServerTooOld -> stringResource(MR.strings.sync_status_server_too_old, headline.server)
     is SyncHeadline.ServerIsBehind -> stringResource(MR.strings.sync_status_server_too_old, headline.server)
     SyncHeadline.ChoicesWaiting -> stringResource(MR.strings.sync_status_choices)
-    SyncHeadline.TokenUnreadable -> stringResource(platformPresentation.syncTokenUnreadableLabel)
+    SyncHeadline.TokenUnreadable -> stringResource(LocalAppUiGraph.current.secretStore.texts.syncSignInUnreadable)
     is SyncHeadline.Questions ->
         pluralStringResource(MR.plurals.sync_questions_waiting, headline.count, headline.count)
     is SyncHeadline.UnreachableLong -> stringResource(
@@ -56,11 +57,14 @@ fun syncHeadlineText(headline: SyncHeadline): String = when (headline) {
     is SyncHeadline.Downloading -> withPercent(MR.strings.sync_long_run_downloading, headline.percent)
     is SyncHeadline.CatchingUp -> withPercent(MR.strings.sync_long_run_catching_up, headline.percent)
     is SyncHeadline.Step -> stepText(headline.step)
-    SyncHeadline.FirstDownloadWaitsForWifi -> stringResource(platformPresentation.syncFirstDownloadWaitsLabel)
+    SyncHeadline.FirstDownloadWaitsForWifi -> stringResource(platformPresentation.network.syncFirstDownloadWaitsLabel)
     is SyncHeadline.Paused -> unsentText(headline.unsent, MR.strings.sync_unsent_paused)
         ?: stringResource(MR.strings.sync_status_paused)
-    is SyncHeadline.ChangesWaitForWifi -> unsentText(headline.unsent, platformPresentation.syncUnsentWaitingNote)
-        ?: stringResource(platformPresentation.syncChangesWaitLabel)
+    is SyncHeadline.ChangesWaitForWifi -> unsentText(
+        headline.unsent,
+        platformPresentation.network.syncUnsentWaitingNote,
+    )
+        ?: stringResource(platformPresentation.network.syncChangesWaitLabel)
     SyncHeadline.Syncing -> stringResource(MR.strings.sync_status_syncing)
     is SyncHeadline.Unsent -> listOf(
         pluralStringResource(MR.plurals.sync_unsent, headline.count.toInt(), headline.count.toInt()),
@@ -93,7 +97,7 @@ private fun filesNoteText(note: SyncHeadline.FilesNote): String {
         is SyncHeadline.FilesNote.TooLarge -> pluralStringResource(MR.plurals.sync_files_too_large, count, count)
         is SyncHeadline.FilesNote.NoRoom -> pluralStringResource(MR.plurals.sync_files_no_room, count, count)
         is SyncHeadline.FilesNote.WaitingForWifi ->
-            pluralStringResource(platformPresentation.syncFilesWaitingPlural, count, count)
+            pluralStringResource(platformPresentation.network.syncFilesWaitingPlural, count, count)
         is SyncHeadline.FilesNote.ToMove -> pluralStringResource(MR.plurals.sync_files_to_move, count, count)
         is SyncHeadline.FilesNote.MissingOnServer -> pluralStringResource(MR.plurals.sync_files_missing, count, count)
     }
@@ -154,7 +158,7 @@ fun SyncHeadline.icon(): ImageVector = when (this) {
     SyncHeadline.NotSetUp -> MaterialSymbols.Rounded.CloudSync
     is SyncHeadline.NotSyncing ->
         if (backsUp) MaterialSymbols.Rounded.Cloud else MaterialSymbols.Rounded.SyncDisabled
-    is SyncHeadline.Removed, is SyncHeadline.AccountDisabled -> platformPresentation.thisDeviceRemovedIcon
+    is SyncHeadline.Removed, is SyncHeadline.AccountDisabled -> platformPresentation.device.removedIcon
     SyncHeadline.SignInAgain, SyncHeadline.ServerReset, SyncHeadline.AppTooOld, is SyncHeadline.ServerTooOld,
     SyncHeadline.ChoicesWaiting, SyncHeadline.TokenUnreadable, is SyncHeadline.Questions, is SyncHeadline.HeldKinds,
     is SyncHeadline.HeldAside, is SyncHeadline.HeldAhead, is SyncHeadline.Failed,
@@ -170,12 +174,12 @@ fun SyncHeadline.icon(): ImageVector = when (this) {
         SyncStep.Kind.DOWNLOADING_FILES, SyncStep.Kind.DOWNLOADING_CHANGES -> MaterialSymbols.Rounded.CloudDownload
     }
     SyncHeadline.FirstDownloadWaitsForWifi, is SyncHeadline.ChangesWaitForWifi ->
-        platformPresentation.unmeteredNetworkIcon
+        platformPresentation.network.unmeteredIcon
     is SyncHeadline.Paused -> MaterialSymbols.Rounded.SyncDisabled
     SyncHeadline.Syncing -> MaterialSymbols.Rounded.Sync
     is SyncHeadline.Unfinished -> MaterialSymbols.Rounded.CloudUpload
     is SyncHeadline.UpToDate -> when (files) {
-        is SyncHeadline.FilesNote.WaitingForWifi -> platformPresentation.unmeteredNetworkIcon
+        is SyncHeadline.FilesNote.WaitingForWifi -> platformPresentation.network.unmeteredIcon
         is SyncHeadline.FilesNote.TooLarge, is SyncHeadline.FilesNote.NoRoom -> MaterialSymbols.Rounded.SyncProblem
         else -> MaterialSymbols.Rounded.CloudDone
     }

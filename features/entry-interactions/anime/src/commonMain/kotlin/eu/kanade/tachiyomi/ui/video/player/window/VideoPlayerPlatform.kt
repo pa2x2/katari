@@ -15,7 +15,7 @@ import eu.kanade.tachiyomi.ui.video.player.pip.VideoPlayerPictureInPicture
 import eu.kanade.tachiyomi.ui.video.player.playback.VideoPlayerPlaybackController
 import eu.kanade.tachiyomi.ui.video.player.screen.VideoPlayerSettingBindings
 import eu.kanade.tachiyomi.ui.video.player.screen.VideoPlayerVisitState
-import eu.kanade.tachiyomi.ui.video.player.surface.SeekPreviewSurface
+import eu.kanade.tachiyomi.ui.video.player.surface.VideoSurfaces
 import eu.kanade.tachiyomi.ui.video.player.volume.VideoPlayerVolume
 import eu.kanade.tachiyomi.ui.video.player.volume.VideoPlayerVolumeControl
 import kotlinx.coroutines.CoroutineScope
@@ -47,7 +47,7 @@ internal class VideoPlayerVisit(
 
 internal class VideoPlayerParts(
     val input: VideoPlayerInput,
-    val seekPreviewSurface: SeekPreviewSurface,
+    val surfaces: VideoSurfaces,
     val pictureInPicture: VideoPlayerPictureInPicture,
     val mediaControls: VideoPlayerMediaControls,
     val volume: VideoPlayerVolume,

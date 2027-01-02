@@ -23,14 +23,14 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * The actions on a right-clicked page, as a menu at [windowPosition], where the click landed in the window. The same
- * actions as [ReaderPageActionsDialog]; [onCopy], [onShare] and [onSave] are null where the platform can't do them.
+ * actions as [ReaderPageActionsDialog]; [onShare] and [onSave] are null where the platform can't do them.
  */
 @Composable
 fun ReaderPageActionsMenu(
     windowPosition: Offset,
     onDismissRequest: () -> Unit,
     onSetAsCover: () -> Unit,
-    onCopy: (() -> Unit)?,
+    onCopy: () -> Unit,
     onShare: (() -> Unit)?,
     onSave: (() -> Unit)?,
 ) {
@@ -48,13 +48,11 @@ fun ReaderPageActionsMenu(
                         onClick = onSave,
                     )
                 }
-                if (onCopy != null) {
-                    DropdownMenuItem(
-                        label = stringResource(MR.strings.action_copy_to_clipboard),
-                        icon = MaterialSymbols.Rounded.ContentCopy,
-                        onClick = onCopy,
-                    )
-                }
+                DropdownMenuItem(
+                    label = stringResource(MR.strings.action_copy_to_clipboard),
+                    icon = MaterialSymbols.Rounded.ContentCopy,
+                    onClick = onCopy,
+                )
                 if (onShare != null) {
                     DropdownMenuItem(
                         label = stringResource(MR.strings.action_share),

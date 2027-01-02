@@ -29,7 +29,7 @@ interface DisplayBindings {
     val DesktopInterfaceSizeSetting.interfaceSizeSetting: InterfaceSizeSetting
 
     @Binds
-    val DesktopTouchpadSettings.touchpadSettings: TouchpadSettings
+    val DesktopTouchpadSettings.touchpadSettings: TouchpadSettings?
 
     companion object {
         @Provides

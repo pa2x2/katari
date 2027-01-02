@@ -1,10 +1,4 @@
 package tachiyomi.i18n
 
-/**
- * The strings worded for this platform alone, such as ones naming how it is pointed at and pressed. Shared code can't
- * name them: it reads what differs between the platforms from `PlatformPresentation`.
- */
+/** The strings of what only this platform has, such as its own services. Shared code can't name them. */
 val PlatformStrings = MRandroidMain.strings
-
-/** The plurals worded for this platform alone, as [PlatformStrings] holds its strings. */
-val PlatformPlurals = MRandroidMain.plurals

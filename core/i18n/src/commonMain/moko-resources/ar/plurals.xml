@@ -2192,4 +2192,20 @@
         <item quantity="many">تقديم %d ثانية</item>
         <item quantity="other">تقديم %d ثانية</item>
     </plurals>
+    <plurals name="sync_files_waiting_for_wifi">
+        <item quantity="zero">لا ملفات تنتظر شبكة Wi-Fi</item>
+        <item quantity="one">ملف واحد (غلاف أو خط أو ترجمة مصاحبة أو نموذج) ينتظر شبكة Wi-Fi</item>
+        <item quantity="two">ملفان (أغلفة أو خطوط أو ترجمات مصاحبة أو نماذج) ينتظران شبكة Wi-Fi</item>
+        <item quantity="few">%d ملفات (أغلفة وخطوط وترجمات مصاحبة ونماذج) تنتظر شبكة Wi-Fi</item>
+        <item quantity="many">%d ملفًا (أغلفة وخطوط وترجمات مصاحبة ونماذج) تنتظر شبكة Wi-Fi</item>
+        <item quantity="other">%d ملف (أغلفة وخطوط وترجمات مصاحبة ونماذج) تنتظر شبكة Wi-Fi</item>
+    </plurals>
+    <plurals name="sync_files_waiting_for_unmetered">
+        <item quantity="zero">لا ملفات تنتظر شبكة غير محدودة البيانات</item>
+        <item quantity="one">ملف واحد (غلاف أو خط أو ترجمة مصاحبة أو نموذج) ينتظر شبكة غير محدودة البيانات</item>
+        <item quantity="two">ملفان (أغلفة أو خطوط أو ترجمات مصاحبة أو نماذج) ينتظران شبكة غير محدودة البيانات</item>
+        <item quantity="few">%d ملفات (أغلفة وخطوط وترجمات مصاحبة ونماذج) تنتظر شبكة غير محدودة البيانات</item>
+        <item quantity="many">%d ملفًا (أغلفة وخطوط وترجمات مصاحبة ونماذج) تنتظر شبكة غير محدودة البيانات</item>
+        <item quantity="other">%d ملف (أغلفة وخطوط وترجمات مصاحبة ونماذج) تنتظر شبكة غير محدودة البيانات</item>
+    </plurals>
 </resources>

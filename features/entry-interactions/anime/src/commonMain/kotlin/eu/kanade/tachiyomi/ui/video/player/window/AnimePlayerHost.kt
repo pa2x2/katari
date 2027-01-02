@@ -14,7 +14,7 @@ import app.katari.core.platform.clipboard.TextClipboard
 import app.katari.core.platform.currentPlatformContext
 import app.katari.core.platform.link.LinkOpener
 import app.katari.core.platform.power.ScreenIdleInhibitor
-import app.katari.core.platform.share.LinkSharing
+import app.katari.core.platform.share.ShareSheet
 import app.katari.entry.interactions.player.AnimePlayer
 import app.katari.entry.interactions.player.AnimePlayerPlacement
 import app.katari.entry.interactions.player.AnimePlayerRequest
@@ -62,7 +62,7 @@ internal class AnimePlayerHost(
     private val viewerSettingBinder: ViewerSettingBinder,
     private val clipboard: TextClipboard,
     private val linkOpener: LinkOpener,
-    private val linkSharing: LinkSharing,
+    private val shareSheet: ShareSheet? = null,
     private val screenIdleInhibitor: ScreenIdleInhibitor,
     private val pictureEnhancement: VideoPictureEnhancement,
 ) : AnimePlayer {
@@ -167,7 +167,7 @@ internal class AnimePlayerHost(
         val navigation = visit.navigation
         val webViewActions = EntryChildWebViewActions(
             linkOpener = linkOpener,
-            linkSharing = linkSharing,
+            shareSheet = shareSheet,
             openWebView = if (navigation().webViewAvailable) {
                 { url, title, sourceId -> navigation().openWebView(url, title, sourceId) }
             } else {
@@ -181,7 +181,7 @@ internal class AnimePlayerHost(
             visit = visit.state,
             playback = visit.playback,
             input = parts.input,
-            seekPreviewSurface = parts.seekPreviewSurface,
+            surfaces = parts.surfaces,
             pictureInPicture = parts.pictureInPicture,
             mediaControls = parts.mediaControls,
             volume = parts.volume,

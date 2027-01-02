@@ -36,7 +36,7 @@ internal fun DisconnectDialog(
     val unsent = status?.unsent?.toInt() ?: 0
     val held = when (status?.unsentBecause) {
         SyncStatus.UnsentReason.PAUSED -> MR.strings.sync_disconnect_unsent_paused
-        SyncStatus.UnsentReason.WAITING_FOR_WIFI -> platformPresentation.syncDisconnectWaitingNote
+        SyncStatus.UnsentReason.WAITING_FOR_WIFI -> platformPresentation.network.syncDisconnectWaitingNote
         else -> null
     }
     // Sync now does nothing while syncing is stopped, such as until this device signs in again, or held back

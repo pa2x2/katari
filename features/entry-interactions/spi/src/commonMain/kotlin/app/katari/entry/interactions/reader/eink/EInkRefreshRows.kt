@@ -18,7 +18,7 @@ import tachiyomi.presentation.core.util.collectAsState
 fun eInkRefreshRows(state: EInkRefreshState): List<@Composable () -> Unit> {
     val preferences = state.preferences
     val screen by preferences.screen.collectAsState()
-    val paintsFlash = state.panel.fullRefresh() == null
+    val paintsFlash = state.panel?.fullRefresh() == null
     if (!screen) return emptyList()
     val refreshRow: @Composable () -> Unit = { RefreshIntervalRow(preferences) }
     if (!paintsFlash) return listOf(refreshRow)

@@ -6,13 +6,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalDensity
+import app.katari.core.platform.picture.PictureExport
+import app.katari.core.platform.share.ShareSheet
 import app.katari.entry.interactions.book.document.reader.LocalBookDocumentResourceDecoding
 import app.katari.entry.interactions.book.document.resource.PROSE_IMAGE_RESOURCE_REQUIREMENT
 import app.katari.entry.interactions.book.document.resource.ProseImage
 import app.katari.entry.interactions.book.document.resource.decodeValidatedProseImage
 import app.katari.entry.interactions.book.preparation.BookPublicationResource
 import app.katari.entry.interactions.book.preparation.BookPublicationResourceLoader
-import app.katari.entry.interactions.reader.image.export.ReaderImageExport
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Save
 import app.katari.icons.materialsymbols.rounded.Share
@@ -26,10 +27,13 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** How the open book's pictures leave the app; the reader's host provides it. */
-internal val LocalBookDocumentPictureExport = staticCompositionLocalOf<ReaderImageExport> {
+/** What saves and copies the open book's pictures; the reader's host provides it. */
+internal val LocalBookDocumentPictureExport = staticCompositionLocalOf<PictureExport> {
     error("Book document picture export is not provided")
 }
+
+/** The platform's share sheet for the open book's pictures; null where it has none. */
+internal val LocalBookDocumentShareSheet = staticCompositionLocalOf<ShareSheet?> { null }
 
 /**
  * A book's picture full screen, decoded again at up to twice the screen's size so zooming shows its detail. Share and
@@ -43,7 +47,6 @@ internal fun BookDocumentPictureViewer(
     onDismissRequest: () -> Unit,
 ) {
     val handOn = rememberBookDocumentPictureHandOn()
-    val export = handOn.export
     val decoding = LocalBookDocumentResourceDecoding.current
     val windowSize = currentWindowLayout().size
     val density = LocalDensity.current
@@ -76,12 +79,12 @@ internal fun BookDocumentPictureViewer(
                 title = stringResource(MR.strings.action_share),
                 icon = MaterialSymbols.Rounded.Share,
                 onClick = { handOn.share(resourceId) { resource.bytes } },
-            ).takeIf { export.offersSharing },
+            ).takeIf { handOn.offersSharing },
             AppBar.Action(
                 title = stringResource(MR.strings.action_save),
                 icon = MaterialSymbols.Rounded.Save,
                 onClick = { handOn.save(resourceId) { resource.bytes } },
-            ).takeIf { export.offersSaving },
+            ).takeIf { handOn.offersSaving },
         ),
     )
 }

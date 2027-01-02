@@ -15,7 +15,7 @@ import eu.kanade.tachiyomi.ui.video.player.picture.VideoPictureEnhancement
 import eu.kanade.tachiyomi.ui.video.player.pip.VideoPlayerPictureInPicture
 import eu.kanade.tachiyomi.ui.video.player.playback.VideoPlayerPlaybackController
 import eu.kanade.tachiyomi.ui.video.player.recovery.VideoProblemAction
-import eu.kanade.tachiyomi.ui.video.player.surface.SeekPreviewSurface
+import eu.kanade.tachiyomi.ui.video.player.surface.VideoSurfaces
 import eu.kanade.tachiyomi.ui.video.player.volume.VideoPlayerVolume
 import eu.kanade.tachiyomi.ui.video.player.volume.VideoPlayerVolumeControl
 
@@ -30,7 +30,7 @@ internal class VideoPlayerScreenHost(
     val visit: VideoPlayerVisitState,
     val playback: VideoPlayerPlaybackController,
     val input: VideoPlayerInput,
-    val seekPreviewSurface: SeekPreviewSurface,
+    val surfaces: VideoSurfaces,
     val pictureInPicture: VideoPlayerPictureInPicture,
     val mediaControls: VideoPlayerMediaControls,
     val volume: VideoPlayerVolume,

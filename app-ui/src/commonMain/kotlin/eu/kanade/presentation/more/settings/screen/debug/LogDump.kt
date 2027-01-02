@@ -7,6 +7,7 @@ import app.katari.presentation.kit.feedback.rememberScreenMessages
 import app.katari.presentation.kit.files.DocumentPickerRequest
 import app.katari.presentation.kit.files.rememberDocumentPicker
 import app.katari.ui.di.LocalAppUiGraph
+import dev.icerock.moko.resources.StringResource
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
 
@@ -29,6 +30,10 @@ fun rememberLogDump(exception: Throwable? = null): () -> Unit {
     }
     return { if (!picker.launch(LOG_DUMP_NAME)) messages.show(MR.strings.file_picker_error) }
 }
+
+/** Names what [rememberLogDump] does here: share the logs, or save them. */
+val DeviceDiagnostics.logDumpLabel: StringResource
+    get() = if (savesLogsToPickedDocument) MR.strings.pref_save_crash_logs else MR.strings.pref_share_crash_logs
 
 const val LOG_DUMP_NAME = "katari_crash_logs.txt"
 

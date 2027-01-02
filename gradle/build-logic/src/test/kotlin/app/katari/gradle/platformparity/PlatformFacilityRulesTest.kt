@@ -250,6 +250,63 @@ class PlatformFacilityRulesTest {
         )
     }
 
+    @Test
+    fun `an optional facility whose answer nothing reads, or that no platform has, is reported`() {
+        val findings = checkPlatformFacilities(
+            APP_GRAPHS + listOf(
+                PlatformSource(
+                    "feature/src/commonMain/kotlin/feature/Extras.kt",
+                    """
+                        package feature
+
+                        @OptionalPlatformFacility
+                        interface ShareSheet
+
+                        @OptionalPlatformFacility
+                        interface AudioFocus
+
+                        @OptionalPlatformFacility
+                        interface Torch
+                    """.trimIndent(),
+                ),
+                PlatformSource(
+                    "desktop/src/main/kotlin/desktop/ExtrasBindings.kt",
+                    """
+                        package desktop
+
+                        import feature.AudioFocus
+                        import feature.ShareSheet
+
+                        @BindingContainer
+                        interface ExtrasBindings {
+                            @Binds
+                            val DesktopShareSheet.shareSheet: ShareSheet?
+
+                            @Binds
+                            val DesktopAudioFocus.audioFocus: AudioFocus
+                        }
+
+                        class DesktopShareSheet : ShareSheet
+
+                        class DesktopAudioFocus : AudioFocus
+                    """.trimIndent(),
+                ),
+            ),
+            APP_BUILD_FILES,
+            platformApis(),
+        )
+
+        assertEquals(
+            listOf(
+                "desktop/src/main/kotlin/desktop/ExtrasBindings.kt:11: nothing reads this answer to the " +
+                    "@OptionalPlatformFacility feature.AudioFocus; bind it as nullable, AudioFocus?",
+                "feature/src/commonMain/kotlin/feature/Extras.kt:10: no platform binds the @OptionalPlatformFacility " +
+                    "feature.Torch, so what the app offers through it never shows",
+            ),
+            findings.map { "${it.relativePath}:${it.lineNumber}: ${it.reason}" },
+        )
+    }
+
     private companion object {
         val FACILITIES = APP_GRAPHS + listOf(
             PlatformSource(

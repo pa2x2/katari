@@ -179,7 +179,10 @@ internal class AndroidSystemTranslationEngine(
                 AndroidSystemCapabilityState.OnDevice -> TranslationEnginePreparation.Ready(ready)
                 AndroidSystemCapabilityState.AvailableToDownload ->
                     TranslationEnginePreparation.SystemSetupRequired(
-                        TranslationSystemSetupReason.LanguageModelsRequired(missingLanguages(ready.pair)),
+                        TranslationSystemSetupReason.LanguageModelsRequired(
+                            languages = missingLanguages(ready.pair),
+                            settingsHint = PlatformStrings.translation_add_language_hint,
+                        ),
                     )
                 AndroidSystemCapabilityState.Downloading ->
                     TranslationEnginePreparation.SetupInProgress()

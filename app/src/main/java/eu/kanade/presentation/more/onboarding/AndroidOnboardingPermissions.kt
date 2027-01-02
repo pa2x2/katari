@@ -25,8 +25,6 @@ import tachiyomi.i18n.*
 /** Installing extensions, posting notifications from Android 13, and running without battery optimisation. */
 @Inject
 class AndroidOnboardingPermissions : OnboardingPermissions {
-    override val isOffered: Boolean = true
-
     @Composable
     override fun rememberRequests(): List<PermissionRequest> {
         val context = LocalContext.current

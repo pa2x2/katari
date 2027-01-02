@@ -20,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import app.katari.platform.presentation.platformPresentation
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.control.SegmentedButtons
 import app.katari.presentation.kit.control.Switch
@@ -41,6 +40,7 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.sync.client.part.DataGroup
 import app.katari.sync.ui.choice.DataSyncMark
+import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.presentation.components.GuideButton
 import eu.kanade.presentation.more.stats.components.rememberStatisticsDurationFormatter
 import eu.kanade.presentation.more.stats.data.StatsRecapNotifications
@@ -169,7 +169,13 @@ internal fun StatisticsLayoutEditor(
                     RowGroupItem(position = RowGroupPosition.Middle) {
                         RecapNotificationSetting(
                             label = stringResource(MR.strings.statistics_monthly_recap),
-                            summary = stringResource(platformPresentation.monthlyRecapSummary),
+                            summary = stringResource(
+                                if (LocalAppUiGraph.current.shareSheet != null) {
+                                    MR.strings.statistics_monthly_recap_summary_share
+                                } else {
+                                    MR.strings.statistics_monthly_recap_summary
+                                },
+                            ),
                             enabled = recapNotifications.monthly,
                             onEnabledChange = { change(recapNotifications.copy(monthly = it)) },
                         )

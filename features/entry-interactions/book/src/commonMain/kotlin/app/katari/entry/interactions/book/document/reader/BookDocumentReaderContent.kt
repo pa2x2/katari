@@ -11,6 +11,7 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import app.katari.entry.interactions.book.document.reader.picture.LocalBookDocumentPictureExport
+import app.katari.entry.interactions.book.document.reader.picture.LocalBookDocumentShareSheet
 import app.katari.entry.interactions.book.document.reader.rules.BookDocumentHideTextDialog
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentOpenLockedChapter
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentSourceFixer
@@ -81,7 +82,8 @@ private fun BookDocumentReaderSurface(
                     val focusManager = LocalFocusManager.current
                     CompositionLocalProvider(
                         LocalBookDocumentResourceDecoding provides dependencies.resourceDecoding,
-                        LocalBookDocumentPictureExport provides dependencies.imageExport,
+                        LocalBookDocumentPictureExport provides dependencies.pictureExport,
+                        LocalBookDocumentShareSheet provides dependencies.shareSheet,
                     ) {
                         val coordinator = controller.chapterCoordinator
                         BookDocumentReaderScreen(

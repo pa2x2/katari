@@ -23,7 +23,6 @@ import app.katari.tts.api.voice.TtsDefaultVoiceSelection
 import app.katari.tts.api.voice.TtsVoice
 import app.katari.tts.api.voice.TtsVoiceId
 import app.katari.tts.api.voice.TtsVoiceInspection
-import app.katari.tts.runtime.audio.TtsAudioFocus
 import app.katari.tts.runtime.preference.ProfileTtsPreferences
 import app.katari.tts.spi.engine.KnownTtsEngineCatalog
 import app.katari.tts.spi.engine.ReadyTtsEngineRequest
@@ -147,13 +146,7 @@ class DefaultTtsFeatureVoiceResolutionTest {
         textLanguageDetectors = emptyList(),
         preferences = preferences,
         scope = this,
-        audioFocus = object : TtsAudioFocus {
-            override val isOffered = true
-
-            override fun request(onLost: () -> Unit) = true
-
-            override fun abandon() = Unit
-        },
+        audioFocus = null,
     )
 
     private class FakeEngine(

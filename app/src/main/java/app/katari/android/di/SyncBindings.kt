@@ -12,11 +12,11 @@ import dev.zacsweers.metro.Binds
 @BindingContainer
 interface SyncBindings {
     @Binds
-    val AndroidSyncBackgroundAccess.syncBackgroundAccess: SyncBackgroundAccess
+    val AndroidSyncBackgroundAccess.syncBackgroundAccess: SyncBackgroundAccess?
 
     @Binds
     val AndroidThisDevice.thisDevice: ThisDevice
 
     @Binds
-    val AndroidInstantSyncSetup.instantSyncSetup: InstantSyncSetup
+    val AndroidInstantSyncSetup.instantSyncSetup: InstantSyncSetup?
 }

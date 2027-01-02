@@ -18,6 +18,9 @@ actual fun writeLossy(width: Int, height: Int, argb: IntArray, quality: Int, out
     output,
 )
 
+actual fun writeJpeg(width: Int, height: Int, argb: IntArray, quality: Int, output: OutputStream) =
+    encode(width, height, argb, EncodedImageFormat.JPEG, quality, output)
+
 // PNG ignores the quality
 actual fun writeLossless(width: Int, height: Int, argb: IntArray, output: OutputStream) =
     encode(width, height, argb, EncodedImageFormat.PNG, quality = 100, output)

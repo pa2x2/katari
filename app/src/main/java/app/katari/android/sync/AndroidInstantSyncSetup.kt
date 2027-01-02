@@ -22,8 +22,6 @@ import tachiyomi.presentation.core.i18n.stringResource
  */
 @Inject
 class AndroidInstantSyncSetup : InstantSyncSetup {
-    override val isOffered: Boolean = true
-
     @Composable
     override fun Setup(onTurnOn: () -> Unit, onClose: () -> Unit) {
         val context = currentPlatformContext()

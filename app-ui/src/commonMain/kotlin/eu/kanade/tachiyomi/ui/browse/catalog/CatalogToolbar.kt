@@ -126,9 +126,9 @@ internal fun CatalogToolbar(
                     }
                     add(
                         AppBar.OverflowAction(
-                            title = stringResource(platformPresentation.longPressActionsLabel),
+                            title = stringResource(platformPresentation.pointer.longPressActionsLabel),
                             onClick = onLongPressActionsClick,
-                            icon = platformPresentation.pointerIcon,
+                            icon = platformPresentation.pointer.icon,
                         ),
                     )
                     onSingleTitlesClick?.let {

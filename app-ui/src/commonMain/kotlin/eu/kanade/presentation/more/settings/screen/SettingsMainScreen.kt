@@ -34,9 +34,9 @@ import app.katari.icons.materialsymbols.rounded.RecordVoiceOver
 import app.katari.icons.materialsymbols.rounded.Security
 import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.icons.materialsymbols.rounded.Storage
+import app.katari.icons.materialsymbols.rounded.TrackpadInput2
 import app.katari.icons.materialsymbols.rounded.Translate
 import app.katari.icons.materialsymbols.rounded.Update
-import app.katari.platform.presentation.platformPresentation
 import app.katari.presentation.kit.content.TonedSpan
 import app.katari.presentation.kit.field.SearchField
 import app.katari.presentation.kit.layout.RowList
@@ -94,7 +94,7 @@ internal fun SettingsMainList(twoPane: Boolean) {
     val query = LocalSettingsSearchQuery.current
     val graph = LocalAppUiGraph.current
     val groups = remember(graph) {
-        itemGroups()
+        itemGroups(graph)
             .map { group -> group.copy(items = group.items.filter { it.isOffered(graph) }) }
             .filter { it.items.isNotEmpty() }
     }
@@ -207,11 +207,11 @@ private fun Navigator.navigate(screen: VoyagerScreen, twoPane: Boolean) {
 
 /** The page two panes open beside the list when no page was asked for: the list's first, so the list opens at its top. */
 internal fun firstSettingsPage(graph: AppUiGraph): VoyagerScreen =
-    itemGroups().asSequence().flatMap { it.items }.first { it.isOffered(graph) }.screen
+    itemGroups(graph).asSequence().flatMap { it.items }.first { it.isOffered(graph) }.screen
 
 /** The pages the settings list offers. */
 internal fun listedSettingsPages(graph: AppUiGraph): List<ListedSettingsPage> =
-    itemGroups().flatMap { it.items }
+    itemGroups(graph).flatMap { it.items }
         .filter { it.isOffered(graph) }
         .map { ListedSettingsPage(it.titleRes, it.screen) }
 
@@ -234,7 +234,7 @@ private data class Item(
     fun isOffered(graph: AppUiGraph): Boolean = (screen as? SearchableSettings)?.isOffered(graph) != false
 }
 
-private fun itemGroups() = listOf(
+private fun itemGroups(graph: AppUiGraph) = listOf(
     ItemGroup(
         MR.strings.settings_group_reading_watching,
         listOf(
@@ -340,13 +340,11 @@ private fun itemGroups() = listOf(
                 icon = MaterialSymbols.Rounded.Palette,
                 screen = SettingsAppearanceScreen(),
             ),
-            platformPresentation.touchpadSettings?.let { entry ->
-                Item(
-                    titleRes = entry.title,
-                    icon = entry.icon,
-                    screen = SettingsTouchpadScreen(),
-                )
-            },
+            Item(
+                titleRes = MR.strings.pref_category_touchpad,
+                icon = MaterialSymbols.Rounded.TrackpadInput2,
+                screen = SettingsTouchpadScreen(),
+            ).takeIf { graph.touchpadSettings != null },
             Item(
                 titleRes = MR.strings.pref_category_notifications,
                 icon = MaterialSymbols.Rounded.Notifications,

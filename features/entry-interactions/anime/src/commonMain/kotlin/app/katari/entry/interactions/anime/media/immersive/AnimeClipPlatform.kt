@@ -1,27 +1,24 @@
 package app.katari.entry.interactions.anime.media.immersive
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import app.katari.core.common.platform.PlatformFacility
 import app.katari.video.engine.spi.player.VideoPlayer
 import eu.kanade.tachiyomi.ui.video.player.mediacontrols.VideoMetadata
+import eu.kanade.tachiyomi.ui.video.player.surface.VideoSurfaces
 import tachiyomi.core.common.preference.Preference
 
-/**
- * What a clip in the immersive feed takes from the platform it plays on. Android's are touch gestures and unmuting
- * when the media volume is raised; desktop's are the mouse and keys.
- */
+/** What a clip in the immersive feed takes from the platform it plays on. */
 @PlatformFacility
 internal interface AnimeClipPlatform {
+    val surfaces: VideoSurfaces
+
+    val input: AnimeClipInput
+
     /**
      * The player's own volume in percent, up to [VideoPlayer.MAX_VOLUME_BOOST_PERCENT], which clips play at while not
      * muted and which the feed lets the viewer change; null where the device's volume rules instead, as on Android.
      */
     val playerVolume: Preference<Int>?
-
-    /** [player]'s picture, fitted, taking the viewer's input for [target]. */
-    @Composable
-    fun Picture(player: VideoPlayer, aspectRatio: Float?, target: AnimeClipInputTarget, modifier: Modifier)
 
     /** Shows the clip in the system's own media controls, where they reach clips, while this is composed. */
     @Composable

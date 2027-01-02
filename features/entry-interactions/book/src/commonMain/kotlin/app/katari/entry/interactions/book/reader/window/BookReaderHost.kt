@@ -25,7 +25,7 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import app.katari.core.platform.PlatformContext
 import app.katari.core.platform.currentPlatformContext
 import app.katari.core.platform.power.ScreenIdleInhibitor
-import app.katari.core.platform.share.LinkSharing
+import app.katari.core.platform.share.ShareSheet
 import app.katari.entry.interactions.book.document.reader.BookDocumentReaderContent
 import app.katari.entry.interactions.book.document.reader.BookDocumentReaderController
 import app.katari.entry.interactions.book.document.reader.BookDocumentReaderHost
@@ -65,7 +65,7 @@ internal class BookReaderHost(
     private val dependencies: BookReaderDependencies,
     private val preferences: BookDocumentReaderPreferences,
     private val screenIdleInhibitor: ScreenIdleInhibitor,
-    private val linkSharing: LinkSharing,
+    private val shareSheet: ShareSheet? = null,
 ) : BookReader {
     @Composable
     override fun Content(request: BookReaderWindowRequest, navigation: ViewerNavigation, window: ViewerWindow?) {
@@ -205,7 +205,7 @@ internal class BookReaderHost(
 
     private fun webViewActions(navigation: ViewerNavigation) = EntryChildWebViewActions(
         linkOpener = dependencies.linkOpener,
-        linkSharing = linkSharing,
+        shareSheet = shareSheet,
         openWebView = navigation::openWebView.takeIf { navigation.webViewAvailable },
     )
 }
