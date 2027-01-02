@@ -14,6 +14,12 @@ interface ProfileUnlock {
     fun isAvailable(context: PlatformContext): Boolean
 
     /**
+     * Whether the platform itself covers the open profile while it is held locked and asks for its unlock, as Android
+     * does over whichever of its activities is in front; where it doesn't, the home's profile gate does.
+     */
+    val coversHeldProfile: Boolean
+
+    /**
      * What the lock settings say about this platform's unlock, where their titles alone don't tell; null where users
      * know the unlock already, as a phone's own lock screen.
      */

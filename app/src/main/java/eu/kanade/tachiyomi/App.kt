@@ -120,13 +120,12 @@ class App :
         val scope = graph.appScope
         val presence = graph.androidAppPresence
         registerActivityLifecycleCallbacks(presence)
-        scope.launch { graph.activeProfileLock.holdAfterAbsence(presence.isAway) }
         graph.appLockPrompt.install(this, scope)
         if (isTv) registerActivityLifecycleCallbacks(TvScreenMargins)
         scope.launch(Dispatchers.Main) {
             graph.activeProfileProvider.activeProfileIdFlow.drop(1).collect { presence.closePictureInPicture() }
         }
-        AppProcessStart.startTelemetry(graph, TelemetryHost(this))
+        AppProcessStart.startApp(graph, TelemetryHost(this))
 
         LocalNetworkPermissionPrompter(this).install(scope)
 
@@ -176,11 +175,6 @@ class App :
         // Updates widget update
         WidgetManager(graph.getUpdates, graph.securityPreferences).apply { init(scope) }
 
-        AppProcessStart.installLogging(graph)
-
-        AppProcessStart.runAppUpgradeMigrations(graph)
-        AppProcessStart.startSourceLanguageRecord(graph)
-        AppProcessStart.startSync(graph)
         graph.releaseNotification.start()
     }
 

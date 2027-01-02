@@ -17,6 +17,7 @@ import app.katari.appupdate.install.removeLegacyUpdateDownload
 import app.katari.appupdate.mpvaddon.MpvAddonController
 import app.katari.appupdate.mpvaddon.MpvAddonRelease
 import app.katari.appupdate.mpvaddon.MpvAddonReleaseSource
+import app.katari.core.platform.PlatformContext
 import app.katari.video.engine.mpv.addon.MpvAddon
 import app.katari.video.engine.mpv.addon.MpvAddonProblem
 import app.katari.video.engine.mpv.addon.MpvAddonState
@@ -71,9 +72,6 @@ class AndroidAppUpdatePlatform internal constructor(
         update: AvailableUpdate,
     ): MpvAddonRelease? = addon?.takeIf { it.first == update.version }?.second
 
-    /** The system page that allows installs from Katari ("Install unknown apps"). */
-    internal fun openInstallPermission(context: Context) = installer.openInstallPermission(context)
-
     override fun selectAsset(assets: List<GithubAsset>): GithubAsset? =
         selectReleaseApk(assets, AppUpdateBuild.isFoss, Build.SUPPORTED_ABIS.first())
 
@@ -115,6 +113,8 @@ class AndroidAppUpdatePlatform internal constructor(
     }
 
     override fun canInstall(): Boolean = installer.canInstall()
+
+    override fun openInstallPermission(context: PlatformContext) = installer.openInstallPermission(context)
 
     override suspend fun install(update: AvailableUpdate, onProgress: (Float) -> Unit): InstallResult {
         val downloaded = downloaded ?: throw AppUpdateException(AppUpdateError.Damaged)

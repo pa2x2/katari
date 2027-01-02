@@ -1,6 +1,5 @@
 package app.katari.desktop.di
 
-import app.katari.appupdate.AppUpdateController
 import app.katari.core.common.web.ChallengePage
 import app.katari.data.di.DatabaseBindings
 import app.katari.data.di.RepositoryBindings
@@ -15,11 +14,10 @@ import app.katari.desktop.display.size.InterfaceSizePreferences
 import app.katari.desktop.display.size.SessionScale
 import app.katari.desktop.extension.ExtensionHostGraph
 import app.katari.desktop.extension.dialog.WindowExtensionDialogs
-import app.katari.desktop.home.HomeDestinations
 import app.katari.desktop.notification.DesktopNotifications
+import app.katari.desktop.player.PlayerLock
 import app.katari.desktop.player.WindowAnimePlayer
 import app.katari.desktop.presence.DesktopAppPresence
-import app.katari.desktop.profile.ProfileRelock
 import app.katari.desktop.security.signin.SignInPrompts
 import app.katari.desktop.security.signin.SystemSignIn
 import app.katari.desktop.storage.DesktopDirectories
@@ -105,7 +103,6 @@ interface DesktopGraph : AppUiGraph, AppProcessGraph, ExtensionHostGraph {
     val mainWindowVisibility: MainWindowVisibility
     val appTray: AppTray
     val loginStart: LoginStart
-    val homeDestinations: HomeDestinations
     val desktopNotifications: DesktopNotifications
     val systemFileChooser: SystemFileChooser
     val desktopBackgroundWork: DesktopBackgroundWork
@@ -114,10 +111,9 @@ interface DesktopGraph : AppUiGraph, AppProcessGraph, ExtensionHostGraph {
     val challengePage: ChallengePage
     val windowActivity: WindowActivity
     val windowExtensionDialogs: WindowExtensionDialogs
-    val appUpdateController: AppUpdateController
     val appUpdateTrayNotification: AppUpdateTrayNotification
     val windowAnimePlayer: WindowAnimePlayer
-    val profileRelock: ProfileRelock
+    val playerLock: PlayerLock
     val desktopAppPresence: DesktopAppPresence
     val signInPrompts: SignInPrompts
     val systemSignIn: SystemSignIn

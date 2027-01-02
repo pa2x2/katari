@@ -20,11 +20,15 @@ import eu.kanade.tachiyomi.ui.stats.recap.StatisticsRecapNavigation
 import tachiyomi.core.common.Constants
 
 /**
- * The home destination [intent] asks the main activity to open, read once the intent's profile, [profileId], is open:
- * the launcher's shortcuts, the system's app settings entry, notifications, other apps' text and searches, and viewed
- * links. Null for an intent the main activity doesn't open, or one missing what its destination needs.
+ * The home destination [intent] asks the main activity to open, in the profile it names, if any: the launcher's
+ * shortcuts, the system's app settings entry, notifications, other apps' text and searches, and viewed links. Null for an intent the main activity doesn't open, or one missing what its destination needs.
  */
-internal fun homeDestinationOf(intent: Intent, profileId: Long): HomeDestination? = when (intent.action) {
+internal fun homeDestinationOf(intent: Intent): HomeDestination? {
+    val profileId = intent.getLongExtra(Constants.PROFILE_EXTRA, -1L).takeIf { it > -1L }
+    return destinationOf(intent, profileId)
+}
+
+private fun destinationOf(intent: Intent, profileId: Long?): HomeDestination? = when (intent.action) {
     Constants.SHORTCUT_LIBRARY -> HomeDestination.Library(profileId)
     Constants.SHORTCUT_MANGA ->
         intent.extras
@@ -88,29 +92,25 @@ internal fun homeDestinationOf(intent: Intent, profileId: Long): HomeDestination
  */
 internal fun homeDestinationIntent(context: Context, destination: HomeDestination): Intent? {
     val intent = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+    destination.profileId?.let { intent.putExtra(Constants.PROFILE_EXTRA, it) }
     return when (destination) {
-        is HomeDestination.Library -> intent.setAction(Constants.SHORTCUT_LIBRARY).inProfile(destination.profileId)
-        is HomeDestination.Updates -> intent.setAction(Constants.SHORTCUT_UPDATES).inProfile(destination.profileId)
-        is HomeDestination.History -> intent.setAction(Constants.SHORTCUT_HISTORY).inProfile(destination.profileId)
-        is HomeDestination.LibraryUpdateReport ->
-            intent.setAction(LibraryUpdateReportNavigation.ACTION_OPEN_REPORT).inProfile(destination.profileId)
+        is HomeDestination.Library -> intent.setAction(Constants.SHORTCUT_LIBRARY)
+        is HomeDestination.Updates -> intent.setAction(Constants.SHORTCUT_UPDATES)
+        is HomeDestination.History -> intent.setAction(Constants.SHORTCUT_HISTORY)
+        is HomeDestination.LibraryUpdateReport -> intent.setAction(LibraryUpdateReportNavigation.ACTION_OPEN_REPORT)
         is HomeDestination.LibraryUpdateSettings ->
-            intent.setAction(LibraryUpdateSettingsNavigation.ACTION_OPEN_SETTINGS).inProfile(destination.profileId)
+            intent.setAction(LibraryUpdateSettingsNavigation.ACTION_OPEN_SETTINGS)
         is HomeDestination.Entry -> intent.setAction(Constants.SHORTCUT_MANGA)
             .putExtra(Constants.ENTRY_EXTRA, destination.entryId)
-            .inProfile(destination.profileId)
         is HomeDestination.Chapter -> intent.setAction(ACTION_OPEN_CHAPTER)
             .putExtra(Constants.ENTRY_EXTRA, destination.entryId)
             .putExtra(EXTRA_OWNER_ENTRY, destination.ownerEntryId)
             .putExtra(EXTRA_CHAPTER, destination.chapterId)
-            .inProfile(destination.profileId)
         HomeDestination.Queues -> intent.setAction(Constants.SHORTCUT_DOWNLOADS)
         is HomeDestination.ChapterWorkQueue -> intent.setAction(ACTION_OPEN_CHAPTER_WORK_QUEUE)
             .putExtra(EXTRA_CHAPTER_WORK_KIND, destination.kindId)
-            .let { intent -> destination.profileId?.let(intent::inProfile) ?: intent }
         is HomeDestination.StatisticsRecap -> intent.setAction(StatisticsRecapNavigation.ACTION_OPEN_RECAP)
             .putExtra(StatisticsRecapNavigation.EXTRA_PERIOD, destination.period)
-            .inProfile(destination.profileId)
         is HomeDestination.SourceMigrationReview ->
             intent.setAction(SourceMigrationNavigation.ACTION_OPEN_SESSION)
                 .putExtra(SourceMigrationNavigation.EXTRA_SESSION_ID, destination.sessionId.value)
@@ -142,8 +142,6 @@ internal fun homeDestinationIntent(context: Context, destination: HomeDestinatio
         is HomeDestination.Link -> null
     }
 }
-
-private fun Intent.inProfile(profileId: Long): Intent = putExtra(Constants.PROFILE_EXTRA, profileId)
 
 private const val ACTION_OPEN_CHAPTER = "eu.kanade.tachiyomi.OPEN_CHAPTER"
 private const val EXTRA_OWNER_ENTRY = "owner_entry"

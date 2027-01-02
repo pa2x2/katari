@@ -8,7 +8,7 @@ import dev.zacsweers.metro.Inject
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 
-/** Opens the chapter of a [HomeDestination.Chapter] in its reader or player, over the home the platform has shown. */
+/** Opens the chapter of a [HomeDestination.Chapter] in its reader or player, over the home. */
 @Inject
 class HomeChapterOpener(
     private val entryRepository: EntryRepository,
@@ -16,16 +16,16 @@ class HomeChapterOpener(
     private val entryOpenFeature: EntryOpenFeature,
 ) {
     /**
-     * False when the chapter or one of its entries is gone, or the chapter doesn't open, which the platform tells the
-     * user of. [options] are the platform's own, such as Android's task flags.
+     * Opens it in [profileId], the profile the home shows. False when the chapter or one of its entries is gone, or the
+     * chapter doesn't open.
      */
     suspend fun open(
         context: PlatformContext,
         destination: HomeDestination.Chapter,
-        options: EntryOpenOptions = EntryOpenOptions(),
+        profileId: Long,
     ): Boolean {
-        val entry = entryRepository.getEntryById(destination.entryId, destination.profileId) ?: return false
-        val owner = entryRepository.getEntryById(destination.ownerEntryId, destination.profileId) ?: return false
+        val entry = entryRepository.getEntryById(destination.entryId, profileId) ?: return false
+        val owner = entryRepository.getEntryById(destination.ownerEntryId, profileId) ?: return false
         val chapter = entryChapterRepository.getChapterById(destination.chapterId)
             ?.takeIf { it.entryId == owner.id }
             ?: return false
@@ -33,7 +33,7 @@ class HomeChapterOpener(
             context = context,
             entry = entry,
             chapter = chapter,
-            options = options.copy(ownerEntryId = destination.ownerEntryId),
+            options = EntryOpenOptions(ownerEntryId = destination.ownerEntryId),
         ) == EntryOpenResult.Opened
     }
 }

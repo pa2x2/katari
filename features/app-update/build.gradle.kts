@@ -21,6 +21,7 @@ kotlin {
         commonMain {
             dependencies {
                 api(projects.core.common)
+                api(projects.core.platform)
             }
         }
         commonTest {

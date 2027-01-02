@@ -23,6 +23,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.network.NetworkHelper
+import tachiyomi.core.common.Constants
 import tachiyomi.core.common.util.lang.withIOContext
 import java.io.File
 
@@ -53,6 +54,12 @@ class DesktopAppUpdatePlatform(
     override val checksForUpdates: Boolean get() = installation.update != null
 
     override val closesToInstall: Boolean = false
+
+    override val userInstalls: Boolean get() = installation.update is SystemPackageUpdate
+
+    // The website offers only the newest stable version
+    override fun downloadPage(update: AvailableUpdate): String =
+        if (update.prerelease) update.pageUrl else Constants.URL_DOWNLOAD_LINUX
 
     /** The update's package with its signed digest, from [prepare]. */
     @Volatile

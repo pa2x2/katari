@@ -15,8 +15,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * The update prompt: what the new version brings, then download and install progress, over whatever screen is open.
- * What the update brings along, such as Android's mpv add-on, goes last in the summary as [broughtAlongSummary] and
- * after the notes as [broughtAlongNotes]. Where the user installs the update, [onUpdate] [leadsToDownload].
+ * What the update brings along, such as Android's mpv add-on, is [broughtAlong]. Where the user installs the update,
+ * [onUpdate] [leadsToDownload].
  */
 @Composable
 fun AppUpdateSheet(
@@ -30,12 +30,11 @@ fun AppUpdateSheet(
     onOpenReleasePage: () -> Unit,
     onDismiss: () -> Unit,
     leadsToDownload: Boolean = false,
-    broughtAlongSummary: String? = null,
-    broughtAlongNotes: (@Composable () -> Unit)? = null,
+    broughtAlong: BroughtAlong? = null,
 ) {
     UpdateSheetFrame(
         title = stringResource(MR.strings.app_update_available),
-        summary = update.summary(broughtAlongSummary),
+        summary = update.summary(broughtAlong?.summary),
         detail = status.detail(),
         onOpenReleasePage = onOpenReleasePage,
         onDismiss = onDismiss,
@@ -52,10 +51,10 @@ fun AppUpdateSheet(
                 onDismiss = onDismiss,
             )
         },
-        notes = if (update.notes.hasChanges || broughtAlongNotes != null) {
+        notes = if (update.notes.hasChanges || broughtAlong != null) {
             {
                 ReleaseNotes(update.notes)
-                broughtAlongNotes?.invoke()
+                broughtAlong?.notes()
             }
         } else {
             null

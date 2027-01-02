@@ -16,8 +16,9 @@ import tachiyomi.core.common.util.system.logcat
 import java.util.concurrent.Executor
 
 /**
- * The start of the app's process, in the phases every platform's host runs around its own steps, each in the order its
- * platform needs. A process that only shows the crash screen runs [registerProfilePreferenceOwners] and
+ * The start of the app's process, in the phases every platform's host runs around its own steps: [installCrashHandling],
+ * [registerProfilePreferenceOwners] as it builds the graph, then [startApp], with [scheduleWarmups] wherever the
+ * platform has the time for them. A process that only shows the crash screen runs [registerProfilePreferenceOwners] and
  * [startCrashReport] alone.
  */
 object AppProcessStart {
@@ -46,12 +47,31 @@ object AppProcessStart {
         }
     }
 
+    /** Run as the graph is built, before anything else reads from it, since anything may copy or back up a profile. */
+    @HostEntryPoint
+    fun registerProfilePreferenceOwners(graph: AppProcessGraph) {
+        val _ = graph.profilePreferenceOwners
+    }
+
     /**
-     * Starts sending the crash reports, usage statistics and installation count the user allows, in builds that carry
-     * telemetry. A crash before it goes unreported, so it runs as soon as the graph is built.
+     * Starts the app once its graph is built: its log and telemetry, the lock that holds the open profile once the user
+     * is away, the upgrade migrations, and what runs by itself after them.
      */
     @HostEntryPoint
-    fun startTelemetry(graph: AppProcessGraph, host: TelemetryHost) {
+    fun startApp(graph: AppProcessGraph, telemetryHost: TelemetryHost) {
+        installLogging(graph)
+        startTelemetry(graph, telemetryHost)
+        graph.appScope.launch { graph.activeProfileLock.holdAfterAbsence(graph.appPresence.isAway) }
+        runAppUpgradeMigrations(graph)
+        startSourceLanguageRecord(graph)
+        startSync(graph)
+    }
+
+    /**
+     * Starts sending the crash reports, usage statistics and installation count the user allows, in builds that carry
+     * telemetry. A crash before it goes unreported.
+     */
+    private fun startTelemetry(graph: AppProcessGraph, host: TelemetryHost) {
         Telemetry.start(
             host = host,
             preferences = graph.privacyPreferences,
@@ -62,14 +82,10 @@ object AppProcessStart {
         )
     }
 
-    /** Run as the graph is built, before anything else reads from it, since anything may copy or back up a profile. */
-    @HostEntryPoint
-    fun registerProfilePreferenceOwners(graph: AppProcessGraph) {
-        val _ = graph.profilePreferenceOwners
-    }
-
-    /** Sends the log to the platform's [AppProcessGraph.logDestinations]; once a process, however often it's called. */
-    @HostEntryPoint
+    /**
+     * Sends the log to the platform's [AppProcessGraph.logDestinations]; once a process, however often it's called. For
+     * a process that starts neither the app nor the crash screen, which do it themselves.
+     */
     fun installLogging(graph: AppProcessGraph) {
         if (LogcatLogger.isInstalled) return
         val minLogPriority = when {
@@ -85,8 +101,7 @@ object AppProcessStart {
      * Starts the migrations this install has yet to run, in the background; the home screen waits for them. A first
      * start runs only the migrations that always run, since there is nothing older to migrate.
      */
-    @HostEntryPoint
-    fun runAppUpgradeMigrations(graph: AppProcessGraph) {
+    private fun runAppUpgradeMigrations(graph: AppProcessGraph) {
         Migrator.start(PendingMigrations(migrations, graph.appBuild.versionCode, graph.preferenceStore), graph)
     }
 
@@ -94,8 +109,7 @@ object AppProcessStart {
      * Keeps the database's copy of the languages each profile uses sources in, once the upgrade migrations have moved
      * the settings it is copied from.
      */
-    @HostEntryPoint
-    fun startSourceLanguageRecord(graph: AppProcessGraph) {
+    private fun startSourceLanguageRecord(graph: AppProcessGraph) {
         Migrator.scope.launch {
             Migrator.await()
             graph.sourceLanguageRecord.start(graph.appScope)
@@ -111,8 +125,7 @@ object AppProcessStart {
      * uninstalled here, and a year recap's notification is withdrawn once the recap is opened, here or on another
      * device.
      */
-    @HostEntryPoint
-    fun startSync(graph: AppProcessGraph) {
+    private fun startSync(graph: AppProcessGraph) {
         Migrator.scope.launch {
             Migrator.await()
             graph.syncCapture.resume()

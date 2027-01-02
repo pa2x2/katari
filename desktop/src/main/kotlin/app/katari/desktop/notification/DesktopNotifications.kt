@@ -2,17 +2,14 @@ package app.katari.desktop.notification
 
 import app.katari.core.common.platform.DesktopOperatingSystem
 import app.katari.core.metro.AppCoroutineScope
-import app.katari.core.platform.PlatformContext
-import app.katari.core.platform.link.LinkOpener
 import app.katari.desktop.application.DesktopAppVariant
-import app.katari.desktop.home.HomeDestinations
 import app.katari.desktop.storage.DesktopDirectories
 import app.katari.desktop.window.MainWindowVisibility
 import app.katari.notification.NotificationKind
 import app.katari.notification.NotificationPreferences
 import app.katari.presentation.kit.feedback.AppMessages
 import app.katari.ui.notification.AppNotification
-import app.katari.ui.notification.NotificationCommandRunner
+import app.katari.ui.notification.NotificationAnswers
 import app.katari.ui.notification.NotificationKey
 import app.katari.ui.notification.NotificationPoster
 import app.katari.ui.notification.NotificationResponse
@@ -20,10 +17,8 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
-import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -46,11 +41,7 @@ class DesktopNotifications(
     private val messages: AppMessages,
     private val preferences: NotificationPreferences,
     private val mainWindow: MainWindowVisibility,
-    private val context: PlatformContext,
-    private val linkOpener: LinkOpener,
-    // Opening one switches profiles, and the profile manager sets up work that posts notifications
-    private val destinations: Lazy<HomeDestinations>,
-    private val commands: Lazy<NotificationCommandRunner>,
+    private val answers: NotificationAnswers,
     @AppCoroutineScope private val scope: CoroutineScope,
 ) : NotificationPoster {
     private val system = lazy {
@@ -133,24 +124,8 @@ class DesktopNotifications(
     }
 
     private inner class Answers : SystemNotifications.Listener {
-        override fun answered(response: NotificationResponse, activationToken: String?) {
-            when (response) {
-                is NotificationResponse.Open -> scope.launch(Dispatchers.Main) {
-                    mainWindow.bringForward(activationToken)
-                    destinations.value.open(response.destination)
-                }
-                is NotificationResponse.OpenLink -> scope.launch { linkOpener.open(context, response.url) }
-                is NotificationResponse.OpenFile ->
-                    scope.launch { linkOpener.open(context, File(response.path).toURI().toString()) }
-                is NotificationResponse.Share -> Unit
-                is NotificationResponse.Show -> scope.launch(Dispatchers.Main) {
-                    mainWindow.bringForward(activationToken)
-                    response.action()
-                }
-                is NotificationResponse.Run -> scope.launch { response.action() }
-                is NotificationResponse.Apply -> scope.launch { commands.value.carryOut(response.command) }
-            }
-        }
+        override fun answered(response: NotificationResponse, activationToken: String?) =
+            answers.carryOut(response) { mainWindow.bringForward(activationToken) }
 
         override fun unshown(notification: AppNotification) {
             if (notification.isOngoing) return

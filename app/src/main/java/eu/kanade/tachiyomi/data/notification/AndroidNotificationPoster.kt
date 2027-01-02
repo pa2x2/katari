@@ -15,11 +15,11 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
 import androidx.work.ForegroundInfo
-import app.katari.core.metro.AppCoroutineScope
 import app.katari.notification.AppNotificationKind
 import app.katari.notification.LibraryUpdatesNotificationKind
 import app.katari.notification.NotificationKind
 import app.katari.ui.notification.AppNotification
+import app.katari.ui.notification.NotificationAnswers
 import app.katari.ui.notification.NotificationKey
 import app.katari.ui.notification.NotificationPoster
 import app.katari.ui.notification.NotificationResponse
@@ -35,9 +35,6 @@ import eu.kanade.tachiyomi.util.storage.getUriCompat
 import eu.kanade.tachiyomi.util.system.notificationBuilder
 import eu.kanade.tachiyomi.util.system.notify
 import eu.kanade.tachiyomi.util.system.toShareIntent
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import app.katari.icons.materialsymbols.R as MaterialSymbolsR
@@ -55,7 +52,7 @@ import eu.kanade.tachiyomi.BuildConfig.APPLICATION_ID as ID
 @SingleIn(AppScope::class)
 class AndroidNotificationPoster(
     private val application: Application,
-    @AppCoroutineScope private val scope: CoroutineScope,
+    private val notificationAnswers: NotificationAnswers,
 ) : NotificationPoster {
     // What each answer of a shown notification runs, by its request code
     private val answers = ConcurrentHashMap<Int, NotificationResponse>()
@@ -156,17 +153,7 @@ class AndroidNotificationPoster(
 
     /** Runs the answer that [intent], of a notification this poster posted, asks for. */
     fun answer(intent: Intent) {
-        when (val response = answers[intent.getIntExtra(EXTRA_REQUEST_CODE, 0)]) {
-            is NotificationResponse.Run -> scope.launch { response.action() }
-            is NotificationResponse.Show -> scope.launch(Dispatchers.Main) { response.action() }
-            is NotificationResponse.Open,
-            is NotificationResponse.Apply,
-            is NotificationResponse.OpenLink,
-            is NotificationResponse.OpenFile,
-            is NotificationResponse.Share,
-            null,
-            -> Unit
-        }
+        answers[intent.getIntExtra(EXTRA_REQUEST_CODE, 0)]?.let(notificationAnswers::carryOut)
     }
 
     /**

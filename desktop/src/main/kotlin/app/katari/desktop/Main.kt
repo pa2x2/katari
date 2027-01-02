@@ -6,6 +6,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.window.ApplicationScope
 import androidx.compose.ui.window.application
+import app.katari.appupdate.ui.AppUpdatePrompt
 import app.katari.core.common.platform.DesktopOperatingSystem
 import app.katari.data.database.isFromNewerVersion
 import app.katari.desktop.application.AppRelaunch
@@ -16,7 +17,6 @@ import app.katari.desktop.application.instance.InstanceClaim
 import app.katari.desktop.application.instance.SingleInstance
 import app.katari.desktop.application.instance.systemSingleInstance
 import app.katari.desktop.application.launch.LaunchArguments
-import app.katari.desktop.application.launch.LaunchLinks
 import app.katari.desktop.application.useCNumberFormat
 import app.katari.desktop.crash.CrashReportArgument
 import app.katari.desktop.crash.CrashReportWindow
@@ -31,13 +31,13 @@ import app.katari.desktop.security.signin.SignInCheckProcess
 import app.katari.desktop.security.signin.systemSignInCheck
 import app.katari.desktop.storage.DesktopDirectories
 import app.katari.desktop.storage.systemDesktopDirectories
-import app.katari.desktop.update.DesktopAppUpdatePrompt
 import app.katari.desktop.update.NewerLibraryWindow
 import app.katari.desktop.window.KatariWindow
 import app.katari.desktop.window.WindowThreadFreezes
 import app.katari.telemetry.TelemetryHost
 import app.katari.ui.host.AppProcessStart
 import coil3.SingletonImageLoader
+import eu.kanade.tachiyomi.ui.main.link.LaunchLinks
 import kotlinx.coroutines.runBlocking
 import java.nio.file.Path
 import kotlin.concurrent.thread
@@ -103,12 +103,8 @@ private fun createGraph(directories: DesktopDirectories): DesktopGraph {
 }
 
 private fun startApp(graph: DesktopGraph, instance: InstanceClaim.Running, launch: LaunchArguments) {
-    AppProcessStart.installLogging(graph)
-    AppProcessStart.startTelemetry(graph, TelemetryHost(DesktopBuildInfo.VERSION_NAME))
+    AppProcessStart.startApp(graph, TelemetryHost(DesktopBuildInfo.VERSION_NAME))
     launch.logIgnored()
-    AppProcessStart.runAppUpgradeMigrations(graph)
-    AppProcessStart.startSourceLanguageRecord(graph)
-    AppProcessStart.startSync(graph)
     // Before anything starts AWT, which fixes the window toolkit for the run
     graph.displayBackend.start()
     SingletonImageLoader.setSafe { graph.imageLoader }
@@ -120,7 +116,7 @@ private fun startApp(graph: DesktopGraph, instance: InstanceClaim.Running, launc
     graph.desktopNotifications.resume()
     // Work reads the profile and its sources, so it runs once both are ready, before the first window opens
     graph.desktopBackgroundWork.start()
-    graph.profileRelock.start()
+    graph.playerLock.start()
     // The warmups build the source manager, which needs the extension host. On a thread of their own, as the window
     // thread would hold back the window and every frame after it until they are done
     AppProcessStart.scheduleWarmups({ warmups -> val _ = thread(name = "Startup warmups") { warmups.run() } }) { graph }
@@ -132,9 +128,9 @@ private fun startApp(graph: DesktopGraph, instance: InstanceClaim.Running, launc
     graph.appUpdateTrayNotification.start()
     runWindow(graph) {
         KatariWindow(graph, laterLaunches = instance.requests) {
-            HomeWindowContent(startup, graph.activeProfileLock, graph.homeDestinations) { navigator ->
+            HomeWindowContent(startup) { navigator ->
                 graph.windowAnimePlayer.Host(navigator)
-                DesktopAppUpdatePrompt(graph.appInstallation, graph.appUpdateController, navigator)
+                AppUpdatePrompt(navigator)
             }
             // They wait in the destinations until the home has started, as a later launch's do
             LaunchedEffect(Unit) { LaunchLinks.open(launch.links, graph.homeDestinations) }
