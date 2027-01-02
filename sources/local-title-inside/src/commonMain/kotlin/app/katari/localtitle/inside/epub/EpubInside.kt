@@ -1,11 +1,16 @@
 package app.katari.localtitle.inside.epub
 
 import app.katari.core.archive.EpubReader
+import app.katari.core.common.time.isoTimeMillis
+import app.katari.core.common.time.parseWhole
 import app.katari.localtitle.chapter.ChapterInside
 import app.katari.localtitle.details.LocalTitleDetails
 import eu.kanade.tachiyomi.util.lang.htmlDecode
-import java.text.ParseException
-import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeFormatterBuilder
+import java.time.temporal.ChronoField
 import java.util.Locale
 
 internal fun EpubReader.getTitle(): String? =
@@ -36,12 +41,22 @@ internal fun EpubReader.chapterInside(): ChapterInside {
     return ChapterInside(
         name = document.getElementsByTag("dc:title").first()?.text(),
         scanlators = credit?.let { listOf(it.text()) },
-        date = date?.text()?.let(::parseDate),
+        date = date?.text()?.let(::epubDateMillis),
     )
 }
 
-private fun parseDate(text: String): Long? = try {
-    SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ", Locale.getDefault()).parse(text)?.time
-} catch (_: ParseException) {
-    null
+/**
+ * The date [text] names, in epoch milliseconds. An epub may leave out the time of day, the day and the month, which then
+ * mean the first. Null for what is no date, and for one before 1970: Calibre writes the year 101 when it knows none.
+ */
+internal fun epubDateMillis(text: String, zone: ZoneId = ZoneId.systemDefault()): Long? {
+    val millis = isoTimeMillis(text, zone)
+        ?: YEAR_OR_MONTH.parseWhole(text)?.let { LocalDate.from(it).atStartOfDay(zone).toInstant().toEpochMilli() }
+    return millis?.takeIf { it > 0 }
 }
+
+private val YEAR_OR_MONTH: DateTimeFormatter = DateTimeFormatterBuilder()
+    .appendPattern("uuuu[-MM]")
+    .parseDefaulting(ChronoField.MONTH_OF_YEAR, 1)
+    .parseDefaulting(ChronoField.DAY_OF_MONTH, 1)
+    .toFormatter(Locale.ROOT)
