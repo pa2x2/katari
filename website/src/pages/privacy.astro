@@ -87,89 +87,129 @@ import { leavesSite, REPOSITORY } from "../site/links.ts";
 
     <h2 id="connections-you-choose">Connections you choose</h2>
     <p>Everything else Katari sends goes only where you point it, or to a service you turn on.</p>
-    <ul>
-      <li>
-        <strong>Extensions</strong> connect to the services their titles come from, and the extension
-        stores you add send their list of extensions. Katari doesn't run those services; their own privacy policies apply.
-        Cookies they set stay on your device.
-      </li>
-      <li>
-        <strong>Sync</strong> sends data only to the <a href="/docs/sync-server/">sync server</a> you sign in to: your
-        profiles, library, feeds, progress, history, statistics and settings, the covers, fonts, subtitles and upscalers
-        you added, the files of your <a href="/docs/syncing-your-files/">Local source</a> if you turn that on, your extension stores and installed extensions, and each device's name, system and Katari version.
-        Your backups go there too when you turn that on.
-      </li>
-      <li>
-        <strong>Look it up</strong>, for a title of your own files on the sync server's web page, sends nothing until you search.
-        Then the server sends the words you search for to Open Library for a book, or to AniList for a comic or an anime, and gets the
-        details and pictures of what they found. The sites see the server's address, not your device's. A picture you add by its link
-        is fetched by the server too.
-        <a href="https://archive.org/about/terms" {...leavesSite()}>Open Library's</a> and
-        <a href="https://anilist.co/terms" {...leavesSite()}>AniList's</a> terms apply.
-      </li>
-      <li>
-        <strong>Google Drive backups</strong> send your backups to your own Google Drive once you set them up.
-        <a href="#google-drive">Google Drive</a> below covers what Katari does with your Google account.
-      </li>
-      <li>
-        <strong>Check for updates automatically</strong>, in <Path>Settings › About</Path>, is on until you turn it off. It
-        asks GitHub for the newest release of Katari, and on Android of the mpv add-on, every 6 hours while Katari is open. Updates download from
-        GitHub too. Katari for Android as released on GitHub also has Google tell it when a new version comes out, nightlies
-        included if <strong>Update channel</strong> is set to <strong>Nightly</strong>: once setup is finished, Google's
-        Firebase Cloud Messaging gives the installation a random identifier and keeps it to deliver that message. Turning the switch off deletes it. Katari FOSS doesn't use it.
-        <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" {...leavesSite()}>GitHub's
-        privacy statement</a> and <a href="https://firebase.google.com/support/privacy" {...leavesSite()}>Firebase's
-        privacy information</a> apply.
-      </li>
-      <li>
-        When a source marks no intro or credits in an episode you play, Katari looks their times up online. It sends the
-        series title to AniList for AniSkip, and to Wikidata and TVmaze for TheIntroDB and IntroDB. The services you
-        leave on get the series' id there and the episode number, and AniSkip and TheIntroDB the episode's length too.
-        To send nothing, turn off
-        <Path>Settings › Players › Anime player › Intro and credits › Find intro and credits times online</Path>.
-      </li>
-      <li>
-        <strong>Online subtitles</strong> send nothing until you open <strong>Find online</strong> in the player's
-        Subtitles &amp; audio tab. Then Katari sends the series title to Wikidata and TVmaze to match the series, and
-        sends OpenSubtitles its IMDb or TMDB id with the season and episode numbers, or the title and episode number
-        when no series matched, and the languages you search in. You can turn the button off in
-        <Path>Settings › Players › Anime player › Online subtitles › Find subtitles online</Path>. If you sign in to
-        OpenSubtitles, your username and password go only to OpenSubtitles, and the password stays on your device, in
-        the Android Keystore or your Linux desktop's keyring, so Katari can sign in again each day. Sign out drops it.
-        <a href="https://www.opensubtitles.com/en/privacy/" {...leavesSite()}>OpenSubtitles' privacy policy</a>
-        applies.
-      </li>
-      <li>
-        <strong>Translation</strong> with a <strong>DeepL-compatible server</strong> or a
-        <strong>LibreTranslate Server</strong> sends the text to that server. A DeepL-compatible server
-        also gets the title and description of what you are reading and the text that comes before. Katari asks you to
-        accept the engine's privacy disclosure before it translates anything. The other engines, on Android, translate on
-        the device.
-      </li>
-      <li>
-        <strong>Text recognition</strong> reads pages on the device, with models downloaded once from Hugging Face. If you
-        pick <strong>Comics with ML Kit</strong> on Android, Google Play services downloads its models, and ML Kit sends
-        Google details of your device and Katari's version, an identifier, and how well it ran, but never the pages or
-        their text. <a href="https://developers.google.com/ml-kit/terms" {...leavesSite()}>ML Kit's terms</a> apply. Katari
-        FOSS doesn't have it.
-      </li>
-      <li>
-        <strong>Image enhancement</strong> improves pictures on the device, with models downloaded from GitHub when you pick
-        them. With a <strong>Stable Diffusion WebUI</strong> server you set up, the pages it enhances go to that server, and
-        none is sent to it until you select <strong>Allow</strong>.
-      </li>
-      <li>
-        <strong>Video enhancement</strong> improves video on the device, with Anime4K's shaders downloaded from GitHub.
-      </li>
-      <li>
-        <strong>Text to speech</strong> uses the voices your system provides. A network voice sends the text to its
-        engine's service.
-      </li>
-      <li>
-        <Path>Settings › Advanced › DNS over HTTPS (DoH)</Path> is off until you pick a provider. Then that provider
-        learns the names of the servers Katari connects to.
-      </li>
-    </ul>
+
+    <h3 id="extensions">Extensions</h3>
+    <p>
+      Extensions connect to the services their titles come from, and the extension
+      stores you add send their list of extensions. Katari doesn't run those services; their own privacy policies apply.
+      Cookies they set stay on your device.
+    </p>
+
+    <h3 id="sync">Sync</h3>
+    <p>
+      Sync sends data only to the <a href="/docs/sync-server/">sync server</a> you sign in to: your
+      profiles, library, feeds, progress, history, statistics and settings, the covers, fonts, subtitles and upscalers
+      you added, the files of your <a href="/docs/syncing-your-files/">Local source</a> if you turn that on, your extension stores and installed extensions, and each device's name, system and Katari version.
+      Your backups go there too when you turn that on.
+    </p>
+
+    <h3 id="details-for-your-own-files">Details for your own files</h3>
+    <p>
+      <strong>Look it up</strong>, for a title of your own files on the sync server's web page, sends nothing until you search.
+      Then the server sends the words you search for to Open Library for a book, or to AniList for a comic or an anime, and gets the
+      details and pictures of what they found. The sites see the server's address, not your device's. A picture you add by its link
+      is fetched by the server too.
+    </p>
+    <p>
+      <a href="https://archive.org/about/terms" {...leavesSite()}>Open Library's</a> and
+      <a href="https://anilist.co/terms" {...leavesSite()}>AniList's</a> terms apply.
+    </p>
+
+    <h3 id="google-drive-backups">Google Drive backups</h3>
+    <p>
+      Google Drive backups send your backups to your own Google Drive once you set them up.
+      <a href="#google-drive">Google Drive</a> below covers what Katari does with your Google account.
+    </p>
+
+    <h3 id="updates">Updates</h3>
+    <p>
+      <strong>Check for updates automatically</strong>, in <Path>Settings › About</Path>, is on until you turn it off. It
+      asks GitHub for the newest release of Katari, and on Android of the mpv add-on, every 6 hours while Katari is open. Updates download from
+      GitHub too.
+    </p>
+    <p>
+      Katari for Android as released on GitHub also has Google tell it when a new version comes out, nightlies
+      included if <strong>Update channel</strong> is set to <strong>Nightly</strong>: once setup is finished, Google's
+      Firebase Cloud Messaging gives the installation a random identifier and keeps it to deliver that message. Turning the switch off deletes it. Katari FOSS doesn't use it.
+    </p>
+    <p>
+      <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" {...leavesSite()}>GitHub's
+      privacy statement</a> and <a href="https://firebase.google.com/support/privacy" {...leavesSite()}>Firebase's
+      privacy information</a> apply.
+    </p>
+
+    <h3 id="intro-and-credits-times">Intro and credits times</h3>
+    <p>
+      When a source marks no intro or credits in an episode you play, Katari looks their times up online. It sends the
+      series title to AniList for AniSkip, and to Wikidata and TVmaze for TheIntroDB and IntroDB. The services you
+      leave on get the series' id there and the episode number, and AniSkip and TheIntroDB the episode's length too.
+      To send nothing, turn off
+      <Path>Settings › Players › Anime player › Intro and credits › Find intro and credits times online</Path>.
+    </p>
+
+    <h3 id="online-subtitles">Online subtitles</h3>
+    <p>
+      Online subtitles send nothing until you open <strong>Find online</strong> in the player's
+      Subtitles &amp; audio tab. Then Katari sends the series title to Wikidata and TVmaze to match the series, and
+      sends OpenSubtitles its IMDb or TMDB id with the season and episode numbers, or the title and episode number
+      when no series matched, and the languages you search in.
+    </p>
+    <p>
+      You can turn the button off in
+      <Path>Settings › Players › Anime player › Online subtitles › Find subtitles online</Path>.
+    </p>
+    <p>
+      If you sign in to
+      OpenSubtitles, your username and password go only to OpenSubtitles, and the password stays on your device, in
+      the Android Keystore or your Linux desktop's keyring, so Katari can sign in again each day. Sign out drops it.
+      <a href="https://www.opensubtitles.com/en/privacy/" {...leavesSite()}>OpenSubtitles' privacy policy</a>
+      applies.
+    </p>
+
+    <h3 id="translation">Translation</h3>
+    <p>
+      Translation with a <strong>DeepL-compatible server</strong> or a
+      <strong>LibreTranslate Server</strong> sends the text to that server. A DeepL-compatible server
+      also gets the title and description of what you are reading and the text that comes before. Katari asks you to
+      accept the engine's privacy disclosure before it translates anything. The other engines, on Android, translate on
+      the device.
+    </p>
+
+    <h3 id="text-recognition">Text recognition</h3>
+    <p>
+      Text recognition reads pages on the device, with models downloaded once from Hugging Face.
+    </p>
+    <p>
+      If you
+      pick <strong>Comics with ML Kit</strong> on Android, Google Play services downloads its models, and ML Kit sends
+      Google details of your device and Katari's version, an identifier, and how well it ran, but never the pages or
+      their text. <a href="https://developers.google.com/ml-kit/terms" {...leavesSite()}>ML Kit's terms</a> apply. Katari
+      FOSS doesn't have it.
+    </p>
+
+    <h3 id="image-enhancement">Image enhancement</h3>
+    <p>
+      Image enhancement improves pictures on the device, with models downloaded from GitHub when you pick
+      them. With a <strong>Stable Diffusion WebUI</strong> server you set up, the pages it enhances go to that server, and
+      none is sent to it until you select <strong>Allow</strong>.
+    </p>
+
+    <h3 id="video-enhancement">Video enhancement</h3>
+    <p>
+      Video enhancement improves video on the device, with Anime4K's shaders downloaded from GitHub.
+    </p>
+
+    <h3 id="text-to-speech">Text to speech</h3>
+    <p>
+      Text to speech uses the voices your system provides. A network voice sends the text to its
+      engine's service.
+    </p>
+
+    <h3 id="dns-over-https">DNS over HTTPS</h3>
+    <p>
+      <Path>Settings › Advanced › DNS over HTTPS (DoH)</Path> is off until you pick a provider. Then that provider
+      learns the names of the servers Katari connects to.
+    </p>
 
     <h2 id="google-drive">Google Drive</h2>
     <p>
@@ -233,10 +273,19 @@ import { leavesSite, REPOSITORY } from "../site/links.ts";
     max-width: 40rem;
     margin: 0 auto;
     padding: 3rem var(--gutter) 0;
+    color: var(--text);
+    font-size: 1.125rem;
+    line-height: 1.65;
+  }
+
+  h1,
+  h2,
+  h3 {
+    color: var(--text-strong);
   }
 
   h1 {
-    margin: 0 0 0.5rem;
+    margin: 0 0 0.75rem;
     font-size: clamp(2.4rem, 6vw, 3.6rem);
   }
 
@@ -246,19 +295,26 @@ import { leavesSite, REPOSITORY } from "../site/links.ts";
   }
 
   h2 {
-    margin: 2.5rem 0 0.75rem;
+    margin: 4rem 0 0.85rem;
+    font-size: clamp(1.5rem, 2.6vw, 1.85rem);
   }
 
   h3 {
-    margin: 1.75rem 0 0.5rem;
+    margin: 2.25rem 0 0.6rem;
+    font-size: 1.3rem;
+    font-weight: 700;
   }
 
-  main p,
-  main li {
-    color: var(--text);
+  p,
+  ul {
+    margin: 0 0 1.25rem;
   }
 
-  main li + li {
-    margin-top: 0.5rem;
+  ul {
+    padding-inline-start: 1.5rem;
+  }
+
+  li + li {
+    margin-top: 1rem;
   }
 </style>
