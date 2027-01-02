@@ -1,11 +1,13 @@
 package app.katari.sync.client.kind.category
 
+import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.katari.sync.client.RecordExchange
 import app.katari.sync.client.SyncTestDevice
 import app.katari.sync.client.SyncingTestDevice
 import app.katari.sync.client.TestSyncServer
 import app.katari.sync.client.firstsync.ProfileChoice
 import app.katari.sync.client.merge.RecordState
+import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.client.rows
 import app.katari.sync.client.showRows
 import app.katari.sync.protocol.clock.HybridTimestamp
@@ -13,6 +15,7 @@ import app.katari.sync.protocol.device.DeviceId
 import app.katari.sync.protocol.record.SequencedRecord
 import app.katari.sync.records.payload.Tombstone
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -137,6 +140,154 @@ class MergedCategoriesTest {
         }
     }
 
+    @Test
+    fun `update rules and titles of categories an earlier version merged stay, and still sync, once repaired`():
+        Unit = runBlocking {
+        SyncTestDevice(directory.resolve("a.db")).use { a ->
+            SyncTestDevice(directory.resolve("b.db")).use { b ->
+                val exchange = mergedByEarlierVersion(a, b)
+
+                // The other device hears of the repair before it runs its own
+                MergedCategoryRepair(a.handler, a.writing).repair()
+                exchange.settle(listOf(a, b))
+                MergedCategoryRepair(b.handler, b.writing).repair()
+                exchange.settle(listOf(a, b))
+                listOf(a, b).forEach { device ->
+                    device.switchedOff() shouldBe CATEGORIES
+                    device.linked() shouldBe CATEGORIES
+                }
+
+                a.sql("DELETE FROM category_update_rules", "DELETE FROM entries_categories")
+                exchange.settle(listOf(a, b))
+                b.switchedOff() shouldBe emptyList()
+                b.linked() shouldBe emptyList()
+            }
+        }
+    }
+
+    @Test
+    fun `update rules an earlier repair lost come back, and titles it cut off sync again`(): Unit = runBlocking {
+        SyncTestDevice(directory.resolve("a.db")).use { a ->
+            SyncTestDevice(directory.resolve("b.db")).use { b ->
+                val exchange = RecordExchange()
+                sameCategories(exchange, a, b)
+                // As seen on a device that had heard of another one's repair
+                a.handler.await(inTransaction = true) {
+                    sync_stateQueries.setEnabled(false)
+                    category_update_rulesQueries.getByProfile(1).awaitAsList()
+                        .forEach { category_update_rulesQueries.delete(1, it.category_id) }
+                    listOf(CategoryMembershipKind, CategoryUpdateRulesKind).forEach { kind ->
+                        sync_recordsQueries.byKind(kind.name).awaitAsList()
+                            .forEach { sync_recordsQueries.setLocalRef(localRef = null, recordKey = it.record_key) }
+                    }
+                    sync_stateQueries.setEnabled(true)
+                }
+
+                MergedCategoryRepair(a.handler, a.writing).repair()
+                a.switchedOff() shouldBe CATEGORIES
+                a.sql("DELETE FROM entries_categories")
+                exchange.settle(listOf(a, b))
+                b.switchedOff() shouldBe CATEGORIES
+                b.linked() shouldBe emptyList()
+            }
+        }
+    }
+
+    @Test
+    fun `a category switched on by a device that had not heard of its merge is on everywhere`(): Unit = runBlocking {
+        SyncTestDevice(directory.resolve("a.db")).use { a ->
+            SyncTestDevice(directory.resolve("b.db")).use { b ->
+                val exchange = RecordExchange()
+                a.startSync(deviceId = 1)
+                b.startSync(deviceId = 2)
+                a.categories()
+                b.categories()
+                val first = exchange.pushFrom(a)
+                delay(5)
+                a.sql("DELETE FROM category_update_rules")
+                exchange.deliver(b, first)
+                exchange.settle(listOf(a, b))
+
+                listOf(a, b).map { it.switchedOff() } shouldBe listOf(emptyList(), emptyList())
+            }
+        }
+    }
+
+    /** Two devices that each made the same categories, all switched off and holding the title, merged by name. */
+    private suspend fun sameCategories(exchange: RecordExchange, vararg devices: SyncTestDevice) {
+        devices.forEachIndexed { index, device ->
+            device.startSync(deviceId = index + 1L)
+            device.categories()
+        }
+        exchange.settle(devices.toList())
+    }
+
+    /**
+     * [sameCategories] as versions that recorded nothing anew left them: both records of every link and rule live, the
+     * row held by the one under the category that went.
+     */
+    private suspend fun mergedByEarlierVersion(vararg devices: SyncTestDevice): RecordExchange {
+        val exchange = RecordExchange()
+        sameCategories(exchange, *devices)
+        devices.forEach { device ->
+            device.handler.await(inTransaction = true) {
+                suspend fun <P : Any> undo(kind: SyncedKind<P>, keptCategoryIn: (P) -> String) {
+                    val records = sync_recordsQueries.byKind(kind.name).awaitAsList()
+                    records.filter { it.deleted }.forEach { gone ->
+                        val last = (RecordState.of(true, gone.payload) as RecordState.Deleted).tombstone.last
+                        val keptCategory = categoryMergedInto(keptCategoryIn(kind.decode(last)))
+                        val kept = records.single {
+                            !it.deleted && keptCategoryIn(kind.decode(it.payload)) == keptCategory
+                        }
+                        sync_recordsQueries.setLocalRef(localRef = null, recordKey = kept.record_key)
+                        sync_recordsQueries.storeMerged(
+                            recordKey = gone.record_key,
+                            kind = kind.name,
+                            localRef = kept.local_ref,
+                            kindVersion = kind.version.toLong(),
+                            payload = last,
+                            deleted = false,
+                            basedOn = gone.based_on,
+                            changeId = null,
+                            basePayload = last,
+                            recordGroup = gone.record_group,
+                        )
+                    }
+                }
+                undo(CategoryMembershipKind) { it.categoryKey }
+                undo(CategoryUpdateRulesKind) { it.categoryKey }
+            }
+        }
+        return exchange
+    }
+
+    // Which record of a name stays goes by random keys, so each device keeps some of several
+    private suspend fun SyncTestDevice.categories() = sql(
+        *showRows("/show"),
+        *CATEGORIES.map {
+            "INSERT INTO categories(profile_id, name, sort, flags) VALUES (1, '$it', 1, 0)"
+        }.toTypedArray(),
+        """
+        INSERT INTO category_update_rules(profile_id, category_id, auto_update)
+        SELECT 1, _id, 0 FROM categories WHERE _id != 0
+        """,
+        """
+        INSERT INTO entries_categories(profile_id, entry_id, category_id)
+        SELECT 1, E._id, C._id FROM entries E, categories C WHERE C._id != 0
+        """,
+    )
+
+    private suspend fun SyncTestDevice.switchedOff() = rows(
+        """
+        SELECT C.name FROM category_update_rules R JOIN categories C ON C._id = R.category_id
+        WHERE NOT R.auto_update ORDER BY C.name
+        """,
+    )
+
+    private suspend fun SyncTestDevice.linked() = rows(
+        "SELECT C.name FROM entries_categories L JOIN categories C ON C._id = L.category_id ORDER BY C.name",
+    )
+
     private suspend fun SyncingTestDevice.reading(url: String) = sql(
         *showRows(url),
         "INSERT INTO categories(profile_id, name, sort, flags) VALUES (1, 'Reading', 1, 0)",
@@ -152,4 +303,8 @@ class MergedCategoriesTest {
         JOIN categories C ON C._id = L.category_id WHERE C.name = 'Reading' ORDER BY E.url
         """,
     )
+
+    private companion object {
+        val CATEGORIES = (1..6).map { "Category $it" }
+    }
 }

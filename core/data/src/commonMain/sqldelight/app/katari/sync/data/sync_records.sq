@@ -186,7 +186,7 @@ LIMIT :limit;
 
 -- A page of the records of :kind, in the order they were stored, after the row :afterRow.
 kindPageAfter:
-SELECT CAST(rowid AS INTEGER) AS row, record_key, deleted, payload
+SELECT CAST(rowid AS INTEGER) AS row, record_key, local_ref, deleted, payload
 FROM sync_records
 WHERE kind = :kind AND rowid > :afterRow
 ORDER BY rowid

@@ -35,4 +35,5 @@ val migrations: List<Migration>
         SwitchedProfilesMigration(),
         MergedCategoriesMigration(),
         ProfileMovesMigration(),
+        MergedCategoryRowsMigration(),
     )

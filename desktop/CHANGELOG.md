@@ -33,6 +33,7 @@
 - **Feeds:** A feed keeps your place when the title you stopped at moves up in the source's list.
 - **Book reader:** Books and web novels keep their own text sizes, spacing, lists, tables and pictures.
 - **Book reader:** Books and chapters with very long style sheets, deeply nested pages or very wide tables open instead of failing.
+- **Sync:** Categories you switched off in *Library updates* no longer switch back on by themselves on another device, and a title you take out of a category leaves it everywhere.
 
 ## [1.15.0] - 2026-12-30
 

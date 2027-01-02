@@ -155,8 +155,8 @@ object CategoryMembershipKind : SyncedKind<CategoryMembershipPayload>(
         val entryId = writes.entryId(payload.entryKey).idOr { return it }
         writes.database.categoryMergedInto(payload.categoryKey)?.let { keptKey ->
             // Taken out too: a device yet to hear of that would record the title again under the one that stayed
-            writes.change(this, key(payload.entryKey, keptKey), payload.copy(categoryKey = keptKey))
-            return recordedAnew(payload)
+            val kept = payload.copy(categoryKey = keptKey)
+            return recordUnder(key(payload.entryKey, keptKey), kept, writes, key, payload)
         }
         val queries = writes.database.sync_applyQueries
         val profileId = queries.entryProfile(entryId).awaitAsOne()
@@ -171,6 +171,14 @@ object CategoryMembershipKind : SyncedKind<CategoryMembershipPayload>(
             !linked -> queries.insertMembership(profileId, entryId, categoryId)
         }
         return ApplyOutcome.Applied(LocalRef.of(entryId, categoryId))
+    }
+
+    /** Only the link of a category merged into another is ever deleted, as it is recorded under the one that stayed. */
+    override suspend fun applyDeletion(writes: LocalWrites, key: String, ref: LocalRef?): ApplyOutcome {
+        val _ = leaveRowToKept(writes, key) { last ->
+            writes.database.categoryMergedInto(last.categoryKey)?.let { key(last.entryKey, it) }
+        }
+        return ApplyOutcome.Applied(null)
     }
 
     override fun entryKeyOf(payload: CategoryMembershipPayload) = payload.entryKey
@@ -262,8 +270,7 @@ object CategoryUpdateRulesKind : SyncedKind<CategoryUpdateRulesPayload>(
     override suspend fun apply(writes: LocalWrites, key: String, payload: CategoryUpdateRulesPayload): ApplyOutcome {
         val profileId = writes.profileId(payload.profileUuid).idOr { return it }
         writes.database.categoryMergedInto(payload.categoryKey)?.let { keptKey ->
-            writes.change(this, key(keptKey), payload.copy(categoryKey = keptKey))
-            return recordedAnew(payload)
+            return recordUnder(key(keptKey), payload.copy(categoryKey = keptKey), writes, key, payload)
         }
         val categoryId = writes.categoryId(payload.categoryKey, payload.profileUuid).idOr { return it }
         writes.database.sync_applyQueries.upsertCategoryUpdateRules(
@@ -281,7 +288,10 @@ object CategoryUpdateRulesKind : SyncedKind<CategoryUpdateRulesPayload>(
     }
 
     override suspend fun applyDeletion(writes: LocalWrites, key: String, ref: LocalRef?): ApplyOutcome {
-        ref?.let { writes.database.sync_applyQueries.deleteCategoryUpdateRules(it.long(0), it.long(1)) }
+        val left = leaveRowToKept(writes, key) { last ->
+            writes.database.categoryMergedInto(last.categoryKey)?.let(::key)
+        }
+        if (!left) ref?.let { writes.database.sync_applyQueries.deleteCategoryUpdateRules(it.long(0), it.long(1)) }
         return ApplyOutcome.Applied(null)
     }
 }
