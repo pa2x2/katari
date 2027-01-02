@@ -8,8 +8,9 @@ interface Props {
 const { sections } = Astro.props;
 ---
 
-{/* Beside the page on wide screens; narrower, it folds into one button above the title, so it never pushes the page down.
-    It starts open, so that without the script the sections stay reachable everywhere. */}
+{/* One button above the title, so it never pushes the page down. A page with room for the list beside it unfolds it by
+    setting --sections-button: none, --sections-heading: block and --sections-padding: 0, and may set --other-topics: none
+    to show only the topics of the section being read. It starts open, so that without the script the sections stay reachable everywhere. */}
 <details class="sections" open>
   <summary>On this page <span></span></summary>
   <nav aria-label="On this page">
@@ -36,25 +37,32 @@ const { sections } = Astro.props;
 </details>
 
 <script>
+  import { showInSideList } from "./side-list.ts";
+
   const contents = document.querySelector<HTMLDetailsElement>("details.sections")!;
   const links = [...contents.querySelectorAll<HTMLAnchorElement>("nav a")];
   const targets = links.map((link) => document.getElementById(link.hash.slice(1))!);
   const current = contents.querySelector("summary span")!;
 
-  // Open beside the page on wide screens, where its button is hidden; folded above it otherwise; following the window as it resizes.
-  const wide = matchMedia("(min-width: 88rem)");
-  const follow = () => {
-    contents.open = wide.matches;
-  };
-  follow();
-  wide.addEventListener("change", follow);
+  // Open beside the page, where its button is hidden, and folded above it. A phone also resizes the window as its address
+  // bar hides, which must not close a list someone opened.
+  const button = contents.querySelector("summary")!;
+  const isBeside = () => getComputedStyle(button).display === "none";
+  let beside = isBeside();
+  contents.open = beside;
+  addEventListener("resize", () => {
+    if (isBeside() === beside) return;
+    beside = !beside;
+    contents.open = beside;
+  });
   contents.addEventListener("click", (event) => {
-    if ((event.target as Element).closest("nav a") && !wide.matches) contents.open = false;
+    if ((event.target as Element).closest("nav a") && !beside) contents.open = false;
   });
 
   // The section being read is the last one whose heading has scrolled up to below the header.
   const header = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
   let scheduled = false;
+  let marked = -1;
   const mark = () => {
     scheduled = false;
     let reading = -1;
@@ -68,6 +76,9 @@ const { sections } = Astro.props;
       else link.removeAttribute("aria-current");
     });
     current.textContent = reading >= 0 ? links[reading].textContent : "";
+    // Only on a change, so that someone scrolling the list by hand keeps their place in it.
+    if (beside && reading !== marked) showInSideList(contents.parentElement!, links[Math.max(reading, 0)]);
+    marked = reading;
   };
   addEventListener(
     "scroll",
@@ -89,7 +100,7 @@ const { sections } = Astro.props;
   }
 
   summary {
-    display: flex;
+    display: var(--sections-button, flex);
     justify-content: space-between;
     gap: 1rem;
     padding: 0.7rem 1rem;
@@ -130,11 +141,11 @@ const { sections } = Astro.props;
   }
 
   nav {
-    padding: 0.5rem 0.25rem 0;
+    padding: var(--sections-padding, 0.5rem 0.25rem 0);
   }
 
   h2 {
-    display: none;
+    display: var(--sections-heading, none);
     margin: 0 0 0.6rem;
     color: var(--text-strong);
     font-size: 0.9rem;
@@ -171,22 +182,7 @@ const { sections } = Astro.props;
     color: var(--text-strong);
   }
 
-  @media (min-width: 88rem) {
-    summary {
-      display: none;
-    }
-
-    nav {
-      padding: 0;
-    }
-
-    h2 {
-      display: block;
-    }
-
-    /* Only the section being read opens its topics, so the list stays short enough to see whole. */
-    li:not(:has(a[aria-current="location"])) > ul {
-      display: none;
-    }
+  li:not(:has(a[aria-current="location"])) > ul {
+    display: var(--other-topics, block);
   }
 </style>

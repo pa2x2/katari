@@ -1,0 +1,59 @@
+/* A list beside an article, which stays in view while the article scrolls past it, scrolling on its own when taller than
+   the window. Its scrollbar shows only under the pointer or keyboard focus, thin and in the page's colours, in a gutter
+   kept clear of the links. At rest an edge fades out where more links lie past it, which says the list goes on. */
+.side-list {
+  position: sticky;
+  top: calc(var(--header-height) + 2rem);
+  align-self: start;
+  max-height: calc(100dvh - var(--header-height) - 3rem);
+  overflow-y: auto;
+  padding-inline-end: 0.25rem;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--fade-top),
+    #000 calc(100% - var(--fade-bottom)),
+    transparent
+  );
+  /* A list that fits has no scroll timeline, so the animation stays inactive and neither edge fades. */
+  animation: edge-fades linear both;
+  animation-timeline: scroll(self);
+}
+
+.side-list:hover,
+.side-list:focus-within {
+  scrollbar-color: color-mix(in srgb, var(--text-muted) 55%, transparent) transparent;
+}
+
+@property --fade-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes edge-fades {
+  0% {
+    --fade-top: 0px;
+    --fade-bottom: 3rem;
+  }
+
+  8%,
+  92% {
+    --fade-top: 3rem;
+    --fade-bottom: 3rem;
+  }
+
+  100% {
+    --fade-top: 3rem;
+    --fade-bottom: 0px;
+  }
+}
