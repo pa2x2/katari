@@ -15,6 +15,7 @@ kotlin {
             dependencies {
                 api(projects.features.models.artifactStore.api)
 
+                implementation(projects.core.common)
                 implementation(libs.kaml)
                 implementation(libs.kotlinx.serialization.json)
             }

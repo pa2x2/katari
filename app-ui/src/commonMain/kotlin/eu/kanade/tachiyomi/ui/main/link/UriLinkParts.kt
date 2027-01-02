@@ -19,7 +19,8 @@ class UriLinkParts(private val uri: URI) : AppLink.Parts {
 
     /** [text] with its percent escapes and pluses decoded, or null where an escape is malformed. */
     private fun decode(text: String): String? = try {
-        URLDecoder.decode(text, Charsets.UTF_8)
+        // Taking a Charset needs Android 13.
+        URLDecoder.decode(text, "UTF-8")
     } catch (_: IllegalArgumentException) {
         null
     }

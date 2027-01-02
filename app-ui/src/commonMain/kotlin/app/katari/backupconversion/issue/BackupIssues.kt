@@ -132,7 +132,8 @@ internal class BackupIssues(
 
     private class Found(val summary: List<String>, val details: List<String>)
 
-    private fun encode(text: String): String = URLEncoder.encode(text, Charsets.UTF_8)
+    // Taking a Charset needs Android 13.
+    private fun encode(text: String): String = URLEncoder.encode(text, "UTF-8")
 
     private companion object {
         const val REPORT_FORM = "4_backup_from_another_app.yml"

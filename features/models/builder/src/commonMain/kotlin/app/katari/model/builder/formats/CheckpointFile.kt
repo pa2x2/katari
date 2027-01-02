@@ -1,5 +1,6 @@
 package app.katari.model.builder.formats
 
+import app.katari.core.common.storage.readStart
 import app.katari.model.builder.UnsupportedModelException
 import app.katari.model.builder.formats.pytorch.readPytorchCheckpoint
 import app.katari.model.builder.formats.safetensors.readSafetensors
@@ -8,7 +9,7 @@ import java.io.File
 
 /** Float tensors of a `torch.save` zip checkpoint or a safetensors file, whichever [file] is. */
 internal fun readCheckpoint(file: File): Map<String, Tensor> {
-    val start = file.inputStream().use { it.readNBytes(SAFETENSORS_HEADER_START + 1) }
+    val start = file.inputStream().use { it.readStart(SAFETENSORS_HEADER_START + 1) }
     return when {
         start.size > ZIP_SIGNATURE.size && start.copyOf(ZIP_SIGNATURE.size).contentEquals(ZIP_SIGNATURE) ->
             readPytorchCheckpoint(file)
