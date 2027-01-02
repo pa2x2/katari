@@ -84,7 +84,9 @@ internal fun MangaReaderTextFloatingControls(
                             ),
                         )
                         size = IntSize(placeable.width, placeable.height)
-                        layout(placeable.width, placeable.height) {
+                        // As large as the layer: it would put a smaller layout at its start, which is the right side
+                        // in a right-to-left language, and the offset counts from the left.
+                        layout(constraints.maxWidth, constraints.maxHeight) {
                             placeable.place(dragged ?: placement.offsetIn(area, size))
                         }
                     }
@@ -122,7 +124,7 @@ internal fun MangaReaderTextFloatingControls(
                     .layout { measurable, constraints ->
                         val placeable = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
                         tabHeight = placeable.height
-                        layout(placeable.width, placeable.height) {
+                        layout(constraints.maxWidth, constraints.maxHeight) {
                             val y = placement.offsetIn(area, IntSize(placeable.width, placeable.height)).y
                             val x = when (docked) {
                                 MangaReaderTextControlsEdge.Left -> 0
