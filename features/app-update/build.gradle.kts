@@ -1,5 +1,3 @@
-import app.katari.gradle.extensions.desktop
-
 // How the apps update themselves from their GitHub releases, as both platforms do it: finding the newest release of
 // the running app, ordering versions, cleaning up release notes and downloading the release's file. Each platform picks
 // the file meant for its build and installs it.
@@ -15,7 +13,6 @@ kotlin {
 
         withHostTest { }
     }
-    desktop()
 
     sourceSets {
         commonMain {

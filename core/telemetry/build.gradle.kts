@@ -1,5 +1,4 @@
 import app.katari.gradle.Config
-import app.katari.gradle.extensions.desktop
 import app.katari.gradle.telemetry.GeneratePostHogProjectTokenTask
 
 plugins {
@@ -19,7 +18,6 @@ kotlin {
 
         withHostTest { }
     }
-    desktop()
 
     sourceSets {
         commonMain {

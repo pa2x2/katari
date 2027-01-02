@@ -37,5 +37,5 @@ internal fun platformApis(
 ) = PlatformApis(
     platforms = (mapOf(Platform.ANDROID to android, Platform.DESKTOP to desktop) + others)
         .mapValues { (_, classes) -> PlatformApiNames(classes, callables = emptySet()) },
-    androidStandIns = PlatformApiNames.EMPTY,
+    androidStandIns = PlatformApiNames(emptySet(), emptySet()),
 )

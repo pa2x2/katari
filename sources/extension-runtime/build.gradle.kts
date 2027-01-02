@@ -1,5 +1,4 @@
 import app.katari.gradle.extensioncompatibility.GenerateExtensionFamiliesTask
-import app.katari.gradle.extensions.desktop
 
 // The extension host both apps share: the extension manager, the extension kinds' rules, file extensions, store
 // matching and the source manager. What differs per platform (packages, installing, install events, notices, folders)
@@ -27,7 +26,6 @@ kotlin {
         // TODO(antsy): Remove when https://youtrack.jetbrains.com/issue/KT-83319 is resolved
         withHostTest { }
     }
-    desktop()
 
     sourceSets {
         commonMain {

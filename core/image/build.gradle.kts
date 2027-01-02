@@ -1,5 +1,3 @@
-import app.katari.gradle.extensions.desktop
-
 plugins {
     alias(katari.plugins.kotlin.multiplatform)
     alias(katari.plugins.compose)
@@ -10,7 +8,6 @@ kotlin {
     android {
         namespace = "app.katari.core.image"
     }
-    desktop()
 
     sourceSets {
         // The fork publishes each platform's decoder on its own, without metadata a common source set could compile

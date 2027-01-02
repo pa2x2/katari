@@ -1,4 +1,3 @@
-import app.katari.gradle.extensions.desktop
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 
 plugins {
@@ -11,7 +10,6 @@ kotlin {
     android {
         namespace = "app.katari.enhancement.api"
     }
-    desktop()
 
     @OptIn(ExperimentalKotlinGradlePluginApi::class)
     dependencies {

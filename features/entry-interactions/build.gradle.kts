@@ -1,5 +1,4 @@
 import app.katari.gradle.extensions.compileSharedCodeAgainstAndroidApi
-import app.katari.gradle.extensions.desktop
 
 plugins {
     alias(katari.plugins.kotlin.multiplatform)
@@ -16,7 +15,6 @@ kotlin {
             isIncludeAndroidResources = true
         }
     }
-    desktop()
 
     sourceSets {
         commonMain {

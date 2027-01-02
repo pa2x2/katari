@@ -1,5 +1,4 @@
 import app.katari.gradle.extensions.compileSharedCodeAgainstAndroidApi
-import app.katari.gradle.extensions.desktop
 import app.katari.gradle.extensions.keepKotlinModuleName
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 
@@ -19,7 +18,6 @@ kotlin {
             }
         }
     }
-    desktop()
 
     @OptIn(ExperimentalKotlinGradlePluginApi::class)
     dependencies {

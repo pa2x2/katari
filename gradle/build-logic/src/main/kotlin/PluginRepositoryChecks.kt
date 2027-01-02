@@ -4,7 +4,6 @@ import app.katari.gradle.extensions.alias
 import app.katari.gradle.extensions.katari
 import app.katari.gradle.extensions.libs
 import app.katari.gradle.extensions.plugins
-import app.katari.gradle.platformparity.ANDROID_PLATFORM_API_LIBRARIES
 import app.katari.gradle.platformparity.HostParityCheckTask
 import app.katari.gradle.platformparity.PLATFORM_API_LIBRARIES_ATTRIBUTE
 import app.katari.gradle.platformparity.PlatformApiIndexTask
@@ -176,23 +175,19 @@ class PluginRepositoryChecks : Plugin<Project> {
 }
 
 /**
- * Registers `indexPlatformApis` over the libraries the applying build script hands it: `platformApiDesktop` takes the
- * desktop app and the libraries its runtime carries, `platformApiAndroid` the Android app (which exposes its libraries
- * through `exposeAndroidPlatformApiLibraries`) and `platformApiAndroidStandIns` the module of the Android API's
- * desktop stand-ins.
+ * Registers `indexPlatformApis` over what the applying build script hands it: `platformApi` takes the app of each
+ * platform, which exposes its libraries with a function of `PlatformApiLibraries.kt`, and `platformApiAndroidStandIns`
+ * the module of the Android API's desktop stand-ins.
  */
 private fun Project.registerPlatformApiIndex(): TaskProvider<PlatformApiIndexTask> {
-    val desktop = jvmLibraries(resolvableFrom("platformApiDesktop"), externalOnly = true)
-    val android = resolvableFrom("platformApiAndroid").apply {
-        attributes.attribute(PLATFORM_API_LIBRARIES_ATTRIBUTE, ANDROID_PLATFORM_API_LIBRARIES)
+    val platforms = resolvableFrom("platformApi").apply {
+        attributes.attribute(PLATFORM_API_LIBRARIES_ATTRIBUTE, true)
     }
     val standIns = jvmLibraries(resolvableFrom("platformApiAndroidStandIns").apply { isTransitive = false }, false)
     return tasks.register<PlatformApiIndexTask>("indexPlatformApis") {
-        description = "Indexes the names outside the repository that desktop and Android code can use."
+        description = "Indexes the names outside the repository that each platform's code can use."
         group = "verification"
-        desktopLibraries.from(desktop)
-        desktopJdkVersion.set(providers.systemProperty("java.version"))
-        androidLibraryNames.from(android)
+        platformNames.from(platforms)
         androidStandIns.from(standIns)
         index.set(layout.buildDirectory.file("platform-apis/index.txt"))
     }

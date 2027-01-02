@@ -16,6 +16,7 @@ import org.gradle.kotlin.dsl.withType
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
+/** A module every platform compiles, the one place that says which platforms the app is built for. */
 @Suppress("UNUSED")
 class PluginKotlinMultiplatform : Plugin<Project> {
     override fun apply(target: Project): Unit = with(target) {
@@ -37,6 +38,8 @@ class PluginKotlinMultiplatform : Plugin<Project> {
                 compileSdk(compileSdkFromCatalog())
                 enableCoreLibraryDesugaring = true
             }
+
+            jvm("desktop")
         }
 
         dependencies {

@@ -1,4 +1,3 @@
-import app.katari.gradle.extensions.desktop
 import app.katari.gradle.mascot.GeneratePonImageVectorsTask
 
 plugins {
@@ -19,7 +18,6 @@ kotlin {
     android {
         namespace = "app.katari.icons.mascot"
     }
-    desktop()
 
     sourceSets {
         commonMain {

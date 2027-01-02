@@ -1,5 +1,4 @@
 import app.katari.gradle.extensions.compileSharedCodeAgainstAndroidApi
-import app.katari.gradle.extensions.desktop
 import app.katari.gradle.extensions.keepKotlinModuleName
 
 plugins {
@@ -16,7 +15,6 @@ kotlin {
         // TODO(antsy): Remove when https://youtrack.jetbrains.com/issue/KT-83319 is resolved
         withHostTest { }
     }
-    desktop()
 
     keepKotlinModuleName("source-compat")
 

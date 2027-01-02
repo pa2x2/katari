@@ -1,4 +1,3 @@
-import app.katari.gradle.extensions.desktop
 import app.katari.gradle.tasks.GenerateAppLocaleTagsTask
 import app.katari.gradle.tasks.GenerateLocalesConfigTask
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
@@ -28,7 +27,6 @@ kotlin {
         // TODO(antsy): Remove when https://youtrack.jetbrains.com/issue/KT-83319 is resolved
         withHostTest { }
     }
-    desktop()
 
     sourceSets.commonMain {
         kotlin.srcDir(generateAppLocaleTags.flatMap { it.outputDir })

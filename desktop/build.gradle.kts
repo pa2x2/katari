@@ -10,6 +10,7 @@ import app.katari.gradle.getLatestCommitCount
 import app.katari.gradle.getLatestCommitSha
 import app.katari.gradle.getLatestCommitTime
 import app.katari.gradle.isNightlyVersion
+import app.katari.gradle.platformparity.exposeDesktopPlatformApiLibraries
 import app.katari.gradle.tasks.GenerateDesktopBuildInfoTask
 
 plugins {
@@ -169,6 +170,9 @@ compose.desktop.application {
     mainClass = "app.katari.desktop.MainKt"
     jvmArgs += extensionHostJvmArguments
 }
+
+// JCEF comes with the JetBrains Runtime
+exposeDesktopPlatformApiLibraries(libs.jcef)
 
 registerDesktopPackages(
     release = Config.desktopRelease,

@@ -1,4 +1,3 @@
-import app.katari.gradle.extensions.desktop
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 
 plugins {
@@ -12,7 +11,6 @@ kotlin {
     android {
         namespace = "app.katari.core.metro"
     }
-    desktop()
 
     @OptIn(ExperimentalKotlinGradlePluginApi::class)
     dependencies {

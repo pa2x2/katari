@@ -2,7 +2,6 @@
 // stamped, how fields a newer app added are kept) and the payloads of the few kinds the server's page shows and
 // writes. Every other kind's payload is the app's alone (:features:sync:client), and the server only stores it. Plain
 // JVM modules, such as the server, consume its desktop target.
-import app.katari.gradle.extensions.desktop
 
 plugins {
     alias(katari.plugins.kotlin.multiplatform)
@@ -15,7 +14,6 @@ kotlin {
     android {
         namespace = "app.katari.sync.records"
     }
-    desktop()
 
     sourceSets {
         commonMain {

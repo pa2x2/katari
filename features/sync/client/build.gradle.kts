@@ -1,5 +1,3 @@
-import app.katari.gradle.extensions.desktop
-
 // The app's half of sync, the same on every platform: record keys, capture of local edits to rows and preferences into
 // the outbox while sync is on, the outbox drain that stamps them with hybrid timestamps, the payload of every synced
 // kind, merging and applying other devices' records, and talking to the server: the connection, the runs and when
@@ -19,7 +17,6 @@ kotlin {
 
         withHostTest { }
     }
-    desktop()
 
     sourceSets {
         commonMain {

@@ -1,5 +1,4 @@
 import app.katari.gradle.extensions.compileSharedCodeAgainstAndroidApi
-import app.katari.gradle.extensions.desktop
 
 // The web pages sources reach through the SDK's WebPageSource: the keeper both apps share, and each platform's hidden
 // page under it.
@@ -17,7 +16,6 @@ kotlin {
         // TODO(antsy): Remove when https://youtrack.jetbrains.com/issue/KT-83319 is resolved
         withHostTest { }
     }
-    desktop()
 
     sourceSets {
         commonMain {

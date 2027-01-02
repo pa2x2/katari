@@ -1,5 +1,3 @@
-import app.katari.gradle.extensions.desktop
-
 // Work the app runs in the background: how features ask for it and describe a run, the engine a platform without a
 // system scheduler runs it on, and Android's WorkManager.
 plugins {
@@ -17,7 +15,6 @@ kotlin {
             isIncludeAndroidResources = true
         }
     }
-    desktop()
 
     sourceSets {
         commonMain {

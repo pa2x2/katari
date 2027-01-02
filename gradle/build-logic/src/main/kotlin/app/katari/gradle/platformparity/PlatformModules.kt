@@ -110,7 +110,7 @@ internal class PlatformModules(buildFiles: List<PlatformBuildFile>, private val 
             return SourcePlacement.Unknown(
                 folder,
                 "indexPlatformApis has no libraries of the platform ${platform.name}, which tell what only it has; " +
-                    "add them there",
+                    "let its app expose them and add it in tools/repository-checks",
             )
         }
         return SourcePlacement.Production(PlatformSourceSet(module, name, platform))

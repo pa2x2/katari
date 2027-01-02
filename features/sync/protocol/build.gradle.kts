@@ -1,7 +1,6 @@
 // The synchronization protocol, defined once for the server and every app client: what the server stores and orders
 // (record envelopes, devices, positions, files), what it answers with, and the hybrid clock that orders field edits
 // inside payloads. Plain JVM modules, such as the server, consume its desktop target.
-import app.katari.gradle.extensions.desktop
 
 plugins {
     alias(katari.plugins.kotlin.multiplatform)
@@ -16,7 +15,6 @@ kotlin {
 
         withHostTest { }
     }
-    desktop()
 
     sourceSets {
         commonMain {
