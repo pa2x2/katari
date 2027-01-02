@@ -2,8 +2,8 @@ package app.katari.sync.client.setting.capture
 
 import app.katari.profiles.core.PreferenceWrite
 import app.katari.profiles.core.ProfileStore
-import app.katari.profiles.sourcepreferences.SourcePreferenceFiles
 import app.katari.profiles.sourcepreferences.SourceSettingWrite
+import app.katari.profiles.sourcepreferences.SourceSettings
 import app.katari.sync.client.kind.setting.ProfileSettings
 import app.katari.sync.client.kind.setting.SharedSettings
 import app.katari.sync.client.kind.setting.SourceSettingKind
@@ -32,7 +32,7 @@ import kotlin.time.Clock
  *
  * Writes that are no one's edit never reach it: at process start it starts only once the app's upgrade migrations
  * have run ([app.katari.sync.client.capture.SyncCapture.resume]); a source's settings file from before profiles is moved before it is watched
- * ([SourcePreferenceFiles]); and when restore writes the default profile's preferences into the shared store as
+ * ([SourceSettings]); and when restore writes the default profile's preferences into the shared store as
  * well, those keys belong to the profile, which no shared setting does.
  */
 @Inject
@@ -40,7 +40,7 @@ import kotlin.time.Clock
 class SettingsCapture(
     private val handler: DatabaseHandler,
     private val profileStore: ProfileStore,
-    private val sourceFiles: SourcePreferenceFiles,
+    private val sourceSettings: SourceSettings,
     private val settings: SettingReads,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -55,7 +55,7 @@ class SettingsCapture(
         val heard = Channel<Heard>(Channel.UNLIMITED)
         val watches = listOf(
             profileStore.watchPreferenceWrites { write -> edit(write)?.let(heard::trySend) },
-            sourceFiles.watchWrites { write -> heard.trySend(edit(write)) },
+            sourceSettings.watchWrites { write -> heard.trySend(edit(write)) },
         )
         val recording = scope.launch {
             val unrecorded = ArrayDeque<Edit>()

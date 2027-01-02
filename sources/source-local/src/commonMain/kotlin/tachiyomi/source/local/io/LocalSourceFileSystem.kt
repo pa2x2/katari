@@ -16,7 +16,7 @@ import tachiyomi.domain.storage.service.StorageManager
 @SingleIn(AppScope::class)
 class LocalSourceFileSystem(
     private val storageManager: StorageManager,
-    private val mediaScanner: MediaScanner,
+    private val mediaScanner: MediaScanner? = null,
 ) {
 
     /** What the folders of all types hold together. */
@@ -25,7 +25,7 @@ class LocalSourceFileSystem(
     fun getContents(type: EntryType): LocalFolderContents {
         val directory = storageManager.getLocalSourceDirectory(type)
         // Or the pages would show among the person's photos
-        directory?.let(mediaScanner::exclude)
+        directory?.let({ mediaScanner?.exclude(it) })
         val (directories, files) = directory?.listWithDetails().orEmpty()
             .filterNot { isHiddenFile(it.name.orEmpty()) }
             .partition { it.isDirectory }

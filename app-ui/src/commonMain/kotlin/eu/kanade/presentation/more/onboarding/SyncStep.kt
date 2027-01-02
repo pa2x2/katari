@@ -113,7 +113,7 @@ internal class SyncStep(statusState: SyncStatusState, private val linksAnotherDe
                         SettingsRow(
                             title = stringResource(MR.strings.sync_what_stays_title),
                             subtitle = stringResource(MR.strings.sync_what_stays),
-                            icon = platformPresentation.thisDeviceIcon,
+                            icon = platformPresentation.device.icon,
                         )
                     }
                 }

@@ -6,6 +6,7 @@ import app.katari.sync.client.file.local.LocalFileStore
 import eu.kanade.tachiyomi.data.cache.CoverCache
 import eu.kanade.tachiyomi.data.cache.CoverCacheDirectories
 import kotlinx.coroutines.CoroutineScope
+import okio.Path.Companion.toOkioPath
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
@@ -26,15 +27,15 @@ internal class TestFileStore(directory: File, scope: CoroutineScope) : LocalFile
     val coverCache = CoverCache(
         scope,
         object : CoverCacheDirectories {
-            override val covers = directory.resolve("covers").apply { mkdirs() }
-            override val customCovers = directory.resolve("covers/custom").apply { mkdirs() }
+            override val covers = directory.resolve("covers").apply { mkdirs() }.toOkioPath()
+            override val customCovers = directory.resolve("covers/custom").apply { mkdirs() }.toOkioPath()
         },
     )
 
     val directories = object : AppPrivateDirectories {
-        override val cache = directory.resolve("cache").apply { mkdirs() }
-        override val files = directory.resolve("files").apply { mkdirs() }
-        override val noBackupFiles = directory.resolve("no-backup").apply { mkdirs() }
+        override val cache = directory.resolve("cache").apply { mkdirs() }.toOkioPath()
+        override val files = directory.resolve("files").apply { mkdirs() }.toOkioPath()
+        override val noBackupFiles = directory.resolve("no-backup").apply { mkdirs() }.toOkioPath()
     }
 
     fun setCover(entryId: Long, bytes: ByteArray) = coverCache.setCustomCoverToCache(entryId, bytes.inputStream())

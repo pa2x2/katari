@@ -514,7 +514,7 @@ class SyncEntryWithSourceTest {
             fetchInterval = fetchInterval,
             metadataChangeNotifier = metadataChangeNotifier,
             entryChapterListWalkRepository = InMemoryChapterListWalks(),
-            chapterListWalkScheduler = {},
+            chapterListWalkScheduler = mockk(relaxed = true),
             walkLocks = ChapterListWalkLocks(),
             now = now,
         )

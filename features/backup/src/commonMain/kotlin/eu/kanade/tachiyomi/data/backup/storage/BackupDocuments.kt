@@ -14,7 +14,7 @@ import java.io.FileNotFoundException
 @Inject
 class BackupDocuments(private val files: StorageFileResolver) {
     /** The document's content from its start. Throws when it can't be opened. */
-    fun read(uri: DocumentUri): Source = file(uri).openInputStream().source()
+    fun read(uri: DocumentUri): Source = file(uri).source()
 
     /**
      * Whether [uri] is a file a backup can be written into, rather than a folder or nothing at all. Desktop save
@@ -26,7 +26,7 @@ class BackupDocuments(private val files: StorageFileResolver) {
     fun describe(uri: DocumentUri): BackupDocument = file(uri).let { BackupDocument(it.name, it.length()) }
 
     /** Writes the document from its start, replacing whatever it held. */
-    fun write(uri: DocumentUri): Sink = file(uri).openOutputStream().sink()
+    fun write(uri: DocumentUri): Sink = file(uri).sink()
 
     fun delete(uri: DocumentUri) {
         files.fromUri(uri.value)?.delete()

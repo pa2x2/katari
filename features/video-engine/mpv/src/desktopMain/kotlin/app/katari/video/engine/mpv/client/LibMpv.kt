@@ -1,21 +1,18 @@
 package app.katari.video.engine.mpv.client
 
-import app.katari.core.common.platform.DesktopOperatingSystem
+import app.katari.core.common.nativelibrary.loadNativeLibrary
 import app.katari.video.engine.mpv.system.MpvSystem
-import app.katari.video.engine.mpv.system.mpvSystem
 import com.sun.jna.Callback
 import com.sun.jna.FunctionMapper
 import com.sun.jna.Library
-import com.sun.jna.Native
 import com.sun.jna.Pointer
 import com.sun.jna.ptr.PointerByReference
-import java.io.IOException
 
 /**
  * The part of libmpv's `client.h` and `render.h` Katari calls. Each function is the C one with the `mpv_` prefix and in
  * snake case: [setOptionString] is `mpv_set_option_string`. Strings are UTF-8, as libmpv's are.
  */
-internal interface LibMpv : Library {
+interface LibMpv : Library {
     fun create(): Pointer?
 
     fun initialize(handle: Pointer): Int
@@ -66,7 +63,7 @@ internal interface LibMpv : Library {
 }
 
 /** mpv's `mpv_render_update_fn`: a frame or anything else may be due. On an mpv thread, which it must not block. */
-internal fun interface RenderUpdateCallback : Callback {
+fun interface RenderUpdateCallback : Callback {
     fun invoke(context: Pointer?)
 }
 
@@ -80,7 +77,7 @@ internal object MpvFormatCode {
 }
 
 /**
- * libmpv, loaded on first use: the copy the app carries, built for x86_64 Linux, or else the system's. Throws
+ * libmpv, loaded on first use: the copy the app carries for its system, or else the system's own. Throws
  * [MpvUnavailableException] when neither loads; that is decided once per run.
  *
  * libmpv refuses to create an instance unless the C library formats numbers with a decimal point, which the app sets
@@ -90,30 +87,7 @@ internal fun libMpv(): LibMpv = loadedLibMpv.getOrElse { throw MpvUnavailableExc
 
 internal class MpvUnavailableException(cause: Throwable) : Exception("libmpv didn't load", cause)
 
-private val loadedLibMpv: Result<LibMpv> by lazy {
-    val failures = mutableListOf<Throwable>()
-    val names = try {
-        listOf(Native.extractFromResourcePath(LIBRARY_NAME, LibMpv::class.java.classLoader).absolutePath)
-    } catch (e: IOException) {
-        failures += e
-        emptyList()
-    } + SYSTEM_LIBRARY_NAMES
-    for (name in names) {
-        try {
-            return@lazy Result.success(Native.load(name, LibMpv::class.java, LIBRARY_OPTIONS))
-        } catch (e: UnsatisfiedLinkError) {
-            failures += e
-        }
-    }
-    Result.failure(failures.reduce { first, next -> first.apply { addSuppressed(next) } })
-}
-
-private const val LIBRARY_NAME = "mpv"
-
-// The versioned name first: Linux distributions ship the unversioned one only with libmpv's development files
-private val SYSTEM_LIBRARY_NAMES = when (DesktopOperatingSystem.current()) {
-    DesktopOperatingSystem.LINUX -> listOf("libmpv.so.2", LIBRARY_NAME)
-}
+private val loadedLibMpv: Result<LibMpv> by lazy { loadNativeLibrary("mpv", LibMpv::class.java, LIBRARY_OPTIONS) }
 
 private val LIBRARY_OPTIONS = mapOf(
     Library.OPTION_FUNCTION_MAPPER to FunctionMapper { _, method -> "mpv_" + method.name.toSnakeCase() },

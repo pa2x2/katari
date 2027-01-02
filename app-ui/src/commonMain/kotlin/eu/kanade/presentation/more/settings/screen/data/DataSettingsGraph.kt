@@ -1,6 +1,7 @@
 package eu.kanade.presentation.more.settings.screen.data
 
 import app.katari.entry.interactions.media.EntryMediaCacheFeature
+import dev.zacsweers.metro.OptionalBinding
 import eu.kanade.presentation.more.settings.screen.data.destination.BackupDestinationPage
 import eu.kanade.tachiyomi.data.backup.conversion.BackupConverter
 import eu.kanade.tachiyomi.data.backup.create.BackupFileNames
@@ -24,7 +25,6 @@ interface DataSettingsGraph {
     val backupPreferences: BackupPreferences
     val backupRestoreRunner: BackupRestoreRunner
     val backupRestoreStatus: BackupRestoreStatus
-    val backupSystemWarning: BackupSystemWarning
     val storagePreferences: StoragePreferences
     val storageManager: StorageManager
     val storageLocationPaths: StorageLocationPaths
@@ -34,4 +34,7 @@ interface DataSettingsGraph {
     /** Lists the library the CSV export writes. */
     val entryRepository: EntryRepository
     val libraryExportDocuments: LibraryExportDocuments
+
+    @OptionalBinding
+    val backupSystemWarning: BackupSystemWarning? get() = null
 }

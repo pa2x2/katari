@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import tachiyomi.core.common.storage.StorageFileResolver
+import tachiyomi.core.common.storage.openInputStream
 import tachiyomi.domain.storage.DocumentUri
 
 /**

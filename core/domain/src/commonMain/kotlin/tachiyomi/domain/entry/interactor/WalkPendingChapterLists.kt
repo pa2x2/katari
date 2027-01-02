@@ -1,5 +1,7 @@
 package tachiyomi.domain.entry.interactor
 
+import app.katari.core.work.WorkBackoff
+import app.katari.core.work.WorkOutcome
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
@@ -10,8 +12,6 @@ import tachiyomi.core.common.preference.SourcePreferenceProfile
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.repository.EntryChapterListWalkRepository
 import tachiyomi.domain.entry.repository.EntryRepository
-import tachiyomi.domain.work.WorkBackoff
-import tachiyomi.domain.work.WorkOutcome
 import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.time.Duration.Companion.minutes

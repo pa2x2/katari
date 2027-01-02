@@ -11,7 +11,7 @@ internal class AppEntryMigrationCustomCoverHost(
     directories: AppPrivateDirectories,
     private val coverCache: CoverCache,
 ) : EntryMigrationCustomCoverHost {
-    private val stageDirectory = File(directories.cache, "entry-migration/custom-covers")
+    private val stageDirectory = File(directories.cache.toFile(), "entry-migration/custom-covers")
 
     override suspend fun stage(
         operationId: String,

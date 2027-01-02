@@ -1,10 +1,9 @@
 package app.katari.core.archive
 
-import app.katari.core.common.platform.DesktopOperatingSystem
+import app.katari.core.common.nativelibrary.loadNativeLibrary
 import com.sun.jna.FunctionMapper
 import com.sun.jna.Library
 import com.sun.jna.Memory
-import com.sun.jna.Native
 import com.sun.jna.NativeLong
 import com.sun.jna.Pointer
 import com.sun.jna.ptr.PointerByReference
@@ -52,8 +51,8 @@ internal const val ARCHIVE_WARN = -20
 internal const val AE_IFREG = 0x8000
 
 /**
- * libarchive, loaded on first use: the copy the app carries for its platform, or else the system's. The app carries one
- * for x86_64 Linux only, with its compression libraries built in, so there a system's archive libraries never matter.
+ * libarchive, loaded on first use: the copy the app carries for its system, which has its compression libraries
+ * built in so that the system's archive libraries never matter, or else the system's own.
  * Throws [LibarchiveUnavailableException] when neither loads; that is decided once per run, so installing libarchive
  * takes effect after a restart.
  */
@@ -66,28 +65,7 @@ fun Libarchive.failure(archive: Pointer, result: Number): IOException =
     IOException(errorString(archive) ?: "libarchive error $result")
 
 private val loadedLibarchive: Result<Libarchive> by lazy {
-    val failures = mutableListOf<Throwable>()
-    val names = try {
-        listOf(Native.extractFromResourcePath(LIBRARY_NAME, Libarchive::class.java.classLoader).absolutePath)
-    } catch (e: IOException) {
-        failures += e
-        emptyList()
-    } + SYSTEM_LIBRARY_NAMES
-    for (name in names) {
-        try {
-            return@lazy Result.success(Native.load(name, Libarchive::class.java, LIBRARY_OPTIONS))
-        } catch (e: UnsatisfiedLinkError) {
-            failures += e
-        }
-    }
-    Result.failure(failures.reduce { first, next -> first.apply { addSuppressed(next) } })
-}
-
-private const val LIBRARY_NAME = "archive"
-
-// The versioned name first: Linux distributions ship the unversioned one only with libarchive's development files
-private val SYSTEM_LIBRARY_NAMES = when (DesktopOperatingSystem.current()) {
-    DesktopOperatingSystem.LINUX -> listOf("libarchive.so.13", LIBRARY_NAME)
+    loadNativeLibrary("archive", Libarchive::class.java, LIBRARY_OPTIONS)
 }
 
 private val LIBRARY_OPTIONS = mapOf(

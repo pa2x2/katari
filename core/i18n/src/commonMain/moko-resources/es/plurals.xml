@@ -1370,4 +1370,14 @@
         <item quantity="many">Avanzar %d segundos</item>
         <item quantity="other">Avanzar %d segundos</item>
     </plurals>
+    <plurals name="sync_files_waiting_for_wifi">
+        <item quantity="one">%d portada, tipo de letra, subtítulo o modelo espera al Wi-Fi</item>
+        <item quantity="many">%d portadas, tipos de letra, subtítulos y modelos esperan al Wi-Fi</item>
+        <item quantity="other">%d portadas, tipos de letra, subtítulos y modelos esperan al Wi-Fi</item>
+    </plurals>
+    <plurals name="sync_files_waiting_for_unmetered">
+        <item quantity="one">%d portada, tipo de letra, subtítulo o modelo espera una red sin límite de datos</item>
+        <item quantity="many">%d portadas, tipos de letra, subtítulos y modelos esperan una red sin límite de datos</item>
+        <item quantity="other">%d portadas, tipos de letra, subtítulos y modelos esperan una red sin límite de datos</item>
+    </plurals>
 </resources>

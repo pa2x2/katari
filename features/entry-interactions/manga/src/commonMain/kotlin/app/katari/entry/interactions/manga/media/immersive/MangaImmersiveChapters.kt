@@ -6,6 +6,7 @@ import app.katari.entry.interactions.manga.state.resumePageIndex
 import app.katari.entry.interactions.media.EntryImmersiveHandle
 import app.katari.entry.interactions.media.EntryImmersiveRenderer
 import app.katari.entry.interactions.runtime.EntryImmersiveLoadMode
+import app.katari.entry.interactions.runtime.EntryImmersiveProcessor
 import app.katari.entry.viewer.settings.ViewerSettingBinding
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
@@ -21,21 +22,20 @@ import tachiyomi.domain.entry.repository.EntryProgressRepository
 /**
  * Manga's chapters in the immersive feed, alike on every platform: the chapter to read, loaded as the reader loads
  * it, from the page it was left at. A chapter in the feed is a preview: it follows the chapter's saved page and never
- * moves it, nor marks the chapter read. The feed's immersive processor is a platform facility, so each platform
- * answers it with its own `MangaImmersiveProcessor` over these.
+ * moves it, nor marks the chapter read.
  */
 internal class MangaImmersiveChapters(
     private val entryProgressRepository: EntryProgressRepository,
     private val loadPageSession: suspend (PlatformContext, Entry, EntryChapter) -> ReaderChapter,
     private val bindKeepScreenOn: suspend (entryId: Long) -> ViewerSettingBinding<Boolean>,
     private val screenIdleInhibitor: ScreenIdleInhibitor,
-) {
-    val loadMode = EntryImmersiveLoadMode.FIRST_READING_CHILD
+) : EntryImmersiveProcessor {
+    override val loadMode = EntryImmersiveLoadMode.FIRST_READING_CHILD
 
     // Two, as clips, so skipping quickly through chapters finds the next one open
-    val preloadAhead: Int = 2
+    override val preloadAhead: Int = 2
 
-    suspend fun load(
+    override suspend fun load(
         context: PlatformContext,
         entry: Entry,
         chapter: EntryChapter?,
@@ -64,7 +64,7 @@ internal class MangaImmersiveChapters(
         }
     }
 
-    fun renderer(handle: EntryImmersiveHandle): EntryImmersiveRenderer {
+    override fun renderer(handle: EntryImmersiveHandle): EntryImmersiveRenderer {
         val pages = handle as? EntryImmersiveHandle.ImagePages
             ?: error("Manga immersive feed received non-image media")
         val media = pages.delegate as? MangaImmersiveMedia
@@ -88,7 +88,7 @@ internal class MangaImmersiveChapters(
             }
             .distinctUntilChanged()
 
-    fun release(handle: EntryImmersiveHandle) {
+    override fun release(handle: EntryImmersiveHandle) {
         val pages = handle as? EntryImmersiveHandle.ImagePages ?: return
         (pages.delegate as? MangaImmersiveMedia)?.readerChapter?.unref()
     }

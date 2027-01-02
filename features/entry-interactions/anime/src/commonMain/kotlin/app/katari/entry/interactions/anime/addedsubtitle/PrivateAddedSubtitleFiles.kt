@@ -14,7 +14,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 @Inject
 @SingleIn(AppScope::class)
 internal class PrivateAddedSubtitleFiles(private val directories: AppPrivateDirectories) : AddedSubtitleFiles {
-    private val directory by lazy { File(directories.files, DIRECTORY).apply { mkdirs() } }
+    private val directory by lazy { File(directories.files.toFile(), DIRECTORY).apply { mkdirs() } }
     private val watchers = CopyOnWriteArrayList<(Long) -> Unit>()
 
     override fun file(id: Long): File? = File(directory, id.toString()).takeIf(File::isFile)

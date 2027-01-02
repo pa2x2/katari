@@ -87,7 +87,7 @@ internal class AnimeDownloadCache(
         .stateIn(scope, SharingStarted.WhileSubscribed(), false)
 
     private val diskCacheFile: File
-        get() = File(directories.cache, "anime_dl_index_cache_v1")
+        get() = File(directories.cache.toFile(), "anime_dl_index_cache_v1")
 
     private val rootDownloadsDirMutex = Mutex()
 

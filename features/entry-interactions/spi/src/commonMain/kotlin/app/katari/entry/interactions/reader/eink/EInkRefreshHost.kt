@@ -26,7 +26,7 @@ fun EInkRefreshHost(
     state: EInkRefreshState,
     modifier: Modifier = Modifier,
 ) {
-    val currentPanelRefresh by rememberUpdatedState(state.panel.fullRefresh())
+    val currentPanelRefresh by rememberUpdatedState(state.panel?.fullRefresh())
     var flash by remember { mutableStateOf<Color?>(null) }
     val refreshes = state.refreshes
     // The count outlives the host, which leaves while a reader loads again: only refreshes asked for while it shows run

@@ -23,6 +23,9 @@ internal val DownloadScopes = PreferenceScopeTable {
         "download_parallel_page_limit",
     )
 
+    // Whether downloads were stopped, in the file of its own that earlier Android versions kept it in
+    device(DeviceBound.DOWNLOADS, "requested")
+
     // Automatic backups and their destinations are this device's: each device keeps its own backups
     device(
         DeviceBound.STORAGE,

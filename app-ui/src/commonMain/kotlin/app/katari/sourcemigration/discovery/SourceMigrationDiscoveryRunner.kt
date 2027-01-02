@@ -1,5 +1,6 @@
 package app.katari.sourcemigration.discovery
 
+import app.katari.core.work.WorkOutcome
 import app.katari.entry.interactions.migration.EntryMigrationFeature
 import app.katari.entry.interactions.migration.EntryMigrationPreparationResult
 import app.katari.entry.interactions.migration.EntryMigrationPrepareIntent
@@ -25,7 +26,6 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.interactor.NetworkToLocalEntry
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.repository.EntryRepository
-import tachiyomi.domain.work.WorkOutcome
 
 class SourceMigrationDiscoveryRunner(
     private val store: SourceMigrationSessionStore,

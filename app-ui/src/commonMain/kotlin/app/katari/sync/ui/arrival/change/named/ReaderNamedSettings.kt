@@ -42,7 +42,7 @@ internal fun readerSettingsNotOffered(
     viewerSettings: EntryViewerSettingsFeature,
     profileStore: ProfileStore,
 ): Set<String> {
-    if (platformPresentation.pageActionsOnLongPressLabel != null) return emptySet()
+    if (platformPresentation.pointer.pageActionsOnLongPressLabel != null) return emptySet()
     val manga = viewerSettings.destinations.map { it.settings }.filterIsInstance<MangaReaderSettings>().firstOrNull()
     return setOfNotNull(manga?.let { profileStore.preferenceKey(it.reading.readWithLongTap.profilePreference) })
 }
@@ -80,7 +80,7 @@ private fun mangaReader(
             MangaReaderTool::title,
         ).changedAt(MR.strings.sync_setting_place_manga_reader),
         // A platform that can't long press offers no such setting, so it has no name for it either
-        platformPresentation.pageActionsOnLongPressLabel?.let { label ->
+        platformPresentation.pointer.pageActionsOnLongPressLabel?.let { label ->
             switchSetting(label, profileStore.booleanPreference(manga.reading.readWithLongTap.profilePreference))
                 .changedAt(MR.strings.sync_setting_place_manga_reader)
         },

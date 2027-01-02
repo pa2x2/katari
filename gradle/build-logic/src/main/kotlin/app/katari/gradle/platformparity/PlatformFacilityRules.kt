@@ -1,35 +1,47 @@
 package app.katari.gradle.platformparity
 
 /*
- * A platform may answer a shared contract with a class of its own only where the contract is a platform facility:
- * an operating-system or platform service, a viewer or player until desktop has one, or a fact of the platform's own
- * history. Facilities carry `@PlatformFacility`, and a platform's stand-in for one reports itself not offered through
- * the contract. Everywhere else both platforms bind the shared implementation, which answers from the facilities.
+ * A platform may answer a shared contract with a class of its own only where the contract is a platform facility: an
+ * operating-system or platform service, a viewer or player until the platform has one, or a fact of the platform's own
+ * history. Facilities carry `@PlatformFacility`, or `@OptionalPlatformFacility` where a platform may have nothing to
+ * answer with and then binds nothing. Everywhere else the platforms bind the shared implementation, which answers from
+ * the facilities.
  *
  * B1: a class a platform's graph hands out, contributed, bound or built by a binding in a platform-only source set,
  * implements only the shared interfaces that are facilities. The one other answer it may give is as an element of a
  * multibinding, such as an entry-type registry or a set of engines, when its file is bound to its platform
- * ([PlatformBinding]): a bound element adds what only that platform can do beside the other platform's elements, and
- * stands in for no shared answer. A neutral element is still reported, and A1 reports a neutral Android one, so an
- * element that stops needing its platform moves to shared code. A class a single binding also answers the contract
- * with is judged as that binding. Exempt are `actual` declarations and the interfaces a `@DependencyGraph` extends.
+ * ([PlatformBinding]): a bound element adds what only that platform can do beside the other platforms' elements, and
+ * stands in for no shared answer. A neutral element is still reported, and A1 reports it too, so an element that stops
+ * needing its platform moves to shared code. A class a single binding also answers the contract with is judged as that
+ * binding. Exempt are `actual` declarations and the interfaces a `@DependencyGraph` extends.
  *
- * B2: no shared class implements, and no shared binding binds, a facility. A shared default would let a graph go
- * without the platform's own implementation and still compile. Test fixtures' fakes ship in neither app, so only the
- * modules the apps ship count.
+ * B2: no shared binding binds a facility, nor contributes a shared class as one. A shared default would let a graph go
+ * without the platform's own answer and still compile. A shared class may implement a facility, for the platforms that
+ * bind it to have one answer among them rather than copies. Test fixtures' fakes ship in no app, so only the modules the
+ * apps ship count.
+ *
+ * B3 ([platformContractFindings]), B4 ([entryTypeCoverageFindings]) and B5 ([portableFacilityFindings]) keep the
+ * facilities a complete list of what a new platform implements, and one it can implement. B6
+ * ([optionalFacilityFindings]) keeps an optional facility's answer from getting lost unnoticed.
  */
 
 internal fun checkPlatformFacilities(
     sources: List<PlatformSource>,
     buildFiles: List<PlatformBuildFile>,
     apis: PlatformApis,
-): List<PlatformFacilityFinding> {
+): List<PlatformFinding> {
     val codebase = PlatformCodebase(sources, buildFiles, apis)
-    return (platformStandInFindings(codebase) + sharedDefaultFindings(codebase))
-        .sortedWith(compareBy({ it.relativePath }, { it.lineNumber }))
+    return listOf(
+        platformStandInFindings(codebase),
+        sharedDefaultFindings(codebase),
+        platformContractFindings(codebase),
+        entryTypeCoverageFindings(codebase),
+        portableFacilityFindings(codebase),
+        optionalFacilityFindings(codebase),
+    ).flatten().sortedWith(compareBy({ it.relativePath }, { it.lineNumber }))
 }
 
-private fun platformStandInFindings(codebase: PlatformCodebase): List<PlatformFacilityFinding> {
+private fun platformStandInFindings(codebase: PlatformCodebase): List<PlatformFinding> {
     val exempt = graphSupertypes(codebase)
     val handedOut = graphAnsweredTypes(codebase)
     val binding = PlatformBinding(codebase)
@@ -53,11 +65,11 @@ private fun platformStandInFindings(codebase: PlatformCodebase): List<PlatformFa
                             binding.isBound(file) && answers.isOnlyElementOf(type.qualifiedName, contract)
                         }
                         .map { contract ->
-                            PlatformFacilityFinding(
+                            PlatformFinding(
                                 relativePath = file.relativePath,
                                 lineNumber = file.lineNumberAt(type.offset),
                                 reason = "${type.name ?: "An object"} answers $contract for " +
-                                    "${file.platform!!.label} only, but $contract isn't a @PlatformFacility; " +
+                                    "${file.platform!!.name} only, but $contract isn't a @PlatformFacility; " +
                                     "bind its shared implementation instead",
                             )
                         }
@@ -117,34 +129,22 @@ private fun graphAnswers(codebase: PlatformCodebase): GraphAnswers {
     return GraphAnswers(elements, singles)
 }
 
-private fun sharedDefaultFindings(codebase: PlatformCodebase): List<PlatformFacilityFinding> {
+private fun sharedDefaultFindings(codebase: PlatformCodebase): List<PlatformFinding> {
     val sharedFiles = codebase.files.filter { it.platform == null && it.sourceSet.module.path in codebase.appModules }
     return sharedFiles.flatMap { file ->
-        val implementations = file.types
-            .filter { it.kind != TypeKind.INTERFACE && "expect" !in it.modifiers }
-            .flatMap { type ->
-                facilitiesNamed(codebase, file, type.superTypes).map { facility ->
-                    PlatformFacilityFinding(
-                        relativePath = file.relativePath,
-                        lineNumber = file.lineNumberAt(type.offset),
-                        reason = "${type.name ?: "An object"} implements the @PlatformFacility $facility in shared " +
-                            "code; each platform implements a facility itself",
-                    )
-                }
-            }
+        val contributions = file.types
+            .filter { type -> type.annotations.any { it in CONTRIBUTIONS } }
+            .flatMap { type -> facilitiesNamed(codebase, file, type.superTypes).map { it to type.offset } }
         val bindings = file.bindings
-            .filter { binding -> binding.annotations.any { it == "Binds" || it == "Provides" } }
-            .flatMap { binding ->
-                facilitiesNamed(codebase, file, binding.boundTypes).map { facility ->
-                    PlatformFacilityFinding(
-                        relativePath = file.relativePath,
-                        lineNumber = file.lineNumberAt(binding.offset),
-                        reason = "a shared binding binds the @PlatformFacility $facility; bind it in each " +
-                            "platform's graph",
-                    )
-                }
-            }
-        implementations + bindings
+            .filter { binding -> binding.annotations.any { it in BINDINGS } }
+            .flatMap { binding -> facilitiesNamed(codebase, file, binding.boundTypes).map { it to binding.offset } }
+        (contributions + bindings).map { (facility, offset) ->
+            PlatformFinding(
+                relativePath = file.relativePath,
+                lineNumber = file.lineNumberAt(offset),
+                reason = "a shared binding binds the @PlatformFacility $facility; bind it in each platform's graph",
+            )
+        }
     }
 }
 
@@ -176,6 +176,6 @@ private val MULTIBINDING_CONTRIBUTIONS = setOf("ContributesIntoSet", "Contribute
 
 private val CONTRIBUTIONS = setOf("ContributesBinding") + MULTIBINDING_CONTRIBUTIONS
 
-private val MULTIBINDING_ANNOTATIONS = setOf("IntoSet", "IntoMap", "ElementsIntoSet")
+internal val MULTIBINDING_ANNOTATIONS = setOf("IntoSet", "IntoMap", "ElementsIntoSet")
 
 private val BINDINGS = setOf("Binds", "Provides")

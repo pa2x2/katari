@@ -36,7 +36,7 @@ import kotlin.time.Duration.Companion.seconds
  */
 class StorageManager(
     private val files: StorageFileResolver,
-    private val mediaScanner: MediaScanner,
+    private val mediaScanner: MediaScanner?,
     private val storagePreferences: StoragePreferences,
     private val ownFolder: OwnFolder?,
     scope: CoroutineScope,
@@ -71,7 +71,7 @@ class StorageManager(
         val parent = baseDir() ?: return
         parent.createDirectory(StorageFolders.AUTOMATIC_BACKUPS)
         EntryType.entries.forEach { parent.createDirectory(it.titlesFolder) }
-        parent.createDirectory(StorageFolders.DOWNLOADS)?.let(mediaScanner::exclude)
+        parent.createDirectory(StorageFolders.DOWNLOADS)?.let({ mediaScanner?.exclude(it) })
     }
 
     fun getAutomaticBackupsDirectory(): StorageFile? = baseDir()?.createDirectory(StorageFolders.AUTOMATIC_BACKUPS)

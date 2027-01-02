@@ -195,14 +195,13 @@ internal fun AnimeImmersivePlayerSurface(
     )
     if (active) platform.MediaControls(player = player, metadata = metadata, target = inputTarget)
     Box(modifier = modifier.onSizeChanged { size = it }) {
-        platform.Picture(
+        platform.surfaces.Picture(
             player = player,
-            aspectRatio = aspectRatio,
-            target = inputTarget,
-            modifier = Modifier
-                .fillMaxSize()
-                .alpha(videoAlpha),
+            framing = { PictureFraming.Fit },
+            aspectRatio = { aspectRatio },
+            modifier = Modifier.fillMaxSize().alpha(videoAlpha),
         )
+        Box(Modifier.fillMaxSize().then(platform.input.over(inputTarget)))
         VideoSubtitles(
             cues = cues,
             appearance = subtitleAppearance,

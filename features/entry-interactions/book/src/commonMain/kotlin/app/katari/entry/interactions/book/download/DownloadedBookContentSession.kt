@@ -16,6 +16,7 @@ import app.katari.entry.interactions.book.content.OpenedBookResource
 import app.katari.entry.interactions.book.content.classifyBookLinkedReference
 import app.katari.entry.interactions.book.content.linkedResourceId
 import kotlinx.coroutines.CancellationException
+import tachiyomi.core.common.storage.openInputStream
 import java.io.FilterInputStream
 import java.io.InputStream
 

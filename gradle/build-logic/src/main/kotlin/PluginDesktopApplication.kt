@@ -1,6 +1,7 @@
 import app.katari.gradle.configurations.configureJvmTestVerification
 import app.katari.gradle.configurations.configureKotlin
 import app.katari.gradle.configurations.verifyDesktopMetroGraph
+import app.katari.gradle.desktop.DesktopSystem
 import app.katari.gradle.extensions.alias
 import app.katari.gradle.extensions.configureTest
 import app.katari.gradle.extensions.libs
@@ -31,8 +32,7 @@ class PluginDesktopApplication : Plugin<Project> {
         (compose as ExtensionAware).extensions.getByType<DesktopExtension>().application {
             // Skia's native loader calls System.load; JDK 24+ warns about it, and will refuse it, without this flag.
             jvmArgs += "--enable-native-access=ALL-UNNAMED"
-            // The X11 toolkit's window class, which the app names after its desktop entry (X11WindowClass)
-            jvmArgs += "--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED"
+            DesktopSystem.current?.let { jvmArgs += it.jvmArguments }
             runOnJetBrainsRuntime(this)
         }
     }

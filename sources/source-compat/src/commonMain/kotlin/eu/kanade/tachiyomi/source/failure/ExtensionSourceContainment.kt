@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.source.failure
 
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
+import tachiyomi.domain.source.service.ExtensionCodeException
 import java.lang.reflect.InvocationHandler
 import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Method

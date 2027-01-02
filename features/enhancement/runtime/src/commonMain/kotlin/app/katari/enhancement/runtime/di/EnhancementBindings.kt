@@ -67,7 +67,7 @@ object EnhancementBindings {
     ): VideoEnhancementFeature = DefaultVideoEnhancementFeature(
         catalog = catalog,
         modelStore = modelStore,
-        directory = { File(directories.cache, VIDEO_SHADERS_DIRECTORY) },
+        directory = { File(directories.cache.toFile(), VIDEO_SHADERS_DIRECTORY) },
         ioDispatcher = Dispatchers.IO,
     )
 
@@ -81,7 +81,7 @@ object EnhancementBindings {
         catalog = catalog.registries,
         modelStore = modelStore,
         cache = EnhancedImageCache(
-            directory = { File(directories.cache, CACHE_DIRECTORY) },
+            directory = { File(directories.cache.toFile(), CACHE_DIRECTORY) },
             maximumBytes = CACHE_MAXIMUM_BYTES,
         ),
         ioDispatcher = Dispatchers.IO,

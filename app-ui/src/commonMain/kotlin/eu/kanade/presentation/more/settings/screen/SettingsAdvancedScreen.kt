@@ -25,6 +25,7 @@ import eu.kanade.presentation.more.settings.screen.advanced.ClearDatabaseScreen
 import eu.kanade.presentation.more.settings.screen.advanced.rememberClearWebViewData
 import eu.kanade.presentation.more.settings.screen.advanced.rememberConfirmedReset
 import eu.kanade.presentation.more.settings.screen.debug.DebugInfoScreen
+import eu.kanade.presentation.more.settings.screen.debug.logDumpLabel
 import eu.kanade.presentation.more.settings.screen.debug.rememberLogDump
 import eu.kanade.tachiyomi.network.NetworkPreferences
 import eu.kanade.tachiyomi.network.PREF_DOH_360
@@ -71,7 +72,7 @@ class SettingsAdvancedScreen : SearchableSettings() {
 
         return listOfNotNull(
             Preference.PreferenceItem.TextPreference(
-                title = stringResource(platformPresentation.dumpCrashLogsLabel),
+                title = stringResource(graph.deviceDiagnostics.logDumpLabel),
                 subtitle = stringResource(MR.strings.pref_dump_crash_logs_summary),
                 onClick = dumpLogs,
             ),
@@ -151,7 +152,7 @@ class SettingsAdvancedScreen : SearchableSettings() {
                         buildString {
                             append(
                                 stringResource(
-                                    platformPresentation.retryMergeMaintenanceSummary,
+                                    platformPresentation.pointer.retryMergeMaintenanceSummary,
                                     mergeStatus.pendingCount,
                                     mergeStatus.failedCount,
                                 ),
@@ -347,7 +348,7 @@ class SettingsAdvancedScreen : SearchableSettings() {
                         true
                     },
                 ),
-                graph.hardwareBitmapSetting.preferenceItem(),
+                graph.hardwareBitmapSetting?.preferenceItem(),
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.pref_display_profile),
                     subtitle = displayProfileUri,
@@ -379,7 +380,7 @@ class SettingsAdvancedScreen : SearchableSettings() {
                     preference = globalCustomPreferences.extensionsAutoUpdates,
                     title = stringResource(MR.strings.pref_extensions_auto_update),
                 ),
-                graph.extensionInstallerSetting.preferenceItem(),
+                graph.extensionInstallerSetting?.preferenceItem(),
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.ext_revoke_trust),
                     onClick = revokeTrust,

@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.data.library.queue
 
+import app.katari.core.work.WorkOutcome
 import app.katari.profiles.core.ProfileDatabase
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
@@ -33,7 +34,6 @@ import tachiyomi.domain.library.update.model.LibraryUpdateProgress
 import tachiyomi.domain.library.update.model.LibraryUpdateResult
 import tachiyomi.domain.library.update.model.LibraryUpdateStart
 import tachiyomi.domain.library.update.model.LibraryUpdateState
-import tachiyomi.domain.work.WorkOutcome
 import kotlin.time.Clock
 
 /**

@@ -20,7 +20,7 @@ internal fun eInkRefreshPreferences(): List<Preference.PreferenceItem<*, *>> {
     val graph = LocalAppUiGraph.current
     val preferences = graph.readerEInkPreferences
     val screen by preferences.screen.collectAsState()
-    val paintsFlash = graph.eInkPanel.fullRefresh() == null
+    val paintsFlash = graph.eInkPanel?.fullRefresh() == null
     val step = ReaderEInkPreferences.FLASH_DURATION_STEP_MILLIS
     return listOf(
         Preference.PreferenceItem.SliderPreference(

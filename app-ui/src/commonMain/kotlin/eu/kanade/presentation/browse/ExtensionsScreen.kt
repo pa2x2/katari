@@ -25,7 +25,6 @@ import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.missingextensions.ui.AskedUninstallsNotice
 import app.katari.missingextensions.ui.MissingExtensionsNotice
 import app.katari.missingextensions.ui.OtherDeviceExtensionsNotice
-import app.katari.platform.presentation.platformPresentation
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.feedback.EmptyReason
@@ -258,7 +257,7 @@ private fun ExtensionContent(
     }
     var installErrorState by remember { mutableStateOf<InstallStep.Error?>(null) }
     val haptic = LocalHapticFeedback.current
-    val installPermissionMissing = systemPackages.isInstallPermissionMissing()
+    val installPermissionMissing = systemPackages?.isInstallPermissionMissing() == true
 
     SelectableItems(
         selection = ItemSelection(
@@ -280,11 +279,10 @@ private fun ExtensionContent(
                 if (state.filter.activeFilterCount > 0) ExtensionFilterSummary(state, onClick = onOpenFilter)
             }
 
-            val installPermissionWarning = platformPresentation.installPermissionWarning
-            if (installPermissionMissing && installPermissionWarning != null) {
+            if (systemPackages != null && installPermissionMissing) {
                 item(key = "extension-permissions-warning") {
                     NoticeCard(
-                        text = stringResource(installPermissionWarning),
+                        text = stringResource(systemPackages.installPermissionWarning),
                         tone = NoticeTone.Warning,
                         modifier = Modifier.padding(vertical = KatariTheme.spacing.s),
                         onClick = { systemPackages.requestInstallPermission(context) },

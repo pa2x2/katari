@@ -1,5 +1,4 @@
 import app.katari.gradle.extensions.compileSharedCodeAgainstAndroidApi
-import app.katari.gradle.extensions.desktop
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 
 plugins {
@@ -15,7 +14,6 @@ kotlin {
 
         withHostTest { }
     }
-    desktop()
 
     sourceSets {
         commonMain {
@@ -32,6 +30,7 @@ kotlin {
                 api(projects.features.translation.api)
                 api(projects.features.enhancement.api)
                 api(libs.kotlinx.coroutines.core)
+                api(libs.coil.core)
 
                 implementation(projects.core.icons.customMaterialSymbols)
                 implementation(projects.core.icons.materialSymbols)

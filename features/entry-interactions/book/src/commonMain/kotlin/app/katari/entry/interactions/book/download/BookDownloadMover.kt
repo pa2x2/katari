@@ -3,6 +3,8 @@ package app.katari.entry.interactions.book.download
 import app.katari.entry.interactions.download.EntryChapterMove
 import kotlinx.coroutines.CancellationException
 import logcat.LogPriority
+import tachiyomi.core.common.storage.openInputStream
+import tachiyomi.core.common.storage.openOutputStream
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.model.Entry

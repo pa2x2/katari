@@ -98,7 +98,7 @@ class EntryCoverFetcher(
     // A content URI from an Android backup opens nowhere on desktop, so its cover shows the placeholder.
     private fun fileUriLoader(uri: String): FetchResult {
         val file = storageFiles.fromUri(uri) ?: throw IOException("No storage opens the cover $uri")
-        val source = file.openInputStream().source().buffer()
+        val source = file.source().buffer()
         return SourceFetchResult(
             source = ImageSource(source = source, fileSystem = FileSystem.SYSTEM),
             mimeType = "image/*",

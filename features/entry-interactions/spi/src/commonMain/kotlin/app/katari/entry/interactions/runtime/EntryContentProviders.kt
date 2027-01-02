@@ -1,6 +1,5 @@
 package app.katari.entry.interactions.runtime
 
-import app.katari.core.common.platform.PlatformFacility
 import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.child.EntryChildListDisplay
 import app.katari.entry.interactions.child.EntryChildListRequest
@@ -24,7 +23,6 @@ enum class EntryImmersiveLoadMode {
     FIRST_READING_CHILD,
 }
 
-@PlatformFacility
 interface EntryImmersiveProcessor {
     val loadMode: EntryImmersiveLoadMode
 

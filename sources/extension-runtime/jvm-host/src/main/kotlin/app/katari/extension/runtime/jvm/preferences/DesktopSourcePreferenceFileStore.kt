@@ -2,7 +2,7 @@ package app.katari.extension.runtime.jvm.preferences
 
 import android.content.SharedPreferences
 import app.katari.profiles.sourcepreferences.SourcePreferenceFileStore
-import tachiyomi.core.common.preference.DesktopPreferenceStore
+import tachiyomi.core.common.preference.FilePreferenceStore
 
 /**
  * Each profile's source settings, in [files] by Android's file names, so a backup restored from Android writes the same
@@ -13,7 +13,7 @@ class DesktopSourcePreferenceFileStore(private val files: SharedPreferencesDirec
     override fun open(name: String): SharedPreferences = files.open(name)
 
     /** The settings file [name] as the app's own settings are read and written, for backups. */
-    fun preferenceStore(name: String): DesktopPreferenceStore = files.open(name).store
+    fun preferenceStore(name: String): FilePreferenceStore = files.open(name).store
 
     override fun names(): Sequence<String> = files.names()
 

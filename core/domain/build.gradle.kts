@@ -1,5 +1,3 @@
-import app.katari.gradle.extensions.desktop
-
 plugins {
     alias(katari.plugins.kotlin.multiplatform)
     alias(katari.plugins.spotless)
@@ -17,17 +15,17 @@ kotlin {
             isIncludeAndroidResources = true
         }
     }
-    desktop()
 
     sourceSets {
         commonMain {
             dependencies {
+                api(projects.core.backgroundWork)
                 api(projects.core.i18n)
 
                 implementation(projects.sources.entrySourceApi)
-                implementation(projects.sources.sourceApi)
                 api(projects.sources.localTitle)
                 implementation(projects.core.common)
+                implementation(projects.core.metro)
                 implementation(projects.features.language.api)
 
                 implementation(libs.kotlinx.coroutines.core)

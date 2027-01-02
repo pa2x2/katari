@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import tachiyomi.core.common.storage.openOutputStream
 import java.io.IOException
 import java.security.MessageDigest
 

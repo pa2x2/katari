@@ -15,6 +15,7 @@ import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.InstalledForm
 import eu.kanade.tachiyomi.util.system.isPackageInstalled
 import eu.kanade.tachiyomi.util.system.launchRequestPackageInstallsPermission
+import tachiyomi.i18n.*
 import tachiyomi.presentation.core.util.collectAsState
 
 /** Extension apks installed for every app, which Android's settings, installer permission and uninstaller handle. */
@@ -42,6 +43,8 @@ class AndroidExtensionSystemPackages(
         val installer by basePreferences.extensionInstaller.collectAsState()
         return !installGranted && installer.requiresSystemPermission
     }
+
+    override val installPermissionWarning = PlatformStrings.ext_permission_install_apps_warning
 
     override fun requestInstallPermission(context: PlatformContext) {
         context.launchRequestPackageInstallsPermission()

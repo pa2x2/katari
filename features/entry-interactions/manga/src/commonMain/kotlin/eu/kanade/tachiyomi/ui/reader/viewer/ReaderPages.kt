@@ -39,9 +39,9 @@ internal fun ReadingMode.viewer(
 }
 
 /**
- * [viewer]'s pages on the background, in the colours, scaling and sharpening the reader's settings pick. While
- * [tapZonesHeld], something covers the pages and the tap zones wait to show until it is gone. The pages are composed
- * apart from the reader's screen on Android, so they take the [sessionReport] their problems pause the opening of.
+ * [viewer]'s pages on the background, in the colours, scaling and sharpening the reader's settings pick. The background
+ * fills what [pagesModifier] keeps the pages off. While [tapZonesHeld], something covers the pages and the tap zones wait
+ * to show until it is gone. The pages' problems pause the opening of [sessionReport].
  */
 @Composable
 internal fun ReaderPages(
@@ -49,6 +49,7 @@ internal fun ReaderPages(
     settings: MangaReaderSettingsBindings,
     sessionReport: ReadingSessionReport,
     modifier: Modifier = Modifier,
+    pagesModifier: Modifier = Modifier,
     tapZonesHeld: Boolean = false,
 ) {
     val theme by settings.readerTheme.state.collectAsState()
@@ -72,8 +73,8 @@ internal fun ReaderPages(
             // would not run again for it
             key(viewer) {
                 when (viewer) {
-                    is PagedViewer -> viewer.Content(tapZonesHeld = tapZonesHeld)
-                    is StripViewer -> viewer.Content(tapZonesHeld = tapZonesHeld)
+                    is PagedViewer -> viewer.Content(pagesModifier, tapZonesHeld = tapZonesHeld)
+                    is StripViewer -> viewer.Content(pagesModifier, tapZonesHeld = tapZonesHeld)
                     else -> error("No content for ${viewer::class.simpleName}")
                 }
             }

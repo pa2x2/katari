@@ -83,7 +83,7 @@ object TranslationBindings {
         appLocale: AppLocaleStore,
     ): ProfileTranslationDefaultTargetLanguageResolver = ProfileTranslationDefaultTargetLanguageResolver(
         preferences = preferences,
-        effectiveUiLocale = { appLocale.current },
+        effectiveUiLanguage = { appLocale.current },
     )
 
     @Provides
@@ -101,7 +101,7 @@ object TranslationBindings {
         defaultTargetLanguageResolver = defaultTargetResolver,
         selectedEngine = engineResolver::resolve,
         resultCache = TranslationResultCache(
-            directory = { File(directories.cache, TRANSLATION_CACHE_DIRECTORY) },
+            directory = { File(directories.cache.toFile(), TRANSLATION_CACHE_DIRECTORY) },
             maximumBytes = TRANSLATION_CACHE_MAXIMUM_BYTES,
         ),
     )

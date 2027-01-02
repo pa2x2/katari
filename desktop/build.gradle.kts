@@ -1,7 +1,8 @@
 import app.katari.gradle.Config
-import app.katari.gradle.appimage.registerDesktopPackages
+import app.katari.gradle.desktop.DesktopSystem
 import app.katari.gradle.desktopicon.GenerateDesktopIconTask
 import app.katari.gradle.desktopicon.GenerateDesktopSplashTask
+import app.katari.gradle.desktoppackage.registerDesktopPackages
 import app.katari.gradle.extensions.extensionHostJvmArguments
 import app.katari.gradle.getAppVersionCode
 import app.katari.gradle.getAppVersionName
@@ -9,6 +10,7 @@ import app.katari.gradle.getLatestCommitCount
 import app.katari.gradle.getLatestCommitSha
 import app.katari.gradle.getLatestCommitTime
 import app.katari.gradle.isNightlyVersion
+import app.katari.gradle.platformparity.exposeDesktopPlatformApiLibraries
 import app.katari.gradle.tasks.GenerateDesktopBuildInfoTask
 
 plugins {
@@ -32,7 +34,6 @@ val generateDesktopBuildInfo = tasks.register<GenerateDesktopBuildInfoTask>("gen
     commitCount.set(getLatestCommitCount())
     // The commit's time rather than the build's, so the generated file stays the same between builds of one commit
     buildTime.set(getLatestCommitTime())
-    release.set(Config.desktopRelease)
     outputDir.set(layout.buildDirectory.dir("generated/desktopBuildInfo"))
 }
 
@@ -55,7 +56,7 @@ val generateDesktopIcon = tasks.register<GenerateDesktopIconTask>("generateDeskt
     icon.set(layout.buildDirectory.file("generated/desktopIcon/app-icon.svg"))
 }
 
-// The same icon as the image the AppImage shows from the moment it is started until the app's window opens
+// The same icon as the image the package shows from the moment the app is started until its window opens
 val generateDesktopSplash = tasks.register<GenerateDesktopSplashTask>("generateDesktopSplash") {
     background.set(iconDrawables.file("${iconName}_background.xml"))
     foreground.set(iconDrawables.file("${iconName}_foreground.xml"))
@@ -81,9 +82,11 @@ aboutLibraries {
 
 dependencies {
     implementation(projects.appUi)
+    implementation(projects.desktop.system)
     implementation(projects.features.appUpdate)
     implementation(projects.features.backup)
     implementation(projects.features.backup.googleDrive)
+    implementation(projects.core.backgroundWork)
     implementation(projects.core.presentationCore)
     implementation(projects.core.data)
     implementation(projects.core.domain)
@@ -93,6 +96,7 @@ dependencies {
     implementation(projects.sources.entrySourceApi)
     implementation(projects.features.entryViewerSettingsUi)
     implementation(projects.sources.extensionRuntime)
+    implementation(projects.sources.extensionRuntime.androidExtensions)
     implementation(projects.sources.extensionRuntime.jvmHost)
     implementation(projects.core.common)
     implementation(projects.core.image)
@@ -125,7 +129,6 @@ dependencies {
     implementation(projects.features.translation.providers.libretranslate)
     implementation(projects.features.translation.providers.serverConnection)
     implementation(projects.features.tts.runtime)
-    implementation(projects.features.tts.providers.speechDispatcher)
     implementation(projects.sources.webView.jcef)
 
     implementation(libs.metrox.viewmodel.compose)
@@ -147,8 +150,8 @@ dependencies {
     implementation(libs.icu4j)
     implementation(libs.xmlutil.core)
     implementation(libs.xmlutil.serialization)
-    // libmpv for the system the app is packaged for, x86_64 Linux, built from the same sources as the Android add-on's
-    runtimeOnly(libs.libmpv.linux.x64)
+    // What only the system this builds for has, which the app finds as it starts (desktopSystem)
+    DesktopSystem.current?.let { runtimeOnly(project(it.module)) }
 
     testImplementation(libs.bundles.test)
     testImplementation(libs.kotlinx.coroutines.test)
@@ -167,6 +170,9 @@ compose.desktop.application {
     mainClass = "app.katari.desktop.MainKt"
     jvmArgs += extensionHostJvmArguments
 }
+
+// JCEF comes with the JetBrains Runtime
+exposeDesktopPlatformApiLibraries(libs.jcef)
 
 registerDesktopPackages(
     release = Config.desktopRelease,

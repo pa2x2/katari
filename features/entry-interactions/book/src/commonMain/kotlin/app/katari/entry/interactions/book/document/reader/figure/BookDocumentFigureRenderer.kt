@@ -187,7 +187,7 @@ internal fun BookDocumentFigureRenderer(
             }
             else -> {
                 val fallback = content.image.alternativeText
-                val fallbackText = fallback?.text ?: stringResource(platformPresentation.imageUnavailableLabel)
+                val fallbackText = fallback?.text ?: stringResource(platformPresentation.pointer.imageUnavailableLabel)
                 BookDocumentSelectableText(
                     text = fallbackText,
                     links = fallback?.links.orEmpty(),

@@ -6,6 +6,7 @@ import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.util.lang.compareToCaseInsensitiveNaturalOrder
 import tachiyomi.core.common.storage.StorageFile
+import tachiyomi.core.common.storage.openInputStream
 
 /**
  * Loader used to load a chapter from a directory given on [file].

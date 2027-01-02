@@ -1,4 +1,3 @@
-import app.katari.gradle.extensions.desktop
 import app.katari.gradle.pdfium.pdfiumLibraries
 
 plugins {
@@ -10,7 +9,6 @@ kotlin {
     android {
         namespace = "app.katari.core.pdf"
     }
-    desktop()
 
     sourceSets {
         commonMain {

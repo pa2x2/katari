@@ -15,4 +15,7 @@ interface JcefHost {
 
     /** The folder Chromium keeps its profile and caches in, which the app may clear. */
     val dataDirectory: Path
+
+    /** Chromium's switches that only the operating system it runs on needs, each as `--name=value`. */
+    val systemSwitches: List<String>
 }

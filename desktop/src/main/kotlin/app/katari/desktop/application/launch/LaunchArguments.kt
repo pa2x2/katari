@@ -1,6 +1,7 @@
 package app.katari.desktop.application.launch
 
 import app.katari.desktop.application.LauncherContract
+import eu.kanade.tachiyomi.ui.main.link.LaunchLinks
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import java.net.URI

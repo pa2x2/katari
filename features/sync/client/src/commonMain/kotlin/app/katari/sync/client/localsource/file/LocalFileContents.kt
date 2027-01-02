@@ -11,6 +11,7 @@ import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import tachiyomi.core.common.storage.openInputStream
 import tachiyomi.source.local.title.LocalTitleFile
 import java.io.File
 import java.io.OutputStream
@@ -19,7 +20,7 @@ import java.io.OutputStream
 @Inject
 class LocalFileContents(directories: AppPrivateDirectories) {
     /** Where the packs of folders of pictures are kept while they travel. */
-    internal val packs = File(directories.cache, "sync-local-titles")
+    internal val packs = File(directories.cache.toFile(), "sync-local-titles")
 
     /** What [file] holds; null when it changed while it was read. */
     suspend fun contentOf(file: LocalTitleFile): SyncedFile? = withContext(Dispatchers.IO) {

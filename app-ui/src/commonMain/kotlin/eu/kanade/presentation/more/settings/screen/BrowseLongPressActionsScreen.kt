@@ -40,7 +40,7 @@ data class BrowseLongPressActionsScreen(
                 .sortedBy { it.visualName.lowercase() }
         }
         val title = if (sourceId == null) {
-            stringResource(platformPresentation.browseLongPressPriorityLabel)
+            stringResource(platformPresentation.pointer.browseLongPressPriorityLabel)
         } else {
             sourceManager.getDisplayInfo(sourceId).name
         }

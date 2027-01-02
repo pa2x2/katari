@@ -1,4 +1,3 @@
-import app.katari.gradle.extensions.desktop
 import app.katari.gradle.tasks.UnpackAarGlueTask
 
 plugins {
@@ -38,7 +37,6 @@ kotlin {
         // TODO(antsy): Remove when https://youtrack.jetbrains.com/issue/KT-83319 is resolved
         withHostTest { }
     }
-    desktop()
 
     sourceSets {
         commonMain {
@@ -63,8 +61,9 @@ kotlin {
         }
         getByName("desktopMain") {
             dependencies {
-                // libmpv itself comes with the app, which picks the build for the system it is packaged for
-                implementation(libs.jna)
+                // MpvSystem hands an operating system libmpv's functions and pointers. libmpv itself comes with the
+                // system's module
+                api(libs.jna)
                 // The UI thread players are confined to, and post their state to, is Swing's
                 runtimeOnly(libs.kotlinx.coroutines.swing)
             }

@@ -115,10 +115,6 @@ internal class BookDocumentReaderController(
     var keepsScreenAwake by mutableStateOf(false)
         private set
 
-    /** What the system bars should show; null while the reader shows no book, when the app's own bars return. */
-    var systemBars by mutableStateOf<BookDocumentReaderSystemBarsRequest?>(null)
-        private set
-
     var pendingExternalLink by mutableStateOf<String?>(null)
         private set
     var pendingHiddenText by mutableStateOf<String?>(null)
@@ -343,7 +339,6 @@ internal class BookDocumentReaderController(
         if (readerState?.chromeVisible != visible) {
             readerState = readerState?.copy(chromeVisible = visible)
         }
-        updateSystemBars()
     }
 
     fun toggleCurrentChapterBookmark() {
@@ -478,14 +473,6 @@ internal class BookDocumentReaderController(
                 .collect { enabled ->
                     if (enabled) chapterCoordinator.prepareCurrentNextChapterIfNeeded()
                 }
-        }
-        listOf(bindings.showStatusBar.state, bindings.showNavigationBar.state, bindings.theme.state).forEach { state ->
-            scope.launch {
-                state
-                    .map { setting -> setting.effectiveValue }
-                    .distinctUntilChanged()
-                    .collect { updateSystemBars() }
-            }
         }
     }
 
@@ -686,17 +673,6 @@ internal class BookDocumentReaderController(
         host.showMessage(explanation ?: host.context.stringResource(failure.message), explanation != null)
     }
 
-    private fun updateSystemBars() {
-        if (surfaceState != BookDocumentReaderSurfaceState.Ready) return
-        val bindings = settingBindings
-        systemBars = BookDocumentReaderSystemBarsRequest(
-            chromeVisible = readerState?.chromeVisible == true,
-            keepStatusBarVisible = bindings?.showStatusBar?.state?.value?.effectiveValue == true,
-            keepNavigationBarVisible = bindings?.showNavigationBar?.state?.value?.effectiveValue == true,
-            readerTheme = bindings?.theme?.state?.value?.effectiveValue ?: BookDocumentReaderTheme.App,
-        )
-    }
-
     private fun showError(
         message: String,
         canRetry: Boolean = false,
@@ -704,7 +680,6 @@ internal class BookDocumentReaderController(
         sourceChapter: SourceChapter? = null,
         missingSource: ViewedMissingSource? = null,
     ) {
-        systemBars = null
         surfaceState = BookDocumentReaderSurfaceState.Error(reason, message, canRetry, sourceChapter, missingSource)
     }
 }
@@ -720,14 +695,6 @@ internal sealed interface BookDocumentReaderSurfaceState {
         val missingSource: ViewedMissingSource?,
     ) : BookDocumentReaderSurfaceState
 }
-
-/** What the reader asks of the system bars while it shows a book, which a platform without them leaves alone. */
-internal data class BookDocumentReaderSystemBarsRequest(
-    val chromeVisible: Boolean,
-    val keepStatusBarVisible: Boolean,
-    val keepNavigationBarVisible: Boolean,
-    val readerTheme: BookDocumentReaderTheme,
-)
 
 /** The site an external link opens, for the dialog that confirms it; null for anything but a web link. */
 internal fun externalLinkHost(url: String): String? =

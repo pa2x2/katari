@@ -1,4 +1,3 @@
-import app.katari.gradle.extensions.desktop
 import app.katari.gradle.libarchive.libarchiveLibrary
 
 plugins {
@@ -12,7 +11,6 @@ kotlin {
     android {
         namespace = "app.katari.core.archive"
     }
-    desktop()
 
     sourceSets {
         commonMain {

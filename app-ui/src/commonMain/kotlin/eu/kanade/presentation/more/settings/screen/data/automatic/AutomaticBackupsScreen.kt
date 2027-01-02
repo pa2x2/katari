@@ -6,7 +6,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import app.katari.ui.di.AppUiGraph
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -32,8 +31,6 @@ class AutomaticBackupsScreen : SearchableSettings() {
     @ReadOnlyComposable
     @Composable
     override fun getTitleRes() = MR.strings.pref_automatic_backups
-
-    override fun isOffered(graph: AppUiGraph): Boolean = graph.backupCreateSchedule.isAutomaticBackupOffered
 
     /** What settings search finds here; the page also lists the destinations, which [Content] adds. */
     @Composable

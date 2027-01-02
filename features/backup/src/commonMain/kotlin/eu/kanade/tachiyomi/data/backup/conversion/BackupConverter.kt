@@ -101,7 +101,7 @@ class BackupConverter(
         val file = newConvertedFile()
         try {
             val content = file.sink().buffer().use { sink ->
-                val writer = BackupWriter(sink, parser, workingFiles.scratchDirectory)
+                val writer = BackupWriter(sink, parser, workingFiles.scratchDirectory.toFile())
                 val counter = BackupReadCounter(documents.describe(uri).size, format.fileReads, onProgress)
                 val open = {
                     counter.counted(documents.read(uri)).buffer()
@@ -180,7 +180,7 @@ class BackupConverter(
     }
 
     private suspend fun newConvertedFile(): File {
-        val folder = File(workingFiles.scratchDirectory, CONVERTED_FOLDER)
+        val folder = File(workingFiles.scratchDirectory.toFile(), CONVERTED_FOLDER)
         // Only one restore runs at a time, and nothing but a restore reads converted backups
         if (!restoreRunner.isRunning()) folder.listFiles()?.forEach(File::delete)
         folder.mkdirs()

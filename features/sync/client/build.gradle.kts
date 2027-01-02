@@ -1,9 +1,7 @@
-import app.katari.gradle.extensions.desktop
-
 // The app's half of sync, the same on every platform: record keys, capture of local edits to rows and preferences into
 // the outbox while sync is on, the outbox drain that stamps them with hybrid timestamps, the payload of every synced
 // kind, merging and applying other devices' records, and talking to the server: the connection, the runs and when
-// they happen. Platforms supply only their facilities (background work, the device's name). The tables it keeps its
+// they happen. Platforms supply only their facilities (what runs in the background, the device's name). The tables it keeps its
 // state in are part of the app database in :data.
 plugins {
     alias(katari.plugins.kotlin.multiplatform)
@@ -19,7 +17,6 @@ kotlin {
 
         withHostTest { }
     }
-    desktop()
 
     sourceSets {
         commonMain {
@@ -41,12 +38,6 @@ kotlin {
                 implementation(libs.kotlinx.serialization.json)
                 implementation(libs.kotlinx.serialization.protobuf)
                 implementation(libs.okio)
-            }
-        }
-        getByName("desktopMain") {
-            dependencies {
-                // Source settings are Android's shared preferences, which the desktop gets as stand-ins
-                implementation(projects.sources.extensionRuntime.androidCompat)
             }
         }
         commonTest {

@@ -1,5 +1,3 @@
-import app.katari.gradle.extensions.desktop
-
 plugins {
     alias(katari.plugins.kotlin.multiplatform)
     alias(katari.plugins.compose)
@@ -19,7 +17,6 @@ kotlin {
 
         withHostTest { }
     }
-    desktop()
 
     sourceSets {
         commonMain {
@@ -30,6 +27,7 @@ kotlin {
                 implementation(projects.features.translation.spi)
                 implementation(projects.features.translation.providers.serverConnection)
                 implementation(libs.compose.multiplatform.runtime)
+                implementation(libs.compose.multiplatform.ui)
                 implementation(libs.compose.multiplatform.resources)
                 implementation(libs.metrox.viewmodel.compose)
                 implementation(libs.kotlinx.serialization.json)

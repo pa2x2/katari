@@ -274,7 +274,7 @@ class ChapterListPartsSyncTest {
             },
             metadataChangeNotifier = mockk(relaxed = true),
             entryChapterListWalkRepository = walks,
-            chapterListWalkScheduler = {},
+            chapterListWalkScheduler = mockk(relaxed = true),
             walkLocks = walkLocks,
             now = { now },
         )

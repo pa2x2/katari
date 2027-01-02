@@ -74,7 +74,6 @@ data class EntryTypePresentation(
     val scanlatorNotCreditedLabel: StringResource,
     val noNextChildLabel: StringResource,
     /** Says a child didn't open because this platform doesn't have the type's reader or player yet. */
-    val viewerUnavailableLabel: StringResource,
     val settingsTitle: StringResource,
     val setSettingsAsDefaultLabel: StringResource,
     val confirmSetSettingsAsDefaultLabel: StringResource,
@@ -250,7 +249,6 @@ val genericEntryTypePresentation = EntryTypePresentation(
     noScanlatorsFoundLabel = MR.strings.no_scanlators_found,
     scanlatorNotCreditedLabel = MR.strings.scanlator_not_credited_items,
     noNextChildLabel = MR.strings.no_next_item,
-    viewerUnavailableLabel = MR.strings.viewer_unavailable_items,
     settingsTitle = MR.strings.item_settings,
     setSettingsAsDefaultLabel = MR.strings.action_set_as_default,
     confirmSetSettingsAsDefaultLabel = MR.strings.confirm_set_item_settings,

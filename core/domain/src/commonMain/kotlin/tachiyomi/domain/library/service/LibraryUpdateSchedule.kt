@@ -1,6 +1,5 @@
 package tachiyomi.domain.library.service
 
-import app.katari.core.common.platform.PlatformFacility
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -8,7 +7,6 @@ import kotlinx.coroutines.flow.Flow
  * schedule only adds the profile's update to the [LibraryUpdateQueue], so profiles that are due at the same time update
  * one after another.
  */
-@PlatformFacility
 interface LibraryUpdateSchedule {
     /**
      * Whether automatic updates can wait for the device restrictions the user picks, such as Wi-Fi or charging; the
@@ -41,11 +39,4 @@ interface LibraryUpdateSchedule {
 
     /** When the next automatic update of [profileId] is due to start, or null when none is scheduled. */
     fun nextRunFlow(profileId: Long): Flow<Long?>
-
-    companion object {
-        // Work queued under these names stays queued across app updates, so they never change
-        fun workName(profileId: Long): String = "LibraryUpdate-auto-$profileId"
-
-        fun unlockCheckWorkName(profileId: Long): String = "LibraryUpdate-unlock-$profileId"
-    }
 }

@@ -126,7 +126,7 @@ internal fun MenuSettings.title(): String = stringResource(
         MenuSettings.SAVED_FEEDS -> MR.strings.sync_menu_saved_feeds
         MenuSettings.DEFAULT_SUBTITLE_LOOK -> MR.strings.pref_anime_default_subtitle_look
         MenuSettings.HOME_SCREEN_TABS -> MR.strings.pref_home_screen_tabs
-        MenuSettings.LONG_PRESS_PRIORITY -> platformPresentation.browseLongPressPriorityLabel
+        MenuSettings.LONG_PRESS_PRIORITY -> platformPresentation.pointer.browseLongPressPriorityLabel
         MenuSettings.SINGLE_TITLES -> MR.strings.single_titles
         MenuSettings.CONTENT_WARNINGS -> MR.strings.pref_allowed_content_warnings
         MenuSettings.MIGRATION_OPTIONS -> MR.strings.migrationConfigScreen_optionsTitle

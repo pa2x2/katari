@@ -17,7 +17,7 @@ import tachiyomi.core.common.preference.ProfilePreferenceOwnerRegistry
 @BindingContainer
 interface ProfileBindings {
     @Binds
-    val AndroidLegacyProfilePreferenceKeys.legacyProfilePreferenceKeys: LegacyProfilePreferenceKeys
+    val AndroidLegacyProfilePreferenceKeys.legacyProfilePreferenceKeys: LegacyProfilePreferenceKeys?
 
     @Binds
     val AndroidProfileUnlock.profileUnlock: ProfileUnlock

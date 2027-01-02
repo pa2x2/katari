@@ -2,7 +2,7 @@ package eu.kanade.tachiyomi.extension
 
 import app.katari.domain.extension.model.ExtensionStore
 import app.katari.profiles.core.ProfileStore
-import app.katari.profiles.sourcepreferences.SourcePreferenceFiles
+import app.katari.profiles.sourcepreferences.SourceSettings
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
@@ -18,7 +18,7 @@ import tachiyomi.core.common.preference.getAndSet
 class DefaultExtensionManagement(
     private val extensionManager: ExtensionManager,
     private val profileStore: ProfileStore,
-    private val sourcePreferenceFiles: SourcePreferenceFiles,
+    private val sourceSettings: SourceSettings,
     private val globalPreferences: GlobalSourcePreferences,
 ) : ExtensionManagement {
     override val isInstallOffered: Boolean = true
@@ -81,7 +81,7 @@ class DefaultExtensionManagement(
     override suspend fun clearData(extension: Extension.Loaded) {
         val profileId = profileStore.currentProfileId
         extension.sources.forEach { source ->
-            sourcePreferenceFiles.clear(profileId, sourcePreferenceFiles.sourceIdOf(source.id))
+            sourceSettings.clear(profileId, sourceSettings.sourceIdOf(source.id))
         }
         extensionManager.reloadSettings(extension)
     }

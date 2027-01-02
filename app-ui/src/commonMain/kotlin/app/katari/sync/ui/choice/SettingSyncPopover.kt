@@ -52,7 +52,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 internal fun SettingSyncMarkButton(mark: SyncMark, role: TextRole, open: Boolean, onOpenChange: (Boolean) -> Unit) {
     val anchor = rememberPopoverAnchor()
     InlineIconButton(
-        imageVector = if (mark.synced) MaterialSymbols.Rounded.CloudSync else platformPresentation.thisDeviceIcon,
+        imageVector = if (mark.synced) MaterialSymbols.Rounded.CloudSync else platformPresentation.device.icon,
         contentDescription = stringResource(
             if (mark.synced) MR.strings.sync_choice_synced else MR.strings.sync_mark_this_device,
         ),

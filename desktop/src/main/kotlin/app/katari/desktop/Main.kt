@@ -6,18 +6,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.window.ApplicationScope
 import androidx.compose.ui.window.application
-import app.katari.core.common.platform.DesktopOperatingSystem
+import app.katari.appupdate.ui.AppUpdatePrompt
 import app.katari.data.database.isFromNewerVersion
 import app.katari.desktop.application.AppRelaunch
 import app.katari.desktop.application.DesktopBuildInfo
 import app.katari.desktop.application.classdata.FirstArchiveBuild
-import app.katari.desktop.application.installation.systemAppInstallation
 import app.katari.desktop.application.instance.InstanceClaim
 import app.katari.desktop.application.instance.SingleInstance
-import app.katari.desktop.application.instance.systemSingleInstance
 import app.katari.desktop.application.launch.LaunchArguments
-import app.katari.desktop.application.launch.LaunchLinks
-import app.katari.desktop.application.useCNumberFormat
 import app.katari.desktop.crash.CrashReportArgument
 import app.katari.desktop.crash.CrashReportWindow
 import app.katari.desktop.crash.RelaunchCrashPresenter
@@ -26,48 +22,47 @@ import app.katari.desktop.di.createDesktopGraph
 import app.katari.desktop.extension.prepareExtensionHost
 import app.katari.desktop.extension.startExtensionHost
 import app.katari.desktop.home.HomeWindowContent
-import app.katari.desktop.player.Host
 import app.katari.desktop.security.signin.SignInCheckProcess
-import app.katari.desktop.security.signin.systemSignInCheck
-import app.katari.desktop.storage.DesktopDirectories
-import app.katari.desktop.storage.systemDesktopDirectories
-import app.katari.desktop.update.DesktopAppUpdatePrompt
+import app.katari.desktop.system.DesktopSystem
+import app.katari.desktop.system.desktopSystem
 import app.katari.desktop.update.NewerLibraryWindow
 import app.katari.desktop.window.KatariWindow
 import app.katari.desktop.window.WindowThreadFreezes
 import app.katari.telemetry.TelemetryHost
 import app.katari.ui.host.AppProcessStart
+import app.katari.ui.viewer.player.Layer
 import coil3.SingletonImageLoader
+import eu.kanade.tachiyomi.ui.main.link.LaunchLinks
 import kotlinx.coroutines.runBlocking
 import java.nio.file.Path
 import kotlin.concurrent.thread
 import kotlin.system.exitProcess
 
 fun main(arguments: Array<String>) {
-    val operatingSystem = DesktopOperatingSystem.current()
-    useCNumberFormat(operatingSystem)
+    val system = desktopSystem()
+    system.prepareProcess()
     // Before anything of the app's: the check only talks to the system and to the app that started it
     SignInCheckProcess.configurationIn(arguments)?.let { configuration ->
-        SignInCheckProcess.run(systemSignInCheck(operatingSystem), configuration)
+        SignInCheckProcess.run(system.signInCheck(), configuration)
     }
-    if (FirstArchiveBuild.isRequestedIn(arguments)) FirstArchiveBuild.run()
-    val directories = systemDesktopDirectories(operatingSystem)
+    if (FirstArchiveBuild.isRequestedIn(arguments)) FirstArchiveBuild.run(system)
+    val directories = system.directories
     val crashReport = CrashReportArgument.reportIn(arguments)
     val graph = if (crashReport == null) {
         // As on Android, the crash screen's run installs no crash handling, which would answer a crash of the crash
         // screen by opening it again
         AppProcessStart.installCrashHandling(
-            RelaunchCrashPresenter(directories, AppRelaunch(systemAppInstallation(operatingSystem))),
+            RelaunchCrashPresenter(directories, AppRelaunch(system.installation())),
         )
         val launch = LaunchArguments.read(arguments.asList(), workingDirectory = Path.of("").toAbsolutePath())
-        val instance = claimInstance(systemSingleInstance(operatingSystem, directories), launch)
-        createGraph(directories).also { graph ->
+        val instance = claimInstance(system.singleInstance(directories), launch)
+        createGraph(system).also { graph ->
             if (isFromNewerVersion(directories.database.toFile())) {
                 // So the newer version opens while this one still shows the way to it
                 instance.release()
                 startNewerLibrary(graph)
             } else {
-                startApp(graph, instance, launch)
+                startApp(graph, system, instance, launch)
                 // Before a restart's launch, which would otherwise hand its request to this ending process
                 instance.stopAnswering()
             }
@@ -75,7 +70,7 @@ fun main(arguments: Array<String>) {
     } else {
         // Claims nothing: the instance that crashed may not have ended when the crash screen opens, and a restart from
         // the crash screen is a normal launch, which claims the instance then
-        createGraph(directories).also { graph -> startCrashReport(graph, crashReport) }
+        createGraph(system).also { graph -> startCrashReport(graph, crashReport) }
     }
     graph.appRestart.relaunchIfRequested()
     exitProcess(0)
@@ -95,20 +90,21 @@ private fun claimInstance(singleInstance: SingleInstance, launch: LaunchArgument
     exitProcess(1)
 }
 
-private fun createGraph(directories: DesktopDirectories): DesktopGraph {
-    val graph = createDesktopGraph(directories).also(AppProcessStart::registerProfilePreferenceOwners)
+private fun createGraph(system: DesktopSystem): DesktopGraph {
+    val graph = createDesktopGraph(system, system.directories).also(AppProcessStart::registerProfilePreferenceOwners)
     // Before any window composes, so every window, the crash screen's too, is in the app's language
     graph.preferenceAppLocaleStore.applyAtStart()
     return graph
 }
 
-private fun startApp(graph: DesktopGraph, instance: InstanceClaim.Running, launch: LaunchArguments) {
-    AppProcessStart.installLogging(graph)
-    AppProcessStart.startTelemetry(graph, TelemetryHost(DesktopBuildInfo.VERSION_NAME))
+private fun startApp(
+    graph: DesktopGraph,
+    system: DesktopSystem,
+    instance: InstanceClaim.Running,
+    launch: LaunchArguments,
+) {
+    AppProcessStart.startApp(graph, TelemetryHost(DesktopBuildInfo.VERSION_NAME, system.telemetryProperties()))
     launch.logIgnored()
-    AppProcessStart.runAppUpgradeMigrations(graph)
-    AppProcessStart.startSourceLanguageRecord(graph)
-    AppProcessStart.startSync(graph)
     // Before anything starts AWT, which fixes the window toolkit for the run
     graph.displayBackend.start()
     SingletonImageLoader.setSafe { graph.imageLoader }
@@ -118,10 +114,8 @@ private fun startApp(graph: DesktopGraph, instance: InstanceClaim.Running, launc
     graph.startExtensionHost()
     // As Android takes away a dead process's ongoing notifications: work an earlier run left showing ended with it
     graph.desktopNotifications.resume()
-    // Desktop's counterpart of WorkManager, which Android starts before the app's own start-up: the pending work
-    // reads the profile and its sources, so it resumes once both are ready, before the first window opens
-    graph.persistedWorkResume.start()
-    graph.profileRelock.start()
+    // Work reads the profile and its sources, so it runs once both are ready, before the first window opens
+    graph.desktopBackgroundWork.start()
     // The warmups build the source manager, which needs the extension host. On a thread of their own, as the window
     // thread would hold back the window and every frame after it until they are done
     AppProcessStart.scheduleWarmups({ warmups -> val _ = thread(name = "Startup warmups") { warmups.run() } }) { graph }
@@ -133,9 +127,9 @@ private fun startApp(graph: DesktopGraph, instance: InstanceClaim.Running, launc
     graph.appUpdateTrayNotification.start()
     runWindow(graph) {
         KatariWindow(graph, laterLaunches = instance.requests) {
-            HomeWindowContent(startup, graph.activeProfileLock, graph.homeDestinations) { navigator ->
-                graph.windowAnimePlayer.Host(navigator)
-                DesktopAppUpdatePrompt(graph.appInstallation, graph.appUpdateController, navigator)
+            HomeWindowContent(startup) { navigator ->
+                graph.animePlayerScreens.Layer(navigator)
+                AppUpdatePrompt(navigator)
             }
             // They wait in the destinations until the home has started, as a later launch's do
             LaunchedEffect(Unit) { LaunchLinks.open(launch.links, graph.homeDestinations) }

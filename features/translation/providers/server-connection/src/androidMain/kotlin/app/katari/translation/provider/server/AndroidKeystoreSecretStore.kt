@@ -1,9 +1,7 @@
 package app.katari.translation.provider.server
 
 import android.content.Context
-import dev.icerock.moko.resources.StringResource
-import tachiyomi.i18n.MR
-import tachiyomi.i18n.server_connection_security_description
+import tachiyomi.i18n.*
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -15,7 +13,14 @@ internal class AndroidKeystoreSecretStore(private val context: Context) : Secret
 
     override val isAvailable: Boolean = true
 
-    override val description: StringResource = MR.strings.server_connection_security_description
+    override val texts = SecretStoreTexts(
+        serverKeyNote = MR.strings.server_connection_security_description,
+        passwordNote = PlatformStrings.subtitle_account_password_note,
+        unavailableNote = null,
+        syncSignInUnreadable = PlatformStrings.sync_status_token_unreadable,
+        syncSignInUnreadableHelp = PlatformStrings.sync_token_unreadable_help,
+        readAgain = PlatformStrings.sync_action_read_sign_in_again,
+    )
 
     override fun read(connection: ServerConnectionId): String? = store(connection).read()
 

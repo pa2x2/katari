@@ -14,12 +14,13 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import tachiyomi.core.common.storage.StorageFileResolver
+import tachiyomi.core.common.storage.openInputStream
+import tachiyomi.core.common.storage.openOutputStream
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.storage.DocumentUri
 import java.io.IOException

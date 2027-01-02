@@ -62,7 +62,7 @@ fun MissingExtensionsSheet(onDismissRequest: () -> Unit, onOpenStores: () -> Uni
     val graph = LocalAppUiGraph.current
     val systemPackages = remember { graph.extensionSystemPackages }
     val context = currentPlatformContext()
-    val permissionMissing = systemPackages.isInstallPermissionMissing()
+    val permissionMissing = systemPackages?.isInstallPermissionMissing() == true
     var trustingKey by rememberSaveable { mutableStateOf<String?>(null) }
 
     Sheet(onDismissRequest = onDismissRequest, frame = ScreenFrame.Wide, capHeight = true) {

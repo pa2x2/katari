@@ -55,7 +55,6 @@ import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.presentation.browse.immersive.EntryImmersivePositionState
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.presentation.util.rememberSourceErrorPresentation
-import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpenMessages
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -105,7 +104,6 @@ internal fun EntryImmersiveContent(
     val pagerState = rememberPagerState(initialPage = initialPageInBounds, pageCount = itemCount)
     val scope = rememberCoroutineScope()
     val entryOpenFeature = remember { graph.entryOpenFeature }
-    val openMessages = rememberEntryOpenMessages()
     val immersiveFeature = remember { graph.entryImmersiveFeature }
     val currentOnPageSettled by rememberUpdatedState(onPageSettled)
     val currentOnNearEnd by rememberUpdatedState(onNearEnd)
@@ -242,13 +240,12 @@ internal fun EntryImmersiveContent(
                                     chapter?.id == openTarget.childId
                                 ) {
                                     { place ->
-                                        val result = entryOpenFeature.open(
+                                        val _ = entryOpenFeature.open(
                                             context = context,
                                             entry = entry,
                                             chapter = chapter,
                                             options = place.openOptions(),
                                         )
-                                        openMessages.report(entry.type, result)
                                     }
                                 } else {
                                     null

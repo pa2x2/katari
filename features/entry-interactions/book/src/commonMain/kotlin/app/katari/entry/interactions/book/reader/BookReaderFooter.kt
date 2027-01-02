@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.core.platform.power.PowerSource
+import app.katari.core.platform.time.SystemClockFormat
 import app.katari.entry.viewer.chrome.ui.position.ReaderPageIndicator
 import app.katari.entry.viewer.chrome.ui.position.ReaderProgressIndicator
 import app.katari.entry.viewer.chrome.ui.position.ReaderUnderPages
@@ -37,6 +38,7 @@ internal fun BookReaderFooterRow(
     progress: BookReaderProgress?,
     showsTimeAndBattery: Boolean,
     powerSource: PowerSource,
+    clockFormat: SystemClockFormat,
     modifier: Modifier = Modifier,
 ) {
     Box(
@@ -50,6 +52,7 @@ internal fun BookReaderFooterRow(
                 progress = progress,
                 showsTimeAndBattery = showsTimeAndBattery,
                 powerSource = powerSource,
+                clockFormat = clockFormat,
                 modifier = Modifier.padding(vertical = KatariTheme.spacing.xxs),
             )
         }
@@ -57,8 +60,8 @@ internal fun BookReaderFooterRow(
 }
 
 /**
- * What sits under the page: the progress when it is shown as text, between the time and the battery from
- * [powerSource] when [showsTimeAndBattery]. Progress drawn along the page edge leaves the footer to the time and
+ * What sits under the page: the progress when it is shown as text, between the time in [clockFormat] and the battery
+ * from [powerSource] when [showsTimeAndBattery]. Progress drawn along the page edge leaves the footer to the time and
  * battery. Under a two-page spread each page gets its own number, centred under it. Half-open like a book, a single
  * number or percentage sits under the end half rather than on the crease. The footer keeps clear of a side cutout like
  * the pages do, so its middle lines up with theirs.
@@ -68,6 +71,7 @@ private fun BookReaderFooter(
     progress: BookReaderProgress?,
     showsTimeAndBattery: Boolean,
     powerSource: PowerSource,
+    clockFormat: SystemClockFormat,
     modifier: Modifier = Modifier,
 ) {
     val footerProgress = progress?.takeIf { it.usesFooter }
@@ -77,7 +81,7 @@ private fun BookReaderFooter(
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
         contentAlignment = Alignment.Center,
     ) {
-        if (showsTimeAndBattery) TimeAndBattery(powerSource)
+        if (showsTimeAndBattery) TimeAndBattery(powerSource, clockFormat)
         if (footerProgress != null) {
             val page = footerProgress as? BookReaderProgress.Page
             val facingPage = page?.facingPage
@@ -101,8 +105,8 @@ private fun BookReaderFooter(
 
 /** The time and the battery's charge, at the footer's two ends; the battery shows once its charge is known. */
 @Composable
-private fun BoxScope.TimeAndBattery(powerSource: PowerSource) {
-    val time by rememberDeviceTime()
+private fun BoxScope.TimeAndBattery(powerSource: PowerSource, clockFormat: SystemClockFormat) {
+    val time by rememberDeviceTime(clockFormat)
     val battery by remember(powerSource) { powerSource.batteryPercent() }.collectAsState(null)
     ReaderProgressIndicator(
         text = time,

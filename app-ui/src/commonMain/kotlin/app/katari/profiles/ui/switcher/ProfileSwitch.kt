@@ -17,9 +17,11 @@ suspend fun switchToProfile(
 ): Boolean {
     if (profileManager.profileRequiresAuthNow(profile.id)) {
         if (!profileUnlock.unlock(context, listOf(profile.name))) return false
-        lock.unlocked(profile.id)
+        profileManager.markProfileAuthenticated(profile.id)
     }
     onBeforeSwitch()
     profileManager.setActiveProfile(profile.id)
+    // Only now, as the profile left may be held, and its screens would show until the switch
+    lock.release()
     return true
 }

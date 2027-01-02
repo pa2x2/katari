@@ -3,6 +3,7 @@ package app.katari.ui.host
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.core.metro.StartupWarmup
 import app.katari.missingextensions.otherdevices.AskedUninstalls
+import app.katari.profiles.lock.ActiveProfileLock
 import app.katari.sync.client.capture.SyncCapture
 import app.katari.sync.client.extension.InstalledExtensionLog
 import app.katari.sync.client.restore.RestoreStamping
@@ -31,6 +32,8 @@ interface AppProcessGraph : MigrationGraph {
     val appScope: CoroutineScope
 
     val appBuild: AppBuild
+    val appPresence: AppPresence
+    val activeProfileLock: ActiveProfileLock
     val networkPreferences: NetworkPreferences
     val privacyPreferences: PrivacyPreferences
     val onboardingPreferences: OnboardingPreferences

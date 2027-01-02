@@ -1,7 +1,6 @@
 package app.katari.core.common.web
 
 import app.katari.core.common.platform.PlatformFacility
-import okhttp3.HttpUrl
 
 /**
  * Pages nobody sees, in which a site's challenge, such as Cloudflare's, runs its scripts and leaves the cookie that
@@ -18,7 +17,7 @@ interface ChallengePage {
      * of its own, until it is closed. Null where the calling thread is the one pages run on, which a caller waiting for
      * the page would stop. Called only where [isOffered].
      */
-    fun open(url: HttpUrl, headers: Map<String, String>, userAgent: String, events: ChallengePageEvents): Session?
+    fun open(url: String, headers: Map<String, String>, userAgent: String, events: ChallengePageEvents): Session?
 
     /** One open page. */
     fun interface Session {

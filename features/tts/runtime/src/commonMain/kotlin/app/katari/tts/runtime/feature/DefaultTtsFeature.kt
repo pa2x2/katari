@@ -1,5 +1,6 @@
 package app.katari.tts.runtime.feature
 
+import app.katari.core.platform.audio.AudioFocusHold
 import app.katari.language.api.identification.TextLanguageDetector
 import app.katari.language.api.tag.LanguageTag
 import app.katari.language.runtime.identification.AutomaticTextLanguageResolution
@@ -31,7 +32,6 @@ import app.katari.tts.api.voice.TtsVoice
 import app.katari.tts.api.voice.TtsVoiceId
 import app.katari.tts.api.voice.TtsVoiceInspection
 import app.katari.tts.api.voice.TtsVoiceSelection
-import app.katari.tts.runtime.audio.TtsAudioFocus
 import app.katari.tts.runtime.playback.RuntimeReadyTts
 import app.katari.tts.runtime.playback.TtsPlaybackCoordinator
 import app.katari.tts.runtime.preference.ProfileTtsPreferences
@@ -52,7 +52,7 @@ internal class DefaultTtsFeature(
     private val textLanguageDetectors: List<TextLanguageDetector>,
     private val preferences: ProfileTtsPreferences,
     scope: CoroutineScope,
-    audioFocus: TtsAudioFocus,
+    audioFocus: AudioFocusHold?,
 ) : TtsFeature {
     private val owner = Any()
     private val automaticLanguageResolver = AutomaticTextLanguageResolver(textLanguageDetectors)

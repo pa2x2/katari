@@ -1,6 +1,7 @@
 package app.katari.sync.client.trigger
 
 import app.katari.core.platform.network.NetworkConnectivity
+import app.katari.core.work.WorkOutcome
 import app.katari.sync.client.connection.SyncConnection
 import app.katari.sync.client.localsource.send.LocalSending
 import app.katari.sync.client.localsource.send.LocalSendingProgress
@@ -18,7 +19,6 @@ import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
-import tachiyomi.domain.work.WorkOutcome
 import kotlin.time.Duration.Companion.minutes
 
 /** What a sync run started by the platform's background work does, the same on every platform. */
@@ -31,13 +31,14 @@ class SyncBackgroundRun(
     private val preferences: SyncPreferences,
     private val localTitles: LocalSendingProgress,
     private val network: NetworkConnectivity,
+    private val access: SyncBackgroundAccess? = null,
 ) {
     /**
      * A periodic sync, unless the person turned background sync off or the system restricts background work now;
      * the next period tries again, so it never asks to be retried.
      */
     suspend fun periodic(): WorkOutcome {
-        if (!preferences.syncInBackground.get() || !work.allowsBackgroundSync()) return WorkOutcome.Done
+        if (!preferences.syncInBackground.get() || access?.allowsBackgroundSync() == false) return WorkOutcome.Done
         val _ = runs.runAndWait(SyncRequest())
         return WorkOutcome.Done
     }

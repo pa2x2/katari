@@ -25,8 +25,8 @@ internal class BookDownloadIndexStore private constructor(
 
     constructor(directories: AppPrivateDirectories, files: StorageFileResolver) : this(
         files = files,
-        indexFile = File(directories.noBackupFiles, INDEX_FILE_NAME),
-        legacyCacheFile = File(directories.cache, LEGACY_CACHE_FILE_NAME),
+        indexFile = File(directories.noBackupFiles.toFile(), INDEX_FILE_NAME),
+        legacyCacheFile = File(directories.cache.toFile(), LEGACY_CACHE_FILE_NAME),
     )
 
     /** Test and compatibility seam for an explicitly located index. */

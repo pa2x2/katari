@@ -3,7 +3,7 @@ package app.katari.gradle.libarchive
 import app.katari.gradle.download.PinnedFile
 import app.katari.gradle.extensions.katari
 import app.katari.gradle.nativelibrary.SourceArchive
-import app.katari.gradle.nativelibrary.linuxLibrary
+import app.katari.gradle.nativelibrary.desktopLibraries
 import app.katari.gradle.nativelibrary.nativeBuildCache
 import app.katari.gradle.nativelibrary.nativeBuildTools
 import app.katari.gradle.nativelibrary.provisionNativeBuildFiles
@@ -21,8 +21,8 @@ fun Project.libarchiveLibrary() {
         provisionNativeBuildFiles(tools, sources),
         provisionNativeSdkPackages(listOf("cmake;${tools.cmakeVersion}"), sdkDirectory),
     )
-    linuxLibrary("buildLibarchiveLinuxX64", tools, sources, sdkDirectory, prerequisites) {
-        description = "Compiles libarchive for x86_64 Linux."
+    desktopLibraries("buildLibarchive", tools, { sources }, sdkDirectory, prerequisites) {
+        description = "Compiles libarchive for ${target.get().libraryBuild}."
     }
 }
 

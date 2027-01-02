@@ -1,5 +1,6 @@
 package app.katari.sourcemigration.execution
 
+import app.katari.core.work.WorkOutcome
 import app.katari.entry.interactions.migration.EntryMigrationExecuteIntent
 import app.katari.entry.interactions.migration.EntryMigrationExecutionResult
 import app.katari.entry.interactions.migration.EntryMigrationFeature
@@ -22,7 +23,6 @@ import kotlinx.coroutines.CancellationException
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.repository.EntryRepository
-import tachiyomi.domain.work.WorkOutcome
 
 class SourceMigrationExecutionRunner(
     private val store: SourceMigrationSessionStore,

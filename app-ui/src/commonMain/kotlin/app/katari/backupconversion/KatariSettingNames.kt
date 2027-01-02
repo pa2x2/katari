@@ -81,8 +81,8 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
     )
     put(
         listOf(library, MR.strings.pref_chapter_lists),
-        "pref_chapter_swipe_end_action" to platformPresentation.chapterSwipeToEndLabel,
-        "pref_chapter_swipe_start_action" to platformPresentation.chapterSwipeToStartLabel,
+        "pref_chapter_swipe_end_action" to platformPresentation.pointer.chapterSwipeToEndLabel,
+        "pref_chapter_swipe_start_action" to platformPresentation.pointer.chapterSwipeToStartLabel,
         "mark_duplicate_read_chapter_read" to MR.strings.pref_mark_duplicate_read_chapter_read,
         "pref_hide_missing_chapter_indicators" to MR.strings.pref_hide_missing_chapter_indicators,
     )
@@ -165,7 +165,7 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
     val downloads = MR.strings.downloads
     put(
         listOf(downloads),
-        "pref_download_only_over_wifi_key" to platformPresentation.downloadOnlyOnUnmeteredLabel,
+        "pref_download_only_over_wifi_key" to platformPresentation.network.downloadOnlyOnUnmeteredLabel,
     )
     put(
         listOf(downloads, MR.strings.pref_category_download_behavior),
@@ -302,11 +302,11 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
     put(
         listOf(reader),
         "pref_default_reading_mode_key" to MR.strings.pref_viewer_type,
-        "pref_double_tap_anim_speed" to platformPresentation.doubleTapAnimationSpeedLabel,
+        "pref_double_tap_anim_speed" to platformPresentation.pointer.doubleTapAnimationSpeedLabel,
         "pref_show_reading_mode" to MR.strings.pref_show_reading_mode,
-        "reader_navigation_overlay_on_start" to platformPresentation.showPageZonesOverlayLabel,
+        "reader_navigation_overlay_on_start" to platformPresentation.pointer.showPageZonesOverlayLabel,
         LegacyPageTransitionsConversion.LEGACY_MANGA_KEY to MR.strings.pref_page_turn,
-        "pref_reader_load_ahead_only_over_wifi" to platformPresentation.loadAheadOnlyOnUnmeteredLabel,
+        "pref_reader_load_ahead_only_over_wifi" to platformPresentation.network.loadAheadOnlyOnUnmeteredLabel,
     )
     // Both readers' e-ink screen, which the comic reader's flash on page change became
     put(
@@ -340,8 +340,8 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
     )
     put(
         listOf(reader, MR.strings.pager_viewer),
-        "reader_navigation_mode_pager" to platformPresentation.pageZonesLabel,
-        "reader_tapping_inverted" to platformPresentation.invertPageZonesLabel,
+        "reader_navigation_mode_pager" to platformPresentation.pointer.pageZonesLabel,
+        "reader_tapping_inverted" to platformPresentation.pointer.invertPageZonesLabel,
         "pref_image_scale_type_key" to MR.strings.pref_image_scale_type,
         "pref_zoom_start_key" to MR.strings.pref_zoom_start,
         "crop_borders" to MR.strings.pref_crop_borders,
@@ -354,8 +354,8 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
     )
     put(
         listOf(reader, MR.strings.webtoon_viewer),
-        "reader_navigation_mode_webtoon" to platformPresentation.pageZonesLabel,
-        "reader_tapping_inverted_webtoon" to platformPresentation.invertPageZonesLabel,
+        "reader_navigation_mode_webtoon" to platformPresentation.pointer.pageZonesLabel,
+        "reader_tapping_inverted_webtoon" to platformPresentation.pointer.invertPageZonesLabel,
         "webtoon_side_padding" to MR.strings.pref_webtoon_side_padding,
         "reader_hide_threshold" to MR.strings.pref_hide_threshold,
         "crop_borders_webtoon" to MR.strings.pref_crop_borders,
@@ -363,7 +363,7 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
         "pref_dual_page_invert_webtoon" to MR.strings.pref_dual_page_invert,
         "pref_dual_page_rotate_webtoon" to MR.strings.pref_page_rotate,
         "pref_dual_page_rotate_invert_webtoon" to MR.strings.pref_page_rotate_invert,
-        "pref_enable_double_tap_zoom_webtoon" to platformPresentation.doubleTapZoomLabel,
+        "pref_enable_double_tap_zoom_webtoon" to platformPresentation.pointer.doubleTapZoomLabel,
         "webtoon_disable_zoom_out" to MR.strings.pref_webtoon_disable_zoom_out,
     )
     put(
@@ -377,7 +377,8 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
     put(
         listOf(reader, MR.strings.pref_reader_actions),
         "reader_long_tap" to (
-            platformPresentation.pageActionsOnLongPressLabel ?: MR.strings.backup_conversion_setting_page_actions
+            platformPresentation.pointer.pageActionsOnLongPressLabel
+                ?: MR.strings.backup_conversion_setting_page_actions
             ),
         "create_folder_per_manga" to MR.strings.pref_create_folder_per_manga,
     )

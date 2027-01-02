@@ -5,12 +5,13 @@ import androidx.compose.ui.Modifier
 import app.katari.video.engine.spi.player.VideoPlayer
 
 /**
- * How the viewer acts on the watched picture. Android's are the touch gestures on the video's own view; desktop's are
- * the mouse and keys. The screen draws everything else over the picture.
+ * How the viewer acts on the watched picture, which a platform picks by what it is used with: touch
+ * ([TouchVideoPlayerInput]), a mouse and keys ([PointerVideoPlayerInput]) or a remote ([RemoteVideoPlayerInput]). The
+ * screen draws everything else over the picture.
  */
 internal interface VideoPlayerInput {
     /**
-     * Whether the input's pointer hovers, as desktop's mouse does: the controls stay up under it, and the timeline
+     * Whether the input's pointer hovers, as a mouse that is always there does: the controls stay up under it, and the timeline
      * previews under it. Where it doesn't, a mouse plugged in hovers once it is the pointer in use.
      */
     val hovers: Boolean

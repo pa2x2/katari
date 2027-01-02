@@ -74,7 +74,7 @@ fun EntryDownloadSettingsDialog(
                 }
                 if (choices?.reload?.failed == true) {
                     RowGroupNote(
-                        stringResource(platformPresentation.downloadOptionsFailedLabel),
+                        stringResource(platformPresentation.pointer.downloadOptionsFailedLabel),
                         tone = ContentTone.Error,
                     )
                 } else if (choices == null || choices.reload != null) {

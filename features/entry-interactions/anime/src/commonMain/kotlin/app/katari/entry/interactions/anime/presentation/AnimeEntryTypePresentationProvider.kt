@@ -72,7 +72,6 @@ internal object AnimeEntryTypePresentationProvider : EntryTypePresentationProvid
         noScanlatorsFoundLabel = MR.strings.no_release_groups_found,
         scanlatorNotCreditedLabel = MR.strings.scanlator_not_credited_episodes,
         noNextChildLabel = MR.strings.no_next_episode,
-        viewerUnavailableLabel = MR.strings.viewer_unavailable_watching,
         settingsTitle = MR.strings.episode_settings,
         setSettingsAsDefaultLabel = MR.strings.action_set_as_default,
         confirmSetSettingsAsDefaultLabel = MR.strings.confirm_set_episode_settings,

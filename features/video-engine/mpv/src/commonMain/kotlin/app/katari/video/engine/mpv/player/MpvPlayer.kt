@@ -61,6 +61,7 @@ import kotlinx.coroutines.launch
 import logcat.LogPriority
 import okhttp3.OkHttpClient
 import tachiyomi.core.common.util.system.logcat
+import java.io.File
 import java.io.IOException
 import kotlin.math.log2
 
@@ -410,7 +411,7 @@ internal class MpvPlayer(
         }
         session.post { client ->
             client.setString("glsl-shader-opts", values.joinToString(","))
-            client.setString("glsl-shaders", shaders.joinToString(PATH_LIST_SEPARATOR) { it.file })
+            client.setString("glsl-shaders", shaders.joinToString(File.pathSeparator) { it.file })
         }
     }
 
@@ -621,9 +622,9 @@ internal class MpvPlayer(
     }
 
     /**
-     * [atEnd] when mpv found nothing to play where it was asked to go. keep-open then shows the file's last frame, which
-     * moves the position to the end before mpv reports reaching it, so the end is judged here, while the asked position
-     * still stands: a failure keeps it as the position progress is saved at and a retry starts from.
+     * [atEnd] when mpv found nothing to play where it was asked to go. keep-open then shows the file's last frame,
+     * which moves the position to the end before mpv reports reaching it, so the end is judged here, while the asked
+     * position still stands: a failure keeps it as the position progress is saved at and a retry starts from.
      */
     private fun restartedPlayback(atEnd: Boolean) {
         if (!prepared) return
@@ -940,8 +941,6 @@ internal class MpvPlayer(
     private companion object {
         const val MPV_DEFAULT_CHOICE = "auto"
 
-        // mpv's separator in a list of paths on Linux and Android
-        const val PATH_LIST_SEPARATOR = ":"
         const val ADAPT_INTERVAL_MS = 2_000L
 
         // As often as the timeline needs while the position moves; while it stands, only the buffered part grows.

@@ -14,6 +14,7 @@ import eu.kanade.domain.base.InstallationPreferences
 import eu.kanade.domain.source.feed.FeedStateRepository
 import eu.kanade.domain.source.service.GlobalSourcePreferences
 import eu.kanade.tachiyomi.data.backup.destination.BackupDestinations
+import eu.kanade.tachiyomi.ui.stats.recap.delivery.StatisticsRecapSchedule
 import tachiyomi.core.common.preference.PlatformPreferenceFiles
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.domain.backup.service.BackupCreateSchedule
@@ -25,7 +26,6 @@ import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.library.service.LibraryUpdateSchedule
 import tachiyomi.domain.library.update.repository.LibraryUpdateRulesRepository
 import tachiyomi.domain.statistics.recap.StatisticsRecapRepository
-import tachiyomi.domain.statistics.service.StatisticsRecapSchedule
 
 /**
  * What the app version migrations read from the graph. Members are resolved when a migration reads them, so startup

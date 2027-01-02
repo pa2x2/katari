@@ -1,7 +1,6 @@
 package app.katari.desktop.di
 
-import app.katari.core.common.platform.DesktopOperatingSystem
-import app.katari.tts.provider.speechdispatcher.SpeechDispatcherContribution
+import app.katari.desktop.system.DesktopSystem
 import app.katari.tts.spi.contribution.TtsEngineContribution
 import app.katari.tts.spi.contribution.TtsProviderContribution
 import dev.zacsweers.metro.BindingContainer
@@ -13,14 +12,9 @@ import dev.zacsweers.metro.Provides
 object SpeechBindings {
     @Provides
     @ElementsIntoSet
-    fun speechProviders(operatingSystem: DesktopOperatingSystem): Set<TtsProviderContribution> =
-        when (operatingSystem) {
-            DesktopOperatingSystem.LINUX -> setOf(SpeechDispatcherContribution.provider)
-        }
+    fun speechProviders(system: DesktopSystem): Set<TtsProviderContribution> = system.speechProviders
 
     @Provides
     @ElementsIntoSet
-    fun speechEngines(operatingSystem: DesktopOperatingSystem): Set<TtsEngineContribution> = when (operatingSystem) {
-        DesktopOperatingSystem.LINUX -> setOf(SpeechDispatcherContribution.engine())
-    }
+    fun speechEngines(system: DesktopSystem): Set<TtsEngineContribution> = system.speechEngines()
 }

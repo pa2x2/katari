@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import app.katari.entry.interactions.manga.reader.text.session.MangaReaderTextProgress
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Translate
@@ -30,11 +32,12 @@ internal fun MangaReaderTextEdgeTab(
     modifier: Modifier = Modifier,
 ) {
     val expandLabel = stringResource(MR.strings.reader_text_controls_expand)
+    val startEdge = when (LocalLayoutDirection.current) {
+        LayoutDirection.Ltr -> MangaReaderTextControlsEdge.Left
+        LayoutDirection.Rtl -> MangaReaderTextControlsEdge.Right
+    }
     EdgeTab(
-        edge = when (edge) {
-            MangaReaderTextControlsEdge.Left -> TabEdge.Start
-            MangaReaderTextControlsEdge.Right -> TabEdge.End
-        },
+        edge = if (edge == startEdge) TabEdge.Start else TabEdge.End,
         onClick = onExpand,
         modifier = modifier,
     ) {

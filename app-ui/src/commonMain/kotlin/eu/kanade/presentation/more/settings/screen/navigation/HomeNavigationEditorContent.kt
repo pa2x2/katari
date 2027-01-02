@@ -251,7 +251,7 @@ internal fun HomeNavigationEditorContent(
                             .padding(bottom = overflowClearance),
                         verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
                     ) {
-                        RowGroupNote(text = stringResource(platformPresentation.navigationEditorInstructions))
+                        RowGroupNote(text = stringResource(platformPresentation.pointer.navigationEditorInstructions))
                         RowGroup(rows = listOf { StartupTabSelector(draft = draft, onDraftChange = onDraftChange) })
                         UnusedDestinations(
                             modifier = Modifier.padding(horizontal = KatariTheme.spacing.contentInset),

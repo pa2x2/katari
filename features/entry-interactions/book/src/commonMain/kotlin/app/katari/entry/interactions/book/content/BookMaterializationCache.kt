@@ -39,7 +39,7 @@ internal class BookMaterializationCache(
     private val maxCacheBytes: Long = MAX_CACHE_BYTES,
     private val maxResourceBytes: Long = MAX_RESOURCE_BYTES,
 ) : BookMaterializationStore {
-    constructor(directories: AppPrivateDirectories) : this(directories.cache.resolve(CACHE_DIRECTORY_NAME))
+    constructor(directories: AppPrivateDirectories) : this(directories.cache.toFile().resolve(CACHE_DIRECTORY_NAME))
 
     private val stateLock = Any()
     private val activeLeaseCounts = mutableMapOf<File, Int>()

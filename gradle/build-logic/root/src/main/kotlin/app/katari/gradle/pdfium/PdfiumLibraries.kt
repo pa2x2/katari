@@ -1,11 +1,12 @@
 package app.katari.gradle.pdfium
 
+import app.katari.gradle.desktop.DesktopTarget
 import app.katari.gradle.download.PinnedFile
 import app.katari.gradle.extensions.katari
 import app.katari.gradle.nativelibrary.SourceArchive
 import app.katari.gradle.nativelibrary.androidLibraries
+import app.katari.gradle.nativelibrary.desktopLibraries
 import app.katari.gradle.nativelibrary.jdkJniHeaders
-import app.katari.gradle.nativelibrary.linuxLibrary
 import app.katari.gradle.nativelibrary.nativeBuildCache
 import app.katari.gradle.nativelibrary.nativeBuildTools
 import app.katari.gradle.nativelibrary.provisionNativeBuildFiles
@@ -22,18 +23,25 @@ fun Project.pdfiumLibraries() {
         "arm64-v8a" to pdfiumBuild("android-arm64", katari.versions.pdfium.android.arm64.sha256.get()),
         "x86_64" to pdfiumBuild("android-x64", katari.versions.pdfium.android.x64.sha256.get()),
     )
-    val linux = pdfiumBuild("linux-x64", katari.versions.pdfium.linux.x64.sha256.get())
+    val desktop = DesktopTarget.entries.associateWith { target ->
+        val sha256 = when (target) {
+            DesktopTarget.LINUX_X64 -> katari.versions.pdfium.linux.x64.sha256
+        }
+        pdfiumBuild(target.libraryBuild, sha256.get())
+    }
     val sdkDirectory = extensions.getByType<KotlinMultiplatformAndroidComponentsExtension>().sdkComponents.sdkDirectory
     val prerequisites = listOf(
-        provisionNativeBuildFiles(tools, android.values + linux),
+        provisionNativeBuildFiles(tools, android.values + desktop.values),
         provisionNativeSdkPackages(listOf("ndk;${tools.ndkVersion}", "cmake;${tools.cmakeVersion}"), sdkDirectory),
     )
     androidLibraries("buildPdfLibrary", tools, { abi -> listOf(android.getValue(abi)) }, prerequisites) {
         description = "Compiles the PDFium bindings for ${abi.get()}."
     }
     val jniHeaders = jdkJniHeaders()
-    linuxLibrary("buildPdfLibraryLinuxX64", tools, listOf(linux), sdkDirectory, prerequisites) {
-        description = "Compiles the PDFium bindings for x86_64 Linux."
+    desktopLibraries("buildPdfLibrary", tools, { target ->
+        listOf(desktop.getValue(target))
+    }, sdkDirectory, prerequisites) {
+        description = "Compiles the PDFium bindings for ${target.get().libraryBuild}."
         this.jniHeaders.set(jniHeaders)
     }
 }

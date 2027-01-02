@@ -3,7 +3,6 @@ package app.katari.desktop.storage
 import app.katari.desktop.application.DesktopAppVariant
 import dev.zacsweers.metro.Inject
 import tachiyomi.core.common.storage.FolderProvider
-import java.io.File
 import java.nio.file.Path
 
 /**
@@ -14,8 +13,6 @@ import java.nio.file.Path
 class DesktopStorageFolderProvider(private val directories: DesktopDirectories) : FolderProvider {
     private val folder: Path
         get() = directories.home.resolve(DesktopAppVariant.current.displayName)
-
-    override fun directory(): File = folder.toFile()
 
     override fun path(): String = folder.toUri().toString()
 }

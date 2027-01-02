@@ -12,7 +12,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalUriHandler
 import app.katari.language.api.name.displayName
-import app.katari.platform.presentation.platformPresentation
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonSize
 import app.katari.presentation.kit.button.ButtonStyle
@@ -141,7 +140,7 @@ private fun serviceRows(
             title = stringResource(MR.strings.pref_subtitle_search_account, service.name),
             subtitle = when (state) {
                 SubtitleAccountState.Unavailable ->
-                    platformPresentation.subtitleAccountUnavailableNote?.let { stringResource(it) }
+                    account.unavailableNote?.let { stringResource(it) }
                 SubtitleAccountState.SignedOut ->
                     listOfNotNull(stringResource(MR.strings.pref_subtitle_search_not_signed_in), downloads)
                         .joinToLine()

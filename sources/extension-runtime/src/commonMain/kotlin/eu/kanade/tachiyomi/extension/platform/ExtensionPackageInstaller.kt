@@ -4,7 +4,7 @@ import app.katari.core.common.platform.PlatformFacility
 import eu.kanade.tachiyomi.extension.model.InstallStep
 import eu.kanade.tachiyomi.extension.util.ExtensionInstaller.InstallRoute
 import eu.kanade.tachiyomi.extension.util.ExtensionInstaller.UserActionBehavior
-import java.io.File
+import okio.Path
 
 /** Installs and uninstalls apk extensions on the platform, as the shared installer's queue hands them over. */
 @PlatformFacility
@@ -17,7 +17,7 @@ interface ExtensionPackageInstaller {
      */
     fun install(
         downloadId: Long,
-        apk: File,
+        apk: Path,
         extensionPackage: ExtensionPackage,
         userActionBehavior: UserActionBehavior,
         route: InstallRoute,

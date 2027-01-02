@@ -15,6 +15,7 @@ import app.katari.entry.interactions.anime.introtimes.theintrodb.TheIntroDbTimes
 import app.katari.entry.interactions.anime.media.session.AnimeMediaSessionProcessor
 import app.katari.entry.interactions.anime.mediamatch.MediaMatchEpisodeReader
 import app.katari.entry.interactions.anime.mediamatch.MediaMatchLookup
+import app.katari.entry.interactions.anime.navigation.AnimeOpenProcessor
 import app.katari.entry.interactions.anime.onlinesubtitle.SubtitleTargetLookup
 import app.katari.entry.interactions.anime.stream.StreamTypeProbe
 import app.katari.entry.interactions.child.EntryChildListFeature
@@ -24,7 +25,10 @@ import app.katari.entry.interactions.media.EntryMediaSessionProcessor
 import app.katari.entry.interactions.media.handoff.EntryProgressOffers
 import app.katari.entry.interactions.media.session.EntryMediaSessionEventSink
 import app.katari.entry.interactions.merge.EntryMergeNavigationFeature
+import app.katari.entry.interactions.navigation.EntryOpenProcessor
 import app.katari.entry.interactions.player.AddedSubtitleFiles
+import app.katari.entry.interactions.player.AnimePlayer
+import app.katari.entry.interactions.player.AnimePlayerDestination
 import app.katari.entry.interactions.runtime.EntryTypeKey
 import app.katari.entry.interactions.runtime.usage.ReadingSessionReports
 import app.katari.entry.interactions.settings.AnimePlayerPreferences
@@ -51,6 +55,7 @@ import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
 import eu.kanade.tachiyomi.ui.video.player.VideoStreamResolver
 import eu.kanade.tachiyomi.ui.video.player.picture.VideoPictureEnhancement
 import eu.kanade.tachiyomi.ui.video.player.settings.VideoSubtitleDefaultLookPage
+import eu.kanade.tachiyomi.ui.video.player.window.AnimePlayerHost
 import kotlinx.coroutines.CoroutineScope
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.domain.entry.interactor.GetEntryWithChapters
@@ -76,6 +81,14 @@ import tachiyomi.domain.source.service.SourceManager
 @ContributesTo(AppScope::class)
 @BindingContainer
 object AnimePlayerBindings {
+    @Provides
+    @IntoMap
+    @EntryTypeKey(EntryType.ANIME)
+    internal fun open(destination: AnimePlayerDestination): EntryOpenProcessor = AnimeOpenProcessor(destination)
+
+    @Provides
+    internal fun player(player: AnimePlayerHost): AnimePlayer = player
+
     @Provides
     @SingleIn(AppScope::class)
     internal fun resolveVideoStream(

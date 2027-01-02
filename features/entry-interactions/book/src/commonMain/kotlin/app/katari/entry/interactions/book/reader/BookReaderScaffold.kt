@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import app.katari.core.platform.clipboard.TextClipboard
 import app.katari.core.platform.power.PowerSource
+import app.katari.core.platform.time.SystemClockFormat
 import app.katari.entry.interactions.book.reader.layout.BookReaderRoundedCornerSafeArea
 import app.katari.entry.interactions.book.reader.layout.bookReaderPageInsets
 import app.katari.entry.interactions.book.reader.translation.BookSelectionTranslationController
@@ -41,6 +42,7 @@ internal fun BookReaderScaffold(
     modifier: Modifier = Modifier,
     showTimeAndBattery: Boolean,
     powerSource: PowerSource,
+    clockFormat: SystemClockFormat,
     translationController: BookSelectionTranslationController? = null,
     /** Takes what the translation popup copies. */
     textClipboard: TextClipboard,
@@ -89,6 +91,7 @@ internal fun BookReaderScaffold(
                     progress = progress,
                     showsTimeAndBattery = showTimeAndBattery,
                     powerSource = powerSource,
+                    clockFormat = clockFormat,
                     modifier = Modifier
                         .graphicsLayer { alpha = 0f }
                         .semantics {
@@ -106,6 +109,7 @@ internal fun BookReaderScaffold(
                         progress = progress,
                         showsTimeAndBattery = showTimeAndBattery,
                         powerSource = powerSource,
+                        clockFormat = clockFormat,
                     )
                 }
             }

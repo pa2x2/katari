@@ -17,7 +17,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * for every lookup made hundreds of sources wait their turn on a CPU busy loading classes, which at startup with
  * Yūzōnō's 250 extensions cost about a second.
  */
-internal class LoadPassSourceKeys(private val identities: SourceIdentityRepository) {
+class LoadPassSourceKeys(private val identities: SourceIdentityRepository) {
 
     private val readStarted = AtomicBoolean(false)
     private val known = CompletableDeferred<ConcurrentHashMap<SourceIdentity, Long>>()

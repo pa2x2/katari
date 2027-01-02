@@ -95,11 +95,6 @@ internal class VideoPlayerWatchInputTarget(
             !ui.subtitleEditorVisible &&
             !seekGestureModeActive
     override val speedBoostActive get() = speedBoost.value
-    override var ignoreNextSeekTapUp
-        get() = ui.ignoreNextGestureSeekTapUp
-        set(value) {
-            ui.ignoreNextGestureSeekTapUp = value
-        }
 
     override fun setSpeedBoostActive(active: Boolean) {
         speedBoost.value = active

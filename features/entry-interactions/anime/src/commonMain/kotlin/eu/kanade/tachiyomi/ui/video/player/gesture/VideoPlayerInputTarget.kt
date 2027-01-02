@@ -5,8 +5,8 @@ import eu.kanade.tachiyomi.ui.video.player.timing.VideoPlayerTiming
 import tachiyomi.domain.entry.model.PictureFraming
 
 /**
- * What the viewer's input on the picture reads and drives: Android's touch gestures, and desktop's mouse and keys,
- * which also reach the commands after the picture's own. Each event reads it anew, so an implementation answers from
+ * What the viewer's input on the picture reads and drives: touch gestures, and a mouse and keys, which also reach the
+ * commands after the picture's own. Each event reads it anew, so an implementation answers from
  * the screen's state at that moment rather than from values captured when it was built.
  */
 internal interface VideoPlayerInputTarget {
@@ -32,9 +32,6 @@ internal interface VideoPlayerInputTarget {
     val seekGestureModeActive: Boolean
     val speedBoostEligible: Boolean
     val speedBoostActive: Boolean
-
-    /** Set when a double tap has seeked, so the release of that tap doesn't seek a second time. */
-    var ignoreNextSeekTapUp: Boolean
 
     fun setSpeedBoostActive(active: Boolean)
 

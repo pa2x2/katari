@@ -1,6 +1,5 @@
 package app.katari.desktop.di
 
-import app.katari.desktop.extension.NoExtensionSystemPackages
 import app.katari.desktop.storage.DesktopDirectories
 import app.katari.extension.runtime.jvm.DesktopHostedExtensionFamilies
 import app.katari.extension.runtime.jvm.apk.DesktopExtensionPackages
@@ -15,7 +14,6 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
-import eu.kanade.tachiyomi.extension.ExtensionSystemPackages
 import eu.kanade.tachiyomi.extension.platform.ExtensionClassLoaders
 import eu.kanade.tachiyomi.extension.platform.ExtensionFiles
 import eu.kanade.tachiyomi.extension.platform.ExtensionHostStart
@@ -24,13 +22,11 @@ import eu.kanade.tachiyomi.extension.platform.ExtensionPackageInstaller
 import eu.kanade.tachiyomi.extension.platform.ExtensionPackages
 import eu.kanade.tachiyomi.extension.platform.HostedExtensionFamilies
 import eu.kanade.tachiyomi.extension.util.ExtensionLoader
+import okio.Path.Companion.toOkioPath
 
 /** The desktop host's answers to what the shared extension host asks the platform. */
 @BindingContainer
 interface ExtensionBindings {
-    @Binds
-    val NoExtensionSystemPackages.extensionSystemPackages: ExtensionSystemPackages
-
     @Binds
     val DesktopExtensionHostStart.extensionHostStart: ExtensionHostStart
 
@@ -41,9 +37,9 @@ interface ExtensionBindings {
         @Provides
         @SingleIn(AppScope::class)
         fun extensionFiles(directories: DesktopDirectories): ExtensionFiles = DesktopExtensionFiles(
-            fileExtensionRoot = directories.data.resolve("extensions").toFile(),
-            privateApkDir = directories.data.resolve("extension-apks").toFile(),
-            downloadDir = directories.cache.resolve("extension-downloads").toFile(),
+            fileExtensionRoot = directories.data.resolve("extensions").toOkioPath(),
+            privateApkDir = directories.data.resolve("extension-apks").toOkioPath(),
+            downloadDir = directories.cache.resolve("extension-downloads").toOkioPath(),
         )
 
         @Provides

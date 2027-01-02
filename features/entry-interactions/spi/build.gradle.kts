@@ -1,5 +1,3 @@
-import app.katari.gradle.extensions.desktop
-
 plugins {
     alias(katari.plugins.kotlin.multiplatform)
     alias(katari.plugins.compose)
@@ -13,7 +11,6 @@ kotlin {
 
         withHostTest { }
     }
-    desktop()
 
     sourceSets {
         commonMain {
@@ -33,17 +30,9 @@ kotlin {
                 implementation(libs.compose.multiplatform.foundation)
             }
         }
-        getByName("desktopMain") {
-            dependencies {
-                // Copying an image to the clipboard decodes it the way the readers draw it.
-                implementation(projects.core.image)
-            }
-        }
         androidMain {
             dependencies {
                 api(libs.androidx.appCompat)
-
-                implementation(libs.androidx.activity.compose)
             }
         }
         commonTest {

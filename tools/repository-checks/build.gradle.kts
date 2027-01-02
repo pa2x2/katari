@@ -6,10 +6,8 @@ plugins {
 }
 
 dependencies {
-    // What indexPlatformApis reads: each app's libraries, and the Android API's desktop stand-ins.
-    "platformApiDesktop"(projects.desktop)
-    // JCEF, which desktop code compiles against and the JetBrains Runtime carries, so no library of the app has it
-    "platformApiDesktop"(libs.jcef)
-    "platformApiAndroid"(projects.app)
+    // What indexPlatformApis reads: the app of every platform, and the Android API's desktop stand-ins.
+    "platformApi"(projects.app)
+    "platformApi"(projects.desktop)
     "platformApiAndroidStandIns"(projects.sources.extensionRuntime.androidCompat)
 }

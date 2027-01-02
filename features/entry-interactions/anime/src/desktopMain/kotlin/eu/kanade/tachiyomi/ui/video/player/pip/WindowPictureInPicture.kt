@@ -1,8 +1,9 @@
 package eu.kanade.tachiyomi.ui.video.player.pip
 
 import androidx.compose.runtime.Composable
-import app.katari.entry.interactions.player.AnimePlayerNavigation
 import app.katari.entry.interactions.player.AnimePlayerPictureInPictureWindow
+import app.katari.entry.interactions.player.AnimePlayerPlacement
+import app.katari.entry.interactions.player.AnimePlayerStage
 import eu.kanade.tachiyomi.ui.video.player.playback.VideoPlayerPlaybackSnapshot
 
 /**
@@ -13,11 +14,11 @@ import eu.kanade.tachiyomi.ui.video.player.playback.VideoPlayerPlaybackSnapshot
  */
 internal class WindowPictureInPicture(
     private val window: AnimePlayerPictureInPictureWindow,
-    private val navigation: () -> AnimePlayerNavigation,
-    private val inPictureInPicture: () -> Boolean,
+    private val stage: AnimePlayerStage,
+    private val close: () -> Unit,
 ) : VideoPlayerPictureInPicture {
     override val isInPictureInPictureMode: Boolean
-        get() = inPictureInPicture()
+        get() = stage.placement == AnimePlayerPlacement.PictureInPicture
 
     override val showsButton = true
 
@@ -31,20 +32,21 @@ internal class WindowPictureInPicture(
 
     override fun setEpisodeNavigation(onPreviousEpisode: (() -> Unit)?, onNextEpisode: (() -> Unit)?) = Unit
 
-    override fun enterFromControls() = navigation().enterPictureInPicture()
+    override fun enterFromControls() = stage.enterPictureInPicture()
+
+    // The system never enters it by itself
+    override fun stayOutUntilBack() = Unit
 
     @Composable
     override fun Window(scene: VideoPlayerPictureInPictureScene) {
         if (!isInPictureInPictureMode) return
-        val returnToPlayer = { navigation().bringToMainWindow() }
-        val close = { navigation().close() }
         window.Window(
             title = scene.title,
             aspectRatio = scene.input.videoAspectRatio,
-            onDoubleClick = returnToPlayer,
+            onDoubleClick = stage::bringToMainWindow,
             onCloseRequest = close,
         ) {
-            PictureInPictureContent(scene, onReturn = returnToPlayer, onClose = close)
+            PictureInPictureContent(scene, onReturn = stage::bringToMainWindow, onClose = close)
         }
     }
 }

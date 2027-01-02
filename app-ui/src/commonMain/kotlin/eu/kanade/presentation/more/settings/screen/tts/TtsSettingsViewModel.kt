@@ -14,7 +14,6 @@ import app.katari.tts.api.voice.TtsVoice
 import app.katari.tts.api.voice.TtsVoiceId
 import app.katari.tts.ui.settings.TtsSettingsController
 import app.katari.ui.di.AppUiScope
-import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
@@ -33,8 +32,7 @@ class TtsSettingsViewModel(
         feature = feature,
         hostActions = hostActions,
         scope = viewModelScope,
-        initialPreviewLanguage = (appLocale.current ?: Locale.getDefault())
-            .let { LanguageTag.parse(it.toLanguageTag()) }
+        initialPreviewLanguage = LanguageTag.parse(appLocale.current ?: Locale.getDefault().toLanguageTag())
             ?: LanguageTag.require("en"),
     )
     val state = controller.state

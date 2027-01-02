@@ -19,6 +19,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import tachiyomi.core.common.storage.StorageFile
+import tachiyomi.core.common.storage.openOutputStream
 import tachiyomi.data.DatabaseHandler
 import tachiyomi.domain.storage.service.StorageManager
 import tachiyomi.source.local.io.LocalSourceFileSystem

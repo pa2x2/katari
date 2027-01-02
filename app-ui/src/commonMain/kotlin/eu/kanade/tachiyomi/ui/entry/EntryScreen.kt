@@ -78,7 +78,6 @@ import eu.kanade.tachiyomi.ui.entry.merge.EntryMergeSheets
 import eu.kanade.tachiyomi.ui.entry.merge.MergeWithSheets
 import eu.kanade.tachiyomi.ui.entry.missingsource.EntryMissingSourceSheet
 import eu.kanade.tachiyomi.ui.entry.missingsource.MissingSourceViewModel
-import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpenMessages
 import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpener
 import eu.kanade.tachiyomi.ui.entry.related.RelatedEntriesDialog
 import eu.kanade.tachiyomi.ui.entry.related.RelatedEntriesViewModel
@@ -128,7 +127,6 @@ class EntryScreen(
         val scope = rememberCoroutineScope()
         val graph = LocalAppUiGraph.current
         val entryOpenFeature = remember { graph.entryOpenFeature }
-        val openMessages = rememberEntryOpenMessages()
         val opener = rememberEntryOpener()
         val entryConsumptionFeature = remember { graph.entryConsumptionFeature }
         val entryDownloadActionFeature = remember { graph.entryDownloadActionFeature }
@@ -138,7 +136,7 @@ class EntryScreen(
         val entryCatalogueFeature = remember { graph.entryCatalogueFeature }
         val webViewDestination = remember { graph.webViewDestination }
         val textClipboard = remember { graph.textClipboard }
-        val linkSharing = remember { graph.linkSharing }
+        val shareSheet = remember { graph.shareSheet }
         val viewModel = assistedMetroViewModel<EntryViewModel, EntryViewModel.Factory> {
             create(
                 context = context,
@@ -388,8 +386,7 @@ class EntryScreen(
                 // The page says so once it knows, and its button then leads to where it unlocks
                 if (chapter.isLockedAt(Clock.System.now().toEpochMilliseconds())) return@launch
                 if (startsOver) viewModel.marks.startOver(chapter)
-                val result = openChapter(context, entryOpenFeature, successState.entry, chapter)
-                openMessages.report(successState.entry.type, result)
+                val _ = openChapter(context, entryOpenFeature, successState.entry, chapter)
             }
             Unit
         }
@@ -414,8 +411,7 @@ class EntryScreen(
             navigateUp = navigator::pop,
             onChapterClicked = { chapter: EntryChapter ->
                 scope.launch {
-                    val result = openChapter(context, entryOpenFeature, successState.entry, chapter)
-                    openMessages.report(successState.entry.type, result)
+                    val _ = openChapter(context, entryOpenFeature, successState.entry, chapter)
                 }
                 Unit
             }.takeIf { openApplicable },
@@ -471,8 +467,7 @@ class EntryScreen(
                         openOnlyChapter(false)
                     } else {
                         scope.launch {
-                            val result = viewModel.continueEntry(context, successState.entry)
-                            openMessages.report(successState.entry.type, result)
+                            val _ = viewModel.continueEntry(context, successState.entry)
                         }
                     }
                     EntryMainAction.SignIn, EntryMainAction.SourceSettings ->
@@ -493,8 +488,8 @@ class EntryScreen(
             },
             onCoverClicked = { viewModel.showCoverDialog(EntryCoverPage.Cover) },
             onArtClicked = { viewModel.showCoverDialog(EntryCoverPage.Art) },
-            onShareClicked = { linkSharing.share(context, checkNotNull(availableWebView).url) }.takeIf {
-                availableWebView != null && linkSharing.isAvailable
+            onShareClicked = shareSheet?.let { sheet ->
+                availableWebView?.let { page -> { sheet.shareLink(context, page.url) } }
             },
             onDownloadActionClicked = viewModel.downloads::runBulkAction
                 .takeIf { bulkDownloadsAvailable },
@@ -560,7 +555,7 @@ class EntryScreen(
                     val target = viewModel.preview.openTarget(pageIndex)
                     if (target is EntryPreviewOpenTargetResult.Available) {
                         scope.launch {
-                            val result = openChapter(
+                            val _ = openChapter(
                                 context,
                                 entryOpenFeature,
                                 successState.entry,
@@ -569,7 +564,6 @@ class EntryScreen(
                                 }.chapter,
                                 target.pageIndex,
                             )
-                            openMessages.report(successState.entry.type, result)
                         }
                     }
                 }

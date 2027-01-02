@@ -37,7 +37,6 @@ import logcat.LogPriority
 import tachiyomi.core.common.storage.StorageFile
 import tachiyomi.core.common.storage.StorageFileResolver
 import tachiyomi.core.common.storage.StorageFileUriSerializer
-import tachiyomi.core.common.storage.extension
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.launchNonCancellable
 import tachiyomi.core.common.util.lang.withIOContext
@@ -96,7 +95,7 @@ internal class DownloadCache(
         .stateIn(scope, SharingStarted.WhileSubscribed(), false)
 
     private val diskCacheFile: File
-        get() = File(directories.cache, "dl_index_cache_v3")
+        get() = File(directories.cache.toFile(), "dl_index_cache_v3")
 
     private val rootDownloadsDirMutex = Mutex()
 

@@ -3,9 +3,9 @@ package app.katari.android.di
 import app.katari.android.locale.AppCompatLocaleStore
 import app.katari.android.time.DateFormatSystemClockFormat
 import app.katari.core.platform.locale.AppLocaleStore
+import app.katari.core.platform.time.SystemClockFormat
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
-import eu.kanade.presentation.util.SystemClockFormat
 
 @BindingContainer
 interface LanguageBindings {

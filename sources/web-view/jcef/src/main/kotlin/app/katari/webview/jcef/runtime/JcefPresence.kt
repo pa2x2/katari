@@ -6,7 +6,8 @@ import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import java.io.File
 import kotlin.io.path.Path
-import kotlin.io.path.exists
+import kotlin.io.path.isDirectory
+import kotlin.io.path.useDirectoryEntries
 
 sealed interface JcefPresence {
     /**
@@ -29,7 +30,11 @@ internal object JcefPresenceCheck {
     fun check(): JcefPresence {
         if (ModuleLayer.boot().findModule(JCEF_MODULE).isEmpty) return JcefPresence.Absent
         val libraryPath = System.getProperty(RUNTIME_LIBRARY_PATH).orEmpty().split(File.pathSeparator)
-        val missing = NATIVE_FILES.filter { file -> libraryPath.none { directory -> Path(directory, file).exists() } }
+            .map(::Path)
+            .filter { it.isDirectory() }
+        val missing = NATIVE_FILES.filter { file ->
+            libraryPath.none { directory -> directory.useDirectoryEntries(file) { it.any() } }
+        }
         if (missing.isNotEmpty()) {
             logcat(LogPriority.WARN) { "The Java runtime has JCEF but not its native files $missing" }
             return JcefPresence.Absent
@@ -42,8 +47,9 @@ private const val JCEF_MODULE = "jcef"
 
 private const val RUNTIME_LIBRARY_PATH = "sun.boot.library.path"
 
+// As globs: what the name of a program ends with is the operating system's
 private val NATIVE_FILES = listOf(
-    Chromium.SERVER_EXECUTABLE,
+    "${Chromium.SERVER}{,.exe}",
     System.mapLibraryName("cef"),
     // Shared memory between the app and the server, which carries the pictures of the pages
     System.mapLibraryName("shared_mem_helper"),

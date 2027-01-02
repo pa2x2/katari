@@ -11,6 +11,7 @@ import app.katari.entry.interactions.reader.settings.ReadingMode
 import app.katari.entry.viewer.settings.ui.binding.ViewerSettingChipsRow
 import app.katari.entry.viewer.settings.ui.binding.ViewerSettingTiles
 import app.katari.entry.viewer.settings.ui.binding.ViewerSettingToggleRow
+import app.katari.entry.viewer.settings.ui.device.ViewerDeviceControls
 import app.katari.entry.viewer.settings.updateEntry
 import app.katari.presentation.kit.chip.FilterChip
 import app.katari.presentation.kit.content.PageBackgroundPicture
@@ -41,6 +42,7 @@ private val themes = mapOf(
 @Composable
 internal fun ColumnScope.AppearanceSettingsPage(
     screenModel: ReaderSettingsScreenModel,
+    deviceControls: ViewerDeviceControls,
     showsImageEnhancement: Boolean,
 ) {
     val settings = screenModel.settings
@@ -64,7 +66,7 @@ internal fun ColumnScope.AppearanceSettingsPage(
     ImageEnhancementSettings(settings, screenModel.pageEnhancement, bringIntoView = showsImageEnhancement)
 
     RowGroupGap()
-    ColorFilterSettings(screenModel)
+    ColorFilterSettings(screenModel, deviceControls)
 }
 
 @Composable

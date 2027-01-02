@@ -14,10 +14,9 @@ internal actual object PostHogClient {
         onActivityResumed: (name: String) -> Unit,
         scope: CoroutineScope,
     ) {
-        val session = LinuxSession.read().properties
         val beforeSend = PostHogBeforeSend { event ->
             addedProperties(event.event, null)?.let { added ->
-                event.copy { properties = added + session + properties }
+                event.copy { properties = added + host.systemProperties + properties }
             }
         }
         val config = PostHogConfig(token) {

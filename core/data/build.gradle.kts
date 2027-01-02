@@ -1,5 +1,3 @@
-import app.katari.gradle.extensions.desktop
-
 plugins {
     alias(katari.plugins.kotlin.multiplatform)
     alias(katari.plugins.spotless)
@@ -16,16 +14,15 @@ kotlin {
         // TODO(antsy): Remove when https://youtrack.jetbrains.com/issue/KT-83319 is resolved
         withHostTest { }
     }
-    desktop()
 
     sourceSets {
         commonMain {
             dependencies {
                 implementation(projects.features.entryViewerSettingsApi)
                 implementation(projects.sources.entrySourceApi)
-                implementation(projects.sources.sourceApi)
                 implementation(projects.core.domain)
                 implementation(projects.core.common)
+                implementation(projects.core.metro)
 
                 implementation(libs.kotlinx.serialization.json)
                 implementation(libs.kotlinx.serialization.jsonOkio)

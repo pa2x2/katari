@@ -2,6 +2,8 @@ package app.katari.entry.interactions.anime.download.staging
 
 import tachiyomi.core.common.storage.ListedStorageFile
 import tachiyomi.core.common.storage.StorageFile
+import tachiyomi.core.common.storage.openInputStream
+import tachiyomi.core.common.storage.openOutputStream
 import java.io.Closeable
 import java.io.IOException
 import java.io.OutputStream
@@ -76,7 +78,7 @@ internal class StagingFolder(
 
     private fun append(line: String) {
         val output = journal ?: openJournal().also { journal = it }
-        // One write per record, unbuffered, so a killed process leaves whole records and at most one partial line.
+        // One write per record, handed on at once, so a killed process leaves whole records and at most one partial line.
         output.write(line.toByteArray())
         output.flush()
     }

@@ -21,10 +21,10 @@ import tachiyomi.domain.source.repository.SourceRepository
 @Inject
 class ExtensionUninstalls(
     private val extensions: ExtensionManagement,
-    private val systemPackages: ExtensionSystemPackages,
     private val sourceRepository: SourceRepository,
     private val profileProvider: ActiveProfileProvider,
     private val otherDevices: OtherDeviceExtensions,
+    private val systemPackages: ExtensionSystemPackages? = null,
 ) {
     private val _question = MutableStateFlow<UninstallQuestion?>(null)
 
@@ -44,7 +44,7 @@ class ExtensionUninstalls(
                 .filter { openProfileId in counts[it].orEmpty() },
             otherDevices = otherDevices.devicesWith(chosen.map { it.pkgName }),
         )
-        val asksElsewhere = agreed || chosen.all(systemPackages::asksBeforeUninstall)
+        val asksElsewhere = agreed || chosen.all { systemPackages?.asksBeforeUninstall(it) == true }
         if (question.titleCount > 0 || question.otherDevices.isNotEmpty() || !asksElsewhere) {
             _question.value = question
         } else {

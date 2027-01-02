@@ -9,6 +9,7 @@ import app.katari.video.engine.mpv.client.MpvSessionHost
 import app.katari.video.engine.mpv.client.MpvUnavailableException
 import app.katari.video.engine.mpv.client.libMpv
 import app.katari.video.engine.mpv.render.MpvRenderer
+import app.katari.video.engine.mpv.system.MpvSystem
 import app.katari.video.engine.spi.player.ComposeVideoOutput
 import app.katari.video.engine.spi.player.VideoOutput
 import logcat.LogPriority
@@ -26,7 +27,10 @@ import java.util.concurrent.atomic.AtomicInteger
  * an output that shows VA-API's frames without a copy; its picture goes to whichever [ComposeVideoOutput] is set. Where
  * no renderer can start, mpv decodes with `vo=null` and nothing is drawn.
  */
-internal class DesktopMpvSession(private val host: MpvSessionHost) : MpvSession {
+internal class DesktopMpvSession(
+    private val host: MpvSessionHost,
+    private val system: MpvSystem,
+) : MpvSession {
     private val executor = Executors.newSingleThreadExecutor { task ->
         Thread(task, "mpv-${sessions.incrementAndGet()}").apply { isDaemon = true }
     }
@@ -104,7 +108,7 @@ internal class DesktopMpvSession(private val host: MpvSessionHost) : MpvSession 
         this.mpv = mpv
         this.client = client
         events = MpvEventPump(mpv, client, host, "${Thread.currentThread().name}-events").also { it.start() }
-        renderer = if (host.showsPictures) MpvRenderer(mpv, handle).takeIf { it.start() } else null
+        renderer = if (host.showsPictures) MpvRenderer(mpv, handle, system).takeIf { it.start() } else null
         if (renderer != null) client.setString("vo", RENDERED_OUTPUT)
         phase = Phase.Live
         host.started(client)

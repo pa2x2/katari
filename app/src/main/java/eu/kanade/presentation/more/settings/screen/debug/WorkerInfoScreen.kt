@@ -15,6 +15,7 @@ import androidx.compose.ui.util.fastForEach
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.WorkInfo
+import androidx.work.WorkManager
 import androidx.work.WorkQuery
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.ContentCopy
@@ -38,7 +39,6 @@ import eu.kanade.presentation.util.Screen
 import eu.kanade.presentation.util.rememberDateTimeFormatter
 import eu.kanade.tachiyomi.util.lang.toDateTimestampString
 import eu.kanade.tachiyomi.util.system.copyToClipboard
-import eu.kanade.tachiyomi.util.system.workManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -130,7 +130,7 @@ class WorkerInfoScreen : Screen() {
     internal class Model(
         application: Application,
     ) : ViewModel() {
-        private val workManager = application.workManager
+        private val workManager = WorkManager.getInstance(application)
 
         /** Set by the screen, which resolves the app's date and time formats; null until it has. */
         val dateTimeFormat = MutableStateFlow<DateTimeFormatter?>(null)

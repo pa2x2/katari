@@ -18,6 +18,7 @@ class AndroidPreferenceFiles(private val application: Application) : PlatformPre
         PlatformPreferenceFile.MANGA_CHAPTERS_TO_DELETE -> named("chapters_to_delete")
         PlatformPreferenceFile.ANIME_DOWNLOAD_QUEUE -> named("active_anime_downloads")
         PlatformPreferenceFile.LEGACY_BOOK_DOWNLOAD_QUEUE -> named("active_book_downloads")
+        PlatformPreferenceFile.LEGACY_DOWNLOAD_EXECUTION -> named("entry_download_execution")
     }
 
     private fun named(name: String) =

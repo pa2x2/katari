@@ -4,7 +4,6 @@ import app.katari.core.archive.ZipWriter
 import app.katari.core.image.decode.imageFileExtension
 import app.katari.core.image.decode.imageFileFormat
 import app.katari.core.platform.PlatformContext
-import app.katari.entry.interactions.download.EntryDownloadEntryIdentity
 import app.katari.entry.interactions.download.EntryDownloadFailure
 import app.katari.entry.interactions.download.EntryDownloadMessage
 import app.katari.entry.interactions.download.EntryDownloadQueuePolicy
@@ -22,7 +21,6 @@ import eu.kanade.tachiyomi.network.ProgressListener
 import eu.kanade.tachiyomi.source.entry.EntryImagePage
 import eu.kanade.tachiyomi.source.entry.EntryImageSource
 import eu.kanade.tachiyomi.source.entry.EntryMedia
-import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.ResumableEntryImageSource
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import eu.kanade.tachiyomi.source.entry.UnmeteredSource
@@ -65,8 +63,9 @@ import tachiyomi.core.common.Constants
 import tachiyomi.core.common.preference.SourcePreferenceProfile
 import tachiyomi.core.common.storage.MediaScanner
 import tachiyomi.core.common.storage.StorageFile
-import tachiyomi.core.common.storage.StorageFileNames
 import tachiyomi.core.common.storage.StorageFileNames.NOMEDIA_FILE
+import tachiyomi.core.common.storage.openInputStream
+import tachiyomi.core.common.storage.openOutputStream
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.core.metadata.comicinfo.COMIC_INFO_FILE
@@ -76,7 +75,6 @@ import tachiyomi.domain.download.service.DownloadPreferences
 import tachiyomi.domain.entry.adapter.toSEntryChapter
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
-import tachiyomi.domain.entry.model.nameOf
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
@@ -95,7 +93,7 @@ internal class Downloader(
     private val cache: DownloadCache,
     private val sourceManager: SourceManager,
     private val pageImageCache: EntryPageImageCache,
-    private val mediaScanner: MediaScanner,
+    private val mediaScanner: MediaScanner?,
     private val downloadPreferences: DownloadPreferences,
     private val xml: XML,
     private val getCategories: GetCategories,
@@ -454,7 +452,7 @@ internal class Downloader(
                 ) {
                     reportWarning(
                         message = EntryDownloadMessage.Resource(
-                            resource = platformPresentation.downloadQueueSizeWarning,
+                            resource = platformPresentation.pointer.downloadQueueSizeWarning,
                             args = listOf(context.stringResource(MR.strings.app_name)),
                         ),
                         timeoutMillis = WARNING_NOTIF_TIMEOUT_MS,
@@ -576,7 +574,7 @@ internal class Downloader(
             if (downloadPreferences.saveChaptersAsCBZ.get()) {
                 archiveChapter(mangaDir, chapterDirname, tmpDir)
             } else {
-                mediaScanner.exclude(tmpDir)
+                mediaScanner?.exclude(tmpDir)
                 publishChapterDirectory(mangaDir, chapterDirname, tmpDir, download)
             }
             cache.addChapter(chapterDirname, mangaDir, download.entry)

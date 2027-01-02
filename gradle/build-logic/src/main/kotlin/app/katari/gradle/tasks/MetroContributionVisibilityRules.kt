@@ -1,24 +1,25 @@
 package app.katari.gradle.tasks
 
+import app.katari.gradle.platformparity.PlatformFinding
+import app.katari.gradle.platformparity.PlatformSource
+import app.katari.gradle.platformparity.hostModules
+
 /*
  * Metro adds a contribution (@ContributesTo, @ContributesBinding, @ContributesIntoSet, @ContributesIntoMap, …) to a
  * graph in another module only when the contributing declaration is itself public: an internal or private one is
  * skipped without a warning, and the app fails at run time on the missing binding ("Unknown model class" for a
- * ViewModel). The graphs live in the app and desktop modules, so every contribution elsewhere must be declared public.
+ * ViewModel). The graphs live in the host modules, so every contribution elsewhere must be declared public.
  * A public declaration nested in an internal one still reaches the graphs, so only the declaration's own modifiers
  * count.
  */
 
-internal data class MetroContributionSource(val relativePath: String, val content: String)
-
-internal data class MetroContributionFinding(val relativePath: String, val lineNumber: Int, val reason: String)
-
-internal fun checkMetroContributionVisibility(sources: List<MetroContributionSource>): List<MetroContributionFinding> {
+internal fun checkMetroContributionVisibility(sources: List<PlatformSource>): List<PlatformFinding> {
+    val hosts = hostModules(sources)
     return sources
-        .filter { source -> source.relativePath.isContributingModuleSource() }
+        .filter { source -> source.relativePath.isContributingModuleSource(hosts) }
         .flatMap { source ->
             hiddenContributions(source.content.withoutCommentsAndStrings()).map { contribution ->
-                MetroContributionFinding(
+                PlatformFinding(
                     relativePath = source.relativePath,
                     lineNumber = contribution.lineNumber,
                     reason = "${contribution.name} carries @${contribution.annotation} but is not public, so Metro " +
@@ -28,17 +29,15 @@ internal fun checkMetroContributionVisibility(sources: List<MetroContributionSou
         }
 }
 
-private fun String.isContributingModuleSource(): Boolean {
+private fun String.isContributingModuleSource(hosts: Set<String>): Boolean {
     if (!endsWith(".kt")) return false
     val module = substringBefore("/src/", missingDelimiterValue = "")
     val sourceSet = substringAfter("/src/", missingDelimiterValue = "").substringBefore("/")
     return module.isNotEmpty() &&
-        module !in GRAPH_MODULES &&
+        module !in hosts &&
         !module.startsWith("gradle/") &&
         !sourceSet.contains("test", ignoreCase = true)
 }
-
-private val GRAPH_MODULES = setOf("app", "desktop")
 
 private class HiddenContribution(val name: String, val annotation: String, val lineNumber: Int)
 

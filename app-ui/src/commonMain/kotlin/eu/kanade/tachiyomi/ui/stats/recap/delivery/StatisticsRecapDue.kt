@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.stats.recap.delivery
 
+import app.katari.core.work.WorkOutcome
 import app.katari.profiles.core.ProfileStore
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.ui.stats.recap.period.StatisticsRecapPeriod
@@ -8,7 +9,6 @@ import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.statistics.recap.StatisticsRecapRepository
 import tachiyomi.domain.statistics.service.StatisticsPreferences
-import tachiyomi.domain.work.WorkOutcome
 import java.time.LocalDate
 import java.time.YearMonth
 

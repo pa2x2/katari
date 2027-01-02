@@ -62,11 +62,7 @@ class PlatformFacilityRulesTest {
                 ),
             ),
             APP_BUILD_FILES,
-            PlatformApis(
-                desktop = PlatformApiNames(classes = setOf("javax.swing.JFrame"), callables = emptySet()),
-                android = PlatformApiNames.EMPTY,
-                androidStandIns = PlatformApiNames.EMPTY,
-            ),
+            platformApis(desktop = setOf("javax.swing.JFrame")),
         )
 
         assertEquals(
@@ -93,6 +89,9 @@ class PlatformFacilityRulesTest {
 
                         class SilentVibration : Vibration
 
+                        @ContributesBinding(AppScope::class)
+                        class TimedVibration : Vibration
+
                         @BindingContainer
                         interface VibrationBindings {
                             @Binds
@@ -102,22 +101,214 @@ class PlatformFacilityRulesTest {
                 ),
             ),
             APP_BUILD_FILES,
-            PlatformApis.EMPTY,
+            platformApis(),
         )
 
         assertEquals(
             listOf(
-                "feature/src/commonMain/kotlin/feature/SilentVibration.kt:3: SilentVibration implements the " +
-                    "@PlatformFacility feature.Vibration in shared code; each platform implements a facility itself",
-                "feature/src/commonMain/kotlin/feature/SilentVibration.kt:7: a shared binding binds the " +
+                "feature/src/commonMain/kotlin/feature/SilentVibration.kt:6: a shared binding binds the " +
+                    "@PlatformFacility feature.Vibration; bind it in each platform's graph",
+                "feature/src/commonMain/kotlin/feature/SilentVibration.kt:10: a shared binding binds the " +
                     "@PlatformFacility feature.Vibration; bind it in each platform's graph",
             ),
             findings.map { "${it.relativePath}:${it.lineNumber}: ${it.reason}" },
         )
     }
 
+    @Test
+    fun `a shared type a platform's graph binds alone is reported unless it is marked`() {
+        val findings = checkPlatformFacilities(
+            FACILITIES + listOf(
+                PlatformSource(
+                    "feature/src/commonMain/kotlin/feature/Cache.kt",
+                    """
+                        package feature
+
+                        class Cache(path: String)
+
+                        class Registered<T>(val value: T)
+
+                        @PlatformFacility
+                        data class Build(val version: String)
+                    """.trimIndent(),
+                ),
+                PlatformSource(
+                    "desktop/src/main/kotlin/desktop/DesktopBindings.kt",
+                    """
+                        package desktop
+
+                        import feature.Build
+                        import feature.Cache
+                        import feature.Engine
+                        import feature.Registered
+                        import javax.swing.JFrame
+                        import sql.Driver
+
+                        class Window
+
+                        @BindingContainer
+                        object DesktopBindings {
+                            @Provides
+                            fun cache(window: Window): Cache = Cache(window.path)
+
+                            @Provides
+                            fun driver(window: Window): Driver = Driver(window.path)
+
+                            @Provides
+                            fun build(): Build = Build("1")
+
+                            @Provides
+                            fun frame(): JFrame = JFrame()
+
+                            @Provides
+                            fun window(): Registered<Window> = Registered(Window())
+
+                            @Provides
+                            @IntoSet
+                            fun engine(frame: JFrame): Engine = Engine(frame)
+                        }
+                    """.trimIndent(),
+                ),
+            ),
+            APP_BUILD_FILES,
+            platformApis(
+                android = setOf("sql.Driver"),
+                desktop = setOf("sql.Driver", "javax.swing.JFrame"),
+            ),
+        )
+
+        assertEquals(
+            listOf("14: the desktop graph binds feature.Cache", "17: the desktop graph binds sql.Driver"),
+            findings.map { "${it.lineNumber}: ${it.reason.substringBefore(" alone")}" },
+        )
+    }
+
+    @Test
+    fun `an entry type's processor only some platforms bind is reported`() {
+        fun bindings(platform: String, vararg elements: Pair<String, String>) = PlatformSource(
+            "feature/src/${platform}Main/kotlin/feature/$platform/Viewers.kt",
+            elements.joinToString("\n\n", "package feature.$platform\n\nobject Viewers {\n", "\n}") { (type, element) ->
+                "    @Provides\n    @IntoMap\n    @EntryTypeKey(EntryType.$type)\n" +
+                    "    fun ${type.lowercase()}$element(): $element = $platform$element()"
+            },
+        )
+
+        val findings = checkPlatformFacilities(
+            FACILITIES + listOf(
+                bindings("common", "MANGA" to "EntryDownloadProcessor"),
+                bindings("android", "BOOK" to "EntryOpenProcessor", "ANIME" to "EntryOpenProcessor"),
+                bindings("desktop", "BOOK" to "EntryOpenProcessor", "ANIME" to "EntryOpenProcessor"),
+                bindings("phone", "ANIME" to "EntryOpenProcessor"),
+            ),
+            APP_BUILD_FILES,
+            platformApis(others = arrayOf(PHONE to emptySet())),
+        )
+
+        assertEquals(
+            listOf("BOOK's EntryOpenProcessor is bound on android, but phone"),
+            findings.map { it.reason.substringBefore(" doesn't bind") },
+        )
+    }
+
+    @Test
+    fun `a facility whose signatures need a JVM is reported`() {
+        val findings = checkPlatformFacilities(
+            APP_GRAPHS + listOf(
+                PlatformSource(
+                    "feature/src/commonMain/kotlin/feature/Folders.kt",
+                    """
+                        package feature
+
+                        import java.io.File
+                        import java.util.Locale
+
+                        @PlatformFacility
+                        interface Folders {
+                            val root: File
+
+                            fun load(loader: (ClassLoader) -> String): AutoCloseable
+
+                            fun name(): String {
+                                val locale: Locale = Locale.ROOT
+                                return locale.language
+                            }
+                        }
+
+                        class Unmarked(val file: File)
+                    """.trimIndent(),
+                ),
+            ),
+            APP_BUILD_FILES,
+            platformApis(
+                desktop = setOf("java.lang.ClassLoader", "java.lang.String", "java.lang.AutoCloseable"),
+            ),
+        )
+
+        assertEquals(
+            listOf("feature.Folders names java.io.File", "feature.Folders names java.lang.ClassLoader"),
+            findings.map { it.reason.substringAfter("@PlatformFacility ").substringBefore(",") },
+        )
+    }
+
+    @Test
+    fun `an optional facility whose answer nothing reads, or that no platform has, is reported`() {
+        val findings = checkPlatformFacilities(
+            APP_GRAPHS + listOf(
+                PlatformSource(
+                    "feature/src/commonMain/kotlin/feature/Extras.kt",
+                    """
+                        package feature
+
+                        @OptionalPlatformFacility
+                        interface ShareSheet
+
+                        @OptionalPlatformFacility
+                        interface AudioFocus
+
+                        @OptionalPlatformFacility
+                        interface Torch
+                    """.trimIndent(),
+                ),
+                PlatformSource(
+                    "desktop/src/main/kotlin/desktop/ExtrasBindings.kt",
+                    """
+                        package desktop
+
+                        import feature.AudioFocus
+                        import feature.ShareSheet
+
+                        @BindingContainer
+                        interface ExtrasBindings {
+                            @Binds
+                            val DesktopShareSheet.shareSheet: ShareSheet?
+
+                            @Binds
+                            val DesktopAudioFocus.audioFocus: AudioFocus
+                        }
+
+                        class DesktopShareSheet : ShareSheet
+
+                        class DesktopAudioFocus : AudioFocus
+                    """.trimIndent(),
+                ),
+            ),
+            APP_BUILD_FILES,
+            platformApis(),
+        )
+
+        assertEquals(
+            listOf(
+                "desktop/src/main/kotlin/desktop/ExtrasBindings.kt:11: nothing reads this answer to the " +
+                    "@OptionalPlatformFacility feature.AudioFocus; bind it as nullable, AudioFocus?",
+                "feature/src/commonMain/kotlin/feature/Extras.kt:10: no platform binds the @OptionalPlatformFacility " +
+                    "feature.Torch, so what the app offers through it never shows",
+            ),
+            findings.map { "${it.relativePath}:${it.lineNumber}: ${it.reason}" },
+        )
+    }
+
     private companion object {
-        val FACILITIES = listOf(
+        val FACILITIES = APP_GRAPHS + listOf(
             PlatformSource(
                 "feature/src/commonMain/kotlin/feature/Contracts.kt",
                 """

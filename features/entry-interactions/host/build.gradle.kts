@@ -1,5 +1,3 @@
-import app.katari.gradle.extensions.desktop
-
 // The database side of the Entry features: the hosts they reach the library, merges, migrations, removals and profile
 // moves through. Kept apart from the umbrella entry-interactions module, which has no database access, and from the
 // screens in app-ui, so that screens cannot reach them.
@@ -15,7 +13,6 @@ kotlin {
 
         withHostTest { }
     }
-    desktop()
 
     sourceSets {
         commonMain {

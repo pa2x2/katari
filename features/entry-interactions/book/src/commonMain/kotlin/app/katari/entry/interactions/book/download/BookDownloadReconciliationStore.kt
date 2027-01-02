@@ -14,7 +14,7 @@ import java.io.File
 internal class BookDownloadReconciliationStore(
     private val file: File,
 ) {
-    constructor(directories: AppPrivateDirectories) : this(File(directories.noBackupFiles, FILE_NAME))
+    constructor(directories: AppPrivateDirectories) : this(File(directories.noBackupFiles.toFile(), FILE_NAME))
 
     @Synchronized
     fun read(downloadsRootUri: String): Map<String, BookDownloadReconciliationSource> {

@@ -1,5 +1,6 @@
 package app.katari.gradle.jetbrainsruntime
 
+import app.katari.gradle.desktop.DesktopSystem
 import app.katari.gradle.javaruntime.pinnedJavaRuntimeLauncher
 import app.katari.gradle.javaruntime.provisionJavaRuntime
 import org.gradle.api.Project
@@ -10,12 +11,13 @@ import org.jetbrains.compose.desktop.application.dsl.JvmApplication
 import java.lang.module.ModuleFinder
 
 /**
- * Starts [task] on the pinned JetBrains Runtime, made ready first, through the launcher Gradle's `JavaExec` lets a build
- * pick; with `-PsystemJdk` it stays on the JDK running Gradle.
+ * Starts [task] on the pinned JetBrains Runtime, made ready first, through the launcher Gradle's `JavaExec` lets a
+ * build pick; with `-PsystemJdk`, or on a system the app isn't built for, it stays on the JDK running Gradle.
  */
 fun Project.launchOnJetBrainsRuntime(task: TaskProvider<out JavaExec>) {
-    if (runsOnSystemJdk) return
-    val runtime = jetBrainsRuntime().pinned
+    val system = DesktopSystem.current
+    if (runsOnSystemJdk || system == null) return
+    val runtime = jetBrainsRuntime(system).pinned
     val provision = provisionJavaRuntime(runtime)
     val launcher = pinnedJavaRuntimeLauncher(runtime)
     task.configure {
@@ -26,17 +28,18 @@ fun Project.launchOnJetBrainsRuntime(task: TaskProvider<out JavaExec>) {
 
 /**
  * Starts [application]'s run tasks on the pinned JetBrains Runtime: Compose's `javaHome` makes it each run task's
- * executable, and the task's launcher, which Gradle starts the task with, is the same runtime. With `-PsystemJdk` they
- * stay on the JDK running Gradle, Compose's default. Compose's packaging tasks read `javaHome` too and need a full JDK,
- * which this runtime isn't, so the AppImage is packed without them.
+ * executable, and the task's launcher, which Gradle starts the task with, is the same runtime. With `-PsystemJdk`, or
+ * on a system the app isn't built for, they stay on the JDK running Gradle, Compose's default. Compose's packaging
+ * tasks read `javaHome` too and need a full JDK, which this runtime isn't, so the app is packaged without them.
  */
 internal fun Project.runOnJetBrainsRuntime(application: JvmApplication) {
-    if (runsOnSystemJdk) {
+    val system = DesktopSystem.current
+    if (runsOnSystemJdk || system == null) {
         // Gradle may run on a JetBrains Runtime too; other JDKs lack the module the options name
         if (ModuleFinder.ofSystem().find("jcef").isPresent) application.jvmArgs += JCEF_JVM_OPTIONS
         return
     }
-    val runtime = jetBrainsRuntime().pinned
+    val runtime = jetBrainsRuntime(system).pinned
     val provision = provisionJavaRuntime(runtime)
     application.javaHome = runtime.home.absolutePath
     application.jvmArgs += JCEF_JVM_OPTIONS

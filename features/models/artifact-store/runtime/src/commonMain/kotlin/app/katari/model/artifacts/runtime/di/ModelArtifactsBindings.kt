@@ -33,7 +33,7 @@ object ModelArtifactsBindings {
         // Built on the first download: the app's client is still being created off the startup path.
         val httpClient by lazy { networkHelper.value.client.forModelArtifacts() }
         return DefaultModelArtifactStore(
-            storage = ModelArtifactStorage(preparers) { File(directories.noBackupFiles, STORAGE_DIRECTORY) },
+            storage = ModelArtifactStorage(preparers) { File(directories.noBackupFiles.toFile(), STORAGE_DIRECTORY) },
             downloader = ModelArtifactFileDownloader { httpClient },
             network = connectivity,
             scope = CoroutineScope(SupervisorJob()),

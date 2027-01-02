@@ -4,6 +4,9 @@ import android.graphics.Bitmap
 
 actual typealias ModelBitmap = Bitmap
 
+actual fun ArgbPixels.toModelBitmap(): ModelBitmap =
+    Bitmap.createBitmap(values, width, height, Bitmap.Config.ARGB_8888)
+
 actual fun ModelBitmap.release() = recycle()
 
 /** Reads a software copy when the bitmap lives in graphics memory, whose pixels can't be read directly. */

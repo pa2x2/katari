@@ -17,7 +17,8 @@ internal class BookDocumentPreparedCache(
     private val maxBytes: Long = MAX_CACHE_BYTES,
     private val maxEntryBytes: Long = MAX_ENTRY_BYTES,
 ) {
-    constructor(directories: AppPrivateDirectories) : this(directories.noBackupFiles.resolve(CACHE_DIRECTORY_NAME))
+    constructor(directories: AppPrivateDirectories) :
+        this(directories.noBackupFiles.toFile().resolve(CACHE_DIRECTORY_NAME))
 
     /** [onProgress] gets the share of the entry read so far, 0..1; a large book's entry takes seconds to decode. */
     @OptIn(ExperimentalSerializationApi::class)

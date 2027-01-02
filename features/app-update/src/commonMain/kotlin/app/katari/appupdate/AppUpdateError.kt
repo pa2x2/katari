@@ -30,7 +30,7 @@ sealed interface AppUpdateError {
     data object Incompatible : AppUpdateError
     data class InstallFailed(val detail: String?) : AppUpdateError
 
-    /** The desktop app can't write the new AppImage over the running one at [path]. */
+    /** The app can't write its new version over the running one at [path]. */
     data class NotReplaceable(val path: String) : AppUpdateError
 }
 

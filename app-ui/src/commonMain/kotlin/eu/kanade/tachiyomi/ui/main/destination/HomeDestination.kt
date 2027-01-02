@@ -7,27 +7,30 @@ import kotlinx.serialization.Serializable
 
 /**
  * A place in the app's home that something outside it opens, such as a notification, a launch or a link handed to the
- * app. Those of a profile open in it, switching to it first. [openHomeDestination] opens one.
+ * app. [HomeDestinations] opens one.
  */
 @Serializable
 sealed interface HomeDestination {
-    @Serializable
-    data class Library(val profileId: Long) : HomeDestination
+    /** The profile it opens in, switching to it first; null for whichever the home shows. */
+    val profileId: Long? get() = null
 
     @Serializable
-    data class Updates(val profileId: Long) : HomeDestination
+    data class Library(override val profileId: Long?) : HomeDestination
 
     @Serializable
-    data class History(val profileId: Long) : HomeDestination
+    data class Updates(override val profileId: Long?) : HomeDestination
 
     @Serializable
-    data class LibraryUpdateReport(val profileId: Long) : HomeDestination
+    data class History(override val profileId: Long?) : HomeDestination
 
     @Serializable
-    data class LibraryUpdateSettings(val profileId: Long) : HomeDestination
+    data class LibraryUpdateReport(override val profileId: Long?) : HomeDestination
 
     @Serializable
-    data class Entry(val profileId: Long, val entryId: Long) : HomeDestination
+    data class LibraryUpdateSettings(override val profileId: Long?) : HomeDestination
+
+    @Serializable
+    data class Entry(override val profileId: Long?, val entryId: Long) : HomeDestination
 
     /** The details page a viewer leaves for, of the title it shows, over the screen the viewer was opened from. */
     @Serializable
@@ -43,7 +46,7 @@ sealed interface HomeDestination {
      */
     @Serializable
     data class Chapter(
-        val profileId: Long,
+        override val profileId: Long?,
         val entryId: Long,
         val ownerEntryId: Long,
         val chapterId: Long,
@@ -54,14 +57,13 @@ sealed interface HomeDestination {
     data object Queues : HomeDestination
 
     /**
-     * The queues, on the background work whose kind has the id [kindId]. Each profile has its own; a null [profileId]
-     * is whichever profile the home shows.
+     * The queues, on the background work whose kind has the id [kindId]. Each profile has its own.
      */
     @Serializable
-    data class ChapterWorkQueue(val kindId: String, val profileId: Long?) : HomeDestination
+    data class ChapterWorkQueue(val kindId: String, override val profileId: Long?) : HomeDestination
 
     @Serializable
-    data class StatisticsRecap(val profileId: Long, val period: StatisticsRecapPeriod) : HomeDestination
+    data class StatisticsRecap(override val profileId: Long?, val period: StatisticsRecapPeriod) : HomeDestination
 
     /** The review of a migration session, in the session's profile, while the session hasn't ended. */
     @Serializable
@@ -125,8 +127,8 @@ sealed interface HomeDestination {
     data class GlobalSearch(val query: String, val extensionFilter: String?) : HomeDestination
 
     /**
-     * What a link handed to the app opens, such as a launch's, in whichever profile the home shows: as on Android,
-     * links carry no profile.
+     * What a link handed to the app opens, such as a launch's, in whichever profile the home shows: links carry no
+     * profile.
      */
     @Serializable
     data class Link(val link: AppLink) : HomeDestination

@@ -1,16 +1,11 @@
 package tachiyomi.domain.backup.service
 
-import app.katari.core.common.platform.PlatformFacility
+import app.katari.core.work.WorkBackoff
 import tachiyomi.domain.backup.model.BackupOptions
 import tachiyomi.domain.backup.model.BackupTarget
-import tachiyomi.domain.work.WorkBackoff
 import kotlin.time.Duration.Companion.minutes
 
-@PlatformFacility
 interface BackupCreateSchedule {
-    /** False where the platform doesn't back up on its own; the backup settings then hide the automatic backup rows. */
-    val isAutomaticBackupOffered: Boolean
-
     /**
      * Schedules automatic backups at the backup interval, or cancels them when it is 0.
      *
@@ -39,7 +34,5 @@ interface BackupCreateSchedule {
 
         /** How long automatic backups and deliveries wait before they run again after failing. */
         val BACKOFF = WorkBackoff(initialDelay = 10.minutes)
-
-        fun deliveryWorkName(destinationId: String): String = "$DELIVERY_WORK_NAME:$destinationId"
     }
 }

@@ -3,7 +3,7 @@ package eu.kanade.tachiyomi.ui.webview
 import androidx.lifecycle.ViewModel
 import app.katari.core.platform.PlatformContext
 import app.katari.core.platform.link.LinkOpener
-import app.katari.core.platform.share.LinkSharing
+import app.katari.core.platform.share.ShareSheet
 import app.katari.entry.interactions.source.EntryWebViewFeature
 import app.katari.entry.interactions.source.EntryWebViewHeadersResolution
 import app.katari.ui.di.AppUiScope
@@ -25,7 +25,7 @@ class WebViewViewModel(
     webViewFeature: EntryWebViewFeature,
     private val network: NetworkHelper,
     private val linkOpener: LinkOpener,
-    private val linkSharing: LinkSharing,
+    private val shareSheet: ShareSheet? = null,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -46,9 +46,11 @@ class WebViewViewModel(
 
     val siteStorageSource = sourceId?.let(webViewFeature::siteStorageSource)
 
-    val canShare: Boolean get() = linkSharing.isAvailable
+    val canShare: Boolean get() = shareSheet != null
 
-    fun shareWebpage(context: PlatformContext, url: String) = linkSharing.share(context, url)
+    fun shareWebpage(context: PlatformContext, url: String) {
+        shareSheet?.shareLink(context, url)
+    }
 
     fun openInBrowser(context: PlatformContext, url: String) = linkOpener.open(context, url, forceDefaultBrowser = true)
 

@@ -344,7 +344,6 @@ internal fun VideoPlayerWatchScreen(
         nextEpisode.endScreenDismissed = false
         ui.controlsVisible = !isInPictureInPictureMode && !visit.controlsLocked
         ui.isScrubbing = false
-        ui.ignoreNextGestureSeekTapUp = false
         ui.seekFeedbackState = null
         ui.sideGestureFeedbackState = null
         volume.sync(currentPlayer)
@@ -566,11 +565,8 @@ internal fun VideoPlayerWatchScreen(
             ui.episodesDrawerVisible = false
             ui.subtitleEditorVisible = false
             ui.isScrubbing = false
-            ui.ignoreNextGestureSeekTapUp = false
             ui.seekFeedbackState = null
             ui.sideGestureFeedbackState = null
-        } else {
-            host.onHideSystemUi()
         }
     }
     LaunchedEffect(current.episodeChange is VideoPlayerViewModel.EpisodeChange.Failed) {

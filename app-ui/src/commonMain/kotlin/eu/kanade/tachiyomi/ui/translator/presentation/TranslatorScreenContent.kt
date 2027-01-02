@@ -75,7 +75,7 @@ internal fun TranslatorScreenContent(
     val context = currentPlatformContext()
     val graph = LocalAppUiGraph.current
     val textClipboard = graph.textClipboard
-    val textSharing = graph.textSharing
+    val shareSheet = graph.shareSheet
     val clipboardLabel = stringResource(MR.strings.translator_output_label)
     val selectedEngine = state.engines.firstOrNull { it.engine.id == state.activeEngine }
     val successful = state.session.displayedSessionResult()
@@ -152,7 +152,7 @@ internal fun TranslatorScreenContent(
                     onClear = onClearText,
                     onSpeechToggle = onSpeechToggle,
                     onCopy = { text -> textClipboard.copy(clipboardLabel, text) },
-                    onShare = { text: String -> textSharing.share(context, text) }.takeIf { textSharing.isAvailable },
+                    onShare = shareSheet?.let { sheet -> { text -> sheet.shareText(context, text) } },
                     onExecute = onExecute,
                     onRetry = onRetry,
                     onSelectSource = onSelectSource,

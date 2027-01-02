@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.onEach
 import logcat.LogPriority
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.storage.StorageFileResolver
+import tachiyomi.core.common.storage.openInputStream
 import tachiyomi.core.common.util.system.logcat
 import java.io.IOException
 

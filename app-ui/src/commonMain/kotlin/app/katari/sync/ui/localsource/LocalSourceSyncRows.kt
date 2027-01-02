@@ -113,7 +113,7 @@ private fun SendingRow(sending: LocalSending) {
         shortFileSize(sending.sentBytes),
         shortFileSize(sending.totalBytes),
     )
-    val waits = if (sending.waitsForWifi) stringResource(platformPresentation.waitsForUnmeteredLabel) else null
+    val waits = if (sending.waitsForWifi) stringResource(platformPresentation.network.waitsForUnmeteredLabel) else null
     SettingsRow(
         title = pluralStringResource(MR.plurals.sync_local_source_sending, sending.titles, sending.titles),
         subtitle = listOfNotNull(amount, waits).joinToLine(),

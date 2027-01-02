@@ -41,7 +41,7 @@ class FileDownloads(private val directories: AppPrivateDirectories) {
         folder().listFiles().orEmpty().filterNot { it.name in names }.forEach { it.delete() }
     }
 
-    private fun folder() = File(directories.cache, "sync-files")
+    private fun folder() = File(directories.cache.toFile(), "sync-files")
 
     private val FileReference.partName get() = "${category.stored}-$sha256.part"
 }

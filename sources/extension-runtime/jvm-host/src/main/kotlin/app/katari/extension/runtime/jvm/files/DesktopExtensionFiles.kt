@@ -1,24 +1,25 @@
 package app.katari.extension.runtime.jvm.files
 
 import eu.kanade.tachiyomi.extension.platform.ExtensionFiles
-import java.io.File
+import okio.Path
+import java.nio.file.Files
 
 /**
  * The extension folders at the paths the desktop composition picks in the app's data and cache folders, each made when
  * it's asked for, as Android's app folders always exist: the cache one may have been cleared while the app ran.
  */
 class DesktopExtensionFiles(
-    fileExtensionRoot: File,
-    privateApkDir: File,
-    downloadDir: File,
+    fileExtensionRoot: Path,
+    privateApkDir: Path,
+    downloadDir: Path,
 ) : ExtensionFiles {
 
-    override val fileExtensionRoot: File = fileExtensionRoot
-        get() = field.also { it.mkdirs() }
+    override val fileExtensionRoot: Path = fileExtensionRoot
+        get() = field.also { Files.createDirectories(it.toNioPath()) }
 
-    override val privateApkDir: File = privateApkDir
-        get() = field.also { it.mkdirs() }
+    override val privateApkDir: Path = privateApkDir
+        get() = field.also { Files.createDirectories(it.toNioPath()) }
 
-    override val downloadDir: File = downloadDir
-        get() = field.also { it.mkdirs() }
+    override val downloadDir: Path = downloadDir
+        get() = field.also { Files.createDirectories(it.toNioPath()) }
 }

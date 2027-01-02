@@ -83,9 +83,13 @@ sealed interface TranslationRequirement :
 sealed interface TranslationSystemSetupReason {
     data object ServiceDisabled : TranslationSystemSetupReason
 
-    /** The system's translator has none of [languages] yet; it can be given them in its own settings. */
+    /**
+     * The system's translator has none of [languages] yet; it can be given them in its own settings, where
+     * [settingsHint], which takes their names, says what to do.
+     */
     data class LanguageModelsRequired(
         val languages: List<LanguageTag>,
+        val settingsHint: StringResource,
     ) : TranslationSystemSetupReason {
         init {
             require(languages.isNotEmpty())

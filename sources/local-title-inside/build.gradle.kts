@@ -2,7 +2,6 @@
 // an epub's own description. The apps read the files in their storage with it and the sync server those it is sent. PDFs
 // aren't here, since the library that reads them isn't there for every machine the server runs on. Plain JVM modules,
 // such as the server, consume its desktop target.
-import app.katari.gradle.extensions.desktop
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 
 plugins {
@@ -14,7 +13,6 @@ kotlin {
     android {
         namespace = "app.katari.localtitle.inside"
     }
-    desktop()
 
     @OptIn(ExperimentalKotlinGradlePluginApi::class)
     dependencies {

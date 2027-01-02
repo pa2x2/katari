@@ -23,7 +23,7 @@ import app.katari.presentation.kit.window.LocalScreenTitles
 import app.katari.presentation.kit.window.ScreenTitles
 import app.katari.ui.host.AppUiRoot
 import cafe.adriel.voyager.core.lifecycle.LocalNavigatorScreenLifecycleProvider
-import eu.kanade.tachiyomi.ui.base.lifecycle.DesktopScreenLifecycleOwner
+import eu.kanade.tachiyomi.ui.base.lifecycle.AppScreenLifecycleOwner
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.shareIn
@@ -97,7 +97,7 @@ private fun ConnectsWindow(
     }
     ReportsOpen(graph)
     ReportsForeground(window, graph)
-    ReportsPresence(window, graph.windowAnimePlayer, graph.desktopAppPresence)
+    ReportsPresence(window, graph.animePlayerScreens, graph.desktopAppPresence)
     AnswerLaterLaunches(laterLaunches, graph.mainWindowVisibility, graph.homeDestinations)
     AnswerTrayRequests(graph.appTray, graph.mainWindowVisibility, graph.workCloseGuard, onQuit = onQuit)
     ReturnsFromTray(graph)
@@ -120,7 +120,7 @@ private fun AppWindowContent(
         graph.displayBackend.touchpadPinches(platformContext.window)?.shareIn(scope, SharingStarted.WhileSubscribed())
     }
     CompositionLocalProvider(
-        LocalNavigatorScreenLifecycleProvider provides DesktopScreenLifecycleOwner,
+        LocalNavigatorScreenLifecycleProvider provides AppScreenLifecycleOwner,
         LocalScreenTitles provides screenTitles,
         LocalAppPointerPresence provides pointerPresence,
         LocalWindowTouchpadPinches provides touchpadPinches,

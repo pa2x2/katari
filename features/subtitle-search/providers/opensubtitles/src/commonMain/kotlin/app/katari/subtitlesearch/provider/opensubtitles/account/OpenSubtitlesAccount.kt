@@ -50,6 +50,9 @@ internal class OpenSubtitlesAccount(
 
     override val createAccountUrl = "https://www.opensubtitles.com/users/sign_up"
 
+    override val passwordNote = secrets.texts.passwordNote
+    override val unavailableNote = secrets.texts.unavailableNote
+
     // One sign-in at a time: OpenSubtitles allows 10 a minute and 30 an hour.
     private val signing = Mutex()
     private var signedIn: SignedIn? = null

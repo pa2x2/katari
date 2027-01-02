@@ -32,6 +32,7 @@ import logcat.LogPriority
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okio.Path.Companion.toOkioPath
 import tachiyomi.core.common.util.system.logcat
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
@@ -150,7 +151,7 @@ class ExtensionInstaller internal constructor(
         userActionBehavior: UserActionBehavior,
         installRoute: InstallRoute,
     ) {
-        val tmpFile = File(files.downloadDir, "extension_${extension.pkgName}.apk")
+        val tmpFile = File(files.downloadDir.toFile(), "extension_${extension.pkgName}.apk")
         val request = Request.Builder().url(download.url).build()
         httpClient.newCall(request).await().use { response ->
             if (!response.isSuccessful) {
@@ -172,9 +173,13 @@ class ExtensionInstaller internal constructor(
 
         currentCoroutineContext().ensureActive()
         updateInstallStep(downloadId, InstallStep.Installing)
-        packageInstaller.install(downloadId, tmpFile, extensionPackage, userActionBehavior, installRoute) { step ->
-            updateInstallStep(downloadId, step)
-        }
+        packageInstaller.install(
+            downloadId = downloadId,
+            apk = tmpFile.toOkioPath(),
+            extensionPackage = extensionPackage,
+            userActionBehavior = userActionBehavior,
+            route = installRoute,
+        ) { step -> updateInstallStep(downloadId, step) }
     }
 
     private fun readStoreSignedApk(extension: Extension.Available, apk: File): ExtensionPackage {

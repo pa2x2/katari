@@ -1,6 +1,7 @@
 package app.katari.gradle.platformparity
 
 import app.katari.gradle.kotlinsource.KotlinSourceFile
+import app.katari.gradle.tasks.withoutComments
 import app.katari.gradle.tasks.withoutCommentsAndStrings
 
 internal data class PlatformSource(val relativePath: String, val content: String)
@@ -8,6 +9,12 @@ internal data class PlatformSource(val relativePath: String, val content: String
 /** One production Kotlin file, with the declarations the platform checks read. */
 internal class PlatformFile(val relativePath: String, val sourceSet: PlatformSourceSet, content: String) {
     val code: String = content.withoutCommentsAndStrings()
+
+    /** [code] with its strings, at the same offsets. */
+    val codeWithStrings: String by lazy { content.withoutComments() }
+
+    /** What the compiler reads of the file: its words, with neither comments nor layout. */
+    val compiledText: String by lazy { codeWithStrings.split(WHITESPACE).joinToString(" ").trim() }
     private val source = KotlinSourceFile.from(relativePath, content)
     val packageName: String = source.packageName
     val imports = source.imports.filter { it.importedFqName != null }
@@ -51,7 +58,7 @@ internal class PlatformFile(val relativePath: String, val sourceSet: PlatformSou
 /**
  * The repository's production code across its modules, and what each platform can see of it. A name is visible on a
  * platform when that platform's compilations can see it: a declaration of `commonMain` or of that platform's source
- * sets, a name of that platform's libraries (and on desktop, for modules whose shared code compiles against the
+ * sets, a name of that platform's libraries (and outside Android, for modules whose shared code compiles against the
  * Android API, the Android API's stand-ins), or generated shared code: a name nothing here declares in a package that
  * shared sources declare, such as resource accessors and database queries. Android's generated `R` and `BuildConfig`
  * are never shared.
@@ -62,13 +69,21 @@ internal class PlatformCodebase(
     val apis: PlatformApis,
 ) {
 
-    val modules = PlatformModules(buildFiles)
+    val platforms: Set<Platform> = apis.platforms.keys
 
-    val files: List<PlatformFile> = sources.mapNotNull { source ->
-        if (!source.relativePath.endsWith(".kt")) return@mapNotNull null
-        val sourceSet = modules.sourceSetOf(source.relativePath) ?: return@mapNotNull null
-        PlatformFile(source.relativePath, sourceSet, source.content)
+    val modules = PlatformModules(buildFiles, platforms)
+
+    private val placements: List<Pair<PlatformSource, SourcePlacement>> =
+        sources.filter { it.relativePath.endsWith(".kt") }.map { it to modules.placementOf(it.relativePath) }
+
+    val files: List<PlatformFile> = placements.mapNotNull { (source, placement) ->
+        if (placement !is SourcePlacement.Production) return@mapNotNull null
+        PlatformFile(source.relativePath, placement.sourceSet, source.content)
     }
+
+    /** The source files no platform rule reads because the checks can't tell what compiles them. */
+    val unknownPlacements: List<Pair<PlatformSource, SourcePlacement.Unknown>> =
+        placements.mapNotNull { (source, placement) -> (placement as? SourcePlacement.Unknown)?.let { source to it } }
 
     /** The files that declare each qualified name. */
     val declarations: Map<String, List<PlatformFile>> = buildMap<String, MutableList<PlatformFile>> {
@@ -85,17 +100,33 @@ internal class PlatformCodebase(
     }.mapTo(mutableSetOf()) { it.packageName }
 
     private val packageRoots: Set<String> =
-        (apis.desktop.packages + apis.android.packages + files.map { it.packageName })
+        (apis.platforms.values.flatMap { it.packages } + files.map { it.packageName })
             .mapTo(mutableSetOf()) { it.substringBefore('.') }
 
-    /** The modules either app ships: the Android app's and the desktop app's, with what they depend on. */
-    val appModules: Set<String> = modules.closure(ANDROID_APP) + modules.closure(DESKTOP_APP)
+    /** The modules that answer for an operating system, which the app finds on its class path as it starts. */
+    val operatingSystemRoots: Set<String> = files
+        .filter { file -> file.types.any { type -> type.superTypes.any { it.substringAfterLast('.') == SYSTEM } } }
+        .mapTo(mutableSetOf()) { it.sourceSet.module.path }
 
-    val androidAppModules: Set<String> = modules.closure(ANDROID_APP)
+    private val hostModules: Set<String> = hostModules(sources).flatMapTo(mutableSetOf()) {
+        modules.closure(it, without = operatingSystemRoots)
+    }
 
-    /** The shared types marked `@PlatformFacility`: the contracts each platform answers on its own. */
-    val facilities: Set<String> = types.filterValues { declarations ->
-        declarations.any { (file, type) -> file.platform == null && FACILITY_ANNOTATION in type.annotations }
+    /** [operatingSystemRoots] and the modules the app has only through them. */
+    val operatingSystemModules: Set<String> =
+        operatingSystemRoots + (operatingSystemRoots.flatMapTo(mutableSetOf()) { modules.closure(it) } - hostModules)
+
+    /** The modules the apps ship: each host's, with what it depends on, and those of the systems it runs on. */
+    val appModules: Set<String> = hostModules + operatingSystemModules
+
+    /** The shared types marked `@OptionalPlatformFacility`: what only some platforms have to answer with. */
+    val optionalFacilities: Set<String> = sharedTypesMarked("OptionalPlatformFacility")
+
+    /** The contracts each platform answers on its own: those it has to, and the [optionalFacilities]. */
+    val facilities: Set<String> = sharedTypesMarked("PlatformFacility") + optionalFacilities
+
+    private fun sharedTypesMarked(annotation: String): Set<String> = types.filterValues { declarations ->
+        declarations.any { (file, type) -> file.platform == null && annotation in type.annotations }
     }.keys
 
     /** Resolves [name] as [file] writes it to the repository types it can stand for. */
@@ -103,8 +134,9 @@ internal class PlatformCodebase(
         file.candidates(name).flatMap { types[it].orEmpty() }
 
     /**
-     * The shared types [type] extends or implements, directly or through types of platform-only source sets, which
-     * is how a platform class reaches a shared contract through a platform interface of its own.
+     * The shared types [type] extends or implements, directly, through types of platform-only source sets, which is how
+     * a platform class reaches a shared contract through a platform interface of its own, or through a shared abstract
+     * class, whose contracts are for the class extending it to answer.
      */
     fun sharedSupertypes(file: PlatformFile, type: TypeDeclaration): List<Pair<PlatformFile, TypeDeclaration>> {
         val found = mutableListOf<Pair<PlatformFile, TypeDeclaration>>()
@@ -113,20 +145,25 @@ internal class PlatformCodebase(
             declaration.superTypes.flatMap { resolveTypes(declaringFile, it) }.forEach { resolved ->
                 val (resolvedFile, resolvedType) = resolved
                 if (!seen.add(resolvedType.qualifiedName ?: return@forEach)) return@forEach
-                if (resolvedFile.platform == null) found += resolved else visit(resolvedFile, resolvedType)
+                val isShared = resolvedFile.platform == null
+                if (isShared) found += resolved
+                if (!isShared || "abstract" in resolvedType.modifiers) visit(resolvedFile, resolvedType)
             }
         }
         visit(file, type)
         return found
     }
 
+    fun otherPlatforms(platform: Platform): Set<Platform> = platforms - platform
+
+    /** The Android API's stand-ins, where code of [viewer] compiled for [platform] sees them. */
+    private fun standIns(platform: Platform, viewer: PlatformModule): PlatformApiNames? =
+        apis.androidStandIns.takeIf { platform != Platform.ANDROID && viewer.sharedCodeSeesAndroidApi }
+
     /** Whether [platform]'s compilations can see [qualifiedName], from code in [viewer]. */
     fun isVisible(qualifiedName: String, platform: Platform, viewer: PlatformModule): Boolean {
-        val libraries = when (platform) {
-            Platform.DESKTOP -> apis.desktop
-            Platform.ANDROID -> apis.android
-        }
-        val standIns = apis.androidStandIns.takeIf { platform == Platform.DESKTOP && viewer.sharedCodeSeesAndroidApi }
+        val libraries = apis.platforms.getValue(platform)
+        val standIns = standIns(platform, viewer)
         declarations[qualifiedName]?.let { files ->
             return files.any { it.platform == null || it.platform == platform }
         }
@@ -169,12 +206,8 @@ internal class PlatformCodebase(
     /** Whether [platform]'s compilations can see the package [packageName], from code in [viewer]. */
     fun isVisiblePackage(packageName: String, platform: Platform, viewer: PlatformModule): Boolean {
         if (files.any { it.packageName == packageName && (it.platform == null || it.platform == platform) }) return true
-        if (platform == Platform.DESKTOP && viewer.sharedCodeSeesAndroidApi &&
-            packageName in apis.androidStandIns.packages
-        ) {
-            return true
-        }
-        return packageName in (if (platform == Platform.DESKTOP) apis.desktop else apis.android).packages
+        return packageName in apis.platforms.getValue(platform).packages ||
+            packageName in standIns(platform, viewer)?.packages.orEmpty()
     }
 
     /** Whether [file] uses `R` or `BuildConfig`, the classes Android generates for its modules. */
@@ -198,16 +231,15 @@ internal class PlatformCodebase(
         val className = segments.take(classIndex + 1).joinToString(".")
         return packageName in sharedPackages && className !in declarations
     }
-
-    companion object {
-        const val ANDROID_APP = "app"
-        const val DESKTOP_APP = "desktop"
-        const val FACILITY_ANNOTATION = "PlatformFacility"
-    }
 }
+
+/** The interface an operating system's module implements. */
+private const val SYSTEM = "DesktopSystem"
 
 private val ANDROID_GENERATED_CLASSES = setOf("R", "BuildConfig")
 
 private val ANDROID_GENERATED_USE = Regex("""(?<![\w.])(?:R\.[a-z]|BuildConfig\.)""")
 
 private val QUALIFIED_NAME = Regex("""(?<![\w.])(?:[a-z_]\w*\.)+[A-Z]\w*""")
+
+private val WHITESPACE = Regex("""\s+""")

@@ -23,9 +23,6 @@ internal fun VideoPlayerScreen(
 ) {
     val state by viewModel.state.collectAsState()
 
-    LaunchedEffect(Unit) {
-        host.onHideSystemUi()
-    }
     val resolvedOrientation by host.settings.orientation.state.collectAsState()
     val orientation = host.visit.orientationOverride ?: resolvedOrientation.effectiveValue
     val videoAspectRatio = host.visit.videoAspectRatio

@@ -6,8 +6,11 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import app.katari.core.archive.ArchiveOpener
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.core.platform.PlatformContext
+import app.katari.core.platform.audio.AudioFocus
 import app.katari.core.platform.network.NetworkConnectivity
+import app.katari.core.platform.picture.PictureExport
 import app.katari.core.platform.power.PowerSource
+import app.katari.core.platform.share.ShareSheet
 import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.enhancement.api.ImageEnhancementFeature
 import app.katari.enhancement.api.user.UserUpscalers
@@ -19,11 +22,9 @@ import app.katari.entry.interactions.manga.enhancement.artifact.MangaChapterEnha
 import app.katari.entry.interactions.manga.media.session.MangaMediaSessionProcessor
 import app.katari.entry.interactions.manga.page.MangaPageStore
 import app.katari.entry.interactions.manga.page.acquisition.MangaPageAcquisitionCoordinator
-import app.katari.entry.interactions.manga.reader.music.ReaderMusicFocus
 import app.katari.entry.interactions.manga.translation.artifact.MangaChapterTranslationStore
 import app.katari.entry.interactions.media.handoff.EntryProgressOffers
 import app.katari.entry.interactions.newchapters.EntryNewChaptersFeature
-import app.katari.entry.interactions.reader.image.export.ReaderImageExport
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.runtime.usage.ReadingSessionReports
 import app.katari.entry.interactions.source.EntryChildUnlocking
@@ -140,11 +141,12 @@ object MangaReaderBindings {
         modelArtifactStore: ModelArtifactStore,
         networkConnectivity: NetworkConnectivity,
         powerSource: PowerSource,
-        pageImageExport: ReaderImageExport,
+        pictureExport: PictureExport,
         progressOffers: EntryProgressOffers,
         readingSessionReports: ReadingSessionReports,
         videoEngine: VideoEngine,
-        musicFocus: ReaderMusicFocus,
+        audioFocus: AudioFocus? = null,
+        shareSheet: ShareSheet? = null,
         singleTitles: ViewedSingleTitles,
         chapterArrivals: ChapterArrivals,
     ): ViewModelAssistedFactory = object : ViewModelAssistedFactory {
@@ -190,11 +192,12 @@ object MangaReaderBindings {
             modelArtifactStore = modelArtifactStore,
             networkConnectivity = networkConnectivity,
             powerSource = powerSource,
-            pageImageExport = pageImageExport,
+            pictureExport = pictureExport,
+            shareSheet = shareSheet,
             progressOffers = progressOffers,
             sessionReport = readingSessionReports.start(EntryType.MANGA),
             videoEngine = videoEngine,
-            musicFocus = musicFocus,
+            audioFocus = audioFocus,
             singleTitles = singleTitles,
             chapterArrivals = chapterArrivals,
         )

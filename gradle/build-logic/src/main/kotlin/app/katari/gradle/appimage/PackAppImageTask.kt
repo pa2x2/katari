@@ -44,7 +44,7 @@ abstract class PackAppImageTask : DefaultTask() {
         execOperations.exec {
             // appimagetool is an AppImage itself; extracted, it needs no FUSE, which containers such as CI lack
             environment("APPIMAGE_EXTRACT_AND_RUN", "1")
-            environment("ARCH", ARCHITECTURE)
+            environment("ARCH", APPIMAGE_ARCHITECTURE)
             commandLine(
                 appimagetool.get().asFile.absolutePath,
                 // The app ships no AppStream metadata, which appimagetool would otherwise look for and warn about

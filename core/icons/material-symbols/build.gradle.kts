@@ -1,4 +1,3 @@
-import app.katari.gradle.extensions.desktop
 import app.katari.gradle.tasks.GenerateVectorDrawablesTask
 
 plugins {
@@ -17,7 +16,6 @@ kotlin {
             enable = true
         }
     }
-    desktop()
 
     sourceSets {
         commonMain {

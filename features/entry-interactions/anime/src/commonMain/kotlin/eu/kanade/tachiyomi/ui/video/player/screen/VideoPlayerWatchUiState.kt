@@ -80,7 +80,6 @@ internal class VideoPlayerWatchUiState(
     var controlsHeldAtInteraction by mutableStateOf<Long?>(null)
 
     var seekFeedbackState by mutableStateOf<VideoPlayerSeekFeedbackState?>(null)
-    var ignoreNextGestureSeekTapUp by mutableStateOf(false)
     var sideGestureFeedbackState by mutableStateOf<VideoPlayerSideGestureFeedbackState?>(null)
 
     /**

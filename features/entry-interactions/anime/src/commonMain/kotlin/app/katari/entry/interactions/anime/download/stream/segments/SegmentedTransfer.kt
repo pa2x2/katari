@@ -9,6 +9,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
+import tachiyomi.core.common.storage.openOutputStream
 
 /**
  * Downloads a [SegmentPlan] into a [StagingFolder], resuming an earlier attempt: the files it completed under the same

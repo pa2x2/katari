@@ -1,10 +1,9 @@
 import app.katari.gradle.extensioncompatibility.GenerateExtensionFamiliesTask
-import app.katari.gradle.extensions.compileSharedCodeAgainstAndroidApi
-import app.katari.gradle.extensions.desktop
 
 // The extension host both apps share: the extension manager, the extension kinds' rules, file extensions, store
-// matching and the source manager. What differs per platform (packages, class loading, installing, install events,
-// notices, folders, source settings files) comes in through the interfaces in eu.kanade.tachiyomi.extension.platform.
+// matching and the source manager. What differs per platform (packages, installing, install events, notices, folders)
+// comes in through the interfaces in eu.kanade.tachiyomi.extension.platform, and so does what runs Android's code, from
+// :sources:extension-runtime:android-extensions.
 plugins {
     alias(katari.plugins.kotlin.multiplatform)
     alias(katari.plugins.spotless)
@@ -27,7 +26,6 @@ kotlin {
         // TODO(antsy): Remove when https://youtrack.jetbrains.com/issue/KT-83319 is resolved
         withHostTest { }
     }
-    desktop()
 
     sourceSets {
         commonMain {
@@ -37,6 +35,7 @@ kotlin {
                 implementation(projects.features.backup)
                 implementation(projects.core.common)
                 implementation(projects.core.metro)
+                implementation(projects.core.platform)
                 implementation(projects.core.data)
                 implementation(projects.core.domain)
                 implementation(projects.features.entryInteractions.api)
@@ -50,12 +49,6 @@ kotlin {
                 implementation(libs.kotlinx.coroutines.core)
             }
         }
-        getByName("desktopMain") {
-            dependencies {
-                // The Android classes extensions and the shared host's Android-typed code run on
-                implementation(projects.sources.extensionRuntime.androidCompat)
-            }
-        }
         commonTest {
             dependencies {
                 implementation(projects.core.testFixtures)
@@ -65,12 +58,4 @@ kotlin {
             }
         }
     }
-
-    compilerOptions {
-        // Extensions are handed the app's ProtoBuf instance
-        optIn.add("kotlinx.serialization.ExperimentalSerializationApi")
-    }
 }
-
-// Source settings, the Injekt registrar and the per-profile settings files hand extensions Android's own types
-compileSharedCodeAgainstAndroidApi()

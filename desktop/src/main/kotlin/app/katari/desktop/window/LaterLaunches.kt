@@ -3,9 +3,8 @@ package app.katari.desktop.window
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import app.katari.desktop.application.instance.InstanceRequest
-import app.katari.desktop.application.launch.LaunchLinks
-import app.katari.desktop.home.HomeDestinations
-import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
+import eu.kanade.tachiyomi.ui.main.destination.HomeDestinations
+import eu.kanade.tachiyomi.ui.main.link.LaunchLinks
 import kotlinx.coroutines.flow.Flow
 
 /**

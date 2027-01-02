@@ -4,7 +4,7 @@ import android.content.SharedPreferences
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
-import tachiyomi.core.common.preference.DesktopPreferenceStore
+import tachiyomi.core.common.preference.FilePreferenceStore
 import java.nio.file.Path
 import java.util.concurrent.CountDownLatch
 import kotlin.concurrent.thread
@@ -20,7 +20,7 @@ class FileSharedPreferencesTest {
     @Test
     fun `editors applying at once from several threads all keep their changes after a restart`() {
         val file = directory.resolve("source_1.json")
-        val preferences = FileSharedPreferences(DesktopPreferenceStore(file), listenerThread = Runnable::run)
+        val preferences = FileSharedPreferences(FilePreferenceStore(file), listenerThread = Runnable::run)
         val start = CountDownLatch(1)
         val writers = (0 until THREADS).map { writer ->
             thread {
@@ -34,7 +34,7 @@ class FileSharedPreferencesTest {
         writers.forEach { it.join() }
         preferences.edit().commit() shouldBe true
 
-        val restarted = FileSharedPreferences(DesktopPreferenceStore(file), listenerThread = Runnable::run)
+        val restarted = FileSharedPreferences(FilePreferenceStore(file), listenerThread = Runnable::run)
         restarted.all.size shouldBe THREADS * KEYS_PER_THREAD
         restarted.getLong("${THREADS - 1}-${KEYS_PER_THREAD - 1}", -1) shouldBe KEYS_PER_THREAD - 1L
     }
@@ -44,7 +44,7 @@ class FileSharedPreferencesTest {
     @Test
     fun `listeners hear writes made to the store itself, and an editor's changes once`() {
         val preferences = FileSharedPreferences(
-            DesktopPreferenceStore(directory.resolve("source_1.json")),
+            FilePreferenceStore(directory.resolve("source_1.json")),
             listenerThread = Runnable::run,
         )
         val heard = mutableListOf<String?>()

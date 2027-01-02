@@ -1,6 +1,5 @@
 package app.katari.desktop.di
 
-import app.katari.appupdate.AppUpdateController
 import app.katari.core.common.web.ChallengePage
 import app.katari.data.di.DatabaseBindings
 import app.katari.data.di.RepositoryBindings
@@ -15,21 +14,19 @@ import app.katari.desktop.display.size.InterfaceSizePreferences
 import app.katari.desktop.display.size.SessionScale
 import app.katari.desktop.extension.ExtensionHostGraph
 import app.katari.desktop.extension.dialog.WindowExtensionDialogs
-import app.katari.desktop.home.HomeDestinations
 import app.katari.desktop.notification.DesktopNotifications
-import app.katari.desktop.player.WindowAnimePlayer
 import app.katari.desktop.presence.DesktopAppPresence
-import app.katari.desktop.profile.ProfileRelock
 import app.katari.desktop.security.signin.SignInPrompts
 import app.katari.desktop.security.signin.SystemSignIn
 import app.katari.desktop.storage.DesktopDirectories
+import app.katari.desktop.system.DesktopSystem
 import app.katari.desktop.tray.AppTray
 import app.katari.desktop.update.AppUpdateTrayNotification
 import app.katari.desktop.webview.DownloadedChromiumRemoval
 import app.katari.desktop.window.MainWindowVisibility
 import app.katari.desktop.window.OpenWindow
 import app.katari.desktop.window.WindowPreferences
-import app.katari.desktop.work.PersistedWorkResume
+import app.katari.desktop.work.DesktopBackgroundWork
 import app.katari.desktop.work.WorkCloseGuard
 import app.katari.entry.interactions.host.AppEntryHostBindings
 import app.katari.extension.runtime.jvm.application.WindowActivity
@@ -37,12 +34,12 @@ import app.katari.presentation.kit.files.SystemFileChooser
 import app.katari.ui.di.AppUiGraph
 import app.katari.ui.di.AppUiScope
 import app.katari.ui.host.AppProcessGraph
+import app.katari.ui.viewer.player.AnimePlayerScreens
 import app.katari.webview.jcef.runtime.JcefRuntime
 import coil3.ImageLoader
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Provides
-import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 
 @DependencyGraph(
     AppScope::class,
@@ -54,12 +51,13 @@ import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
         NetworkBindings::class,
         PowerBindings::class,
         TrayBindings::class,
+        BackgroundWorkBindings::class,
         LoginStartBindings::class,
         SpeechBindings::class,
         ImageBindings::class,
         LinkBindings::class,
         ClipboardBindings::class,
-        ShareBindings::class,
+        PictureBindings::class,
         FileChooserBindings::class,
         ThemeBindings::class,
         DisplayBindings::class,
@@ -69,20 +67,13 @@ import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
         ExtensionEnvironmentBindings::class,
         SourcePreferenceBindings::class,
         DatabaseBindings::class,
-        DatabaseDriverBindings::class,
         RepositoryBindings::class,
         AppEntryHostBindings::class,
         ProfileBindings::class,
-        SourceBindings::class,
         EntryScreenBindings::class,
-        LibraryUpdateBindings::class,
-        StatisticsBindings::class,
-        DownloadWorkBindings::class,
         TranslationBindings::class,
         PickedImageBindings::class,
-        ChapterWorkBindings::class,
         ViewerSettingsBindings::class,
-        MigrationBindings::class,
         WebViewBindings::class,
         PlayerBindings::class,
         ReaderBindings::class,
@@ -92,11 +83,11 @@ import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
         AboutBindings::class,
         AppUpdateBindings::class,
         DataSettingsBindings::class,
-        OnboardingBindings::class,
         SyncBindings::class,
     ],
 )
 interface DesktopGraph : AppUiGraph, AppProcessGraph, ExtensionHostGraph {
+    val desktopSystem: DesktopSystem
     val imageLoader: ImageLoader
     val windowPreferences: WindowPreferences
     val displayBackend: DisplayBackend
@@ -112,26 +103,23 @@ interface DesktopGraph : AppUiGraph, AppProcessGraph, ExtensionHostGraph {
     val mainWindowVisibility: MainWindowVisibility
     val appTray: AppTray
     val loginStart: LoginStart
-    val homeDestinations: HomeDestinations
     val desktopNotifications: DesktopNotifications
     val systemFileChooser: SystemFileChooser
-    val persistedWorkResume: PersistedWorkResume
+    val desktopBackgroundWork: DesktopBackgroundWork
     val jcefRuntime: JcefRuntime
     val downloadedChromiumRemoval: DownloadedChromiumRemoval
     val challengePage: ChallengePage
     val windowActivity: WindowActivity
     val windowExtensionDialogs: WindowExtensionDialogs
-    val appUpdateController: AppUpdateController
     val appUpdateTrayNotification: AppUpdateTrayNotification
-    val windowAnimePlayer: WindowAnimePlayer
-    val profileRelock: ProfileRelock
+    val animePlayerScreens: AnimePlayerScreens
     val desktopAppPresence: DesktopAppPresence
     val signInPrompts: SignInPrompts
     val systemSignIn: SystemSignIn
 
-    // The app passes the system's folders; developer tools running the host headless pass folders of their own.
+    // The app passes the system's own folders; developer tools running the host headless pass folders of their own.
     @DependencyGraph.Factory
     fun interface Factory {
-        fun create(@Provides directories: DesktopDirectories): DesktopGraph
+        fun create(@Provides system: DesktopSystem, @Provides directories: DesktopDirectories): DesktopGraph
     }
 }

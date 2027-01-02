@@ -1,5 +1,3 @@
-import app.katari.gradle.extensions.desktop
-
 plugins {
     alias(katari.plugins.kotlin.multiplatform)
     alias(katari.plugins.spotless)
@@ -15,7 +13,6 @@ kotlin {
             isIncludeAndroidResources = true
         }
     }
-    desktop()
 
     sourceSets {
         commonMain {
@@ -23,6 +20,7 @@ kotlin {
                 api(projects.features.tts.api)
 
                 implementation(projects.core.common)
+                implementation(projects.core.platform)
                 implementation(projects.features.language.runtime)
                 implementation(projects.features.tts.spi)
                 implementation(libs.kotlinx.coroutines.core)

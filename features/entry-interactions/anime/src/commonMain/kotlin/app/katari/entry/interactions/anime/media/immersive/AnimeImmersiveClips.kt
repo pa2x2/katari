@@ -7,6 +7,7 @@ import app.katari.entry.interactions.anime.state.resumePositionMs
 import app.katari.entry.interactions.media.EntryImmersiveHandle
 import app.katari.entry.interactions.media.EntryImmersiveRenderer
 import app.katari.entry.interactions.runtime.EntryImmersiveLoadMode
+import app.katari.entry.interactions.runtime.EntryImmersiveProcessor
 import app.katari.entry.interactions.settings.AnimePlayerPreferences
 import app.katari.video.engine.spi.VideoEngine
 import eu.kanade.tachiyomi.source.entry.EntryType
@@ -32,8 +33,7 @@ import tachiyomi.i18n.platform.stringResource
 /**
  * Anime's clips in the immersive feed, alike on every platform: an episode's stream, resolved as the player resolves
  * it, played muted from where it was left in the platform's engine, with the [clipPlatform]'s input. A clip is a
- * preview: it follows the episode's saved place and never moves it. The feed's immersive processor is a platform
- * facility, so each platform answers it with its own `AnimeImmersiveProcessor` over these.
+ * preview: it follows the episode's saved place and never moves it.
  */
 internal class AnimeImmersiveClips(
     private val entryProgressRepository: EntryProgressRepository,
@@ -44,13 +44,13 @@ internal class AnimeImmersiveClips(
     private val clipPlatform: AnimeClipPlatform,
     private val screenIdleInhibitor: ScreenIdleInhibitor,
     private val network: NetworkConnectivity,
-) {
-    val loadMode = EntryImmersiveLoadMode.FIRST_READING_CHILD
+) : EntryImmersiveProcessor {
+    override val loadMode = EntryImmersiveLoadMode.FIRST_READING_CHILD
 
     // Two, so skipping quickly through clips finds the next one open
-    val preloadAhead: Int = 2
+    override val preloadAhead: Int = 2
 
-    suspend fun load(
+    override suspend fun load(
         context: PlatformContext,
         entry: Entry,
         chapter: EntryChapter?,
@@ -88,7 +88,7 @@ internal class AnimeImmersiveClips(
         }
     }
 
-    fun renderer(handle: EntryImmersiveHandle): EntryImmersiveRenderer {
+    override fun renderer(handle: EntryImmersiveHandle): EntryImmersiveRenderer {
         val playback = handle as? EntryImmersiveHandle.Playback
             ?: error("Anime immersive feed received non-playback media")
         val episode = playback.delegate as? AnimeImmersiveEpisode
@@ -106,6 +106,8 @@ internal class AnimeImmersiveClips(
             network = network,
         )
     }
+
+    override fun release(handle: EntryImmersiveHandle) = Unit
 
     /** Where the episode resumes, as the player and other devices save it. */
     private fun savedPositionMs(child: EntryChapter): Flow<Long> =

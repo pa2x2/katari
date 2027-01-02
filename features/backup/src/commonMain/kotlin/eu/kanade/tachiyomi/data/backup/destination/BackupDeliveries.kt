@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.data.backup.destination
 
+import app.katari.core.work.WorkOutcome
 import app.katari.profiles.core.ProfileDatabase
 import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.AppScope
@@ -19,7 +20,6 @@ import tachiyomi.domain.backup.service.BackupCreateSchedule
 import tachiyomi.domain.backup.service.BackupPreferences
 import tachiyomi.domain.backup.service.BackupRestoreRunner
 import tachiyomi.domain.storage.DocumentUri
-import tachiyomi.domain.work.WorkOutcome
 import java.io.File
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi

@@ -38,8 +38,6 @@ internal data class PlatformApiNames(val classes: Set<String>, val callables: Se
     }
 
     companion object {
-        val EMPTY = PlatformApiNames(emptySet(), emptySet())
-
         fun read(lines: Iterable<String>): PlatformApiNames {
             val classes = mutableSetOf<String>()
             val callables = mutableSetOf<String>()
@@ -77,7 +75,7 @@ internal fun indexClasspath(classpath: Iterable<File>): PlatformApiNames {
     return names.toNames()
 }
 
-/** Reads the classes of the JDK running this build, the one desktop code compiles against. */
+/** Reads the classes of the JDK running this build. */
 internal fun indexRunningJdk(): PlatformApiNames {
     val names = PlatformApiNameCollector()
     val modules = FileSystems.getFileSystem(URI.create("jrt:/")).getPath("/modules")

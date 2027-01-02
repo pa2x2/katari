@@ -18,10 +18,10 @@ import androidx.work.Configuration
 import app.katari.android.di.AppGraph
 import app.katari.android.localnetwork.LocalNetworkPermissionPrompter
 import app.katari.android.tv.TvScreenMargins
-import app.katari.android.work.RetiredWorkerFactory
 import app.katari.core.common.device.isTv
 import app.katari.core.image.draw.HardwareBitmapLimit
 import app.katari.core.metro.GraphProvider
+import app.katari.core.work.workmanager.BackgroundWorkerFactory
 import app.katari.extension.runtime.injekt.MetroInjektRegistrar
 import app.katari.notification.AppNotificationKind
 import app.katari.profiles.sourcepreferences.extensionPreferenceSourceId
@@ -74,7 +74,7 @@ class App :
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
-            .setWorkerFactory(RetiredWorkerFactory { graph.retiredWorkers })
+            .setWorkerFactory(BackgroundWorkerFactory { graph.workManagerWork })
             .build()
 
     private val basePreferences: BasePreferences by lazy { graph.basePreferences }
@@ -120,13 +120,12 @@ class App :
         val scope = graph.appScope
         val presence = graph.androidAppPresence
         registerActivityLifecycleCallbacks(presence)
-        scope.launch { graph.activeProfileLock.holdAfterAbsence(presence.isAway) }
         graph.appLockPrompt.install(this, scope)
         if (isTv) registerActivityLifecycleCallbacks(TvScreenMargins)
         scope.launch(Dispatchers.Main) {
             graph.activeProfileProvider.activeProfileIdFlow.drop(1).collect { presence.closePictureInPicture() }
         }
-        AppProcessStart.startTelemetry(graph, TelemetryHost(this))
+        AppProcessStart.startApp(graph, TelemetryHost(this))
 
         LocalNetworkPermissionPrompter(this).install(scope)
 
@@ -176,11 +175,6 @@ class App :
         // Updates widget update
         WidgetManager(graph.getUpdates, graph.securityPreferences).apply { init(scope) }
 
-        AppProcessStart.installLogging(graph)
-
-        AppProcessStart.runAppUpgradeMigrations(graph)
-        AppProcessStart.startSourceLanguageRecord(graph)
-        AppProcessStart.startSync(graph)
         graph.releaseNotification.start()
     }
 

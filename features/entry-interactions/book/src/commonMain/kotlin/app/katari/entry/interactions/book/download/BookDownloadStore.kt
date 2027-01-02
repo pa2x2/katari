@@ -26,7 +26,7 @@ internal class BookDownloadStore(
         entryChapterRepository: EntryChapterRepository,
     ) : this(
         backend = BookDownloadQueueFileBackend(
-            snapshotFile = directories.noBackupFiles.resolve(QUEUE_FILE_NAME),
+            snapshotFile = directories.noBackupFiles.toFile().resolve(QUEUE_FILE_NAME),
             legacyPreferences = legacyQueue,
         ),
         json = json,

@@ -1,23 +1,31 @@
 package eu.kanade.tachiyomi.data.backup.storage
 
-import app.katari.core.common.platform.PlatformFacility
-import java.io.File
+import app.katari.core.platform.storage.AppPrivateDirectories
+import dev.zacsweers.metro.Inject
+import okio.FileSystem
+import okio.Path
+import okio.SYSTEM
 
 /** The app's own files that creating and restoring a backup need besides the backup itself. */
-@PlatformFacility
-interface BackupWorkingFiles {
+@Inject
+class BackupWorkingFiles(private val directories: AppPrivateDirectories) {
     /** Where a backup being written keeps the parts it can only copy into the backup once they are complete. */
-    val scratchDirectory: File
+    val scratchDirectory: Path
+        get() = directories.cache
 
-    /** The app's own folder where backups wait for their destinations, kept across restarts unlike a cache. */
-    val outboxDirectory: File
+    /** Where backups wait for their destinations, kept across restarts unlike a cache. */
+    val outboxDirectory: Path
+        get() = directories.files / "backup-outbox"
 
-    /** The app's own folder for a backup downloaded from a destination, kept until the restore reading it is done. */
-    val fetchedDirectory: File
+    /** Where a backup downloaded from a destination stays until the restore reading it is done. */
+    val fetchedDirectory: Path
+        get() = directories.files / "backup-fetched"
 
-    /** The app's own folder for the backups made before a change that replaces or deletes a lot. */
-    val beforeChangesDirectory: File
+    /** The backups made before a change that replaces or deletes a lot. */
+    val beforeChangesDirectory: Path
+        get() = directories.files / "backups-before-changes"
 
     /** A new, empty file to list what a restore could not restore in, replacing the previous restore's. */
-    fun newRestoreErrorLog(): File
+    fun newRestoreErrorLog(): Path =
+        (directories.cache / "katari_restore_error.txt").also { FileSystem.SYSTEM.write(it) {} }
 }

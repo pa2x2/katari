@@ -85,8 +85,6 @@ internal class TestTitleFolders(private val directory: File, scope: CoroutineSco
         throw UnsupportedOperationException()
 
     private object NoDefaultFolder : FolderProvider {
-        override fun directory(): File = throw UnsupportedOperationException()
-
         override fun path(): String = ""
     }
 }

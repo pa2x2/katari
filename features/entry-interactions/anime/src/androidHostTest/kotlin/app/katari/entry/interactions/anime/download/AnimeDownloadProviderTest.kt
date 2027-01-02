@@ -22,6 +22,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import tachiyomi.core.common.storage.StorageFile
 import tachiyomi.core.common.storage.UniFileStorageFile
+import tachiyomi.core.common.storage.openOutputStream
 import tachiyomi.domain.library.service.GlobalLibraryPreferences
 import tachiyomi.domain.storage.service.StorageManager
 import java.nio.file.Files

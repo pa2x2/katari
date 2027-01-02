@@ -1,12 +1,12 @@
 package tachiyomi.domain.library.service
 
+import app.katari.core.work.WorkOutcome
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.library.update.model.LibraryUpdateResult
 import tachiyomi.domain.library.update.model.LibraryUpdateStart
 import tachiyomi.domain.library.update.model.LibraryUpdateState
-import tachiyomi.domain.work.WorkOutcome
 
 /**
  * Every library update, of every profile, waits its turn in one queue, so profiles never update at the same time and

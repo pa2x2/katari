@@ -1370,4 +1370,14 @@
         <item quantity="many">Avançar %d segundos</item>
         <item quantity="other">Avançar %d segundos</item>
     </plurals>
+    <plurals name="sync_files_waiting_for_wifi">
+        <item quantity="one">%d capa, fonte de texto, legenda ou modelo espera o Wi-Fi</item>
+        <item quantity="many">%d capas, fontes de texto, legendas e modelos esperam o Wi-Fi</item>
+        <item quantity="other">%d capas, fontes de texto, legendas e modelos esperam o Wi-Fi</item>
+    </plurals>
+    <plurals name="sync_files_waiting_for_unmetered">
+        <item quantity="one">%d capa, fonte de texto, legenda ou modelo espera uma rede ilimitada</item>
+        <item quantity="many">%d capas, fontes de texto, legendas e modelos esperam uma rede ilimitada</item>
+        <item quantity="other">%d capas, fontes de texto, legendas e modelos esperam uma rede ilimitada</item>
+    </plurals>
 </resources>

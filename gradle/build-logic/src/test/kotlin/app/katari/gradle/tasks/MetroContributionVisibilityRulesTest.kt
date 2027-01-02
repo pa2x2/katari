@@ -1,5 +1,6 @@
 package app.katari.gradle.tasks
 
+import app.katari.gradle.platformparity.PlatformSource
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -32,9 +33,12 @@ class MetroContributionVisibilityRulesTest {
 
         val findings = checkMetroContributionVisibility(
             listOf(
-                MetroContributionSource("app-ui/src/commonMain/kotlin/Screens.kt", code),
-                MetroContributionSource("desktop/src/main/kotlin/Graph.kt", code),
-                MetroContributionSource("app-ui/src/commonTest/kotlin/ScreensTest.kt", code),
+                PlatformSource("app-ui/src/commonMain/kotlin/Screens.kt", code),
+                PlatformSource(
+                    "desktop/src/main/kotlin/Graph.kt",
+                    "$code\n\n@DependencyGraph(AppScope::class)\ninterface Graph",
+                ),
+                PlatformSource("app-ui/src/commonTest/kotlin/ScreensTest.kt", code),
             ),
         )
 

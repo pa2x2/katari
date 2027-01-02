@@ -23,12 +23,12 @@ import app.katari.presentation.kit.theme.KatariTheme
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** The actions on a long-pressed page; [onCopy], [onShare] and [onSave] are null where the platform can't do them. */
+/** The actions on a long-pressed page; [onShare] and [onSave] are null where the platform can't do them. */
 @Composable
 fun ReaderPageActionsDialog(
     onDismissRequest: () -> Unit,
     onSetAsCover: () -> Unit,
-    onCopy: (() -> Unit)?,
+    onCopy: () -> Unit,
     onShare: (() -> Unit)?,
     onSave: (() -> Unit)?,
 ) {
@@ -52,17 +52,15 @@ fun ReaderPageActionsDialog(
                     icon = MaterialSymbols.Rounded.Photo,
                     onClick = { showSetCoverDialog = true },
                 )
-                if (onCopy != null) {
-                    StackedActionButton(
-                        modifier = Modifier.weight(1f),
-                        label = stringResource(MR.strings.action_copy_to_clipboard),
-                        icon = MaterialSymbols.Rounded.ContentCopy,
-                        onClick = {
-                            onCopy()
-                            onDismissRequest()
-                        },
-                    )
-                }
+                StackedActionButton(
+                    modifier = Modifier.weight(1f),
+                    label = stringResource(MR.strings.action_copy_to_clipboard),
+                    icon = MaterialSymbols.Rounded.ContentCopy,
+                    onClick = {
+                        onCopy()
+                        onDismissRequest()
+                    },
+                )
                 if (onShare != null) {
                     StackedActionButton(
                         modifier = Modifier.weight(1f),

@@ -1,5 +1,3 @@
-import app.katari.gradle.extensions.desktop
-
 plugins {
     alias(katari.plugins.kotlin.multiplatform)
     alias(katari.plugins.compose)
@@ -18,7 +16,6 @@ kotlin {
             isIncludeAndroidResources = true
         }
     }
-    desktop()
 
     sourceSets {
         commonMain {
@@ -51,6 +48,7 @@ kotlin {
                 implementation(libs.brotli.dec)
                 implementation(libs.bundles.serialization)
                 implementation(libs.androidx.lifecycle.viewmodel)
+                implementation(libs.androidx.lifecycle.viewmodelCompose)
                 implementation(libs.androidx.lifecycle.viewmodelSavedstate)
                 implementation(libs.compose.multiplatform.animation)
                 implementation(libs.compose.multiplatform.foundation)
@@ -64,17 +62,9 @@ kotlin {
             dependencies {
                 implementation(projects.core.telemetry)
 
-                implementation(libs.androidx.activity.compose)
                 implementation(libs.androidx.compose.foundation)
                 implementation(libs.androidx.core)
-                implementation(libs.androidx.fragment)
                 implementation(libs.androidsvg)
-            }
-        }
-        getByName("desktopMain") {
-            dependencies {
-                // The reader's retained sessions, kept by the screen that shows it
-                implementation(libs.metrox.viewmodel.compose)
             }
         }
         commonTest {

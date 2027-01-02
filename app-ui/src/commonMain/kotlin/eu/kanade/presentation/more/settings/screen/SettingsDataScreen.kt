@@ -170,7 +170,6 @@ class SettingsDataScreen : SearchableSettings() {
     @Composable
     private fun getBackupAndRestoreGroup(backupPreferences: BackupPreferences): Preference.PreferenceGroup {
         val graph = LocalAppUiGraph.current
-        val backupCreateSchedule = remember(graph) { graph.backupCreateSchedule }
         val navigator = LocalNavigator.currentOrThrow
 
         val restoreBackup = rememberRestoreBackupLauncher()
@@ -212,7 +211,7 @@ class SettingsDataScreen : SearchableSettings() {
                     onClick = { navigator.push(BringOverScreen()) },
                 ).takeIf { canChooseBackupFile() },
 
-                automaticBackupsRow(backupPreferences).takeIf { backupCreateSchedule.isAutomaticBackupOffered },
+                automaticBackupsRow(backupPreferences),
             ),
         )
     }

@@ -8,6 +8,7 @@ import app.katari.core.platform.LocalPlatformContext
 import app.katari.core.platform.PlatformContext
 import app.katari.desktop.di.createDesktopGraph
 import app.katari.desktop.storage.TemporaryDesktopDirectories
+import app.katari.desktop.system.desktopSystem
 import app.katari.presentation.kit.files.LocalSystemFileChooser
 import app.katari.sync.client.setting.scope.PreferenceScopes
 import app.katari.sync.ui.arrival.untoldSettings
@@ -15,7 +16,7 @@ import app.katari.ui.host.AppUiRoot
 import cafe.adriel.voyager.core.lifecycle.LocalNavigatorScreenLifecycleProvider
 import cafe.adriel.voyager.navigator.Navigator
 import eu.kanade.presentation.util.Screen
-import eu.kanade.tachiyomi.ui.base.lifecycle.DesktopScreenLifecycleOwner
+import eu.kanade.tachiyomi.ui.base.lifecycle.AppScreenLifecycleOwner
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -39,13 +40,13 @@ class ArrivedSettingsToldTest {
     fun `Changed on other devices names every synced setting and tells what changed in it`() {
         // The test's thread stands for the main thread, as the screens' lifecycles expect to run on it
         Dispatchers.setMain(UnconfinedTestDispatcher())
-        val graph = createDesktopGraph(TemporaryDesktopDirectories(directory))
+        val graph = createDesktopGraph(desktopSystem(), TemporaryDesktopDirectories(directory))
         var untold: List<String>? = null
         val screen = AskingScreen { untold = untoldSettings(PreferenceScopes.syncedKeys) }
         ImageComposeScene(width = 1, height = 1) {
             // What the app's window provides around its screens, which Settings screens read
             CompositionLocalProvider(
-                LocalNavigatorScreenLifecycleProvider provides DesktopScreenLifecycleOwner,
+                LocalNavigatorScreenLifecycleProvider provides AppScreenLifecycleOwner,
                 LocalPlatformContext provides object : PlatformContext() {},
                 LocalSystemFileChooser provides graph.systemFileChooser,
             ) {

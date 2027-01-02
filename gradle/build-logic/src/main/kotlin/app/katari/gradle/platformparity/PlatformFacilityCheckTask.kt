@@ -36,5 +36,3 @@ abstract class PlatformFacilityCheckTask : DefaultTask() {
         )
     }
 }
-
-internal data class PlatformFacilityFinding(val relativePath: String, val lineNumber: Int, val reason: String)

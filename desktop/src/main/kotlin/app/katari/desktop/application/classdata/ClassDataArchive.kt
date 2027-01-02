@@ -2,6 +2,7 @@ package app.katari.desktop.application.classdata
 
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.desktop.application.LauncherContract
+import app.katari.desktop.system.DesktopSystem
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -32,7 +33,10 @@ import kotlin.time.TimeSource
  */
 @Inject
 @SingleIn(AppScope::class)
-class ClassDataArchive(@AppCoroutineScope private val scope: CoroutineScope) {
+class ClassDataArchive(
+    private val system: DesktopSystem,
+    @AppCoroutineScope private val scope: CoroutineScope,
+) {
     private val folder = System.getProperty(LauncherContract.CLASS_DATA_PROPERTY)?.let { ClassDataFolder(Path(it)) }
     private var upkeep: Job? = null
 
@@ -74,7 +78,7 @@ class ClassDataArchive(@AppCoroutineScope private val scope: CoroutineScope) {
         val collection = folder.collectSessions(::isRunning)
         if (!folder.needsBuild(collection)) return
         val started = TimeSource.Monotonic.markNow()
-        val built = ArchiveBuild.run(folder, collection) ?: return
+        val built = ArchiveBuild.run(system, folder, collection) ?: return
         if (built) {
             logcat { "Built the class data archive of ${collection.classCount} classes in ${started.elapsedNow()}" }
         } else {

@@ -18,7 +18,7 @@ translator was given. So the way of working below matters as much as the rules d
 - The app's texts are in `core/i18n/src/{commonMain,androidMain,desktopMain}/moko-resources/<folder>/{strings,plurals}.xml`. The
   English is in `base`, with comments on where a text stands and what is filled in. The other folders are the languages Katari
   has, and the app and the website read their lists of languages from there.
-- A key in both `androidMain` and `desktopMain` has one wording for touch and one for mouse and keyboard.
+- A key ending in `_touch` and the same key ending in `_mouse` word one text for touch and for mouse and keyboard.
 - A string marked `translatable="false"` stays out of the other languages.
 - Texts go in the order of the English file, without its comments. `'` and `"` are escaped with a backslash.
 - A new or changed English text gets its translations in the same commit, in every language. Where a translation still fits the

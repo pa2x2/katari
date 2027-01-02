@@ -17,9 +17,6 @@ internal class AppImageTools(
     val runtime: PinnedFile,
 )
 
-/** Whether this machine builds AppImages: the pinned tools run on x86_64 and pack for it. */
-internal fun isAppImageArchitecture(): Boolean = System.getProperty("os.arch") in setOf("amd64", "x86_64")
-
 internal fun Project.appImageTools(): AppImageTools {
     val cache = gradle.gradleUserHomeDir.resolve("caches/katari/appimage")
     val appimagetool = katari.versions.appimagetool
@@ -28,16 +25,16 @@ internal fun Project.appImageTools(): AppImageTools {
         appimagetool = PinnedFile(
             name = "appimagetool",
             url = "https://github.com/AppImage/appimagetool/releases/download/${appimagetool.asProvider().get()}/" +
-                "appimagetool-$ARCHITECTURE.AppImage",
+                "appimagetool-$APPIMAGE_ARCHITECTURE.AppImage",
             sha256 = appimagetool.sha256.get(),
-            file = cache.resolve("appimagetool-${appimagetool.asProvider().get()}-$ARCHITECTURE.AppImage"),
+            file = cache.resolve("appimagetool-${appimagetool.asProvider().get()}-$APPIMAGE_ARCHITECTURE.AppImage"),
         ),
         runtime = PinnedFile(
             name = "the AppImage runtime",
             url = "https://github.com/AppImage/type2-runtime/releases/download/${runtime.asProvider().get()}/" +
-                "runtime-$ARCHITECTURE",
+                "runtime-$APPIMAGE_ARCHITECTURE",
             sha256 = runtime.sha256.get(),
-            file = cache.resolve("runtime-${runtime.asProvider().get()}-$ARCHITECTURE"),
+            file = cache.resolve("runtime-${runtime.asProvider().get()}-$APPIMAGE_ARCHITECTURE"),
         ),
     )
 }
@@ -53,4 +50,4 @@ internal fun Project.provisionAppImageTools(tools: AppImageTools): TaskProvider<
 }
 
 /** The architecture of the AppImage, as AppImage's tools and file names spell it. */
-internal const val ARCHITECTURE = "x86_64"
+internal const val APPIMAGE_ARCHITECTURE = "x86_64"

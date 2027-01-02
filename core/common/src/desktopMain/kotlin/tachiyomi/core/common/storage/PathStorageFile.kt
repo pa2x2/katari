@@ -1,9 +1,11 @@
 package tachiyomi.core.common.storage
 
+import okio.Sink
+import okio.Source
+import okio.sink
+import okio.source
 import java.io.File
 import java.io.IOException
-import java.io.InputStream
-import java.io.OutputStream
 import java.nio.file.DirectoryIteratorException
 import java.nio.file.Files
 import java.nio.file.LinkOption
@@ -133,12 +135,12 @@ class PathStorageFile(val path: Path) : StorageFile {
         -1L
     }
 
-    override fun openInputStream(): InputStream = Files.newInputStream(path)
+    override fun source(): Source = Files.newInputStream(path).source()
 
-    override fun openOutputStream(append: Boolean): OutputStream = if (append) {
-        Files.newOutputStream(path, StandardOpenOption.CREATE, StandardOpenOption.APPEND)
+    override fun sink(append: Boolean): Sink = if (append) {
+        Files.newOutputStream(path, StandardOpenOption.CREATE, StandardOpenOption.APPEND).sink()
     } else {
-        Files.newOutputStream(path)
+        Files.newOutputStream(path).sink()
     }
 
     private fun listed(child: Path): ListedStorageFile {

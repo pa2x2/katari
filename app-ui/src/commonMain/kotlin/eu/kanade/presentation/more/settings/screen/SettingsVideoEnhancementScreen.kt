@@ -32,7 +32,7 @@ class SettingsVideoEnhancementScreen : SearchableSettings() {
     override fun getPreferences(): List<Preference> {
         val graph = LocalAppUiGraph.current
         val catalog = graph.enhancementCatalog
-        val addonOffer = graph.playerEngineAddon.pictureEnhancementOffer()
+        val addonOffer = graph.playerEngineAddon?.pictureEnhancementOffer()
         val enabled = addonOffer == null
         val player = viewerSurfaceSettings(AnimePlayerPreferences.PROVIDER_ID) as AnimePlayerPreferences
         val userModels = metroViewModel<UserModelsViewModel>()

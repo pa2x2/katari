@@ -24,8 +24,8 @@ import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.dialog.DialogScrollEdges
 import app.katari.presentation.kit.field.rememberSyncedTextFieldState
 import app.katari.presentation.kit.theme.KatariTheme
-import eu.kanade.tachiyomi.ui.browse.source.preferences.SourceEditTextInput
 import eu.kanade.tachiyomi.ui.browse.source.preferences.SourceTextField
+import eu.kanade.tachiyomi.ui.browse.source.preferences.sourceEditTextInput
 
 /** An extension's [dialog] to read or fill in, such as a chapter's password or a sign-in. */
 @Composable
@@ -76,7 +76,7 @@ private fun FormParts(parts: List<ExtensionDialogContent.Part>, typed: Map<Any, 
                         SourceTextField(
                             state = typed.getValue(part.key),
                             input = remember(part.inputType, part.isSecret) {
-                                SourceEditTextInput.of(part.inputType, part.isSecret)
+                                sourceEditTextInput(part.inputType, part.isSecret)
                             },
                             modifier = Modifier
                                 .fillMaxWidth()

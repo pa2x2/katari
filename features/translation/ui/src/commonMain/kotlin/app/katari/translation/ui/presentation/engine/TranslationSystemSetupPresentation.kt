@@ -2,7 +2,6 @@ package app.katari.translation.ui.presentation.engine
 
 import androidx.compose.runtime.Composable
 import app.katari.language.api.name.displayName
-import app.katari.platform.presentation.platformPresentation
 import app.katari.translation.api.preparation.TranslationSystemSetupReason
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.MR
@@ -26,7 +25,7 @@ fun TranslationSystemSetupReason.message(engineName: String): String = when (thi
 @Composable
 fun TranslationSystemSetupReason.hint(): String? = when (this) {
     is TranslationSystemSetupReason.LanguageModelsRequired ->
-        platformPresentation.addTranslationLanguageHint?.let { stringResource(it, languageNames()) }
+        stringResource(settingsHint, languageNames())
     TranslationSystemSetupReason.ServiceDisabled,
     is TranslationSystemSetupReason.ProviderActionRequired,
     -> null

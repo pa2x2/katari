@@ -17,9 +17,11 @@ class ChangedRowsConnectionTest {
     @Test
     fun `each write tells the rows it changed, not those of the write before`() = runTest {
         lateinit var driver: SqlDriver
-        driver = configuredSqlDriver(
-            databaseType = AndroidxSqliteDatabaseType.File(directory.resolve("test.db").path),
-            readerCount = 1,
+        driver = createSqlDriver(
+            databaseFile = DatabaseFile(
+                AndroidxSqliteDatabaseType.File(directory.resolve("test.db").path),
+                readerCount = 1,
+            ),
             databaseRepository = DatabaseRepositoryImpl(lazy { driver }),
             temporarySchema = TemporarySchema(emptyList()),
         )

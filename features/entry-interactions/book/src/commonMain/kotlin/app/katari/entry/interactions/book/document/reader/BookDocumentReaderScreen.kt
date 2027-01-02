@@ -407,6 +407,7 @@ internal fun BookDocumentReaderScreen(
                 pagesCarryFooter = paged,
                 showTimeAndBattery = showsTimeAndBattery,
                 powerSource = dependencies.powerSource,
+                clockFormat = dependencies.clockFormat,
                 translationController = selectionCoordinator?.translationController,
                 textClipboard = dependencies.textClipboard,
                 openLink = { url -> dependencies.linkOpener.open(host.context, url) },
@@ -428,6 +429,7 @@ internal fun BookDocumentReaderScreen(
                                 progress = progress.takeIf { showsProgress },
                                 showsTimeAndBattery = showsTimeAndBattery,
                                 powerSource = dependencies.powerSource,
+                                clockFormat = dependencies.clockFormat,
                                 modifier = Modifier.hiddenUnderChrome(state.chromeVisible),
                             )
                         },

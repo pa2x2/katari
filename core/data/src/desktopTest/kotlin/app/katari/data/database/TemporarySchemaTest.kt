@@ -33,9 +33,8 @@ class TemporarySchemaTest {
 
     private fun open(file: File, temporarySchema: TemporarySchema): SqlDriver {
         lateinit var driver: SqlDriver
-        driver = configuredSqlDriver(
-            databaseType = AndroidxSqliteDatabaseType.File(file.path),
-            readerCount = 2,
+        driver = createSqlDriver(
+            databaseFile = DatabaseFile(AndroidxSqliteDatabaseType.File(file.path), readerCount = 2),
             databaseRepository = DatabaseRepositoryImpl(lazy { driver }),
             temporarySchema = temporarySchema,
         )

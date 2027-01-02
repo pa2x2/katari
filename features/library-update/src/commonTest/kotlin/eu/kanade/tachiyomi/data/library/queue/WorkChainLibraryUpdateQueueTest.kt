@@ -1,8 +1,11 @@
 package eu.kanade.tachiyomi.data.library.queue
 
 import app.katari.core.platform.storage.AppPrivateDirectories
+import app.katari.core.work.BackgroundWork
+import app.katari.core.work.BackgroundWorkRequest
+import app.katari.core.work.ExistingWorkPolicy
+import app.katari.core.work.QueuedWork
 import app.katari.profiles.core.Profile
-import app.katari.profiles.core.ProfileDatabase
 import eu.kanade.tachiyomi.data.library.LibraryUpdateInput
 import eu.kanade.tachiyomi.data.library.LibraryUpdateSelectionFile
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -13,6 +16,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import okio.Path
+import okio.Path.Companion.toOkioPath
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import tachiyomi.data.ActiveProfileProvider
@@ -26,13 +31,14 @@ class WorkChainLibraryUpdateQueueTest {
     @TempDir
     lateinit var files: File
 
-    private val chain = OneAtATimeChain()
+    private val selections by lazy { LibraryUpdateSelectionFile(TempDirectories(files)) }
+    private val chain by lazy { LibraryUpdateWorkChain(OneAtATimeWork(), selections) }
     private val active = MutableActiveProfile()
     private val queue by lazy {
         WorkChainLibraryUpdateQueue(
             chain = chain,
             runFactory = mockk(),
-            selectionFile = LibraryUpdateSelectionFile(TempDirectories(files)),
+            selectionFile = selections,
             profileDatabase = mockk {
                 coEvery { getProfileById(MAIN) } returns profile(MAIN, "Main")
                 coEvery { getProfileById(KIDS) } returns profile(KIDS, "Kids")
@@ -68,57 +74,52 @@ class WorkChainLibraryUpdateQueueTest {
         queue.startAutomatic(KIDS)
 
         chain.currentUpdates().map { it.profileId } shouldBe listOf(KIDS, MAIN)
-        files.resolve("library_update_selection").listFiles().orEmpty().toList().shouldBeEmpty()
+        selectionsLeft().shouldBeEmpty()
     }
 
     // Stopping a waiting update has to take it out of the queue, or the profile would count as queued and could never
-    // be updated again, while the running update of another profile goes on.
+    // be updated again, while the running update of another profile goes on. Only an update's run deletes the selection
+    // it was handed, and a waiting one never runs, so its selection has to go with it.
     @Test
     fun `stopping a waiting update clears its profile from the queue`() = runTest {
         active.activeProfileId = MAIN
         val _ = queue.startNow()
         active.activeProfileId = KIDS
-        val _ = queue.startNow()
+        val _ = queue.startSelection(listOf(1L))
 
         queue.stop(KIDS)
 
         queue.stateFlow(KIDS).first() shouldBe null
         chain.currentUpdates().map { it.profileId to it.isRunning } shouldBe listOf(MAIN to true)
+        selectionsLeft().shouldBeEmpty()
         queue.startNow() shouldBe LibraryUpdateStart.Queued("2", "Main")
     }
 
-    /**
-     * Keeps WorkManager's guarantees for a chain: the first update runs, the rest wait in order, and an update taken out
-     * ends without the ones behind it failing, the next one then running.
-     */
-    private class OneAtATimeChain : LibraryUpdateWorkChain {
-        private val chained = MutableStateFlow<List<ChainedLibraryUpdate>>(emptyList())
-        private var nextId = 0
-        private var clock = 0L
+    private fun selectionsLeft(): List<File> =
+        files.resolve("library_update_selection").listFiles().orEmpty().toList()
 
-        override val updates: Flow<List<ChainedLibraryUpdate>> = chained
+    /** Keeps the guarantees of every [BackgroundWork] for work of one name: the first runs, the rest wait in order. */
+    private class OneAtATimeWork : BackgroundWork by mockk() {
+        private val works = MutableStateFlow<List<QueuedWork>>(emptyList())
+        private var added = 0
 
-        override suspend fun currentUpdates(): List<ChainedLibraryUpdate> = chained.value
+        override fun works(kind: String): Flow<List<QueuedWork>> = works
 
-        override suspend fun append(input: LibraryUpdateInput): String {
-            val update = ChainedLibraryUpdate(
-                id = "${nextId++}",
-                profileId = input.profileId,
-                queuedAt = clock++,
-                isRunning = false,
-                progress = null,
-            )
-            chained.value = (chained.value + update).runningFirst()
-            return update.id
+        override suspend fun currentWorks(kind: String): List<QueuedWork> = works.value
+
+        @IgnorableReturnValue
+        override fun enqueue(name: String, policy: ExistingWorkPolicy, request: BackgroundWorkRequest): String {
+            val id = "${added++}"
+            works.value = (works.value + QueuedWork(id, request.input, queuedAt = added.toLong(), isRunning = false))
+                .runningFirst()
+            return id
         }
 
-        override suspend fun remove(update: ChainedLibraryUpdate) {
-            chained.value = chained.value.filter { it.id != update.id }.runningFirst()
+        override suspend fun remove(id: String) {
+            works.value = works.value.filter { it.id != id }.runningFirst()
         }
 
-        private fun List<ChainedLibraryUpdate>.runningFirst() = mapIndexed { index, update ->
-            update.copy(isRunning = index == 0)
-        }
+        private fun List<QueuedWork>.runningFirst() = mapIndexed { index, work -> work.copy(isRunning = index == 0) }
     }
 
     private class MutableActiveProfile : ActiveProfileProvider {
@@ -128,9 +129,9 @@ class WorkChainLibraryUpdateQueueTest {
     }
 
     private class TempDirectories(root: File) : AppPrivateDirectories {
-        override val cache: File = root
-        override val files: File = root
-        override val noBackupFiles: File = root
+        override val cache: Path = root.toOkioPath()
+        override val files: Path = root.toOkioPath()
+        override val noBackupFiles: Path = root.toOkioPath()
     }
 
     private companion object {

@@ -6,45 +6,52 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import app.katari.core.platform.PlatformContext
 import app.katari.core.platform.currentPlatformContext
-import app.katari.entry.interactions.reader.image.export.ReaderImageExport
+import app.katari.core.platform.picture.ExportedPicture
+import app.katari.core.platform.picture.PictureExport
+import app.katari.core.platform.share.ShareSheet
 import app.katari.presentation.kit.feedback.ScreenMessages
 import app.katari.presentation.kit.feedback.rememberScreenMessages
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import logcat.LogPriority
+import okio.Buffer
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * Hands a book's picture out of the app, where [export] offers it: the book's own file of the picture named
+ * Hands a book's picture out of the app, where [export] and [shareSheet] offer it: the book's own file of the picture named
  * [resourceId], which [bytes] reads, rather than the picture decoded for the screen. Saving says when it is done, and
  * saving or sharing when it fails; copying, as quiet as the clipboard, only logs a failure.
  */
 @Stable
 internal class BookDocumentPictureHandOn(
     private val context: PlatformContext,
-    val export: ReaderImageExport,
+    private val export: PictureExport,
+    private val shareSheet: ShareSheet?,
     private val scope: CoroutineScope,
     private val messages: ScreenMessages,
     private val savedMessage: String,
     private val failedMessage: String,
 ) {
+    val offersSaving: Boolean get() = export.offersSaving
+    val offersSharing: Boolean get() = shareSheet != null
+
     fun save(resourceId: String, bytes: suspend () -> ByteArray) = handOn(failedMessage) {
-        val file = bytes()
-        export.save(context, { file.inputStream() }, resourceId.pictureName(), folder = null)
+        export.save(picture(resourceId, bytes()), notifies = true)
         messages.show(savedMessage)
     }
 
     fun share(resourceId: String, bytes: suspend () -> ByteArray) = handOn(failedMessage) {
-        val file = bytes()
-        export.share(context, { file.inputStream() }, resourceId.pictureName(), message = null)
+        shareSheet?.sharePicture(context, picture(resourceId, bytes()))
     }
 
     fun copy(resourceId: String, bytes: suspend () -> ByteArray) = handOn(failedMessage = null) {
-        val file = bytes()
-        export.copy(context, { file.inputStream() }, resourceId.pictureName())
+        export.copy(picture(resourceId, bytes()))
     }
+
+    private fun picture(resourceId: String, file: ByteArray) =
+        ExportedPicture(resourceId.pictureName()) { Buffer().write(file) }
 
     private fun handOn(failedMessage: String?, block: suspend () -> Unit) {
         scope.launch {
@@ -60,12 +67,13 @@ internal class BookDocumentPictureHandOn(
 internal fun rememberBookDocumentPictureHandOn(): BookDocumentPictureHandOn {
     val context = currentPlatformContext()
     val export = LocalBookDocumentPictureExport.current
+    val shareSheet = LocalBookDocumentShareSheet.current
     val scope = rememberCoroutineScope()
     val messages = rememberScreenMessages()
     val savedMessage = stringResource(MR.strings.picture_saved)
     val failedMessage = stringResource(MR.strings.error_saving_picture)
-    return remember(context, export, scope, messages, savedMessage, failedMessage) {
-        BookDocumentPictureHandOn(context, export, scope, messages, savedMessage, failedMessage)
+    return remember(context, export, shareSheet, scope, messages, savedMessage, failedMessage) {
+        BookDocumentPictureHandOn(context, export, shareSheet, scope, messages, savedMessage, failedMessage)
     }
 }
 

@@ -4,6 +4,8 @@ import eu.kanade.tachiyomi.extension.platform.ExtensionFiles
 import eu.kanade.tachiyomi.extension.platform.ExtensionPackage
 import eu.kanade.tachiyomi.extension.platform.ExtensionPackages
 import logcat.LogPriority
+import okio.Path
+import okio.Path.Companion.toOkioPath
 import tachiyomi.core.common.util.system.logcat
 import java.io.File
 import java.util.zip.ZipFile
@@ -21,12 +23,12 @@ class DesktopExtensionPackages(private val files: ExtensionFiles) : ExtensionPac
 
     override fun shared(packageName: String): ExtensionPackage? = null
 
-    override fun private(): Map<File, ExtensionPackage?> {
-        return files.privateApkDir
+    override fun private(): Map<Path, ExtensionPackage?> {
+        return files.privateApkDir.toFile()
             .listFiles()
             .orEmpty()
             .filter { it.isFile && it.extension == PRIVATE_APK_EXTENSION }
-            .associateWith(::read)
+            .associate { it.toOkioPath() to read(it) }
     }
 
     override fun private(packageName: String): ExtensionPackage? {
@@ -34,14 +36,14 @@ class DesktopExtensionPackages(private val files: ExtensionFiles) : ExtensionPac
         return if (file.isFile) read(file) else null
     }
 
-    override fun downloaded(file: File): ExtensionPackage? = read(file)
+    override fun downloaded(file: Path): ExtensionPackage? = read(file.toFile())
 
     companion object {
         private const val PRIVATE_APK_EXTENSION = "apk"
 
         /** Where the private copy of [packageName] is kept. */
         fun privateApk(files: ExtensionFiles, packageName: String): File =
-            File(files.privateApkDir, "$packageName.$PRIVATE_APK_EXTENSION")
+            File(files.privateApkDir.toFile(), "$packageName.$PRIVATE_APK_EXTENSION")
 
         /** [apk] read as a package, `null` when it isn't one: not an apk, damaged, or signed with signatures that fail. */
         fun read(apk: File): DesktopExtensionPackage? {

@@ -11,8 +11,7 @@ import eu.kanade.tachiyomi.data.coil.ExtensionIconSource
 import eu.kanade.tachiyomi.extension.platform.ExtensionPackage
 import okio.Buffer
 import okio.FileSystem
-import okio.Path.Companion.toOkioPath
-import java.io.File
+import okio.Path
 
 /**
  * Icons read from the apk's resources, which the image loader decodes. An apk holds its icon at several densities and
@@ -31,8 +30,8 @@ class ApkExtensionIconSource : ExtensionIconSource {
         )
     }
 
-    override fun fileIcon(file: File): FetchResult = SourceFetchResult(
-        source = ImageSource(file.toOkioPath(), FileSystem.SYSTEM),
+    override fun fileIcon(file: Path): FetchResult = SourceFetchResult(
+        source = ImageSource(file, FileSystem.SYSTEM),
         mimeType = null,
         dataSource = DataSource.DISK,
     )

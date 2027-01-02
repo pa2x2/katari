@@ -1,8 +1,8 @@
 package app.katari.desktop.debug
 
-import app.katari.core.common.platform.DesktopOperatingSystem
 import app.katari.core.platform.PlatformContext
 import app.katari.desktop.logging.DesktopLogFiles
+import app.katari.desktop.system.DesktopSystem
 import app.katari.presentation.kit.feedback.AppMessages
 import dev.zacsweers.metro.Inject
 import eu.kanade.presentation.more.settings.screen.debug.AppDebugInfo
@@ -26,7 +26,7 @@ import java.nio.file.Path
 class DesktopDeviceDiagnostics(
     private val appDebugInfo: AppDebugInfo,
     private val logFiles: DesktopLogFiles,
-    private val operatingSystem: DesktopOperatingSystem,
+    private val system: DesktopSystem,
     private val appMessages: AppMessages,
 ) : DeviceDiagnostics {
     override val savesLogsToPickedDocument: Boolean = true
@@ -41,7 +41,9 @@ class DesktopDeviceDiagnostics(
             withIOContext {
                 Files.newBufferedWriter(Path.of(URI(document.value))).use { out ->
                     out.write(header)
-                    logFiles.existing().forEach { log -> Files.newBufferedReader(log).use { it.transferTo(out) } }
+                    logFiles.existing().forEach { log ->
+                        Files.newBufferedReader(log.toNioPath()).use { it.transferTo(out) }
+                    }
                 }
             }
         } catch (e: IOException) {
@@ -59,9 +61,7 @@ class DesktopDeviceDiagnostics(
     override fun deviceFacts(): List<DeviceFact> = listOf(
         DeviceFact(
             title = "Operating system",
-            value = "${operatingSystem.displayName} ${System.getProperty(
-                "os.version",
-            )} (${System.getProperty("os.arch")})",
+            value = "${system.name} ${System.getProperty("os.version")} (${System.getProperty("os.arch")})",
         ),
         DeviceFact(
             title = "Java runtime",

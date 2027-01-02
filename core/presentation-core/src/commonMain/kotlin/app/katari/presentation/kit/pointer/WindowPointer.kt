@@ -9,7 +9,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
  * Shift-click selection, scrollbars, tooltips and row buttons on hover, the hand cursor over what a click acts on, and
  * text that can be selected and copied.
  */
-internal val LocalWindowHasMouse = staticCompositionLocalOf { PlatformWindowHasMouse }
+val LocalWindowHasMouse = staticCompositionLocalOf { PlatformWindowHasMouse }
 
 /**
  * Shows [content] as in a window worked with a mouse, or one that isn't, such as a phone's look in the desktop gallery.

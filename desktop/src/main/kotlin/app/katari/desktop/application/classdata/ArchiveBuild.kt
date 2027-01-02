@@ -1,6 +1,7 @@
 package app.katari.desktop.application.classdata
 
 import app.katari.desktop.application.thisJavaCommand
+import app.katari.desktop.system.DesktopSystem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
 import java.io.IOException
@@ -14,10 +15,9 @@ import kotlin.io.path.deleteIfExists
  * that adds this process's classes would stop all of its threads while it writes, the window's too.
  *
  * A build ends with the app: it runs from the AppImage, whose mount ends with the app, and would crash once it read
- * from it. Where the system's setpriv can, the kernel kills the build when the thread that started it ends, which waits
- * for the build and so ends before it only with the app, however the app ends; elsewhere a shutdown hook kills it as
- * the app's JVM exits in order. It is killed rather than asked to end, as the JVM leaves a request to end until it has
- * written the archive.
+ * from it. Where the system can, it ends the build with the app however the app ends
+ * ([DesktopSystem.backgroundCommand]); elsewhere a shutdown hook kills it as the app's JVM exits in order. It is killed
+ * rather than asked to end, as the JVM leaves a request to end until it has written the archive.
  */
 internal object ArchiveBuild {
 
@@ -27,23 +27,25 @@ internal object ArchiveBuild {
      * Cancelling it kills the build.
      */
     suspend fun run(
+        system: DesktopSystem,
         folder: ClassDataFolder,
         collection: ClassList,
         onProgress: ((Float) -> Unit)? = null,
     ): Boolean? {
         val progress = onProgress?.let { ArchiveBuildProgress(collection, it) }
-        val built = run(folder.collected, folder.building, progress) ?: return null
+        val built = run(system, folder.collected, folder.building, progress) ?: return null
         if (built) folder.keepBuilt(collection) else folder.building.deleteIfExists()
         return built
     }
 
     private suspend fun run(
+        system: DesktopSystem,
         classList: Path,
         archive: Path,
         progress: ArchiveBuildProgress?,
     ): Boolean? = runInterruptible(Dispatchers.IO) {
         val logging = listOfNotNull(progress?.let { ArchiveBuildProgress.LOG_OPTION })
-        val command = command(classList, archive, logging) ?: return@runInterruptible null
+        val command = command(system, classList, archive, logging) ?: return@runInterruptible null
         ProcessBuilder(command)
             .apply {
                 // The options it held are among the app's own, which the command passes already
@@ -96,12 +98,16 @@ internal object ArchiveBuild {
         }
     }
 
-    private fun command(classList: Path, archive: Path, logging: List<String>): List<String>? {
+    private fun command(
+        system: DesktopSystem,
+        classList: Path,
+        archive: Path,
+        logging: List<String>,
+    ): List<String>? {
         val java = thisJavaCommand() ?: return null
         // The app's run records its classes and maps the archive there is; the build does neither
         val options = java.drop(1).filterNot { option -> RUN_ONLY_OPTIONS.any(option::startsWith) }
-        // At the lowest priority, so the app's own work, and the user's, comes first
-        return endsWithStarter + listOf("nice", "-n", "19", java.first()) + options + logging + listOf(
+        val build = listOf(java.first()) + options + logging + listOf(
             "-Xshare:dump",
             "-XX:SharedClassListFile=$classList",
             "-XX:SharedArchiveFile=$archive",
@@ -112,21 +118,8 @@ internal object ArchiveBuild {
             "-cp",
             System.getProperty("java.class.path"),
         )
-    }
-
-    // setpriv comes with util-linux, which has had the option since 2.33; a system without either gets none
-    private val endsWithStarter: List<String> by lazy {
-        val setpriv = listOf("setpriv", "--pdeathsig", "KILL")
-        val works = try {
-            ProcessBuilder(setpriv + "true")
-                .redirectOutput(ProcessBuilder.Redirect.DISCARD)
-                .redirectError(ProcessBuilder.Redirect.DISCARD)
-                .start()
-                .waitFor() == 0
-        } catch (_: IOException) {
-            false
-        }
-        if (works) setpriv else emptyList()
+        // So the app's own work, and the user's, comes first
+        return system.backgroundCommand(build)
     }
 
     private val RUN_ONLY_OPTIONS = listOf("-XX:DumpLoadedClassList=", "-XX:SharedArchiveFile=")

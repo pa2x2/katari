@@ -83,7 +83,7 @@ class RestoreSourcesScreen : Screen(), RestorePath, BackupListsPage {
             },
         ) { contentPadding ->
             RowList(contentPadding = contentPadding) {
-                if (backupSystemWarning.applies) {
+                if (backupSystemWarning?.applies == true) {
                     item { NoticeCard(stringResource(MR.strings.restore_miui_warning), NoticeTone.Warning) }
                 }
                 if (chooseFile != null) {

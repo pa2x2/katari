@@ -5,7 +5,6 @@ import app.katari.entry.interactions.runtime.EntryInteractions
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
-import dev.zacsweers.metro.Multibinds
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.source.entry.EntryType
@@ -22,11 +21,9 @@ object EntryNavigationBindings {
     @SingleIn(AppScope::class)
     fun openFeature(
         openProcessors: Map<EntryType, EntryOpenProcessor>,
-        viewerStandIns: Map<EntryType, EntryViewerStandIn>,
         interactions: EntryInteractions,
     ): EntryOpenFeature = DefaultEntryOpenFeature(
         viewerTypes = openProcessors.keys,
-        standInTypes = viewerStandIns.keys,
         interaction = interactions.open,
     )
 
@@ -54,12 +51,4 @@ object EntryNavigationBindings {
         ),
         openFeature = openFeature,
     )
-}
-
-@ContributesTo(AppScope::class)
-@BindingContainer
-interface EntryViewerStandInBindings {
-    // A platform with every type's viewer has none.
-    @Multibinds(allowEmpty = true)
-    fun viewerStandIns(): Map<EntryType, EntryViewerStandIn>
 }

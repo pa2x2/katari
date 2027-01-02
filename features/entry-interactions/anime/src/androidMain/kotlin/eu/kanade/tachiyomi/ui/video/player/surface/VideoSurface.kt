@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.video.player.surface
 
+import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -27,7 +28,7 @@ import tachiyomi.domain.entry.model.PictureFraming
 /**
  * Draws [player]'s picture here, whichever engine plays it: the picture of a video of [aspectRatio] placed as [framing]
  * asks, on the media colour. Both are read outside composition, so a pinch's every move reaches the picture without
- * composing it again. [configure] sets up the view, as with touch handling, each time it is composed.
+ * composing it again.
  *
  * The view outlives the players drawn into it, so the next episode's player takes over a surface still showing the last
  * frame of the one before. Until the first player shows a picture, and whenever the stream turns out to have no
@@ -39,7 +40,6 @@ internal fun VideoSurface(
     framing: () -> PictureFraming,
     aspectRatio: () -> Float?,
     modifier: Modifier = Modifier,
-    configure: (VideoSurfaceView) -> Unit = {},
 ) {
     val mediaArgb = SurfaceContainer.Media.fillArgb()
     val placer = remember { VideoPicturePlacer() }
@@ -77,11 +77,12 @@ internal fun VideoSurface(
             VideoSurfaceView(context).also {
                 it.setMediaColor(mediaArgb)
                 it.setShutterClosed(true)
+                // What is drawn over the picture describes it to a screen reader
+                it.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
                 placer.attach(it)
                 view = it
             }
         },
-        update = configure,
     )
 }
 

@@ -6,6 +6,9 @@ import app.katari.gradle.kotlinsource.KotlinImport
 import app.katari.gradle.kotlinsource.KotlinReference
 import app.katari.gradle.kotlinsource.KotlinSourceFile
 import app.katari.gradle.kotlinsource.KotlinSourceIndex
+import app.katari.gradle.kotlinsource.productionSourceRoots
+import app.katari.gradle.platformparity.hostModules
+import app.katari.gradle.platformparity.platformSources
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.file.DirectoryProperty
@@ -55,10 +58,9 @@ abstract class EntryInteractionBoundaryCheckTask : DefaultTask() {
     }
 
     private fun sourceFiles(root: File, typeModules: List<TypeModule>): List<File> {
-        return SOURCE_MODULES
-            .flatMap { module -> PRODUCTION_SOURCE_DIRECTORIES.map { root.resolve("$module/src/$it") } }
+        return (hostModules(root.platformSources()) + SOURCE_MODULES)
+            .flatMap { module -> root.resolve(module).productionSourceRoots() }
             .plus(typeModules.flatMap { it.sourceRoots })
-            .filter { it.isDirectory }
             .flatMap { directory ->
                 directory.walkTopDown()
                     .filter { it.isFile && it.extension == "kt" }
@@ -69,7 +71,6 @@ abstract class EntryInteractionBoundaryCheckTask : DefaultTask() {
 
     companion object {
         private val SOURCE_MODULES = listOf(
-            "app",
             "app-ui",
             "core/data",
             "core/domain",
@@ -87,7 +88,6 @@ abstract class EntryInteractionBoundaryCheckTask : DefaultTask() {
             "features/entry-interactions/host",
             "features/backup",
             "sources/extension-runtime",
-            "desktop",
         )
     }
 }
@@ -927,7 +927,6 @@ private class EntryInteractionBoundaryRules(
                             return@forEach
                         }
 
-                        if (file.isPublicTypeModuleApiPath()) return@forEach
                         if (declaration.isBindingContainer(file)) return@forEach
                         if (declaration.isGraphEntryPoint(file)) return@forEach
 
@@ -947,7 +946,7 @@ private class EntryInteractionBoundaryRules(
     // Type modules reach the app only through the binding containers the Metro graph aggregates, and Metro
     // aggregates only public containers.
     private fun KotlinDeclaration.isBindingContainer(file: KotlinSourceFile): Boolean {
-        return kind == KotlinDeclarationKind.OBJECT &&
+        return (kind == KotlinDeclarationKind.OBJECT || kind == KotlinDeclarationKind.INTERFACE) &&
             name.endsWith("Bindings") &&
             file.relativePath.endsWith("/$name.kt")
     }
@@ -1021,10 +1020,6 @@ private class EntryInteractionBoundaryRules(
 
     private fun KotlinSourceFile.isTypeBranchAllowedPath(): Boolean {
         return isRootOrTypeModuleOrTestPath()
-    }
-
-    private fun KotlinSourceFile.isPublicTypeModuleApiPath(): Boolean {
-        return relativePath in PUBLIC_TYPE_MODULE_ANDROID_COMPONENT_FILES
     }
 
     private fun KotlinSourceFile.isTestPath(): Boolean {
@@ -1203,25 +1198,8 @@ private class EntryInteractionBoundaryRules(
         private val ACTIVE_PROFILE_STORE_ACCESS = Regex(
             """\.(?:profileStore|privateStore|appStateStore)\(\s*\)""",
         )
-
-        private val PUBLIC_TYPE_MODULE_ANDROID_COMPONENT_FILES = setOf(
-            "features/entry-interactions/anime/src/main/java/eu/kanade/tachiyomi/ui/video/player/" +
-                "VideoPlayerActivity.kt",
-            "features/entry-interactions/manga/src/main/java/eu/kanade/tachiyomi/ui/reader/ReaderActivity.kt",
-            "features/entry-interactions/manga/src/main/java/eu/kanade/tachiyomi/ui/reader/" +
-                "ReaderNavigationOverlayView.kt",
-            "features/entry-interactions/manga/src/main/java/eu/kanade/tachiyomi/ui/reader/viewer/ReaderButton.kt",
-        )
     }
 }
-
-private val PRODUCTION_SOURCE_DIRECTORIES = listOf(
-    "main/java",
-    "main/kotlin",
-    "commonMain/kotlin",
-    "androidMain/kotlin",
-    "desktopMain/kotlin",
-)
 
 private fun KotlinSourceFile.toEntryMergeBoundarySource(): EntryMergeBoundarySource {
     val referenceLines = buildMap {
@@ -1297,9 +1275,9 @@ private data class TypeModule(
 
     companion object {
         /**
-         * Every module under `features/entry-interactions/` that isn't infrastructure is a type module. One with none
-         * of [TYPE_MODULE_SOURCE_ROOTS] fails the check, so moving its sources where the check doesn't read them can't
-         * leave it unchecked.
+         * Every module under `features/entry-interactions/` that isn't infrastructure is a type module. One without
+         * [productionSourceRoots] fails the check, so moving its sources where the check doesn't read them can't leave
+         * it unchecked.
          */
         fun discover(root: File): List<TypeModule> {
             val entryInteractions = root.resolve("features/entry-interactions")
@@ -1309,11 +1287,11 @@ private data class TypeModule(
                 .filter { it.resolve("build.gradle.kts").isFile }
                 .map { directory ->
                     val relativePath = "features/entry-interactions/${directory.name}"
-                    val sourceRoots = TYPE_MODULE_SOURCE_ROOTS.map(directory::resolve).filter(File::isDirectory)
+                    val sourceRoots = directory.productionSourceRoots()
                     if (sourceRoots.isEmpty()) {
                         throw GradleException(
-                            "Entry interaction boundary check failed:\n- $relativePath: type module has none of the " +
-                                "source roots the check reads: ${TYPE_MODULE_SOURCE_ROOTS.joinToString()}",
+                            "Entry interaction boundary check failed:\n- $relativePath: type module has no " +
+                                "production source folder",
                         )
                     }
                     TypeModule(
@@ -1327,13 +1305,6 @@ private data class TypeModule(
         }
     }
 }
-
-private val TYPE_MODULE_SOURCE_ROOTS = listOf(
-    "src/main/java",
-    "src/commonMain/kotlin",
-    "src/androidMain/kotlin",
-    "src/desktopMain/kotlin",
-)
 
 private val INFRASTRUCTURE_MODULES = setOf("api", "spi", "host")
 

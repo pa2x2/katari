@@ -20,7 +20,7 @@ fun appLocaleFor(wanted: Locale): Locale? {
  * as it was, the app would write dates and numbers in that language among texts in another.
  */
 fun AppLocaleStore.replaceRemovedPick() {
-    val picked = picked ?: return
+    val picked = picked?.let(Locale::forLanguageTag) ?: return
     val available = appLocaleFor(picked)
     if (available != picked) set(available?.toLanguageTag())
 }

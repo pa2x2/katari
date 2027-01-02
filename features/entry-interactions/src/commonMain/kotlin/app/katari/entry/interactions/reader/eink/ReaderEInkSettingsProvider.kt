@@ -14,12 +14,12 @@ import tachiyomi.i18n.platform.stringResource
 
 /**
  * The e-ink screen switch, shared by every reader that can refresh the panel as its pages turn, where the platform
- * runs on e-ink screens ([EInkPanel.offered]). It shows on the Readers page and in the readers, not on each reader's
+ * runs on e-ink screens ([EInkPanel]). It shows on the Readers page and in the readers, not on each reader's
  * own settings page: there is one switch and one way of refreshing for all of them.
  */
 class ReaderEInkSettingsProvider(
     preferences: ReaderEInkPreferences,
-    panel: EInkPanel,
+    panel: EInkPanel?,
     override val potentialCapabilities: Set<ReaderCapabilityId>,
 ) : ReaderSharedSettingsProvider {
     override val settings = listOfNotNull(
@@ -33,6 +33,6 @@ class ReaderEInkSettingsProvider(
             preferenceBinding = ReaderSharedTogglePreferenceBinding.Global(preferences.screen),
             requiredCapabilities = setOf(StandardReaderCapabilities.EInkRefresh),
             resolveAvailability = { ReaderSharedSettingAvailability.Available },
-        ).takeIf { panel.offered },
+        ).takeIf { panel != null },
     )
 }

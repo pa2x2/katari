@@ -1,5 +1,7 @@
 package app.katari.gradle.jetbrainsruntime
 
+import app.katari.gradle.desktop.DesktopSystem
+import app.katari.gradle.desktop.DesktopTarget
 import app.katari.gradle.extensions.katari
 import app.katari.gradle.javaruntime.PinnedJavaRuntime
 import app.katari.gradle.javaruntime.pinnedRuntimeArchitecture
@@ -15,12 +17,13 @@ import java.io.File
 internal class JetBrainsRuntime(
     private val version: String,
     private val build: String,
+    private val system: DesktopSystem,
     private val architecture: String,
     private val sha512: String,
     gradleUserHome: File,
     private val flavour: Flavour = Flavour.Runtime,
 ) {
-    val archiveName: String = "${flavour.archivePrefix}-$version-linux-$architecture-$build"
+    val archiveName: String = "${flavour.archivePrefix}-$version-${system.jetBrainsRuntimeName}-$architecture-$build"
 
     private val url: String = "$DOWNLOADS/$archiveName.tar.gz"
 
@@ -64,33 +67,40 @@ internal class JetBrainsRuntime(
 internal val Project.runsOnSystemJdk: Boolean
     get() = providers.gradleProperty("systemJdk").orNull?.let { it.isEmpty() || it.toBoolean() } ?: false
 
-/** The pinned runtime for this machine's architecture. */
-internal fun Project.jetBrainsRuntime(): JetBrainsRuntime {
+/** The runtime pinned for [system] on this machine's architecture. */
+internal fun Project.jetBrainsRuntime(system: DesktopSystem): JetBrainsRuntime {
     val architecture = pinnedRuntimeArchitecture() ?: error(
-        "The JetBrains Runtime is pinned for x64 and aarch64 Linux, not ${System.getProperty("os.arch")}; " +
+        "The JetBrains Runtime is pinned for x64 and aarch64, not ${System.getProperty("os.arch")}; " +
             "run with -PsystemJdk",
     )
     val runtime = katari.versions.jbr
     return JetBrainsRuntime(
         version = runtime.asProvider().get(),
         build = runtime.build.get(),
+        system = system,
         architecture = architecture,
-        sha512 = when (architecture) {
-            "x64" -> runtime.linux.x64.sha512.get()
-            else -> runtime.linux.aarch64.sha512.get()
+        sha512 = when (system) {
+            DesktopSystem.LINUX -> when (architecture) {
+                "x64" -> runtime.linux.x64.sha512.get()
+                else -> runtime.linux.aarch64.sha512.get()
+            }
         },
         gradleUserHome = gradle.gradleUserHomeDir,
     )
 }
 
-/** The pinned runtime's SDK, for x86_64 only: the one architecture the AppImage, which links from it, is built for. */
-internal fun Project.jetBrainsRuntimeSdk(): JetBrainsRuntime {
+/** The SDK of the runtime pinned for [target], which the package's runtime is linked from. */
+internal fun Project.jetBrainsRuntimeSdk(target: DesktopTarget): JetBrainsRuntime {
     val runtime = katari.versions.jbr
+    val (architecture, sha512) = when (target) {
+        DesktopTarget.LINUX_X64 -> "x64" to runtime.sdk.linux.x64.sha512
+    }
     return JetBrainsRuntime(
         version = runtime.asProvider().get(),
         build = runtime.build.get(),
-        architecture = "x64",
-        sha512 = runtime.sdk.linux.x64.sha512.get(),
+        system = target.system,
+        architecture = architecture,
+        sha512 = sha512.get(),
         gradleUserHome = gradle.gradleUserHomeDir,
         flavour = JetBrainsRuntime.Flavour.Sdk,
     )

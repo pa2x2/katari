@@ -25,6 +25,7 @@ import androidx.compose.ui.zIndex
 import app.katari.entry.interactions.manga.reader.image.enhancement.HeldPagesMessage
 import app.katari.entry.interactions.manga.reader.image.enhancement.MissingModelsMessage
 import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBindings
+import app.katari.entry.interactions.manga.reader.text.ui.MangaReaderTextFeatures
 import app.katari.entry.interactions.reader.eink.EInkRefreshHost
 import app.katari.entry.interactions.reader.eink.eInkRefreshRows
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
@@ -78,7 +79,7 @@ import tachiyomi.presentation.core.util.collectAsState
 
 /**
  * Everything the reader draws over the pages: the startup screens, the page number, the colour and brightness
- * overlays, the controls, the host's text features, the reader's sheets and dialogs and its messages. The viewer
+ * overlays, the controls, the text features, the reader's sheets and dialogs and its messages. The viewer
  * showing the pages is under it, and [controller] drives it.
  */
 @Composable
@@ -173,10 +174,10 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
 
     Box(modifier = Modifier.fillMaxSize()) {
         PageNumber(controller, settings, state)
-        ContentOverlay(settings, state)
+        ContentOverlay(settings)
         EInkRefreshHost(controller.eInkRefresh)
         AppBars(controller, host, settings, state, effectiveReadingMode, tools, bars, menuBounds)
-        host.textLayer?.invoke(state.menuVisible, menuBounds)
+        MangaReaderTextFeatures(controller, state.menuVisible, menuBounds, host.onOpenLink, host.clipboard)
         // Under the controls while they show, which cover where it sits
         val offer = state.progressOffer
         if (offer != null && !state.menuVisible) {
@@ -229,10 +230,9 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
         )
         is ReaderViewModel.Dialog.PageActions -> {
             val onCopy = { viewModel.shareImage(host.context, copyToClipboard = true) }
-                .takeIf { viewModel.offersPageCopying }
             val onShare = { viewModel.shareImage(host.context, copyToClipboard = false) }
                 .takeIf { viewModel.offersPageSharing }
-            val onSave = { viewModel.saveImage(host.context) }.takeIf { viewModel.offersPageSaving }
+            val onSave = { viewModel.saveImage() }.takeIf { viewModel.offersPageSaving }
             val menuAt = dialog.menuAt
             if (menuAt != null) {
                 ReaderPageActionsMenu(menuAt, onDismissRequest, viewModel::setAsCover, onCopy, onShare, onSave)
@@ -301,15 +301,12 @@ private fun PageNumber(
 }
 
 @Composable
-private fun ContentOverlay(
-    settings: MangaReaderSettingsBindings,
-    state: ReaderViewModel.State,
-) {
+private fun ContentOverlay(settings: MangaReaderSettingsBindings) {
     val colorOverlayEnabled by settings.colorFilter.state.collectAsState()
     val colorOverlay by settings.colorFilterValue.state.collectAsState()
     val colorOverlayMode by settings.colorFilterMode.state.collectAsState()
     ReaderContentOverlay(
-        brightness = state.brightnessOverlayValue,
+        brightness = settings.brightness(),
         color = colorOverlay.effectiveValue.takeIf { colorOverlayEnabled.effectiveValue },
         colorBlendMode = MangaReaderSettings.colorFilterBlendMode(colorOverlayMode.effectiveValue),
     )
@@ -369,8 +366,7 @@ private fun AppBars(
         onClickMusic = viewModel.chapterMusic::toggle,
         onClickChapterNavigation = viewModel::openChapterNavigationDialog,
         textTranslationActive = textState.active,
-        onClickTextTranslation = controller::toggleTextTranslation
-            .takeIf { host.textLayer != null },
+        onClickTextTranslation = controller::toggleTextTranslation,
         upscalingActive = upscalingPreset.effectiveValue.isNotEmpty(),
         upscalingPage = upscalingPage,
         onClickUpscaling = viewModel::openImageEnhancementSettings,
@@ -397,7 +393,7 @@ private fun AppBars(
             number = chapter?.numberLabel,
             numberLabel = MR.strings.display_mode_chapter,
         ),
-        navigateUp = host.onNavigateUp,
+        navigateUp = host.onClose,
         onClickTopAppBar = host.onOpenEntry,
         tools = tools,
         toolItems = toolItems,

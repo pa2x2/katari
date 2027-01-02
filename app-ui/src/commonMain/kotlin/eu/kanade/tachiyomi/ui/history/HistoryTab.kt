@@ -26,7 +26,6 @@ import eu.kanade.presentation.util.Tab
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import eu.kanade.tachiyomi.ui.entry.chapters.rememberChapterSourcePage
-import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpenMessages
 import eu.kanade.tachiyomi.ui.history.activity.HistoryActivityScreen
 import eu.kanade.tachiyomi.ui.home.LocalHomeContentReadiness
 import eu.kanade.tachiyomi.ui.home.navigation.rememberBarSyncAction
@@ -64,7 +63,6 @@ data object HistoryTab : Tab {
         val entryTypePresentationFeature = graph.entryTypePresentationFeature
         val contentReadiness = LocalHomeContentReadiness.current
         val scope = rememberCoroutineScope()
-        val openMessages = rememberEntryOpenMessages()
         val viewModel = metroViewModel<HistoryViewModel>()
         val state by viewModel.state.collectAsStateWithLifecycle()
         val dayDurations by viewModel.dayDurations.collectAsStateWithLifecycle()
@@ -85,8 +83,7 @@ data object HistoryTab : Tab {
             canResume = { item -> viewModel.isOpenApplicable(item.historyItem.entryType) },
             onClickResume = { item ->
                 scope.launch {
-                    val result = viewModel.openHistory(context, item.historyItem) ?: return@launch
-                    openMessages.report(item.historyItem.entryType, result)
+                    val _ = viewModel.openHistory(context, item.historyItem)
                 }
             },
             onClickDelete = { item -> viewModel.setDialog(HistoryViewModel.Dialog.Delete(item)) },
@@ -161,7 +158,7 @@ data object HistoryTab : Tab {
                     return@collectLatest
                 }
 
-                when (val result = viewModel.openHistory(context, history)) {
+                when (viewModel.openHistory(context, history)) {
                     null -> {
                         snackbarHostState.showSnackbar(
                             context.stringResource(
@@ -172,7 +169,7 @@ data object HistoryTab : Tab {
                     EntryOpenResult.Inapplicable -> {
                         snackbarHostState.showSnackbar(context.stringResource(MR.strings.no_next_item))
                     }
-                    else -> openMessages.report(history.entryType, result)
+                    EntryOpenResult.Opened -> Unit
                 }
             }
         }

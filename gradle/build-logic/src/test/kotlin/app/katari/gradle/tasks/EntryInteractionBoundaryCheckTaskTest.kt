@@ -140,7 +140,7 @@ class EntryInteractionBoundaryCheckTaskTest {
         createBaseFixture(
             additionalFiles = mapOf(
                 "features/entry-interactions/comic/build.gradle.kts" to "",
-                "features/entry-interactions/comic/src/jvmMain/kotlin/app/katari/entry/interactions/comic/" +
+                "features/entry-interactions/comic/src/alternative/kotlin/app/katari/entry/interactions/comic/" +
                     "ComicOpenProcessor.kt" to
                     """
                     package app.katari.entry.interactions.comic
@@ -153,7 +153,7 @@ class EntryInteractionBoundaryCheckTaskTest {
         val error = assertThrows(GradleException::class.java) { runBoundaryCheck() }
 
         error.message shouldContain
-            "features/entry-interactions/comic: type module has none of the source roots the check reads"
+            "features/entry-interactions/comic: type module has no production source folder"
     }
 
     @Test
@@ -356,6 +356,15 @@ class EntryInteractionBoundaryCheckTaskTest {
         write(
             "app/src/main/java/app/AppFeature.kt",
             appSource,
+        )
+        write(
+            "app/src/main/java/app/AppGraph.kt",
+            """
+                package app
+
+                @DependencyGraph(AppScope::class)
+                interface AppGraph
+            """.trimIndent(),
         )
         additionalFiles.forEach { (path, content) ->
             write(path, content)

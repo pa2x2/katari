@@ -1,5 +1,6 @@
 package app.katari.subtitlesearch.api.account
 
+import dev.icerock.moko.resources.StringResource
 import kotlinx.coroutines.flow.StateFlow
 import kotlin.time.Instant
 
@@ -9,6 +10,12 @@ interface SubtitleAccount {
 
     /** The service's page for creating an account, opened in the browser. */
     val createAccountUrl: String
+
+    /** Says where the password is kept so the app can sign in again each day. */
+    val passwordNote: StringResource
+
+    /** Why there is no signing in while [SubtitleAccountState.Unavailable]; null on a platform where it never is. */
+    val unavailableNote: StringResource?
 
     suspend fun signIn(username: String, password: String): SubtitleSignInResult
 

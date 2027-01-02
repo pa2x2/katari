@@ -1,12 +1,12 @@
 package app.katari.profiles.core
 
-import app.katari.core.common.platform.PlatformFacility
+import app.katari.core.common.platform.OptionalPlatformFacility
 
 /**
  * Moves preferences that older app versions kept under other keys to the keys profiles read now. Android kept every
- * preference in one shared-preferences file, first without profiles, so it has keys to move; desktop never did.
+ * preference in one shared-preferences file, first without profiles, so it has keys to move.
  */
-@PlatformFacility
+@OptionalPlatformFacility
 interface LegacyProfilePreferenceKeys {
     /**
      * Moves what versions before migration version [fromVersion] left behind, then runs [migrateProfileStores], which

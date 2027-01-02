@@ -1,20 +1,27 @@
 package app.katari.model.engine.nets
 
+import android.app.Application
 import android.content.ComponentCallbacks2
 import android.content.res.Configuration
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
 import kotlin.concurrent.thread
 
 /**
  * Frees the loaded models once the app is in the background: their memory would otherwise make the system kill the
- * app sooner. Running a model again reloads it. Freeing nets takes hundreds of milliseconds, so it runs off the main
- * thread.
+ * app sooner.
  */
-internal class NcnnNetMemoryRelease(
-    private val nets: NcnnNets,
-) : ComponentCallbacks2 {
+@Inject
+@ContributesBinding(AppScope::class)
+class NcnnNetMemoryRelease(private val application: Application) : NcnnNetRelease {
+    override fun start(release: () -> Unit) = application.registerComponentCallbacks(MemoryCallbacks(release))
+}
+
+private class MemoryCallbacks(private val release: () -> Unit) : ComponentCallbacks2 {
     override fun onTrimMemory(level: Int) {
         if (level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) {
-            val _ = thread(name = "ncnn-net-release") { nets.releaseAll() }
+            val _ = thread(name = "ncnn-net-release") { release() }
         }
     }
 

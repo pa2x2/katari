@@ -44,7 +44,7 @@ class SettingsSecurityScreen : SearchableSettings() {
         val authentication = graph.settingChangeAuthentication
         val authSupported = remember { graph.profileUnlock.isAvailable(context) }
         val wording = graph.profileUnlock.lockSettingsWording
-        val secureScreenOffered = graph.secureScreen.isOffered
+        val secureScreenOffered = graph.secureScreen != null
         val useAuthPref = securityPreferences.useAuthenticator
         val useAuth by useAuthPref.collectAsState()
 

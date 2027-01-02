@@ -8,5 +8,5 @@ import eu.kanade.presentation.more.onboarding.OnboardingPermissions
 @BindingContainer
 interface OnboardingBindings {
     @Binds
-    val AndroidOnboardingPermissions.onboardingPermissions: OnboardingPermissions
+    val AndroidOnboardingPermissions.onboardingPermissions: OnboardingPermissions?
 }

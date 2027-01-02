@@ -23,7 +23,7 @@ internal class MangaPageStore(
     // Opening reads the journal from disk, and the store is built at startup long before a reader needs it
     private val diskCacheLazy = lazy {
         DiskLruCache.open(
-            File(directories.cache, "chapter_disk_cache"),
+            File(directories.cache.toFile(), "chapter_disk_cache"),
             PARAMETER_APP_VERSION,
             PARAMETER_VALUE_COUNT,
             PARAMETER_CACHE_SIZE,

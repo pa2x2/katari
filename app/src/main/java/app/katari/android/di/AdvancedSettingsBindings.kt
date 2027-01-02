@@ -27,10 +27,10 @@ interface AdvancedSettingsBindings {
     val AndroidWebViewData.webViewData: WebViewData
 
     @Binds
-    val AndroidHardwareBitmapSetting.hardwareBitmapSetting: HardwareBitmapSetting
+    val AndroidHardwareBitmapSetting.hardwareBitmapSetting: HardwareBitmapSetting?
 
     @Binds
-    val AndroidExtensionInstallerSetting.extensionInstallerSetting: ExtensionInstallerSetting
+    val AndroidExtensionInstallerSetting.extensionInstallerSetting: ExtensionInstallerSetting?
 
     @Binds
     val AndroidDeviceDiagnostics.deviceDiagnostics: DeviceDiagnostics

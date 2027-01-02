@@ -3,7 +3,6 @@ package app.katari.video.engine.mpv.render
 import app.katari.video.engine.mpv.client.LibMpv
 import app.katari.video.engine.mpv.client.RenderUpdateCallback
 import app.katari.video.engine.mpv.system.MpvSystem
-import app.katari.video.engine.mpv.system.mpvSystem
 import app.katari.video.engine.spi.player.ComposeVideoOutput
 import com.sun.jna.CallbackThreadInitializer
 import com.sun.jna.Memory
@@ -25,10 +24,10 @@ import kotlin.concurrent.withLock
  * The render context draws off any window, so it lives as long as the instance and outputs only come and go: mpv picks
  * its hardware decoding when a file opens, and only takes the decoder's frames without a copy if its output can already
  * show them then. mpv renders whole frames into memory, [FrameSlots], that the attached output's window draws from:
- * only when it has a new frame, or the output changed, and the window draws again only then. It renders with the best
- * renderer the system has ([MpvSystem.createFrames]). Frames render at the output's size in pixels. With no output,
- * frames still render, into a few pixels nothing reads: mpv's output waits for each frame to be rendered before showing
- * the next.
+ * only when it has a new frame, or the output changed, and the window draws again only then. It renders on the GPU
+ * where the system can ([MpvSystem.createGpuFrames]), else with mpv's software renderer. Frames render at the output's
+ * size in pixels. With no output, frames still render, into a few pixels nothing reads: mpv's output waits for each
+ * frame to be rendered before showing the next.
  *
  * Compose draws a window's frame by recording it on the UI thread and replaying the recording later inside its own
  * renderer, whose OpenGL context it offers no way into, so mpv can't draw straight into the window's drawing.
@@ -36,6 +35,7 @@ import kotlin.concurrent.withLock
 internal class MpvRenderer(
     private val mpv: LibMpv,
     private val handle: Pointer,
+    private val system: MpvSystem,
 ) : ComposeVideoOutput.FrameSource {
     private val lock = ReentrantLock()
     private val wake = lock.newCondition()
@@ -136,7 +136,7 @@ internal class MpvRenderer(
     }
 
     private fun run(created: CompletableFuture<Boolean>) {
-        val frames = mpvSystem.createFrames(mpv, handle)
+        val frames = system.createGpuFrames(mpv, handle) ?: SoftwareFrames.create(mpv, handle)
         created.complete(frames != null)
         if (frames == null) return
         logcat(LogPriority.INFO) { "mpv renders with its ${frames.name} renderer" }

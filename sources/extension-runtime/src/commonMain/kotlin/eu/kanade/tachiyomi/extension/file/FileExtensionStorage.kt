@@ -16,7 +16,7 @@ import java.io.File
  */
 internal class FileExtensionStorage(files: ExtensionFiles) {
 
-    private val root = files.fileExtensionRoot
+    private val root = files.fileExtensionRoot.toFile()
 
     fun installDir(kind: FileExtensionKind, id: String): File {
         return File(kindDir(kind), Hash.sha256(id).take(INSTALL_DIR_NAME_LENGTH))

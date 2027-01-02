@@ -122,7 +122,7 @@ class SettingsAppearanceScreen : SearchableSettings() {
                 Preference.PreferenceItem.SwitchPreference(
                     preference = uiPreferences.openingCovers,
                     title = stringResource(MR.strings.pref_opening_covers),
-                    subtitle = stringResource(platformPresentation.openingCoversSummary),
+                    subtitle = stringResource(platformPresentation.pointer.openingCoversSummary),
                 ),
             ),
         )

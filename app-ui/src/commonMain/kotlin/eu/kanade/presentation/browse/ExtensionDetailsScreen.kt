@@ -197,8 +197,8 @@ private fun ExtensionDetails(
                 extension = extension,
                 extIncognitoMode = incognitoMode,
                 onClickUninstall = onClickUninstall,
-                onClickAppInfo = { systemPackages.openAppInfo(context, extension) }
-                    .takeIf { systemPackages.hasAppInfo(extension) },
+                onClickAppInfo = systemPackages?.takeIf { it.hasAppInfo(extension) }
+                    ?.let { packages -> { packages.openAppInfo(context, extension) } },
                 onClickWebsite = website?.let { url -> { linkOpener.open(context, url) } },
                 onClickStore = onClickStore,
                 onClickContentWarning = {

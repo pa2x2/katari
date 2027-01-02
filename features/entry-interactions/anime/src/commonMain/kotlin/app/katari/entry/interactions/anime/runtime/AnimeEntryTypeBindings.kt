@@ -53,7 +53,7 @@ import tachiyomi.domain.entry.repository.PlaybackPreferencesRepository
  * What anime contributes on every platform: watch state, the episode list, the episode continuing opens, library
  * progress, previews, labels, statistics, migration, per-entry playback preferences and the player's settings. The
  * player's shared parts are in [AnimePlayerBindings], downloads in [AnimeDownloadBindings] and the immersive feed's clips
- * in [AnimeImmersiveBindings]; each platform adds how episodes open, the engine they play in and the clips' controls.
+ * in [AnimeImmersiveBindings]; each platform adds the window episodes open in, the engine they play in and the clips' controls.
  */
 @ContributesTo(AppScope::class)
 @BindingContainer

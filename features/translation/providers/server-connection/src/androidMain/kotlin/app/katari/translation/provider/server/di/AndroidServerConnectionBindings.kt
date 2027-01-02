@@ -2,10 +2,8 @@ package app.katari.translation.provider.server.di
 
 import android.app.Application
 import app.katari.translation.provider.server.AndroidKeystoreSecretStore
-import app.katari.translation.provider.server.AndroidServerLocalNetworkGuard
 import app.katari.translation.provider.server.SecretStore
 import app.katari.translation.provider.server.ServerConnectionPreferenceStores
-import app.katari.translation.provider.server.ServerLocalNetworkGuard
 import app.katari.translation.provider.server.SharedPreferencesConnectionStores
 import app.katari.translation.provider.server.setup.ActivityServerSetupDestination
 import app.katari.translation.provider.server.setup.ProviderSetupShell
@@ -28,10 +26,6 @@ object AndroidServerConnectionBindings {
     @SingleIn(AppScope::class)
     fun preferenceStores(application: Application): ServerConnectionPreferenceStores =
         SharedPreferencesConnectionStores(application)
-
-    @Provides
-    fun localNetworkGuard(application: Application): ServerLocalNetworkGuard =
-        AndroidServerLocalNetworkGuard(application)
 
     @Provides
     fun setupDestination(application: Application, shells: Set<ProviderSetupShell>): ServerSetupDestination =

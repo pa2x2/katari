@@ -3,6 +3,7 @@ package app.katari.appupdate
 import app.katari.appupdate.check.AvailableUpdate
 import app.katari.appupdate.check.GithubAsset
 import app.katari.core.common.platform.PlatformFacility
+import app.katari.core.platform.PlatformContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
@@ -25,6 +26,15 @@ interface AppUpdatePlatform {
 
     /** Whether installing ends this process, rather than replacing the app while it keeps running. */
     val closesToInstall: Boolean
+
+    /**
+     * Whether the user installs new versions, from their [downloadPage], rather than the app. The app then asks to
+     * restart once the system has put one in its place, as [replacedBy] tells.
+     */
+    val userInstalls: Boolean get() = false
+
+    /** The web page the user gets [update] from where they install it. */
+    fun downloadPage(update: AvailableUpdate): String = update.pageUrl
 
     /** The file of a release that installs over this build, or null when the release has none for it. */
     fun selectAsset(assets: List<GithubAsset>): GithubAsset?
@@ -52,6 +62,9 @@ interface AppUpdatePlatform {
 
     /** Whether installing may start now; false waits for the user, such as for Android's install permission. */
     fun canInstall(): Boolean
+
+    /** Takes the user to where they let the app install updates, which [canInstall] waits for. */
+    fun openInstallPermission(context: PlatformContext) {}
 
     /**
      * Installs [update]. [onProgress] gets how far a platform that doesn't [closesToInstall] has come, 0–1, where it

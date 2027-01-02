@@ -138,10 +138,11 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 rootProject.name = "Katari"
 
-include(":app", ":app-ui", ":desktop")
+include(":app", ":app-ui", ":desktop", ":desktop:linux", ":desktop:system")
 
 include(
     ":core:archive",
+    ":core:background-work",
     ":core:common",
     ":core:core-metadata",
     ":core:data",
@@ -168,6 +169,7 @@ include(
     ":sources:entry-source-api",
     ":sources:extension-runtime",
     ":sources:extension-runtime:android-compat",
+    ":sources:extension-runtime:android-extensions",
     ":sources:extension-runtime:jvm-host",
     ":sources:local-title",
     ":sources:local-title-inside",

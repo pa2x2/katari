@@ -1,16 +1,12 @@
 package app.katari.desktop.di
 
-import app.katari.core.common.platform.DesktopOperatingSystem
-import app.katari.core.common.platform.LinuxApi
-import app.katari.desktop.application.DesktopAppVariant
 import app.katari.desktop.display.backend.DisplayBackend
-import app.katari.desktop.display.backend.LinuxDisplayBackend
 import app.katari.desktop.display.scroll.natural.DesktopTouchpadSettings
 import app.katari.desktop.display.scroll.natural.TouchpadPreferences
 import app.katari.desktop.display.size.DesktopInterfaceSizeSetting
 import app.katari.desktop.display.size.InterfaceSizePreferences
 import app.katari.desktop.display.size.SessionScale
-import app.katari.desktop.display.size.XftSessionScale
+import app.katari.desktop.system.DesktopSystem
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
@@ -29,27 +25,20 @@ interface DisplayBindings {
     val DesktopInterfaceSizeSetting.interfaceSizeSetting: InterfaceSizeSetting
 
     @Binds
-    val DesktopTouchpadSettings.touchpadSettings: TouchpadSettings
+    val DesktopTouchpadSettings.touchpadSettings: TouchpadSettings?
 
     companion object {
         @Provides
         @SingleIn(AppScope::class)
-        @OptIn(LinuxApi::class)
         fun displayBackend(
-            operatingSystem: DesktopOperatingSystem,
+            system: DesktopSystem,
             sessionScale: SessionScale,
             touchpadPreferences: TouchpadPreferences,
-        ): DisplayBackend = when (operatingSystem) {
-            DesktopOperatingSystem.LINUX ->
-                LinuxDisplayBackend(DesktopAppVariant.current.applicationId, sessionScale, touchpadPreferences)
-        }
+        ): DisplayBackend = system.displayBackend(sessionScale, touchpadPreferences)
 
         @Provides
         @SingleIn(AppScope::class)
-        @OptIn(LinuxApi::class)
-        fun sessionScale(operatingSystem: DesktopOperatingSystem): SessionScale = when (operatingSystem) {
-            DesktopOperatingSystem.LINUX -> XftSessionScale()
-        }
+        fun sessionScale(system: DesktopSystem): SessionScale = system.sessionScale()
 
         @Provides
         @SingleIn(AppScope::class)

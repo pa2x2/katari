@@ -103,7 +103,7 @@ internal class MpvEventPump(
         const val MPV_EVENT_PLAYBACK_RESTART = 21
         const val MPV_EVENT_PROPERTY_CHANGE = 22
 
-        // Field offsets on x86_64, the one platform the app carries libmpv for.
+        // Field offsets where pointers have 64 bits, as on every system the app carries libmpv for.
         // mpv_event: event_id, error, reply_userdata, data
         const val EVENT_ID = 0L
         const val EVENT_DATA = 16L

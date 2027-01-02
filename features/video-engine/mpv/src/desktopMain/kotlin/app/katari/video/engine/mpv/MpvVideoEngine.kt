@@ -3,7 +3,7 @@ package app.katari.video.engine.mpv
 import app.katari.video.engine.mpv.player.DesktopMpvPlatform
 import app.katari.video.engine.mpv.player.MpvPlayer
 import app.katari.video.engine.mpv.quality.MpvBandwidthMeter
-import app.katari.video.engine.mpv.system.mpvSystem
+import app.katari.video.engine.mpv.system.MpvSystem
 import app.katari.video.engine.spi.VideoEngine
 import app.katari.video.engine.spi.VideoPlayerRole
 import app.katari.video.engine.spi.client
@@ -23,10 +23,11 @@ class MpvVideoEngine(
     private val networkHelper: NetworkHelper,
     private val hardwareDecoding: () -> Boolean,
     shaderCache: File,
+    system: MpvSystem,
 ) : VideoEngine {
     override val name: String = "mpv"
 
-    private val platform = DesktopMpvPlatform(shaderCache)
+    private val platform = DesktopMpvPlatform(shaderCache, system)
     private val bandwidthMeter = MpvBandwidthMeter()
     private val feedBandwidthMeter = MpvBandwidthMeter()
 
@@ -44,12 +45,5 @@ class MpvVideoEngine(
             },
             hardwareDecoding = hardwareDecoding(),
         )
-    }
-
-    companion object {
-        /** Finds out whether the GPU can render, which the first player would otherwise wait for as it opens. */
-        fun checkGpu() {
-            val _ = mpvSystem.rendersOnGpu
-        }
     }
 }

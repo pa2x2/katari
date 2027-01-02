@@ -38,7 +38,7 @@ fun LibraryComingScreen(preferences: SyncPreferences, onOpenSync: () -> Unit, mo
                     textAlign = TextAlign.Center,
                 )
                 Button(
-                    label = stringResource(platformPresentation.downloadOnMeteredAction),
+                    label = stringResource(platformPresentation.network.downloadOnMeteredAction),
                     onClick = { preferences.useMobileData.set(true) },
                     modifier = Modifier.padding(top = KatariTheme.spacing.xl),
                 )

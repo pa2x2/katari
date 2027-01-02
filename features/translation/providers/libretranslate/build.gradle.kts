@@ -1,5 +1,3 @@
-import app.katari.gradle.extensions.desktop
-
 plugins {
     alias(katari.plugins.kotlin.multiplatform)
     alias(katari.plugins.compose)
@@ -22,7 +20,6 @@ kotlin {
             isIncludeAndroidResources = true
         }
     }
-    desktop()
 
     sourceSets {
         commonMain {

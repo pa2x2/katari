@@ -21,7 +21,7 @@ import java.nio.file.StandardCopyOption
 class LocalChapterCovers(private val directories: AppPrivateDirectories) {
 
     private val folder: File
-        get() = File(directories.noBackupFiles, "local_chapter_covers").apply { mkdirs() }
+        get() = File(directories.noBackupFiles.toFile(), "local_chapter_covers").apply { mkdirs() }
 
     /**
      * The cover of the title of [type] at [titleUrl], which [readCover] takes out of its [firstChapter]

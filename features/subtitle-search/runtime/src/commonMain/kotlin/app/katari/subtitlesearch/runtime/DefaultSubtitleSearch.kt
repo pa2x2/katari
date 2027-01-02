@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import java.util.Locale
 
 internal class DefaultSubtitleSearch(
     private val registry: SubtitleProviderRegistry,
@@ -35,7 +36,9 @@ internal class DefaultSubtitleSearch(
     override val offeredLanguages: List<LanguageTag> = registry.providers.flatMap { it.languages }.distinct()
 
     override val languages: Flow<List<LanguageTag>> = preferences.languages.changes().map { picked ->
-        picked.ifEmpty { listOfNotNull(appLocale.current?.let { closestOffered(it, offeredLanguages) }) }
+        picked.ifEmpty {
+            listOfNotNull(appLocale.current?.let { closestOffered(Locale.forLanguageTag(it), offeredLanguages) })
+        }
     }
 
     override suspend fun setLanguages(picked: Set<LanguageTag>) {

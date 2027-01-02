@@ -46,7 +46,7 @@ class StatisticsRecapNotifications(private val context: PlatformContext, private
                             monthName,
                             duration,
                         ),
-                        body = context.stringResource(platformPresentation.recapNotificationText, activeDays),
+                        body = context.stringResource(platformPresentation.pointer.recapNotificationText, activeDays),
                         onClick = onClick,
                     ),
                 )
@@ -62,7 +62,7 @@ class StatisticsRecapNotifications(private val context: PlatformContext, private
                     AppNotification(
                         kind = AppNotificationKind.YEAR_RECAP,
                         title = context.stringResource(MR.strings.statistics_year_recap_notification_title, label),
-                        body = context.stringResource(platformPresentation.yearRecapNotificationText, duration),
+                        body = context.stringResource(platformPresentation.pointer.yearRecapNotificationText, duration),
                         onClick = onClick,
                     ),
                 )

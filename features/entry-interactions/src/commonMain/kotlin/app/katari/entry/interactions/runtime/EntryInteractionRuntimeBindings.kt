@@ -6,6 +6,7 @@ import app.katari.entry.interactions.download.EntryDownloadOwnerResolver
 import app.katari.entry.interactions.download.EntryDownloadProcessor
 import app.katari.entry.interactions.download.EntrySourceDownloadProcessor
 import app.katari.entry.interactions.enhance.EntryEnhanceProcessor
+import app.katari.entry.interactions.image.EntryImageComponents
 import app.katari.entry.interactions.library.EntryLibraryProgressProvider
 import app.katari.entry.interactions.media.EntryMediaCacheProvider
 import app.katari.entry.interactions.media.EntryViewerSettingsProvider
@@ -84,7 +85,6 @@ object EntryInteractionRuntimeBindings {
     )
 
     @Provides
-    @SingleIn(AppScope::class)
-    fun imageComponentInstallers(installers: Set<EntryImageComponentInstaller>): EntryImageComponentInstallers =
-        EntryImageComponentInstallers(installers.toList())
+    fun imageComponents(installers: Set<EntryImageComponentInstaller>): EntryImageComponents =
+        EntryImageComponents { components -> installers.forEach { it.install(components) } }
 }

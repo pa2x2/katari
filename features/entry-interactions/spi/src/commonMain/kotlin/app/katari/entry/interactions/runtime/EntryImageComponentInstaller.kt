@@ -6,7 +6,3 @@ import coil3.ComponentRegistry
 fun interface EntryImageComponentInstaller {
     fun install(builder: ComponentRegistry.Builder)
 }
-
-data class EntryImageComponentInstallers(
-    val values: List<EntryImageComponentInstaller>,
-)

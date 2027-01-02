@@ -33,9 +33,9 @@ class CoverCache(
     /**
      * Cache directory used for cache management.
      */
-    private val cacheDir by lazy { directories.covers }
+    private val cacheDir by lazy { directories.covers.toFile() }
 
-    private val customCoverCacheDir by lazy { directories.customCovers }
+    private val customCoverCacheDir by lazy { directories.customCovers.toFile() }
 
     private val customCoverNames = mutableSetOf<String>()
 

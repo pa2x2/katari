@@ -1,5 +1,3 @@
-import app.katari.gradle.extensions.desktop
-
 plugins {
     alias(katari.plugins.kotlin.multiplatform)
     alias(katari.plugins.compose)
@@ -10,7 +8,6 @@ kotlin {
     android {
         namespace = "app.katari.enhancement.ui"
     }
-    desktop()
 
     sourceSets {
         commonMain {

@@ -90,7 +90,6 @@ import eu.kanade.tachiyomi.ui.browse.feed.switcher.FeedPickerPopover
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveViewModel
 import eu.kanade.tachiyomi.ui.browse.source.browse.preset.displayName
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
-import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpenMessages
 import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpener
 import eu.kanade.tachiyomi.ui.home.LocalHomeContentReadiness
 import eu.kanade.tachiyomi.ui.home.navigation.rememberBarSyncAction
@@ -275,9 +274,12 @@ private fun Screen.FeedsScreen(
         if (shown != null) {
             add(
                 AppBar.OverflowAction(
-                    title = stringResource(platformPresentation.longPressActionsForSourceLabel, shown.source.name),
+                    title = stringResource(
+                        platformPresentation.pointer.longPressActionsForSourceLabel,
+                        shown.source.name,
+                    ),
                     onClick = { navigator.push(BrowseLongPressActionsScreen(shown.source.id)) },
-                    icon = platformPresentation.pointerIcon,
+                    icon = platformPresentation.pointer.icon,
                     group = 1,
                 ),
             )
@@ -412,7 +414,6 @@ private fun Screen.FeedsTabContent(
             }
         }
     }
-    val openMessages = rememberEntryOpenMessages()
     val context = currentPlatformContext()
     val opener = rememberEntryOpener()
     // A release opens its chapter where its entry's type opens chapters here
@@ -420,7 +421,7 @@ private fun Screen.FeedsTabContent(
         val entry = (item.entry as CatalogListItem.EntryItem).entry
         val chapter = item.chapterToRead()
         if (chapter != null && graph.entryOpenFeature.isApplicable(entry.type)) {
-            scope.launch { openMessages.report(entry.type, graph.entryOpenFeature.open(context, entry, chapter)) }
+            scope.launch { val _ = graph.entryOpenFeature.open(context, entry, chapter) }
         } else {
             opener.open(entry, fromSource = true)
         }

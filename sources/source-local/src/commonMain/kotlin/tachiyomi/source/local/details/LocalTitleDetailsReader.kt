@@ -8,6 +8,7 @@ import app.katari.localtitle.details.UnreadableDetailsException
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import tachiyomi.core.common.storage.openInputStream
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
 import tachiyomi.source.local.title.LocalTitle

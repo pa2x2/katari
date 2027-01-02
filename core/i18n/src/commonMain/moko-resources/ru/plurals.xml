@@ -1644,4 +1644,16 @@
         <item quantity="many">Вперёд на %d с</item>
         <item quantity="other">Вперёд на %d с</item>
     </plurals>
+    <plurals name="sync_files_waiting_for_wifi">
+        <item quantity="one">%d файл ждёт Wi-Fi</item>
+        <item quantity="few">%d файла ждут Wi-Fi</item>
+        <item quantity="many">%d файлов ждут Wi-Fi</item>
+        <item quantity="other">%d файлов ждут Wi-Fi</item>
+    </plurals>
+    <plurals name="sync_files_waiting_for_unmetered">
+        <item quantity="one">%d файл ждёт неограниченной сети</item>
+        <item quantity="few">%d файла ждут неограниченной сети</item>
+        <item quantity="many">%d файлов ждут неограниченной сети</item>
+        <item quantity="other">%d файлов ждут неограниченной сети</item>
+    </plurals>
 </resources>

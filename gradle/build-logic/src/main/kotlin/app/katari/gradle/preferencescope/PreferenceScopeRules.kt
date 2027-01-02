@@ -106,7 +106,7 @@ internal val PREFERENCE_SCOPE_EXEMPT_FILES = mapOf(
     "features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/media/" +
         "DefaultEntryMediaCacheFeature.kt" to
         "reads the keys each cache declares through EntryMediaCacheAutoClearPreference",
-    "app/src/main/java/eu/kanade/tachiyomi/data/library/AndroidLibraryUpdateWorkChain.kt" to
+    "core/background-work/src/androidMain/kotlin/app/katari/core/work/workmanager/WorkManagerWork.kt" to
         "reads WorkManager input data, not preferences",
     "features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/download/" +
         "DownloadStore.kt" to

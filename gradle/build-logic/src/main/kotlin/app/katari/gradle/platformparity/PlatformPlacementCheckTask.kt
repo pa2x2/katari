@@ -36,5 +36,3 @@ abstract class PlatformPlacementCheckTask : DefaultTask() {
         )
     }
 }
-
-internal data class PlatformPlacementFinding(val relativePath: String, val lineNumber: Int, val reason: String)

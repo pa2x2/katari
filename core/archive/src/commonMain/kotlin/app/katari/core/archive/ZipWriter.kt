@@ -1,6 +1,8 @@
 package app.katari.core.archive
 
 import tachiyomi.core.common.storage.StorageFile
+import tachiyomi.core.common.storage.openInputStream
+import tachiyomi.core.common.storage.openOutputStream
 import java.io.Closeable
 import java.io.InputStream
 import java.util.zip.CRC32

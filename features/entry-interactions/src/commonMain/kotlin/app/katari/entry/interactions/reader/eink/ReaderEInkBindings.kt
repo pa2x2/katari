@@ -39,8 +39,8 @@ object ReaderEInkBindings {
     @IntoSet
     fun settingsProvider(
         preferences: ReaderEInkPreferences,
-        panel: EInkPanel,
         surfaceCapabilities: Set<ReaderSettingsSurfaceCapabilities>,
+        panel: EInkPanel? = null,
     ): ReaderSharedSettingsProvider = ReaderEInkSettingsProvider(
         preferences = preferences,
         panel = panel,

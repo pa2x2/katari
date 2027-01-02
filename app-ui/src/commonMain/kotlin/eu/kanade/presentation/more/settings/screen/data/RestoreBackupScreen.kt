@@ -162,7 +162,7 @@ class RestoreBackupScreen(
                 return@Scaffold
             }
             RowList(contentPadding = contentPadding) {
-                if (backupSystemWarning.applies) {
+                if (backupSystemWarning?.applies == true) {
                     item {
                         NoticeCard(stringResource(MR.strings.restore_miui_warning), NoticeTone.Warning)
                     }

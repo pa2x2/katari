@@ -40,19 +40,17 @@ internal fun BoxScope.BookDocumentPictureMenu(
             icon = MaterialSymbols.Rounded.OpenInFull,
             onClick = onOpen,
         )
-        if (handOn.export.offersSaving) {
+        if (handOn.offersSaving) {
             DropdownMenuItem(
                 label = stringResource(MR.strings.action_save),
                 icon = MaterialSymbols.Rounded.Save,
                 onClick = { handOn.save(resourceId, bytes) },
             )
         }
-        if (handOn.export.offersCopying) {
-            DropdownMenuItem(
-                label = stringResource(MR.strings.action_copy),
-                icon = MaterialSymbols.Rounded.ContentCopy,
-                onClick = { handOn.copy(resourceId, bytes) },
-            )
-        }
+        DropdownMenuItem(
+            label = stringResource(MR.strings.action_copy),
+            icon = MaterialSymbols.Rounded.ContentCopy,
+            onClick = { handOn.copy(resourceId, bytes) },
+        )
     }
 }

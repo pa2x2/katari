@@ -23,6 +23,8 @@ internal data class TypeDeclaration(
     val constructorTypes: List<String>,
     /** Every identifier the body uses. */
     val bodyNames: Set<String>,
+    /** Where the body is in the file's code; empty for a type without one. */
+    val body: IntRange,
     val offset: Int,
     /** Null for anonymous objects and what they contain. */
     val qualifiedName: String?,
@@ -36,6 +38,7 @@ internal data class BindingDeclaration(
     val inputTypes: List<String>,
     /** The type names in the bound (return or property) type. */
     val boundTypes: List<String>,
+    val bindsNullable: Boolean,
     /** Every identifier the body uses. */
     val bodyNames: Set<String>,
     /** Where the body is in the file's code; empty for a binding without one. */
@@ -99,6 +102,7 @@ internal fun String.typeDeclarations(packageName: String): List<TypeDeclaration>
                 superTypes = superTypes,
                 constructorTypes = constructorTypes,
                 bodyNames = body?.let { substring(it).identifiers() }.orEmpty(),
+                body = body ?: IntRange.EMPTY,
                 offset = keywordStart,
                 qualifiedName = null,
                 isTopLevel = depths[keywordStart] == 0,
@@ -140,6 +144,22 @@ internal fun String.bindingDeclarations(): List<BindingDeclaration> {
                 ?.copy(offset = headerStart)
         }
     }.toList()
+}
+
+/** The type names in the signatures of the functions and properties declared right inside [body]. */
+internal fun String.memberTypes(body: IntRange): List<String> {
+    if (body.isEmpty()) return emptyList()
+    val depths = braceDepths()
+    return MEMBER_KEYWORD.findAll(this, body.first)
+        .takeWhile { it.range.first in body }
+        .filter { depths[it.range.first] == depths[body.first] }
+        .mapNotNull { match ->
+            val header = headerBefore(match.range.first)
+            val from = match.range.last + 1
+            if (match.value == "fun") functionBinding(header, from) else propertyBinding(header, from)
+        }
+        .flatMap { it.inputTypes + it.boundTypes }
+        .toList()
 }
 
 internal fun String.topLevelDeclarations(packageName: String): List<TopLevelDeclaration> {
@@ -235,6 +255,7 @@ private fun String.functionBinding(header: Header, from: Int): BindingDeclaratio
         offset = header.start,
         inputTypes = (listOf(receiver) + parameterTypes).flatMap { it.typeNames() },
         boundTypes = returnType.typeNames(),
+        bindsNullable = returnType.trimEnd().endsWith('?'),
         bodyNames = substring(body).identifiers(),
         body = body,
     )
@@ -256,6 +277,7 @@ private fun String.propertyBinding(header: Header, from: Int): BindingDeclaratio
         offset = header.start,
         inputTypes = receiver.typeNames(),
         boundTypes = substring(colon + 1, typeEnd).typeNames(),
+        bindsNullable = substring(colon + 1, typeEnd).trimEnd().endsWith('?'),
         bodyNames = substring(body).identifiers(),
         body = body,
     )

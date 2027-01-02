@@ -1,5 +1,6 @@
 package eu.kanade.presentation.more.settings.screen.security
 
+import dev.zacsweers.metro.OptionalBinding
 import eu.kanade.tachiyomi.core.security.PrivacyPreferences
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
 
@@ -7,5 +8,7 @@ import eu.kanade.tachiyomi.core.security.SecurityPreferences
 interface SecuritySettingsGraph {
     val securityPreferences: SecurityPreferences
     val privacyPreferences: PrivacyPreferences
-    val secureScreen: SecureScreen
+
+    @OptionalBinding
+    val secureScreen: SecureScreen? get() = null
 }

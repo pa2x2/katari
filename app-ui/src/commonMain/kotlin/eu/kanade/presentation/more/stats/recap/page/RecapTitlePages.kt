@@ -48,7 +48,7 @@ internal fun RecapOpeningPage(page: StatisticsRecapPage.Opening) {
             RecapLetters(stringResource(MR.strings.statistics_recap_year_title), StoryLetterRole.Heading)
             RecapLetters(page.year.toString(), StoryLetterRole.Hero)
             RecapText(
-                text = stringResource(platformPresentation.recapStartLabel),
+                text = stringResource(platformPresentation.pointer.recapStartLabel),
                 role = TextRole.Body,
                 modifier = Modifier.recapPulse(),
             )

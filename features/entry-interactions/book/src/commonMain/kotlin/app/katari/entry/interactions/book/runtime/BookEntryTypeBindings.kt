@@ -63,10 +63,7 @@ import tachiyomi.domain.entry.repository.EntryProgressRepository
 /**
  * What book contributes on every platform: reading state, the chapter list, the chapter continuing opens, library
  * progress, labels, statistics, migration, the reader's settings and preferences, its automatic translation setting,
- * the readers' settings surfaces and the imported fonts. The readers, downloads, publication preparation and what needs
- * them, such as the media session events only a reader sends, are contributed by the Android part,
- * `BookEntryInteractionProviderBindings` and `BookEntryInteractionBindings`; desktop stands in for the readers with
- * `BookViewerStandInBindings`.
+ * the readers' settings surfaces and the imported fonts.
  */
 @ContributesTo(AppScope::class)
 @BindingContainer

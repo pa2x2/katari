@@ -22,6 +22,8 @@ class DesktopProfileUnlock(
 ) : ProfileUnlock {
     override fun isAvailable(context: PlatformContext): Boolean = signIn.isAvailable
 
+    override val coversHeldProfile = false
+
     override val lockSettingsWording = ProfileLockWording(
         requireUnlock = PlatformStrings.lock_with_sign_in_summary,
         lockWhenIdle = PlatformStrings.lock_when_idle_desktop_summary,

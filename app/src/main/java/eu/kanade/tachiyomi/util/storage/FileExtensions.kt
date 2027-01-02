@@ -6,9 +6,6 @@ import androidx.core.content.FileProvider
 import eu.kanade.tachiyomi.BuildConfig
 import java.io.File
 
-val Context.cacheImageDir: File
-    get() = File(cacheDir, "shared_image")
-
 /**
  * Returns the uri of a file
  *

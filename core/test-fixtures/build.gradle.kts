@@ -1,5 +1,4 @@
 import app.katari.gradle.extensions.compileSharedCodeAgainstAndroidApi
-import app.katari.gradle.extensions.desktop
 
 // Test doubles shared by more than one module's tests. Only test source sets depend on this module.
 plugins {
@@ -11,7 +10,6 @@ kotlin {
     android {
         namespace = "app.katari.core.testfixtures"
     }
-    desktop()
 
     sourceSets {
         commonMain {

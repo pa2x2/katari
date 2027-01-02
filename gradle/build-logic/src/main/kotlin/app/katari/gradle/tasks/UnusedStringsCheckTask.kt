@@ -46,7 +46,7 @@ abstract class UnusedStringsCheckTask : DefaultTask() {
 
     private companion object {
         val referencePattern =
-            """(?:\b(?:MR\.(?:strings|plurals)|PlatformStrings|PlatformPlurals|R\.string|R\.plurals)\.|@string/|@plurals/)(\w+)"""
+            """(?:\b(?:MR\.(?:strings|plurals)|PlatformStrings|R\.string|R\.plurals)\.|@string/|@plurals/)(\w+)"""
                 .toRegex()
     }
 }

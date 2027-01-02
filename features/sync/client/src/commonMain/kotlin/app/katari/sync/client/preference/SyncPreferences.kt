@@ -31,7 +31,7 @@ class SyncPreferences(profileStore: ProfileStore) {
     /**
      * Whether, while the device syncs in the background, it stays connected to the server so other devices' changes
      * and messages come at once, rather than syncing every [backgroundInterval]. Only where the platform has to keep
-     * the app running for it ([app.katari.sync.client.trigger.SyncBackgroundWork.keepConnected]).
+     * the app running for it ([app.katari.sync.client.trigger.SyncBackgroundAccess.keepConnected]).
      */
     val instant: Preference<Boolean> = store.getBoolean("sync_instant", false)
 

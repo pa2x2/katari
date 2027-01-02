@@ -6,98 +6,79 @@ import org.junit.jupiter.api.Test
 class PlatformPlacementRulesTest {
 
     @Test
-    fun `a worker that holds its own loop or helpers is reported, one that adapts a shared runner is not`() {
+    fun `a file written for two platforms alike is reported, even where it implements a facility`() {
+        fun vibration(sourceSet: String, name: String, note: String) = PlatformSource(
+            "feature/src/$sourceSet/kotlin/feature/$name.kt",
+            """
+                package feature
+
+                /** $note */
+                class SilentVibration : Vibration {
+                    override val name = "$name"
+                }
+            """.trimIndent(),
+        )
+        val findings = checkPlatformPlacement(
+            APP_GRAPHS + listOf(
+                PlatformSource(
+                    "feature/src/commonMain/kotlin/feature/Vibration.kt",
+                    "package feature\n\n@PlatformFacility\ninterface Vibration",
+                ),
+                vibration("androidMain", "Silent", "Android's."),
+                vibration("desktopMain", "Silent", "The desktop's."),
+                // Alike but for what it says
+                vibration("androidMain", "Quiet", "Android's."),
+                vibration("desktopMain", "Still", "The desktop's."),
+            ),
+            buildFiles = APP_BUILD_FILES,
+            apis = platformApis(),
+        )
+
+        assertEquals(
+            listOf("androidMain", "desktopMain").map { sourceSet ->
+                "feature/src/$sourceSet/kotlin/feature/Silent.kt: the same file is written for android and desktop, " +
+                    "and needs nothing of either; keep one in commonMain"
+            },
+            findings.map { "${it.relativePath}: ${it.reason}" },
+        )
+    }
+
+    @Test
+    fun `a worker outside the background work engine is reported`() {
+        fun worker(path: String, name: String) = PlatformSource(
+            path,
+            """
+                class $name(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+                    override suspend fun doWork(): Result = Result.success()
+                }
+            """.trimIndent(),
+        )
         val findings = checkPlatformPlacement(
             listOf(
-                PlatformSource(
-                    "app/src/main/java/app/work/WalkJob.kt",
-                    """
-                        package app.work
-
-                        class WalkJob(private val context: Context, params: WorkerParameters) :
-                            CoroutineWorker(context, params) {
-                            @Inject
-                            private lateinit var walks: WalkRepository
-
-                            override suspend fun doWork(): Result {
-                                walks.getAll().forEach { walk(it) }
-                                return Result.success()
-                            }
-
-                            private suspend fun walk(entry: Entry) {
-                                while (entry.hasMore()) entry.next()
-                            }
-
-                            private companion object {
-                                const val MAX_ATTEMPTS = 8
-                                val running = mutableMapOf<String, Job>()
-                            }
-                        }
-                    """.trimIndent(),
-                ),
-                PlatformSource(
-                    "app/src/main/java/app/work/ThinJob.kt",
-                    """
-                        package app.work
-
-                        /** Runs the shared walk; "for (each) entry" in a comment or string is no loop. */
-                        class ThinJob(private val context: Context, params: WorkerParameters) :
-                            CoroutineWorker(context, params) {
-                            @Inject
-                            private lateinit var walk: WalkPendingChapterLists
-
-                            private val notifier = WalkNotifier(context)
-
-                            init {
-                                context.appGraph.inject(this)
-                            }
-
-                            override suspend fun doWork(): Result {
-                                logcat { "for (each) entry" }
-                                return when (walk.await(runAttemptCount)) {
-                                    WorkOutcome.Done -> Result.success()
-                                    else -> Result.retry()
-                                }
-                            }
-
-                            companion object {
-                                internal const val KEY_PROFILE = "profile"
-                            }
-                        }
-                    """.trimIndent(),
-                ),
-                PlatformSource(
-                    "app/src/test/java/app/work/TestJob.kt",
-                    """
-                        class TestJob(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
-                            private fun helper() = listOf(1).map { it }
-                        }
-                    """.trimIndent(),
-                ),
+                worker("app/src/main/java/app/work/WalkJob.kt", "WalkJob"),
+                worker("app/src/test/java/app/work/TestJob.kt", "TestJob"),
+                worker("core/background-work/src/androidMain/kotlin/work/BackgroundWorkJob.kt", "BackgroundWorkJob"),
             ),
-            buildFiles = emptyList(),
-            apis = PlatformApis.EMPTY,
+            buildFiles = APP_BUILD_FILES + PlatformBuildFile(
+                "core/background-work",
+                "plugins {\n    alias(katari.plugins.kotlin.multiplatform)\n}",
+            ),
+            apis = platformApis(),
         )
 
         assertEquals(
             listOf(
-                "app/src/main/java/app/work/WalkJob.kt:9: WalkJob loops (forEach); move the loop into the shared " +
-                    "runner the worker calls",
-                "app/src/main/java/app/work/WalkJob.kt:13: WalkJob declares the function walk; move it into the " +
-                    "shared runner the worker calls",
-                "app/src/main/java/app/work/WalkJob.kt:14: WalkJob loops (while); move the loop into the shared " +
-                    "runner the worker calls",
-                "app/src/main/java/app/work/WalkJob.kt:19: WalkJob's companion holds more than const values; keep " +
-                    "state and helpers in shared code",
+                "app/src/main/java/app/work/WalkJob.kt:1: WalkJob is a WorkManager worker, which only Android runs; " +
+                    "make it a BackgroundTask in shared code and enqueue it through BackgroundWork",
             ),
             findings.map { "${it.relativePath}:${it.lineNumber}: ${it.reason}" },
         )
     }
 
     @Test
-    fun `an Android class answering a shared contract with nothing only Android has is reported`() {
+    fun `a class answering a shared contract with nothing only its platform has is reported`() {
         val findings = checkPlatformPlacement(
-            listOf(
+            APP_GRAPHS + listOf(
                 PlatformSource("feature/src/commonMain/kotlin/feature/Clock.kt", "package feature\n\ninterface Clock"),
                 PlatformSource(
                     "feature/src/commonMain/kotlin/feature/Vibration.kt",
@@ -128,6 +109,22 @@ class PlatformPlacementRulesTest {
                         internal fun uptime(): Long = SystemClock.uptimeMillis()
                     """.trimIndent(),
                 ),
+                // The phone has no Timer, but the desktop has, so Android needn't keep the class to itself.
+                PlatformSource(
+                    "app/src/main/java/app/TimerClock.kt",
+                    """
+                        package app
+
+                        import feature.Clock
+                        import java.util.Timer
+
+                        class TimerClock(private val timer: Timer) : Clock
+                    """.trimIndent(),
+                ),
+                PlatformSource(
+                    "feature/src/desktopMain/kotlin/feature/TickingClock.kt",
+                    "package feature\n\nclass TickingClock : Clock",
+                ),
                 // Bound through the helper beside it, which needs Android.
                 PlatformSource(
                     "app/src/main/java/app/UptimeClock.kt",
@@ -153,17 +150,21 @@ class PlatformPlacementRulesTest {
                 ),
             ),
             buildFiles = APP_BUILD_FILES,
-            apis = PlatformApis(
-                desktop = PlatformApiNames.EMPTY,
-                android = PlatformApiNames(classes = setOf("android.os.SystemClock"), callables = emptySet()),
-                androidStandIns = PlatformApiNames.EMPTY,
+            apis = platformApis(
+                android = setOf("android.os.SystemClock", "java.util.Timer"),
+                desktop = setOf("java.util.Timer"),
+                PHONE to emptySet(),
             ),
         )
 
         assertEquals(
             listOf(
+                "app/src/main/java/app/TimerClock.kt:6: TimerClock implements the shared feature.Clock but needs " +
+                    "nothing only android has; move TimerClock.kt to commonMain",
                 "app/src/main/java/app/WallClock.kt:5: WallClock implements the shared feature.Clock but needs " +
-                    "nothing only Android has; move WallClock.kt to commonMain",
+                    "nothing only android has; move WallClock.kt to commonMain",
+                "feature/src/desktopMain/kotlin/feature/TickingClock.kt:3: TickingClock implements the shared " +
+                    "feature.Clock but needs nothing only desktop has; move TickingClock.kt to commonMain",
             ),
             findings.map { "${it.relativePath}:${it.lineNumber}: ${it.reason}" },
         )
@@ -172,7 +173,7 @@ class PlatformPlacementRulesTest {
     @Test
     fun `a desktop binding that names nothing only desktop has is reported`() {
         val findings = checkPlatformPlacement(
-            listOf(
+            APP_GRAPHS + listOf(
                 PlatformSource(
                     "feature/src/commonMain/kotlin/feature/Clock.kt",
                     """
@@ -187,7 +188,7 @@ class PlatformPlacementRulesTest {
                 ),
                 PlatformSource(
                     "desktop/src/main/kotlin/desktop/DesktopTray.kt",
-                    "package desktop\n\nclass DesktopTray : feature.Tray",
+                    "package desktop\n\nclass DesktopTray(val frame: javax.swing.JFrame) : feature.Tray",
                 ),
                 PlatformSource(
                     "desktop/src/main/kotlin/desktop/DesktopBindings.kt",
@@ -216,11 +217,7 @@ class PlatformPlacementRulesTest {
                 ),
             ),
             buildFiles = APP_BUILD_FILES,
-            apis = PlatformApis(
-                desktop = PlatformApiNames(classes = setOf("javax.swing.JFrame"), callables = emptySet()),
-                android = PlatformApiNames.EMPTY,
-                androidStandIns = PlatformApiNames.EMPTY,
-            ),
+            apis = platformApis(desktop = setOf("javax.swing.JFrame")),
         )
 
         assertEquals(
@@ -233,69 +230,99 @@ class PlatformPlacementRulesTest {
     }
 
     @Test
-    fun `Linux code opted in to anywhere but an operating system switch is reported`() {
+    fun `an operating system named outside the module that answers for it is reported`() {
+        fun jvmModule(path: String, vararg dependencies: String) = PlatformBuildFile(
+            path,
+            "plugins {\n    alias(katari.plugins.kotlin.jvm)\n}\n\ndependencies {\n" +
+                dependencies.joinToString("") { "    implementation(projects.$it)\n" } + "}",
+        )
         val findings = checkPlatformPlacement(
             listOf(
                 PlatformSource(
-                    "desktop/src/main/kotlin/app/di/PowerBindings.kt",
+                    "host/src/main/kotlin/host/Graph.kt",
                     """
-                        package app.di
+                        package host
 
-                        object PowerBindings {
-                            // A comment naming @OptIn(LinuxApi::class) is no opt-in.
-                            @Provides
-                            @SingleIn(AppScope::class)
-                            @OptIn(LinuxApi::class)
-                            fun powerSource(
-                                operatingSystem: DesktopOperatingSystem,
-                            ): PowerSource = when (operatingSystem) {
-                                DesktopOperatingSystem.LINUX -> UPowerPowerSource()
-                            }
+                        @DependencyGraph
+                        interface Graph
 
-                            @OptIn(LinuxApi::class)
-                            val mpvSystem: MpvSystem by lazy {
-                                when (DesktopOperatingSystem.current()) {
-                                    DesktopOperatingSystem.LINUX -> LinuxMpvSystem
-                                }
-                            }
-
-                            @OptIn(LinuxApi::class)
-                            fun battery(): Int = UPowerPowerSource().percentage()
-                        }
-
-                        @OptIn(ExperimentalCoroutinesApi::class, LinuxApi::class)
-                        class Screen(private val lock: FreedesktopScreenLock)
+                        // Linux keeps it in "/etc/os-release"
+                        val runsOnLinux = System.getProperty("os.name") == "Linux"
+                        val settings = System.getenv("XDG_CONFIG_HOME")
+                        val player = Native.load("libmpv.so.2", Player::class.java)
+                        val page = "https://example.org/usr/index.html"
                     """.trimIndent(),
                 ),
                 PlatformSource(
-                    "desktop/src/main/kotlin/app/Tray.kt",
-                    "@file:OptIn(LinuxApi::class)\n\npackage app\n\nfun tray() = StatusNotifierItem()",
+                    "contracts/src/main/kotlin/contracts/DesktopSystem.kt",
+                    "package contracts\n\ninterface DesktopSystem",
                 ),
                 PlatformSource(
-                    "desktop/src/test/kotlin/app/UPowerPowerSourceTest.kt",
-                    "package app\n\n@OptIn(LinuxApi::class)\nclass UPowerPowerSourceTest",
+                    "linux/src/main/kotlin/linux/LinuxSystem.kt",
+                    "package linux\n\nclass LinuxSystem : DesktopSystem\n\nval release = File(\"/etc/os-release\")",
+                ),
+                PlatformSource(
+                    "speech/src/main/kotlin/speech/Socket.kt",
+                    "package speech\n\nval socket = System.getenv(\"XDG_RUNTIME_DIR\")",
+                ),
+                PlatformSource(
+                    "player/src/main/kotlin/player/Cards.kt",
+                    "package player\n\nval cards = File(\"/dev/dri\")",
                 ),
             ),
             buildFiles = listOf(
-                PlatformBuildFile(
-                    "features/tray",
-                    "kotlin {\n    compilerOptions {\n" +
-                        "        optIn.add(\"app.katari.core.common.platform.LinuxApi\")\n" +
-                        "    }\n}",
-                ),
+                jvmModule("host", "contracts", "player", "linux"),
+                jvmModule("contracts"),
+                // Both the app and its Linux module have the player; only the latter has the speech service
+                jvmModule("linux", "contracts", "player", "speech"),
+                jvmModule("speech"),
+                jvmModule("player"),
             ),
-            apis = PlatformApis.EMPTY,
+            apis = platformApis(),
         )
 
         assertEquals(
             listOf(
-                "desktop/src/main/kotlin/app/Tray.kt:1: opts a whole file in to LinuxApi",
-                "desktop/src/main/kotlin/app/di/PowerBindings.kt:21: opts in to LinuxApi without a " +
-                    "DesktopOperatingSystem.LINUX branch",
-                "desktop/src/main/kotlin/app/di/PowerBindings.kt:25: opts a whole class in to LinuxApi",
-                "features/tray/build.gradle.kts:3: opts the whole module in to LinuxApi",
+                "host/build.gradle.kts:1: depends on linux",
+                "host/src/main/kotlin/host/Graph.kt:7: os.name belongs to one operating system",
+                "host/src/main/kotlin/host/Graph.kt:8: XDG_CONFIG_HOME belongs to one operating system",
+                "host/src/main/kotlin/host/Graph.kt:9: libmpv.so belongs to one operating system",
+                "player/src/main/kotlin/player/Cards.kt:3: /dev/dri belongs to one operating system",
             ),
-            findings.map { "${it.relativePath}:${it.lineNumber}: ${it.reason.substringBefore(';')}" },
+            findings.map {
+                "${it.relativePath}:${it.lineNumber}: ${it.reason.substringBefore(';').substringBefore(',')}"
+            },
+        )
+    }
+
+    @Test
+    fun `code no platform rule would read is reported`() {
+        val findings = checkPlatformPlacement(
+            listOf(
+                "feature/src/phoneMain/kotlin/feature/PhoneClock.kt",
+                "feature/src/phoneMain/kotlin/feature/PhoneTray.kt",
+                "feature/src/phoneTest/kotlin/feature/PhoneClockTest.kt",
+                "feature/src/desktopMain/kotlin/feature/DesktopClock.kt",
+                "feature/src/alternative/desktopMain/kotlin/feature/OtherClock.kt",
+                "feature/src/added/kotlin/feature/AddedClock.kt",
+                "feature/src/stray/kotlin/feature/StrayClock.kt",
+                "phone/src/main/kotlin/phone/Main.kt",
+                "gradle/build-logic/src/main/kotlin/Plugin.kt",
+            ).map { PlatformSource(it, "package feature") },
+            buildFiles = listOf(
+                PlatformBuildFile(
+                    "feature",
+                    "plugins {\n    alias(katari.plugins.kotlin.multiplatform)\n}\n\n" +
+                        "kotlin.sourceSets.androidMain { kotlin.srcDir(\"src/added/kotlin\") }",
+                ),
+                PlatformBuildFile("phone", "plugins {\n    alias(libs.plugins.phone)\n}"),
+            ),
+            apis = platformApis(),
+        )
+
+        assertEquals(
+            listOf("feature/src/phoneMain", "feature/src/stray", "phone/src/main"),
+            findings.map { it.reason.substringAfter("can't read ").substringBefore(':') },
         )
     }
 }
