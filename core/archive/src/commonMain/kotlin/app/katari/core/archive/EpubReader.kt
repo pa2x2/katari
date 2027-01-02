@@ -4,7 +4,6 @@ import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.parser.Parser
 import java.io.Closeable
-import java.io.File
 import java.io.InputStream
 import java.net.URLDecoder
 
@@ -120,23 +119,22 @@ class EpubReader(private val reader: ArchiveReader) : Closeable by reader {
         }
     }
 
-    /**
-     * Resolves a zip path from base and relative components and a path separator.
-     */
+    /** [relativePath] as the archive names it, seen from the folder [basePath]. */
     private fun resolveZipPath(basePath: String, relativePath: String): String {
         if (relativePath.startsWith(pathSeparator)) {
             // Path is absolute, so return as-is.
             return relativePath
         }
 
-        var fixedBasePath = basePath.replace(pathSeparator, File.separator)
-        if (!fixedBasePath.startsWith(File.separator)) {
-            fixedBasePath = "${File.separator}$fixedBasePath"
+        val resolved = mutableListOf<String>()
+        "$basePath$pathSeparator$relativePath".split(pathSeparator).forEach { segment ->
+            when (segment) {
+                "", "." -> Unit
+                ".." -> resolved.removeLastOrNull()
+                else -> resolved += segment
+            }
         }
-
-        val fixedRelativePath = relativePath.replace(pathSeparator, File.separator)
-        val resolvedPath = File(fixedBasePath, fixedRelativePath).canonicalPath
-        return resolvedPath.replace(File.separator, pathSeparator).substring(1)
+        return resolved.joinToString(pathSeparator)
     }
 
     /**
