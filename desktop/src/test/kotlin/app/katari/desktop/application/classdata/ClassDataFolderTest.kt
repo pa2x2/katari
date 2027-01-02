@@ -77,6 +77,50 @@ class ClassDataFolderTest {
         next.resolve("collected.classlist").readText() shouldBe "app/Kept id: 0\napp/Later id: 1\n@cp app/Kept 1 2\n"
     }
 
+    // Every run that maps the archive records all it holds again and resolves more: taking those would have each start
+    // fail a build and then build the same archive over, and the update after it start without one
+    @Test
+    fun `a full collection takes the classes of later runs and a new build, but not what they resolved`() {
+        record(processId = 1, "app/A", "app/B", resolved = true)
+        val reduced = checkNotNull(folder.reduce(folder.collectSessions { false }))
+        folder.building.writeText("archive")
+        folder.keepBuiltReduced(reduced)
+
+        record(processId = 2, "app/A", "app/B", "app/C", resolved = true)
+        val _ = folder.collectSessions { false }
+        val full = "app/A id: 0\napp/B id: 1\napp/C id: 2\n@cp app/A 1 2\n"
+        folder.collected.readText() shouldBe full
+
+        record(processId = 3, "app/D", resolved = true)
+        val next = directory.resolve("next").also { it.resolve("sessions").createDirectories() }
+        ClassDataFolder(next).run {
+            takeOverPreviousBuild { true }
+            collected.readText() shouldBe full.replace("@cp", "app/D id: 3\n@cp")
+        }
+    }
+
+    // The first archive is mostly built before its run has resolved anything: going back to its entries would leave the
+    // app without lambdas until its next version. Entries an archive was built from can't be why a later build fails,
+    // and building from them again would only double what each start wastes on a full disk
+    @Test
+    fun `a failed build goes back to the last archive's resolved entries where those are most of them`() {
+        fun archiveOf(vararg classes: String) {
+            record(processId = 1, *classes, resolved = true)
+            folder.building.writeText("archive")
+            folder.keepBuilt(folder.collectSessions { false })
+        }
+        fun resolvedOnceReduced() = folder.reduce(folder.collectSessions { false })?.resolvedClassCount
+
+        archiveOf("app/A")
+        folder.reduce(folder.collectSessions { false }) shouldBe null
+        record(processId = 2, "app/B", "app/C", "app/D", resolved = true)
+        resolvedOnceReduced() shouldBe 2
+
+        archiveOf("app/A", "app/B", "app/C", "app/D")
+        record(processId = 3, "app/E", resolved = true)
+        resolvedOnceReduced() shouldBe 4
+    }
+
     private fun record(processId: Long, vararg classes: String, resolved: Boolean = false, extra: String = "") {
         val sessions = build.resolve("sessions").createDirectories()
         val names = classes.withIndex().joinToString("") { (id, name) -> "$name id: $id\n" }

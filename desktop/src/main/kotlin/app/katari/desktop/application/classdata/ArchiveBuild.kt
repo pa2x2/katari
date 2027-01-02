@@ -4,10 +4,13 @@ import app.katari.desktop.application.thisJavaCommand
 import app.katari.desktop.system.DesktopSystem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
+import logcat.LogPriority
+import tachiyomi.core.common.util.system.logcat
 import java.io.IOException
 import java.nio.file.Path
 import kotlin.concurrent.thread
 import kotlin.io.path.deleteIfExists
+import kotlin.io.path.readText
 
 /**
  * Builds class data archives in a process of their own: the JVM the app runs on, with the options the app was started
@@ -23,8 +26,10 @@ internal object ArchiveBuild {
 
     /**
      * Builds [folder]'s archive from [collection], what it has collected, and tells whether it was built whole, or null
-     * where the app wasn't started by a Java command it can rerun. [onProgress] gets how far it has come, 0–1.
-     * Cancelling it kills the build.
+     * where the app wasn't started by a Java command it can rerun. Where the JVM can't build it, it is built again from
+     * less, as the collection may hold more than an archive can ([ClassDataFolder]): that build working is what tells,
+     * since the JVM ends in the same way when the disk is full, say. [onProgress] gets how far a build has come, 0–1,
+     * and starts over with the second. Cancelling it kills the build.
      */
     suspend fun run(
         system: DesktopSystem,
@@ -32,41 +37,64 @@ internal object ArchiveBuild {
         collection: ClassList,
         onProgress: ((Float) -> Unit)? = null,
     ): Boolean? {
-        val progress = onProgress?.let { ArchiveBuildProgress(collection, it) }
-        val built = run(system, folder.collected, folder.building, progress) ?: return null
-        if (built) folder.keepBuilt(collection) else folder.building.deleteIfExists()
-        return built
+        val exitCode = build(system, folder, folder.collected, collection, onProgress) ?: return null
+        if (exitCode == 0) {
+            folder.keepBuilt(collection)
+            return true
+        }
+        // Killed rather than given up by the JVM: by the system for its memory, or as the app exits
+        if (exitCode != JVM_GAVE_UP) return false
+        val reduced = folder.reduce(collection) ?: return false
+        if (build(system, folder, folder.reduced, reduced, onProgress) != 0) {
+            folder.reduced.deleteIfExists()
+            return false
+        }
+        folder.keepBuiltReduced(reduced)
+        logcat { "The class data archive can't hold all that was collected; it takes no more lambdas" }
+        return true
     }
 
-    private suspend fun run(
+    /** Builds [folder]'s archive from the list [classes] in [classList], and returns the build's exit code. */
+    private suspend fun build(
         system: DesktopSystem,
+        folder: ClassDataFolder,
         classList: Path,
-        archive: Path,
-        progress: ArchiveBuildProgress?,
-    ): Boolean? = runInterruptible(Dispatchers.IO) {
-        val logging = listOfNotNull(progress?.let { ArchiveBuildProgress.LOG_OPTION })
-        val command = command(system, classList, archive, logging) ?: return@runInterruptible null
-        ProcessBuilder(command)
+        classes: ClassList,
+        onProgress: ((Float) -> Unit)?,
+    ): Int? = runInterruptible(Dispatchers.IO) {
+        val progress = onProgress?.let { ArchiveBuildProgress(classes, it) }
+        val logging = listOfNotNull(progress?.let { ArchiveBuildProgress.LOG_OPTION }, ERROR_LOG_OPTION)
+        val command = command(system, classList, folder.building, logging) ?: return@runInterruptible null
+        val exitCode = ProcessBuilder(command)
             .apply {
                 // The options it held are among the app's own, which the command passes already
                 environment().remove("JDK_JAVA_OPTIONS")
             }
-            .succeedsWithinApp(progress?.let { it::onLogLine })
+            .redirectError(folder.buildErrors.toFile())
+            .runWithinApp(progress?.let { it::onLogLine })
+        if (exitCode != 0) {
+            folder.building.deleteIfExists()
+            logcat(LogPriority.WARN) {
+                "The class data archive's build ended with $exitCode: ${folder.buildErrors.readText().trim()}"
+            }
+        }
+        folder.buildErrors.deleteIfExists()
+        exitCode
     }
 
     /**
-     * Starts this build process, waits for it and tells whether it succeeded. [onOutputLine] gets what it prints, on a
+     * Starts this build process, waits for it and returns its exit code. [onOutputLine] gets what it prints, on a
      * thread of its own. The process is killed when the wait is interrupted and when the app exits.
      */
-    fun ProcessBuilder.succeedsWithinApp(onOutputLine: ((String) -> Unit)?): Boolean {
+    fun ProcessBuilder.runWithinApp(onOutputLine: ((String) -> Unit)?): Int {
         if (onOutputLine == null) redirectOutput(ProcessBuilder.Redirect.DISCARD)
-        val process = redirectError(ProcessBuilder.Redirect.DISCARD).start()
+        val process = start()
         // A read can't be interrupted as the wait for the process can
         onOutputLine?.let { onLine ->
             val _ =
                 thread(name = "Class data archive build output", isDaemon = true) { process.forEachOutputLine(onLine) }
         }
-        return process.succeedsWithinApp()
+        return process.waitWithinApp()
     }
 
     private fun Process.forEachOutputLine(onLine: (String) -> Unit) {
@@ -77,17 +105,16 @@ internal object ArchiveBuild {
         }
     }
 
-    private fun Process.succeedsWithinApp(): Boolean {
+    private fun Process.waitWithinApp(): Int {
         val stopOnExit = Thread({ destroyForcibly() }, "Class data archive build stop")
         try {
             Runtime.getRuntime().addShutdownHook(stopOnExit)
         } catch (_: IllegalStateException) {
             // The app began exiting as the build started
-            destroyForcibly()
-            return false
+            return destroyForcibly().waitFor()
         }
         return try {
-            waitFor() == 0
+            waitFor()
         } finally {
             destroyForcibly()
             try {
@@ -121,6 +148,12 @@ internal object ArchiveBuild {
         // So the app's own work, and the user's, comes first
         return system.backgroundCommand(build)
     }
+
+    // What the JVM exits with when it can't build the archive, whatever the reason
+    private const val JVM_GAVE_UP = 1
+
+    // Apart from what else it prints, for the app's own log
+    private const val ERROR_LOG_OPTION = "-Xlog:all=error:stderr:none"
 
     private val RUN_ONLY_OPTIONS = listOf("-XX:DumpLoadedClassList=", "-XX:SharedArchiveFile=")
 }

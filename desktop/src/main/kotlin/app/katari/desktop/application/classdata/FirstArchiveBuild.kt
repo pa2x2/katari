@@ -1,7 +1,7 @@
 package app.katari.desktop.application.classdata
 
 import app.katari.desktop.application.LauncherContract
-import app.katari.desktop.application.classdata.ArchiveBuild.succeedsWithinApp
+import app.katari.desktop.application.classdata.ArchiveBuild.runWithinApp
 import app.katari.desktop.system.DesktopSystem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -27,11 +27,14 @@ internal object FirstArchiveBuild {
         val built = withTimeoutOrNull(TIME_LIMIT) {
             runInterruptible(Dispatchers.IO) {
                 try {
-                    ProcessBuilder(launch + LauncherContract.BUILD_CLASS_DATA_ARGUMENT).succeedsWithinApp { line ->
-                        if (line.startsWith(PROGRESS)) {
-                            line.removePrefix(PROGRESS).toIntOrNull()?.let { onProgress(it / 100f) }
+                    val exitCode = ProcessBuilder(launch + LauncherContract.BUILD_CLASS_DATA_ARGUMENT)
+                        .redirectError(ProcessBuilder.Redirect.DISCARD)
+                        .runWithinApp { line ->
+                            if (line.startsWith(PROGRESS)) {
+                                line.removePrefix(PROGRESS).toIntOrNull()?.let { onProgress(it / 100f) }
+                            }
                         }
-                    }
+                    exitCode == 0
                 } catch (e: IOException) {
                     logcat(LogPriority.WARN, e) { "Can't start the new version to build its class data archive" }
                     false
@@ -51,7 +54,8 @@ internal object FirstArchiveBuild {
             var reported = -1
             ArchiveBuild.run(system, folder, folder.collectSessions(::isRunning)) { progress ->
                 val percent = (progress * 100).toInt()
-                if (percent != reported) {
+                // A second build starts over, and the bar stands still until it is as far as the first
+                if (percent > reported) {
                     reported = percent
                     println("$PROGRESS$percent")
                 }

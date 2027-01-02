@@ -37,6 +37,17 @@ internal class ClassList private constructor(
         },
     )
 
+    /** The list with [other]'s resolved entries in place of its own. */
+    fun withResolvedOf(other: ClassList): ClassList = ClassList(entries, other.resolved)
+
+    fun hasResolvedOf(other: ClassList): Boolean = resolved == other.resolved
+
+    /** The list with the resolved entries of the first half of the classes it records them for. */
+    fun withHalfOfResolved(): ClassList =
+        ClassList(entries, resolved.entries.take(resolved.size / 2).associate { it.toPair() })
+
+    fun withoutResolved(): ClassList = ClassList(entries, emptyMap())
+
     /**
      * What another build of the app can build its archive from: the classes [isPresent] finds in that build, and the
      * entries resolved for them, of which the JVM skips those a changed class has elsewhere. The rest is recorded for

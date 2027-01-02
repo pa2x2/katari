@@ -17,7 +17,6 @@ import tachiyomi.core.common.util.system.logcat
 import java.io.IOException
 import java.lang.management.ManagementFactory
 import kotlin.io.path.Path
-import kotlin.io.path.deleteIfExists
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 
@@ -69,8 +68,7 @@ class ClassDataArchive(
     private suspend fun keepUp(folder: ClassDataFolder) {
         folder.takeOverPreviousBuild(::isOnClassPath)
         folder.dropOtherBuilds()
-        // What a build an earlier run's end cut short had written
-        folder.building.deleteIfExists()
+        folder.dropUnfinishedBuild()
         if (startedWithArchive() && !sharesClasses()) {
             logcat(LogPriority.WARN) { "The JVM refused the class data archive; building it again" }
             folder.dropArchive()
@@ -81,8 +79,6 @@ class ClassDataArchive(
         val built = ArchiveBuild.run(system, folder, collection) ?: return
         if (built) {
             logcat { "Built the class data archive of ${collection.classCount} classes in ${started.elapsedNow()}" }
-        } else {
-            logcat(LogPriority.WARN) { "The class data archive's build failed" }
         }
     }
 
