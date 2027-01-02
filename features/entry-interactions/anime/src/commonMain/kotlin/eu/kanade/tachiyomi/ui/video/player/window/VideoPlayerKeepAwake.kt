@@ -11,13 +11,15 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * Keeps the screen awake while the watched episode plays, or waits to play, where it is seen: in the main window while
- * that is shown, or in picture-in-picture ([inPictureInPicture]), whatever the main window does.
+ * that is shown, or in picture-in-picture ([inPictureInPicture]), whatever the main window does; and [whilePaused] too,
+ * as on a device whose screen the player fills.
  */
 @Composable
 internal fun VideoPlayerKeepAwake(
     playback: VideoPlayerPlaybackController,
     inhibitor: ScreenIdleInhibitor,
     inPictureInPicture: Boolean,
+    whilePaused: Boolean,
 ) {
     val player = playback.player
     val playing by produceState(false, player) {
@@ -25,7 +27,7 @@ internal fun VideoPlayerKeepAwake(
         player?.state?.collect { value = it.meansToPlay }
     }
     KeepScreenAwake(
-        active = playing,
+        active = playing || whilePaused,
         reason = stringResource(MR.strings.anime_playback_keeps_screen_awake),
         inhibitor = inhibitor,
         evenWhenHidden = inPictureInPicture,

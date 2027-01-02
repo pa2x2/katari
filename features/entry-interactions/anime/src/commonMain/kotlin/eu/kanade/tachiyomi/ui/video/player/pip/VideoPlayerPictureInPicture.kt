@@ -33,6 +33,9 @@ internal interface VideoPlayerPictureInPicture {
 
     fun enterFromControls()
 
+    /** Keeps the system from taking the player into picture-in-picture by itself while a screen it opens is over it. */
+    fun stayOutUntilBack()
+
     /** Shows [scene] in the window of the player's own while in picture-in-picture, where [drawsOwnWindow]. */
     @Composable
     fun Window(scene: VideoPlayerPictureInPictureScene)

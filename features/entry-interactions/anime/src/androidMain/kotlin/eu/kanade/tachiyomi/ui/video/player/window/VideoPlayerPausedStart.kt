@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.ui.video.player
+package eu.kanade.tachiyomi.ui.video.player.window
 
 import android.content.Context
 import android.content.Intent

@@ -42,8 +42,6 @@ kotlin {
         androidMain {
             dependencies {
                 api(libs.androidx.appCompat)
-
-                implementation(libs.androidx.activity.compose)
             }
         }
         commonTest {

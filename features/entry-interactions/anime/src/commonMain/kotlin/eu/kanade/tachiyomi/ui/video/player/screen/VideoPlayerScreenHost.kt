@@ -41,16 +41,8 @@ internal class VideoPlayerScreenHost(
     val fullScreen: WindowFullScreen?,
     val brightness: VideoPlayerBrightness,
     val pictureEnhancement: VideoPictureEnhancement,
-    /**
-     * Whether the settings panel offers a slider for the [brightness]'s extra dim: on desktop, where it is otherwise
-     * set only by Shift with the wheel or the arrows, which nothing on the screen shows; Android's swipe is found as
-     * its brightness is.
-     */
-    val extraDimInSettings: Boolean,
     /** Null where the window doesn't turn, as on desktop and a TV, which leaves out the rotate button. */
     val orientation: VideoPlayerOrientationRequests?,
-    /** Whether the controls can be locked against stray touches; desktop and a TV have none to lock them against. */
-    val locksControls: Boolean,
     val clipboard: TextClipboard,
     /** What the episode's web menu offers, which leaves out what the platform can't do, such as sharing on desktop. */
     val webViewActions: List<EntryChildWebViewAction>,
@@ -59,8 +51,6 @@ internal class VideoPlayerScreenHost(
     val onOpenEntry: () -> Unit,
     /** Leaves the player for another title, picked at the end of the one it shows. */
     val onOpenRelated: (entryId: Long) -> Unit,
-    /** Hides the system bars again where the platform shows them over the player. */
-    val onHideSystemUi: () -> Unit,
     /** The player's own settings screen, from the settings sheet's menu. */
     val onOpenDefaultSettings: () -> Unit,
     /** Leaves the player for the screen that fixes why the episode couldn't open. */

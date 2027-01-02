@@ -10,8 +10,8 @@ import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.graphics.drawable.Icon
 import android.util.Rational
+import androidx.activity.ComponentActivity
 import androidx.annotation.DrawableRes
-import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,14 +32,15 @@ import app.katari.icons.materialsymbols.R as MaterialSymbolsR
  * and the actions were last built from.
  */
 internal class ActivityPictureInPicture(
-    private val activity: AppCompatActivity,
+    private val activity: ComponentActivity,
     private val currentPlayer: () -> VideoPlayer?,
 ) : VideoPlayerPictureInPicture {
-    override var isInPictureInPictureMode by mutableStateOf(false)
+    override var isInPictureInPictureMode by mutableStateOf(activity.isInPictureInPictureMode)
         private set
     override var latestSnapshot = VideoPlayerPlaybackSnapshot()
 
-    private var supportsPictureInPicture = false
+    private val supportsPictureInPicture =
+        activity.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
     private var autoEnter by mutableStateOf(false)
     private var pendingOnPause = false
     private var suppressAutomatic = false
@@ -48,7 +49,6 @@ internal class ActivityPictureInPicture(
     private var sentParams: ParamsKey? = null
     private var onPreviousEpisode: (() -> Unit)? = null
     private var onNextEpisode: (() -> Unit)? = null
-    private var actionReceiverRegistered = false
     private val actionReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             when (intent?.action) {
@@ -71,13 +71,6 @@ internal class ActivityPictureInPicture(
     /** False while the activity is or is about to be in picture-in-picture, where the video keeps playing. */
     val pausesOnStop: Boolean
         get() = !isInPictureInPictureMode && !pendingOnPause
-
-    fun onCreate(autoEnter: Boolean) {
-        supportsPictureInPicture = activity.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
-        this.autoEnter = autoEnter
-        isInPictureInPictureMode = activity.isInPictureInPictureMode
-        registerActionReceiver()
-    }
 
     fun onResume(autoEnter: Boolean) {
         suppressAutomatic = false
@@ -114,28 +107,15 @@ internal class ActivityPictureInPicture(
         val _ = enterIfAvailable()
     }
 
-    /** Keeps the system from taking the player into picture-in-picture while it opens another screen. */
-    fun suppressForNavigation() {
+    override fun stayOutUntilBack() {
         suppressAutomatic = true
         updateParams(latestSnapshot)
     }
 
-    fun onNavigationFailed() {
-        suppressAutomatic = false
-        updateParams(latestSnapshot)
-    }
+    fun unregisterActionReceiver() = activity.unregisterReceiver(actionReceiver)
 
-    fun release() {
-        if (!actionReceiverRegistered) return
-
-        activity.unregisterReceiver(actionReceiver)
-        actionReceiverRegistered = false
-    }
-
-    private fun registerActionReceiver() {
-        if (actionReceiverRegistered) return
-
-        ContextCompat.registerReceiver(
+    fun registerActionReceiver() {
+        val _ = ContextCompat.registerReceiver(
             activity,
             actionReceiver,
             IntentFilter().apply {
@@ -145,7 +125,6 @@ internal class ActivityPictureInPicture(
             },
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
-        actionReceiverRegistered = true
     }
 
     private fun togglePlayback() {

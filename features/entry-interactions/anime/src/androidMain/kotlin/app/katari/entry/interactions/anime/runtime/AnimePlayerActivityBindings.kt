@@ -10,6 +10,8 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerActivity
+import eu.kanade.tachiyomi.ui.video.player.window.ActivityVideoPlayerPlatform
+import eu.kanade.tachiyomi.ui.video.player.window.VideoPlayerPlatform
 
 /** Android shows the player in an activity of its own, and works the immersive feed's clips by touch. */
 @ContributesTo(AppScope::class)
@@ -17,6 +19,9 @@ import eu.kanade.tachiyomi.ui.video.player.VideoPlayerActivity
 object AnimePlayerActivityBindings {
     @Provides
     fun destination(): AnimePlayerDestination = VideoPlayerActivityDestination
+
+    @Provides
+    internal fun playerPlatform(platform: ActivityVideoPlayerPlatform): VideoPlayerPlatform = platform
 
     @Provides
     internal fun clipPlatform(): AnimeClipPlatform = TouchAnimeClipPlatform

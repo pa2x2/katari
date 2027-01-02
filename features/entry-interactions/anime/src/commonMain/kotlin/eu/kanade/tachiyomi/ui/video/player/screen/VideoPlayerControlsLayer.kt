@@ -102,7 +102,8 @@ internal fun VideoPlayerControlsLayer(
         ui.episodesDrawerVisible = false
         ui.isScrubbing = false
         ui.registerControllerInteraction(true)
-    }.takeIf { host.locksControls }
+        // Against stray touches, which neither a mouse nor a remote makes
+    }.takeIf { !host.input.hovers && !host.input.byRemote }
     val singleTitle by viewModel.singleTitle.title.collectAsState()
     val toolItems = videoPlayerToolItems(
         singleTitle = singleTitle,

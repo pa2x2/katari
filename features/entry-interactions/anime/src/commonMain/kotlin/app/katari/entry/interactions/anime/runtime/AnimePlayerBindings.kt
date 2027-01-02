@@ -27,6 +27,7 @@ import app.katari.entry.interactions.media.session.EntryMediaSessionEventSink
 import app.katari.entry.interactions.merge.EntryMergeNavigationFeature
 import app.katari.entry.interactions.navigation.EntryOpenProcessor
 import app.katari.entry.interactions.player.AddedSubtitleFiles
+import app.katari.entry.interactions.player.AnimePlayer
 import app.katari.entry.interactions.player.AnimePlayerDestination
 import app.katari.entry.interactions.runtime.EntryTypeKey
 import app.katari.entry.interactions.runtime.usage.ReadingSessionReports
@@ -54,6 +55,7 @@ import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
 import eu.kanade.tachiyomi.ui.video.player.VideoStreamResolver
 import eu.kanade.tachiyomi.ui.video.player.picture.VideoPictureEnhancement
 import eu.kanade.tachiyomi.ui.video.player.settings.VideoSubtitleDefaultLookPage
+import eu.kanade.tachiyomi.ui.video.player.window.AnimePlayerHost
 import kotlinx.coroutines.CoroutineScope
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.domain.entry.interactor.GetEntryWithChapters
@@ -83,6 +85,9 @@ object AnimePlayerBindings {
     @IntoMap
     @EntryTypeKey(EntryType.ANIME)
     internal fun open(destination: AnimePlayerDestination): EntryOpenProcessor = AnimeOpenProcessor(destination)
+
+    @Provides
+    internal fun player(player: AnimePlayerHost): AnimePlayer = player
 
     @Provides
     @SingleIn(AppScope::class)

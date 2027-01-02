@@ -30,16 +30,16 @@ import cafe.adriel.voyager.core.lifecycle.ScreenLifecycleStore
 import cafe.adriel.voyager.core.screen.Screen
 
 /**
- * What Voyager's Android screen lifecycle owner gives every screen, which Voyager has no desktop counterpart for: its
- * own ViewModel store, lifecycle and saved-state registry. Without it, every screen reads the window's, so two screens
- * of one class, such as two sources' catalogues, share one ViewModel.
+ * What Voyager's Android screen lifecycle owner gives every screen, for the platforms Voyager has none for: its own
+ * ViewModel store, lifecycle and saved-state registry. Without it, every screen reads the window's, so two screens of
+ * one class, such as two sources' catalogues, share one ViewModel.
  *
  * The owner is kept in the screen's [ScreenLifecycleStore] entry and cleared and destroyed when the screen leaves the
  * navigator. While the screen is shown its lifecycle follows the enclosing one (the window's, or the screen hosting its
  * navigator), up to resumed; while another screen covers it, it is created. Saved state is kept only as long as the
- * owner: a desktop window is never recreated from saved state.
+ * owner: such a platform never recreates its window from saved state.
  */
-class DesktopScreenLifecycleOwner private constructor() :
+class AppScreenLifecycleOwner private constructor() :
     ScreenLifecycleOwner,
     LifecycleOwner,
     ViewModelStoreOwner,
@@ -58,8 +58,8 @@ class DesktopScreenLifecycleOwner private constructor() :
 
     override val defaultViewModelCreationExtras: CreationExtras
         get() = MutableCreationExtras().apply {
-            set(SAVED_STATE_REGISTRY_OWNER_KEY, this@DesktopScreenLifecycleOwner)
-            set(VIEW_MODEL_STORE_OWNER_KEY, this@DesktopScreenLifecycleOwner)
+            set(SAVED_STATE_REGISTRY_OWNER_KEY, this@AppScreenLifecycleOwner)
+            set(VIEW_MODEL_STORE_OWNER_KEY, this@AppScreenLifecycleOwner)
         }
 
     init {
@@ -115,13 +115,13 @@ class DesktopScreenLifecycleOwner private constructor() :
         override fun provide(screen: Screen): List<ScreenLifecycleContentProvider> = listOf(get(screen))
 
         /** The owner of [screen], the same one its navigator renders it with. */
-        fun get(screen: Screen): DesktopScreenLifecycleOwner =
-            ScreenLifecycleStore.get(screen) { DesktopScreenLifecycleOwner() }
+        fun get(screen: Screen): AppScreenLifecycleOwner =
+            ScreenLifecycleStore.get(screen) { AppScreenLifecycleOwner() }
 
         /**
          * An owner of no screen, for content that outlives the screens it shows over, such as a player that plays on
          * in another window; it lasts until [destroy].
          */
-        fun detached(): DesktopScreenLifecycleOwner = DesktopScreenLifecycleOwner()
+        fun detached(): AppScreenLifecycleOwner = AppScreenLifecycleOwner()
     }
 }

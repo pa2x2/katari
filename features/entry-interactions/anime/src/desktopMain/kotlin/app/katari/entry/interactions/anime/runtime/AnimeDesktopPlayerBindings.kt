@@ -5,7 +5,6 @@ import app.katari.core.platform.storage.AppPrivateDirectories
 import app.katari.entry.interactions.anime.media.immersive.AnimeClipPlatform
 import app.katari.entry.interactions.anime.media.immersive.ClipMediaControls
 import app.katari.entry.interactions.anime.media.immersive.PointerAnimeClipPlatform
-import app.katari.entry.interactions.player.AnimePlayer
 import app.katari.entry.interactions.player.AnimePlayerMediaControls
 import app.katari.entry.interactions.settings.AnimePlayerDevicePreferences
 import app.katari.entry.interactions.settings.AnimePlayerPreferences
@@ -19,7 +18,8 @@ import dev.zacsweers.metro.IntoSet
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.network.NetworkHelper
-import eu.kanade.tachiyomi.ui.video.player.DesktopVideoPlayer
+import eu.kanade.tachiyomi.ui.video.player.window.DesktopVideoPlayerPlatform
+import eu.kanade.tachiyomi.ui.video.player.window.VideoPlayerPlatform
 import java.io.File
 
 /**
@@ -47,7 +47,7 @@ object AnimeDesktopPlayerBindings {
     internal fun videoGpuCheckWarmup(): StartupWarmup = StartupWarmup(MpvVideoEngine::checkGpu)
 
     @Provides
-    internal fun player(player: DesktopVideoPlayer): AnimePlayer = player
+    internal fun playerPlatform(platform: DesktopVideoPlayerPlatform): VideoPlayerPlatform = platform
 
     @Provides
     internal fun clipPlatform(

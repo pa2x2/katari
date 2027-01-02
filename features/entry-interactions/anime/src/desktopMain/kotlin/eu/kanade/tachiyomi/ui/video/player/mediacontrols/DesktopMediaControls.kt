@@ -5,7 +5,7 @@ import app.katari.entry.interactions.player.AnimePlayerMediaCommands
 import app.katari.entry.interactions.player.AnimePlayerMediaControls
 import app.katari.entry.interactions.player.AnimePlayerMediaSession
 import app.katari.entry.interactions.player.AnimePlayerMediaState
-import app.katari.entry.interactions.player.AnimePlayerNavigation
+import app.katari.entry.interactions.player.AnimePlayerStage
 import app.katari.video.engine.spi.player.VideoPlayer
 import app.katari.video.engine.spi.player.VideoPlayerState
 import kotlinx.coroutines.CoroutineScope
@@ -23,7 +23,8 @@ import kotlinx.coroutines.launch
 internal class DesktopMediaControls(
     private val controls: AnimePlayerMediaControls,
     private val scope: CoroutineScope,
-    private val navigation: () -> AnimePlayerNavigation,
+    private val stage: AnimePlayerStage,
+    private val close: () -> Unit,
 ) : VideoPlayerMediaControls {
     override var onNextEpisode: () -> Unit = {}
     override var onPreviousEpisode: () -> Unit = {}
@@ -85,7 +86,7 @@ internal class DesktopMediaControls(
             if (player.state.value.meansToPlay) player.pause() else play(player)
         }
 
-        override fun stop() = onUiThread { navigation().close() }
+        override fun stop() = onUiThread(close)
 
         override fun seekTo(positionMs: Long) = onPlayer { it.seekTo(positionMs) }
 
@@ -93,7 +94,7 @@ internal class DesktopMediaControls(
 
         override fun nextEpisode() = onUiThread { onNextEpisode() }
 
-        override fun raise() = onUiThread { navigation().bringToMainWindow() }
+        override fun raise() = onUiThread(stage::bringToMainWindow)
     }
 
     // As the player's own Play does, an episode that ended plays again from the start

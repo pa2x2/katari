@@ -11,7 +11,7 @@ plugins {
 kotlin {
     android {
         namespace = "app.katari.entry.interactions.anime"
-        // The player activity's theme and transitions, the benchmark build's paused start and ExoPlayer's audio
+        // The player activity's theme, the benchmark build's paused start and ExoPlayer's audio
         // attribution are Android resources of this module.
         androidResources {
             enable = true
@@ -69,13 +69,13 @@ kotlin {
                 implementation(libs.compose.multiplatform.ui)
                 implementation(libs.androidx.lifecycle.viewmodel)
                 implementation(libs.androidx.lifecycle.viewmodelSavedstate)
+                implementation(libs.metrox.viewmodel.compose)
                 api(libs.metrox.viewmodel)
             }
         }
         getByName("desktopMain") {
             dependencies {
                 implementation(projects.features.videoEngine.mpv)
-                implementation(libs.metrox.viewmodel.compose)
             }
         }
         androidMain {
@@ -85,10 +85,7 @@ kotlin {
 
                 implementation(libs.androidx.activity.compose)
                 implementation(libs.androidx.annotation)
-                implementation(libs.androidx.appCompat)
-                implementation(libs.androidx.compose.animation)
                 implementation(libs.androidx.compose.foundation)
-                implementation(libs.androidx.compose.uiToolingPreview)
                 implementation(libs.androidx.core)
                 implementation(libs.androidx.media3.datasourceOkhttp)
                 implementation(libs.androidx.media3.exoplayer)

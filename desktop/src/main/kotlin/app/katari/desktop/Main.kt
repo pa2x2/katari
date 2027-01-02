@@ -26,7 +26,6 @@ import app.katari.desktop.di.createDesktopGraph
 import app.katari.desktop.extension.prepareExtensionHost
 import app.katari.desktop.extension.startExtensionHost
 import app.katari.desktop.home.HomeWindowContent
-import app.katari.desktop.player.Host
 import app.katari.desktop.security.signin.SignInCheckProcess
 import app.katari.desktop.security.signin.systemSignInCheck
 import app.katari.desktop.storage.DesktopDirectories
@@ -36,6 +35,7 @@ import app.katari.desktop.window.KatariWindow
 import app.katari.desktop.window.WindowThreadFreezes
 import app.katari.telemetry.TelemetryHost
 import app.katari.ui.host.AppProcessStart
+import app.katari.ui.viewer.player.Layer
 import coil3.SingletonImageLoader
 import eu.kanade.tachiyomi.ui.main.link.LaunchLinks
 import kotlinx.coroutines.runBlocking
@@ -116,7 +116,6 @@ private fun startApp(graph: DesktopGraph, instance: InstanceClaim.Running, launc
     graph.desktopNotifications.resume()
     // Work reads the profile and its sources, so it runs once both are ready, before the first window opens
     graph.desktopBackgroundWork.start()
-    graph.playerLock.start()
     // The warmups build the source manager, which needs the extension host. On a thread of their own, as the window
     // thread would hold back the window and every frame after it until they are done
     AppProcessStart.scheduleWarmups({ warmups -> val _ = thread(name = "Startup warmups") { warmups.run() } }) { graph }
@@ -129,7 +128,7 @@ private fun startApp(graph: DesktopGraph, instance: InstanceClaim.Running, launc
     runWindow(graph) {
         KatariWindow(graph, laterLaunches = instance.requests) {
             HomeWindowContent(startup) { navigator ->
-                graph.windowAnimePlayer.Host(navigator)
+                graph.animePlayerScreens.Layer(navigator)
                 AppUpdatePrompt(navigator)
             }
             // They wait in the destinations until the home has started, as a later launch's do

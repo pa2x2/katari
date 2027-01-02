@@ -1,4 +1,4 @@
-package app.katari.desktop.player
+package app.katari.ui.viewer.player
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
@@ -17,8 +17,10 @@ import androidx.compose.ui.layout.layout
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
 import app.katari.entry.interactions.player.AnimePlayerPlacement
+import app.katari.entry.interactions.viewer.window.ViewerNavigation
 import app.katari.presentation.kit.feedback.ScreenMessagesHost
 import app.katari.presentation.kit.shortcut.KeyboardShortcutScope
+import app.katari.ui.viewer.ScreenViewerNavigation
 import cafe.adriel.voyager.navigator.Navigator
 import kotlinx.coroutines.flow.first
 
@@ -29,7 +31,7 @@ import kotlinx.coroutines.flow.first
  * picture-in-picture, as back does, and with the navigation it was opened in, which a profile switch replaces.
  */
 @Composable
-internal fun WindowAnimePlayer.Host(navigator: Navigator) {
+fun AnimePlayerScreens.Layer(navigator: Navigator) {
     val visit = visit ?: return
     if (visit.navigator !== navigator) {
         LaunchedEffect(visit) { close(visit) }
@@ -39,20 +41,26 @@ internal fun WindowAnimePlayer.Host(navigator: Navigator) {
         // Before the player, so its ViewModels are cleared after the player has let go of them
         DisposableEffect(visit) { onDispose(visit.lifecycle::destroy) }
         LaunchedEffect(visit) {
-            snapshotFlow { visit.inPictureInPicture || navigator.items.any { it === visit.screen } }.first { !it }
+            val _ = snapshotFlow { visit.inPictureInPicture || navigator.items.any { it === visit.screen } }
+                .first { !it }
             close(visit)
         }
-        val placement = when {
-            visit.inPictureInPicture -> AnimePlayerPlacement.PictureInPicture
-            visit.screen != null && navigator.lastItem === visit.screen -> AnimePlayerPlacement.Window
-            else -> AnimePlayerPlacement.Covered
-        }
-        val navigation = remember(visit) { WindowPlayerNavigation(this, visit, webViewDestination) }
-        Placed(shown = placement == AnimePlayerPlacement.Window) {
+        val navigation = remember(visit) { visitNavigation(visit) }
+        Placed(shown = visit.placement == AnimePlayerPlacement.Window) {
             visit.lifecycle.ProvideBeforeScreenContent(provideSaveableState = { _, content -> content() }) {
-                player.Content(visit.request, navigation, placement, mainWindowVisibility.isHidden)
+                player.Content(visit.request, navigation, window = null, stage = visit)
             }
         }
+    }
+}
+
+/** Other screens take the place of [visit]'s player while it fills the window, and open beside it otherwise. */
+private fun AnimePlayerScreens.visitNavigation(visit: AnimePlayerVisit): ViewerNavigation {
+    val screens = ScreenViewerNavigation(visit.navigator, webView) {
+        if (visit.navigator.lastItem === visit.screen) visit.navigator.pop()
+    }
+    return object : ViewerNavigation by screens {
+        override fun close() = close(visit)
     }
 }
 

@@ -15,7 +15,7 @@ import app.katari.ui.host.AppUiRoot
 import cafe.adriel.voyager.core.lifecycle.LocalNavigatorScreenLifecycleProvider
 import cafe.adriel.voyager.navigator.Navigator
 import eu.kanade.presentation.util.Screen
-import eu.kanade.tachiyomi.ui.base.lifecycle.DesktopScreenLifecycleOwner
+import eu.kanade.tachiyomi.ui.base.lifecycle.AppScreenLifecycleOwner
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -45,7 +45,7 @@ class ArrivedSettingsToldTest {
         ImageComposeScene(width = 1, height = 1) {
             // What the app's window provides around its screens, which Settings screens read
             CompositionLocalProvider(
-                LocalNavigatorScreenLifecycleProvider provides DesktopScreenLifecycleOwner,
+                LocalNavigatorScreenLifecycleProvider provides AppScreenLifecycleOwner,
                 LocalPlatformContext provides object : PlatformContext() {},
                 LocalSystemFileChooser provides graph.systemFileChooser,
             ) {

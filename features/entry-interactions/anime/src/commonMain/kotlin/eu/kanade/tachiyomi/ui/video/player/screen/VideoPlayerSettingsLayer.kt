@@ -207,7 +207,8 @@ internal fun VideoPlayerSettingsLayer(
                 viewModel.updateSessionPlaybackSpeed(speed)
             },
             onSelectPicture = viewModel::setPictureFraming,
-            extraDim = host.brightness.takeIf { host.extraDimInSettings },
+            // Shift with the wheel or the arrows sets it too, which nothing on the screen shows; a swipe is found
+            extraDim = host.brightness.takeIf { host.input.hovers },
             qualitySetting = host.preferences.preferredQualityHeight,
             subtitleLookSetting = host.preferences.defaultSubtitlePosition,
             pictureEnhancement = {

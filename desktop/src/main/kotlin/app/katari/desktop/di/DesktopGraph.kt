@@ -15,8 +15,6 @@ import app.katari.desktop.display.size.SessionScale
 import app.katari.desktop.extension.ExtensionHostGraph
 import app.katari.desktop.extension.dialog.WindowExtensionDialogs
 import app.katari.desktop.notification.DesktopNotifications
-import app.katari.desktop.player.PlayerLock
-import app.katari.desktop.player.WindowAnimePlayer
 import app.katari.desktop.presence.DesktopAppPresence
 import app.katari.desktop.security.signin.SignInPrompts
 import app.katari.desktop.security.signin.SystemSignIn
@@ -35,6 +33,7 @@ import app.katari.presentation.kit.files.SystemFileChooser
 import app.katari.ui.di.AppUiGraph
 import app.katari.ui.di.AppUiScope
 import app.katari.ui.host.AppProcessGraph
+import app.katari.ui.viewer.player.AnimePlayerScreens
 import app.katari.webview.jcef.runtime.JcefRuntime
 import coil3.ImageLoader
 import dev.zacsweers.metro.AppScope
@@ -112,8 +111,7 @@ interface DesktopGraph : AppUiGraph, AppProcessGraph, ExtensionHostGraph {
     val windowActivity: WindowActivity
     val windowExtensionDialogs: WindowExtensionDialogs
     val appUpdateTrayNotification: AppUpdateTrayNotification
-    val windowAnimePlayer: WindowAnimePlayer
-    val playerLock: PlayerLock
+    val animePlayerScreens: AnimePlayerScreens
     val desktopAppPresence: DesktopAppPresence
     val signInPrompts: SignInPrompts
     val systemSignIn: SystemSignIn

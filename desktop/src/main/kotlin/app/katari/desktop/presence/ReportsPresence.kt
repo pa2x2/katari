@@ -4,14 +4,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
-import app.katari.desktop.player.WindowAnimePlayer
+import app.katari.ui.viewer.player.AnimePlayerScreens
 import java.awt.Frame
 import java.awt.event.WindowStateListener
 import javax.swing.JFrame
 
 /** Tells [presence] whether the main [window] is minimized and whether [player] shows in a picture-in-picture window. */
 @Composable
-internal fun ReportsPresence(window: JFrame, player: WindowAnimePlayer, presence: DesktopAppPresence) {
+internal fun ReportsPresence(window: JFrame, player: AnimePlayerScreens, presence: DesktopAppPresence) {
     DisposableEffect(window) {
         val listener = WindowStateListener { event ->
             presence.mainWindowMinimized(event.newState and Frame.ICONIFIED != 0)
@@ -21,6 +21,6 @@ internal fun ReportsPresence(window: JFrame, player: WindowAnimePlayer, presence
         onDispose { window.removeWindowStateListener(listener) }
     }
     LaunchedEffect(player) {
-        snapshotFlow { player.visit?.inPictureInPicture == true }.collect(presence::pictureInPictureOpen)
+        snapshotFlow { player.inPictureInPicture }.collect(presence::pictureInPictureOpen)
     }
 }

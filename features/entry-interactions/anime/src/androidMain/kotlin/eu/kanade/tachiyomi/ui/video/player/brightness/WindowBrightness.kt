@@ -38,7 +38,6 @@ internal class WindowBrightness(
     private var chosenLevel: Int? = null
     private var shown = false
 
-    private var observerRegistered = false
     private val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean) {
             super.onChange(selfChange)
@@ -82,22 +81,14 @@ internal class WindowBrightness(
     override fun adjust(level: Int): Int = level.coerceIn(levels).also(::choose)
 
     fun registerObserver() {
-        if (observerRegistered) return
-
         contentResolver.registerContentObserver(
             Settings.System.getUriFor(Settings.System.SCREEN_BRIGHTNESS),
             false,
             observer,
         )
-        observerRegistered = true
     }
 
-    fun unregisterObserver() {
-        if (!observerRegistered) return
-
-        contentResolver.unregisterContentObserver(observer)
-        observerRegistered = false
-    }
+    fun unregisterObserver() = contentResolver.unregisterContentObserver(observer)
 
     private fun choose(level: Int) {
         chosenLevel = level

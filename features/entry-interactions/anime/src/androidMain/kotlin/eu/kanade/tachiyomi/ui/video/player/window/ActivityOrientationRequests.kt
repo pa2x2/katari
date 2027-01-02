@@ -1,8 +1,9 @@
-package eu.kanade.tachiyomi.ui.video.player
+package eu.kanade.tachiyomi.ui.video.player.window
 
 import android.app.Activity
 import android.content.pm.ActivityInfo
 import app.katari.entry.interactions.settings.AnimePlayerOrientation
+import eu.kanade.tachiyomi.ui.video.player.VideoPlayerOrientationRequests
 
 /** Requests the player activity's orientation from the system. */
 internal class ActivityOrientationRequests(private val activity: Activity) : VideoPlayerOrientationRequests {

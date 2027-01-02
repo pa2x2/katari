@@ -569,8 +569,6 @@ internal fun VideoPlayerWatchScreen(
             ui.ignoreNextGestureSeekTapUp = false
             ui.seekFeedbackState = null
             ui.sideGestureFeedbackState = null
-        } else {
-            host.onHideSystemUi()
         }
     }
     LaunchedEffect(current.episodeChange is VideoPlayerViewModel.EpisodeChange.Failed) {
