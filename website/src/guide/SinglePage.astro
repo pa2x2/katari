@@ -1,0 +1,92 @@
+---
+import Page from "../site/Page.astro";
+import PageSections from "./PageSections.astro";
+import "@fontsource-variable/jetbrains-mono";
+import "./guide.css";
+import "./side-list.css";
+
+// A long page people look things up in that belongs to no manual, such as the privacy policy. Its text is made of Tasks
+// and Topics, as in Docs, and its list shows every topic, since it has no other pages to share the side with.
+
+interface Props {
+  title: string;
+  description: string;
+  /** What the site's search calls the page's part of the site. */
+  searchSection: string;
+  /** The line under the title. */
+  note: string;
+}
+
+const { title, description, searchSection, note } = Astro.props;
+// The body renders first so that each Task in it has recorded its section before the list shows them.
+Astro.locals.guideSections = [];
+const body = await Astro.slots.render("default");
+const sections = Astro.locals.guideSections;
+---
+
+<Page title={`${title} · Katari`} description={description}>
+  <div class="guide">
+    <aside class="sections side-list">
+      <PageSections sections={sections} />
+    </aside>
+    <main id="content" data-pagefind-body data-section={searchSection} data-pagefind-filter="section[data-section]">
+      <h1>{title}</h1>
+      <p class="note">{note}</p>
+      <Fragment set:html={body} />
+    </main>
+  </div>
+</Page>
+
+<style>
+  /* The text's column is as wide as the text may get, see guide.css. */
+  .guide {
+    display: grid;
+    grid-template-columns: minmax(0, 42.75rem) 14rem;
+    grid-template-areas: "main sections";
+    justify-content: center;
+    column-gap: 3rem;
+    padding: 3rem var(--gutter) 0;
+  }
+
+  main {
+    grid-area: main;
+  }
+
+  .sections {
+    grid-area: sections;
+  }
+
+  h1 {
+    margin: 0 0 0.75rem;
+    font-size: clamp(2.4rem, 6vw, 3.6rem);
+  }
+
+  .note {
+    color: var(--text-muted);
+  }
+
+  @media (min-width: 64rem) {
+    .sections {
+      --sections-button: none;
+      --sections-heading: block;
+      --sections-padding: 0;
+    }
+  }
+
+  @media (width < 64rem) {
+    .guide {
+      grid-template-columns: minmax(0, 42.75rem);
+      grid-template-areas:
+        "sections"
+        "main";
+      padding-top: 1.5rem;
+    }
+
+    .sections {
+      position: static;
+      max-height: none;
+      overflow-y: visible;
+      margin-bottom: 1.75rem;
+    }
+  }
+</style>
