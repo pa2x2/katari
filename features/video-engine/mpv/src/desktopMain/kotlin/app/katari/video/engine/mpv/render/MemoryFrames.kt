@@ -6,7 +6,7 @@ import com.sun.jna.Pointer
  * One way mpv renders frames into memory, through a render context of its own made on the render thread, where every
  * call comes.
  */
-internal interface MemoryFrames {
+interface MemoryFrames {
     val renderContext: Pointer
 
     /** What renders, for the log. */

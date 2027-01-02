@@ -73,13 +73,13 @@ internal class PlatformModules(buildFiles: List<PlatformBuildFile>, private val 
             .flatMapTo(mutableSetOf()) { closure(it.path) }
     }
 
-    /** [root] and every module it depends on outside tests, directly or not. */
-    fun closure(root: String): Set<String> {
+    /** [root] and every module it depends on outside tests, directly or not, leaving out what only [without] bring. */
+    fun closure(root: String, without: Set<String> = emptySet()): Set<String> {
         val reached = mutableSetOf<String>()
         val pending = ArrayDeque(listOfNotNull(modules[root]?.path))
         while (pending.isNotEmpty()) {
             val module = pending.removeFirst()
-            if (reached.add(module)) pending += modules[module]?.dependencies.orEmpty()
+            if (module !in without && reached.add(module)) pending += modules[module]?.dependencies.orEmpty()
         }
         return reached
     }

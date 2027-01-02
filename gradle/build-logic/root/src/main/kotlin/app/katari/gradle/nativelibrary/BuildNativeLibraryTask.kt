@@ -51,6 +51,9 @@ abstract class BuildNativeLibraryTask : DefaultTask() {
     /** The folder in [outputDirectory] the libraries go in, in the layout their consumer loads them from. */
     protected abstract fun libraryFolder(): String
 
+    /** Which files the build leaves are the libraries, as a pattern. */
+    protected open fun libraryFiles(): String = "*.so"
+
     protected abstract fun toolchainArguments(work: File): List<String>
 
     protected open fun environment(work: File): Map<String, String> = emptyMap()
@@ -87,7 +90,7 @@ abstract class BuildNativeLibraryTask : DefaultTask() {
         run(log, environment, listOf(cmake.resolve("cmake").absolutePath, "--build", build.absolutePath))
         fileSystemOperations.sync {
             from(build) {
-                include("*.so")
+                include(libraryFiles())
                 into(libraryFolder())
             }
             into(outputDirectory)
@@ -95,7 +98,9 @@ abstract class BuildNativeLibraryTask : DefaultTask() {
         work.listFiles()?.filter { it != log }?.forEach(File::deleteRecursively)
     }
 
-    /** Unpacks [archive] into [target] and returns the folder of its files, which most archives wrap in one of theirs. */
+    /**
+     * Unpacks [archive] into [target] and returns the folder of its files, which most archives wrap in one of theirs.
+     */
     protected fun unpack(archive: File, target: File): File {
         target.mkdirs()
         if (archive.extension == "zip") {

@@ -6,7 +6,6 @@ object Constants {
 
     // The website's pages. Their addresses and section anchors must keep working once published, because released
     // versions of the app keep opening them: a page that moves leaves a redirect behind, as /guide/ did.
-    const val URL_DOWNLOAD_LINUX = "${URL_WEBSITE}download/#linux"
     const val URL_DOCS = "${URL_WEBSITE}docs/"
     const val URL_HELP = URL_DOCS
     const val URL_HELP_TROUBLESHOOTING = "${URL_DOCS}troubleshooting/"

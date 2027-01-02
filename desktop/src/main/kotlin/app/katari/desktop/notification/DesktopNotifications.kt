@@ -1,9 +1,8 @@
 package app.katari.desktop.notification
 
-import app.katari.core.common.platform.DesktopOperatingSystem
 import app.katari.core.metro.AppCoroutineScope
-import app.katari.desktop.application.DesktopAppVariant
 import app.katari.desktop.storage.DesktopDirectories
+import app.katari.desktop.system.DesktopSystem
 import app.katari.desktop.window.MainWindowVisibility
 import app.katari.notification.NotificationKind
 import app.katari.notification.NotificationPreferences
@@ -36,7 +35,7 @@ import java.util.concurrent.ConcurrentHashMap
 @Inject
 @SingleIn(AppScope::class)
 class DesktopNotifications(
-    operatingSystem: DesktopOperatingSystem,
+    system: DesktopSystem,
     directories: DesktopDirectories,
     private val messages: AppMessages,
     private val preferences: NotificationPreferences,
@@ -44,9 +43,7 @@ class DesktopNotifications(
     private val answers: NotificationAnswers,
     @AppCoroutineScope private val scope: CoroutineScope,
 ) : NotificationPoster {
-    private val system = lazy {
-        systemNotifications(operatingSystem, DesktopAppVariant.current, directories.runtime, Answers())
-    }
+    private val notifications = lazy { system.notifications(directories.runtime, Answers()) }
 
     // What shows this run under each key, and the kinds whose switch is watched, to take away a kind turned off
     private val shownKinds = ConcurrentHashMap<String, NotificationKind>()
@@ -75,7 +72,7 @@ class DesktopNotifications(
             return
         }
         shownKinds[systemKey] = notification.kind
-        system.value.show(systemKey, notification.forDesktop())
+        notifications.value.show(systemKey, notification.forDesktop())
     }
 
     // Desktop notification services don't group notifications
@@ -104,7 +101,7 @@ class DesktopNotifications(
 
     private fun withdraw(systemKey: String) {
         shownKinds.remove(systemKey)
-        if (system.isInitialized()) system.value.withdraw(systemKey)
+        if (notifications.isInitialized()) notifications.value.withdraw(systemKey)
     }
 
     // The notification service keeps these in its record across runs, so each must stay spelled as it was
@@ -116,11 +113,11 @@ class DesktopNotifications(
     }
 
     /** Takes in what an earlier run left: see [SystemNotifications.resume]. Called as the app starts. */
-    fun resume() = system.value.resume()
+    fun resume() = notifications.value.resume()
 
     /** Takes away what shows work under way, which ends with the app. Called as the app ends. */
     fun close() {
-        if (system.isInitialized()) system.value.close()
+        if (notifications.isInitialized()) notifications.value.close()
     }
 
     private inner class Answers : SystemNotifications.Listener {

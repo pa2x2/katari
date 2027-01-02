@@ -5,6 +5,7 @@ import app.katari.core.platform.link.LinkOpener
 import app.katari.core.platform.picture.PictureExport
 import app.katari.core.platform.power.PowerSource
 import app.katari.core.platform.share.ShareSheet
+import app.katari.core.platform.time.SystemClockFormat
 import app.katari.entry.interactions.book.document.reader.font.BookDocumentReaderFontStore
 import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReaderSettingsProvider
 import app.katari.entry.interactions.book.document.resource.BookDocumentResourceDecoding
@@ -65,6 +66,7 @@ internal class BookReaderDependencies(
     pictureExport: Lazy<PictureExport>,
     storageFiles: Lazy<StorageFileResolver>,
     powerSource: Lazy<PowerSource>,
+    clockFormat: Lazy<SystemClockFormat>,
     linkOpener: Lazy<LinkOpener>,
     sharedSettingsRegistry: Lazy<ReaderSharedSettingsRegistry>,
     deviceControls: Lazy<ViewerDeviceControls>,
@@ -101,6 +103,7 @@ internal class BookReaderDependencies(
     val pictureExport by pictureExport
     val storageFiles by storageFiles
     val powerSource by powerSource
+    val clockFormat by clockFormat
     val linkOpener by linkOpener
     val sharedSettingsRegistry by sharedSettingsRegistry
     val deviceControls by deviceControls

@@ -73,6 +73,12 @@ kotlin {
                 implementation(libs.androidx.webkit)
             }
         }
+        getByName("desktopMain") {
+            dependencies {
+                // loadNativeLibrary's libraries are JNA's
+                api(libs.jna)
+            }
+        }
     }
 
     keepKotlinModuleName("common")

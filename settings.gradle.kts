@@ -138,7 +138,7 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 rootProject.name = "Katari"
 
-include(":app", ":app-ui", ":desktop")
+include(":app", ":app-ui", ":desktop", ":desktop:linux", ":desktop:system")
 
 include(
     ":core:archive",

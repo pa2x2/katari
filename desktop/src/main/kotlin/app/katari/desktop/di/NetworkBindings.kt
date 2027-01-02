@@ -1,12 +1,10 @@
 package app.katari.desktop.di
 
-import app.katari.core.common.platform.DesktopOperatingSystem
-import app.katari.core.common.platform.LinuxApi
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.desktop.network.DesktopWebViewInterceptorMessages
-import app.katari.desktop.network.PortalNetworkConnectivity
 import app.katari.desktop.storage.DesktopDirectories
+import app.katari.desktop.system.DesktopSystem
 import app.katari.extension.runtime.jvm.application.ExtensionApplication
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
@@ -15,7 +13,6 @@ import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.NetworkPreferences
 import eu.kanade.tachiyomi.network.interceptor.WebViewInterceptorMessages
-import eu.kanade.tachiyomi.network.tls.LinuxCertificateAuthorities
 import eu.kanade.tachiyomi.network.tls.SystemCertificateAuthorities
 import eu.kanade.tachiyomi.network.tls.systemTrustManager
 import kotlinx.coroutines.CoroutineScope
@@ -24,21 +21,15 @@ import kotlinx.coroutines.CoroutineScope
 object NetworkBindings {
     @Provides
     @SingleIn(AppScope::class)
-    @OptIn(LinuxApi::class)
-    fun systemCertificateAuthorities(operatingSystem: DesktopOperatingSystem): SystemCertificateAuthorities =
-        when (operatingSystem) {
-            DesktopOperatingSystem.LINUX -> LinuxCertificateAuthorities()
-        }
+    fun systemCertificateAuthorities(system: DesktopSystem): SystemCertificateAuthorities =
+        system.certificateAuthorities()
 
     @Provides
     @SingleIn(AppScope::class)
-    @OptIn(LinuxApi::class)
     fun networkConnectivity(
-        operatingSystem: DesktopOperatingSystem,
+        system: DesktopSystem,
         @AppCoroutineScope scope: CoroutineScope,
-    ): NetworkConnectivity = when (operatingSystem) {
-        DesktopOperatingSystem.LINUX -> PortalNetworkConnectivity(scope)
-    }
+    ): NetworkConnectivity = system.networkConnectivity(scope)
 
     // The interceptors' toasts go through the Android stand-ins, as extensions' own do
     @Provides

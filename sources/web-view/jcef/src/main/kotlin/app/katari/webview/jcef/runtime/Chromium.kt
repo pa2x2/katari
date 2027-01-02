@@ -12,15 +12,17 @@ import tachiyomi.core.common.util.system.logcat
 import java.nio.file.Path
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
+import kotlin.io.path.Path
+import kotlin.io.path.nameWithoutExtension
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 
 /**
- * Chromium's starts and shutdowns through the JetBrains Runtime's own path, with Chromium's browser process in a process
- * of its own: the runtime's `cef_server`, which JCEF starts and talks to over a Unix socket. `JCefAppConfig` gives the
- * runtime's switches and settings, and `CefApp.getInstance` starts the server on a thread of its own, whose end
- * [CefApp.onInitialization] reports. Only a runtime with JCEF can load this object.
+ * Chromium's starts and shutdowns through the JetBrains Runtime's own path, with Chromium's browser process in a
+ * process of its own: the runtime's `cef_server`, which JCEF starts and talks to over a Unix socket. `JCefAppConfig`
+ * gives the runtime's switches and settings, and `CefApp.getInstance` starts the server on a thread of its own, whose
+ * end [CefApp.onInitialization] reports. Only a runtime with JCEF can load this object.
  *
  * Chromium's browser process is not run inside the app's: there, every Chromium crash would end the app, and Chromium's
  * memory report, which reads the process's malloc heap through glibc's 32-bit `mallinfo()` and crashes on purpose once
@@ -131,7 +133,7 @@ internal object Chromium {
     }
 
     private fun ProcessHandle.isServerProcess(): Boolean =
-        info().command().map { it.endsWith(SERVER_EXECUTABLE) }.orElse(false)
+        info().command().map { Path(it).nameWithoutExtension == SERVER }.orElse(false)
 
     private fun TimeSource.Monotonic.ValueTimeMark.remaining(): Long =
         (-elapsedNow()).inWholeMilliseconds.coerceAtLeast(0)
@@ -140,7 +142,7 @@ internal object Chromium {
     private const val SERVER_USES_SOCKET = "CEF_SERVER_USE_PIPE"
 
     /** The runtime's Chromium server, which every process of Chromium's runs. */
-    const val SERVER_EXECUTABLE = "cef_server"
+    const val SERVER = "cef_server"
 
     private const val LOG_FILE = "chromium.log"
 

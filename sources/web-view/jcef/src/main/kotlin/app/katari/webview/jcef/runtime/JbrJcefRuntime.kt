@@ -87,7 +87,7 @@ class JbrJcefRuntime(private val host: JcefHost, private val cookies: ChromiumCo
                     }
                 }
             Chromium.start(
-                switches = { runtimeSwitches -> chromiumSwitches(runtimeSwitches, host.deviceScaleFactor) },
+                switches = { runtimeSwitches -> chromiumSwitches(runtimeSwitches, host) },
                 dataDirectory = host.dataDirectory,
                 userAgent = host.userAgent,
                 started = initialized,

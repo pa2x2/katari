@@ -4,8 +4,8 @@ import app.katari.gradle.download.PinnedFile
 import app.katari.gradle.extensions.katari
 import app.katari.gradle.nativelibrary.SourceArchive
 import app.katari.gradle.nativelibrary.androidLibraries
+import app.katari.gradle.nativelibrary.desktopLibraries
 import app.katari.gradle.nativelibrary.jdkJniHeaders
-import app.katari.gradle.nativelibrary.linuxLibrary
 import app.katari.gradle.nativelibrary.nativeBuildCache
 import app.katari.gradle.nativelibrary.nativeBuildTools
 import app.katari.gradle.nativelibrary.provisionNativeBuildFiles
@@ -26,8 +26,8 @@ fun Project.ncnnLibraries() {
         description = "Compiles the ncnn library for ${abi.get()}."
     }
     val jniHeaders = jdkJniHeaders()
-    linuxLibrary("buildNcnnLibraryLinuxX64", tools, sources, sdkDirectory, prerequisites) {
-        description = "Compiles the ncnn library for x86_64 Linux."
+    desktopLibraries("buildNcnnLibrary", tools, { sources }, sdkDirectory, prerequisites) {
+        description = "Compiles the ncnn library for ${target.get().libraryBuild}."
         this.jniHeaders.set(jniHeaders)
     }
 }

@@ -1,12 +1,9 @@
 package app.katari.desktop.di
 
-import app.katari.core.common.platform.DesktopOperatingSystem
-import app.katari.core.common.platform.LinuxApi
 import app.katari.core.metro.AppCoroutineScope
-import app.katari.desktop.player.mediacontrols.MprisAnimePlayerMediaControls
-import app.katari.desktop.player.mediacontrols.PlayerArtworkFiles
 import app.katari.desktop.player.pictureinpicture.ComposePictureInPictureWindow
 import app.katari.desktop.storage.DesktopDirectories
+import app.katari.desktop.system.DesktopSystem
 import app.katari.desktop.window.MainWindowVisibility
 import app.katari.desktop.window.WindowPlatformContext
 import app.katari.desktop.window.WindowPreferences
@@ -16,6 +13,7 @@ import app.katari.entry.interactions.player.AnimePlayerMediaControls
 import app.katari.entry.interactions.player.AnimePlayerPictureInPictureWindow
 import app.katari.profiles.lock.ActiveProfileLock
 import app.katari.ui.viewer.player.AnimePlayerScreens
+import app.katari.video.engine.mpv.system.MpvSystem
 import coil3.ImageLoader
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
@@ -58,15 +56,13 @@ object PlayerBindings {
 
     @Provides
     @SingleIn(AppScope::class)
-    @OptIn(LinuxApi::class)
     fun mediaControls(
-        operatingSystem: DesktopOperatingSystem,
+        system: DesktopSystem,
         imageLoader: ImageLoader,
         directories: DesktopDirectories,
         @AppCoroutineScope scope: CoroutineScope,
-    ): AnimePlayerMediaControls = when (operatingSystem) {
-        DesktopOperatingSystem.LINUX -> MprisAnimePlayerMediaControls(
-            PlayerArtworkFiles(imageLoader, directories, scope),
-        )
-    }
+    ): AnimePlayerMediaControls = system.mediaControls(imageLoader, directories, scope)
+
+    @Provides
+    fun mpvSystem(system: DesktopSystem): MpvSystem = system.mpv
 }

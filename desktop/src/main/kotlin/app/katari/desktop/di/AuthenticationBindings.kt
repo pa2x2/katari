@@ -1,9 +1,8 @@
 package app.katari.desktop.di
 
-import app.katari.core.common.platform.DesktopOperatingSystem
 import app.katari.desktop.security.DesktopSettingChangeAuthentication
 import app.katari.desktop.security.signin.SystemSignInCheck
-import app.katari.desktop.security.signin.systemSignInCheck
+import app.katari.desktop.system.DesktopSystem
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.Provides
@@ -16,7 +15,6 @@ interface AuthenticationBindings {
 
     companion object {
         @Provides
-        fun signInCheck(operatingSystem: DesktopOperatingSystem): SystemSignInCheck =
-            systemSignInCheck(operatingSystem)
+        fun signInCheck(system: DesktopSystem): SystemSignInCheck = system.signInCheck()
     }
 }

@@ -19,11 +19,11 @@ import app.katari.desktop.application.installation.SystemPackageUpdate
 import app.katari.desktop.release.DesktopRelease
 import app.katari.desktop.release.SignedReleaseManifest
 import app.katari.desktop.storage.DesktopDirectories
+import app.katari.desktop.system.DesktopSystem
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.network.NetworkHelper
-import tachiyomi.core.common.Constants
 import tachiyomi.core.common.util.lang.withIOContext
 import java.io.File
 
@@ -36,6 +36,7 @@ import java.io.File
 @SingleIn(AppScope::class)
 class DesktopAppUpdatePlatform(
     network: NetworkHelper,
+    private val system: DesktopSystem,
     directories: DesktopDirectories,
     private val releases: GithubReleaseSource,
     private val restart: AppRestart,
@@ -59,7 +60,7 @@ class DesktopAppUpdatePlatform(
 
     // The website offers only the newest stable version
     override fun downloadPage(update: AvailableUpdate): String =
-        if (update.prerelease) update.pageUrl else Constants.URL_DOWNLOAD_LINUX
+        if (update.prerelease) update.pageUrl else system.downloadPage
 
     /** The update's package with its signed digest, from [prepare]. */
     @Volatile

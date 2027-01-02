@@ -4,6 +4,7 @@ import app.katari.core.platform.clipboard.TextClipboard
 import app.katari.core.platform.link.LinkOpener
 import app.katari.core.platform.power.ScreenIdleInhibitor
 import app.katari.core.platform.share.ShareSheet
+import app.katari.core.platform.time.SystemClockFormat
 import app.katari.presentation.kit.theme.PlatformKatariThemeGraph
 import app.katari.profiles.ui.ProfilesGraph
 import app.katari.sync.ui.SyncUiGraph
@@ -36,7 +37,6 @@ import eu.kanade.presentation.more.settings.screen.touchpad.TouchpadSettingsGrap
 import eu.kanade.presentation.more.settings.screen.translation.TranslationSettingsGraph
 import eu.kanade.presentation.more.settings.screen.tts.TtsSettingsGraph
 import eu.kanade.presentation.more.settings.screen.viewer.ViewerSettingsGraph
-import eu.kanade.presentation.util.SystemClockFormat
 import eu.kanade.tachiyomi.ui.base.migration.AppMigratingGraph
 import eu.kanade.tachiyomi.ui.browse.BrowseGraph
 import eu.kanade.tachiyomi.ui.browse.source.preferences.SourcePreferencesGraph

@@ -19,6 +19,7 @@ import app.katari.desktop.presence.DesktopAppPresence
 import app.katari.desktop.security.signin.SignInPrompts
 import app.katari.desktop.security.signin.SystemSignIn
 import app.katari.desktop.storage.DesktopDirectories
+import app.katari.desktop.system.DesktopSystem
 import app.katari.desktop.tray.AppTray
 import app.katari.desktop.update.AppUpdateTrayNotification
 import app.katari.desktop.webview.DownloadedChromiumRemoval
@@ -86,6 +87,7 @@ import dev.zacsweers.metro.Provides
     ],
 )
 interface DesktopGraph : AppUiGraph, AppProcessGraph, ExtensionHostGraph {
+    val desktopSystem: DesktopSystem
     val imageLoader: ImageLoader
     val windowPreferences: WindowPreferences
     val displayBackend: DisplayBackend
@@ -115,9 +117,9 @@ interface DesktopGraph : AppUiGraph, AppProcessGraph, ExtensionHostGraph {
     val signInPrompts: SignInPrompts
     val systemSignIn: SystemSignIn
 
-    // The app passes the system's folders; developer tools running the host headless pass folders of their own.
+    // The app passes the system's own folders; developer tools running the host headless pass folders of their own.
     @DependencyGraph.Factory
     fun interface Factory {
-        fun create(@Provides directories: DesktopDirectories): DesktopGraph
+        fun create(@Provides system: DesktopSystem, @Provides directories: DesktopDirectories): DesktopGraph
     }
 }

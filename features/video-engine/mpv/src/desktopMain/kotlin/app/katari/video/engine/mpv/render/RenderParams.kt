@@ -7,7 +7,7 @@ import com.sun.jna.Pointer
  * A NULL-terminated `mpv_render_param` array: each entry a type and a pointer to its value. The values are native
  * memory of their own, kept here for as long as mpv may read them.
  */
-internal class RenderParams {
+class RenderParams {
     private val entries = mutableListOf<Pair<Int, Pointer?>>()
     private val values = mutableListOf<Memory>()
 

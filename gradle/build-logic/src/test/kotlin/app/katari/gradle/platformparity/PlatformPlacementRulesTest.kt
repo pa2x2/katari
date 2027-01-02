@@ -230,69 +230,68 @@ class PlatformPlacementRulesTest {
     }
 
     @Test
-    fun `Linux code opted in to anywhere but an operating system switch is reported`() {
+    fun `an operating system named outside the module that answers for it is reported`() {
+        fun jvmModule(path: String, vararg dependencies: String) = PlatformBuildFile(
+            path,
+            "plugins {\n    alias(katari.plugins.kotlin.jvm)\n}\n\ndependencies {\n" +
+                dependencies.joinToString("") { "    implementation(projects.$it)\n" } + "}",
+        )
         val findings = checkPlatformPlacement(
             listOf(
                 PlatformSource(
-                    "desktop/src/main/kotlin/app/di/PowerBindings.kt",
+                    "host/src/main/kotlin/host/Graph.kt",
                     """
-                        package app.di
+                        package host
 
-                        object PowerBindings {
-                            // A comment naming @OptIn(LinuxApi::class) is no opt-in.
-                            @Provides
-                            @SingleIn(AppScope::class)
-                            @OptIn(LinuxApi::class)
-                            fun powerSource(
-                                operatingSystem: DesktopOperatingSystem,
-                            ): PowerSource = when (operatingSystem) {
-                                DesktopOperatingSystem.LINUX -> UPowerPowerSource()
-                            }
+                        @DependencyGraph
+                        interface Graph
 
-                            @OptIn(LinuxApi::class)
-                            val mpvSystem: MpvSystem by lazy {
-                                when (DesktopOperatingSystem.current()) {
-                                    DesktopOperatingSystem.LINUX -> LinuxMpvSystem
-                                }
-                            }
-
-                            @OptIn(LinuxApi::class)
-                            fun battery(): Int = UPowerPowerSource().percentage()
-                        }
-
-                        @OptIn(ExperimentalCoroutinesApi::class, LinuxApi::class)
-                        class Screen(private val lock: FreedesktopScreenLock)
+                        // Linux keeps it in "/etc/os-release"
+                        val runsOnLinux = System.getProperty("os.name") == "Linux"
+                        val settings = System.getenv("XDG_CONFIG_HOME")
+                        val player = Native.load("libmpv.so.2", Player::class.java)
+                        val page = "https://example.org/usr/index.html"
                     """.trimIndent(),
                 ),
                 PlatformSource(
-                    "desktop/src/main/kotlin/app/Tray.kt",
-                    "@file:OptIn(LinuxApi::class)\n\npackage app\n\nfun tray() = StatusNotifierItem()",
+                    "contracts/src/main/kotlin/contracts/DesktopSystem.kt",
+                    "package contracts\n\ninterface DesktopSystem",
                 ),
                 PlatformSource(
-                    "desktop/src/test/kotlin/app/UPowerPowerSourceTest.kt",
-                    "package app\n\n@OptIn(LinuxApi::class)\nclass UPowerPowerSourceTest",
+                    "linux/src/main/kotlin/linux/LinuxSystem.kt",
+                    "package linux\n\nclass LinuxSystem : DesktopSystem\n\nval release = File(\"/etc/os-release\")",
+                ),
+                PlatformSource(
+                    "speech/src/main/kotlin/speech/Socket.kt",
+                    "package speech\n\nval socket = System.getenv(\"XDG_RUNTIME_DIR\")",
+                ),
+                PlatformSource(
+                    "player/src/main/kotlin/player/Cards.kt",
+                    "package player\n\nval cards = File(\"/dev/dri\")",
                 ),
             ),
-            buildFiles = APP_BUILD_FILES + listOf(
-                PlatformBuildFile(
-                    "features/tray",
-                    "kotlin {\n    compilerOptions {\n" +
-                        "        optIn.add(\"app.katari.core.common.platform.LinuxApi\")\n" +
-                        "    }\n}",
-                ),
+            buildFiles = listOf(
+                jvmModule("host", "contracts", "player", "linux"),
+                jvmModule("contracts"),
+                // Both the app and its Linux module have the player; only the latter has the speech service
+                jvmModule("linux", "contracts", "player", "speech"),
+                jvmModule("speech"),
+                jvmModule("player"),
             ),
             apis = platformApis(),
         )
 
         assertEquals(
             listOf(
-                "desktop/src/main/kotlin/app/Tray.kt:1: opts a whole file in to LinuxApi",
-                "desktop/src/main/kotlin/app/di/PowerBindings.kt:21: opts in to LinuxApi without a " +
-                    "DesktopOperatingSystem.LINUX branch",
-                "desktop/src/main/kotlin/app/di/PowerBindings.kt:25: opts a whole class in to LinuxApi",
-                "features/tray/build.gradle.kts:3: opts the whole module in to LinuxApi",
+                "host/build.gradle.kts:1: depends on linux",
+                "host/src/main/kotlin/host/Graph.kt:7: os.name belongs to one operating system",
+                "host/src/main/kotlin/host/Graph.kt:8: XDG_CONFIG_HOME belongs to one operating system",
+                "host/src/main/kotlin/host/Graph.kt:9: libmpv.so belongs to one operating system",
+                "player/src/main/kotlin/player/Cards.kt:3: /dev/dri belongs to one operating system",
             ),
-            findings.map { "${it.relativePath}:${it.lineNumber}: ${it.reason.substringBefore(';')}" },
+            findings.map {
+                "${it.relativePath}:${it.lineNumber}: ${it.reason.substringBefore(';').substringBefore(',')}"
+            },
         )
     }
 

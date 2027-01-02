@@ -18,8 +18,8 @@ jbr = "25.0.5.0.3"
 jbr-build = "b700.17"
 jbr-linux-x64-sha512 = "872831a0a6adcb56a511dbff195d08769d624189056add5dbda769c0caf84a233226f5601e4357a059e22f710d587ea11fbc93021c1c6b148b180bd3fc3ec285"
 jbr-linux-aarch64-sha512 = "ebdbb5dfa2b37c4266da0cb901818458a9aa806e2415fa83da1bbf909fe85652a87dad265fa3e9946481b5f9fbde7db17f3965701eecf44a3c2aa8b4c6259418"
-# The same runtime's SDK (jbrsdk_jcef), whose jmods and jlink link the smaller runtime the AppImage ships. x86_64 only,
-# as the AppImage is. Used in [/gradle/build-logic/src/main/kotlin/app/katari/gradle/appimage/DesktopPackages.kt].
+# The same runtime's SDK (jbrsdk_jcef), whose jmods and jlink link the smaller runtime the desktop packages ship. For
+# the systems those are made for only. Used in [/gradle/build-logic/src/main/kotlin/app/katari/gradle/desktoppackage/DesktopPackages.kt].
 jbr-sdk-linux-x64-sha512 = "873acb2d2f2dc80cf34e7105a8684dd0ba31de274aa0a794461ce2c16deef7fd8dc89b3fd02f913326f318744984a94a4bcbce8b1798d4169e3393638d6c2e64"
 # The Temurin runtime the sync server's image ships, which the server's tests run on: the JRE archives of Adoptium's
 # temurin<feature version>-binaries releases on GitHub, with the SHA-256 sums Adoptium publishes beside each archive.

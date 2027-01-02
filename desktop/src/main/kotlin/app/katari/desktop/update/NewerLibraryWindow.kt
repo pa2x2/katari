@@ -12,7 +12,6 @@ import app.katari.presentation.kit.feedback.InfoScreen
 import app.katari.presentation.kit.feedback.PageArt
 import app.katari.presentation.kit.mascot.PonPose
 import app.katari.ui.host.CrashUiRoot
-import tachiyomi.core.common.Constants
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -36,7 +35,7 @@ fun ApplicationScope.NewerLibraryWindow(graph: DesktopGraph) {
             headingText = stringResource(MR.strings.newer_library_title),
             subtitleText = stringResource(MR.strings.newer_library_description, DesktopBuildInfo.VERSION_NAME),
             acceptText = stringResource(MR.strings.action_download),
-            onAcceptClick = { uriHandler.openUri(Constants.URL_DOWNLOAD_LINUX) },
+            onAcceptClick = { uriHandler.openUri(graph.desktopSystem.downloadPage) },
             rejectText = stringResource(MR.strings.action_quit),
             onRejectClick = ::exitApplication,
         ) {}

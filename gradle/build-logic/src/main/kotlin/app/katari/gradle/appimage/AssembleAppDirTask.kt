@@ -1,11 +1,14 @@
 package app.katari.gradle.appimage
 
-import app.katari.gradle.appimage.LauncherContract.BUILD_CLASS_DATA_ARGUMENT
-import app.katari.gradle.appimage.LauncherContract.CLASS_DATA_PROPERTY
-import app.katari.gradle.appimage.LauncherContract.INSTANCE_SOCKET_FILE_NAME
-import app.katari.gradle.appimage.LauncherContract.PROGRAM_PROPERTY
-import app.katari.gradle.appimage.LauncherContract.SIGN_IN_CHECK_ARGUMENT_PREFIX
-import app.katari.gradle.appimage.LauncherContract.START_IN_TRAY_ARGUMENT
+import app.katari.gradle.desktoppackage.LauncherContract.BUILD_CLASS_DATA_ARGUMENT
+import app.katari.gradle.desktoppackage.LauncherContract.CLASS_DATA_PROPERTY
+import app.katari.gradle.desktoppackage.LauncherContract.PROGRAM_PROPERTY
+import app.katari.gradle.desktoppackage.LauncherContract.SIGN_IN_CHECK_ARGUMENT_PREFIX
+import app.katari.gradle.desktoppackage.LauncherContract.START_IN_TRAY_ARGUMENT
+import app.katari.gradle.desktoppackage.LinkPackageRuntimeTask
+import app.katari.gradle.desktoppackage.UnusedLibraryFiles
+import app.katari.gradle.desktoppackage.copyPackagedJar
+import app.katari.gradle.linuxpackage.LinuxLauncherContract.INSTANCE_SOCKET_FILE_NAME
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
@@ -30,8 +33,8 @@ import javax.inject.Inject
 /**
  * Lays out the desktop app as an AppDir, the folder appimagetool packs into an AppImage:
  *
- * - `runtime/`, the runtime [LinkAppImageRuntimeTask] links, which carries Chromium for the app's web view;
- * - `lib/`, the app's jars as [copyJarForAppImage] writes them, under names that tell apart jars which share a file
+ * - `runtime/`, the runtime [LinkPackageRuntimeTask] links, which carries Chromium for the app's web view;
+ * - `lib/`, the app's jars as [copyPackagedJar] writes them, under names that tell apart jars which share a file
  *   name;
  * - `AppRun`, which the AppImage starts, running [mainClass] with the jars on the class path in their order, with the
  *   class data the app keeps for this build in its cache folder, and showing [splash] meanwhile (see [appRun]);
@@ -107,7 +110,7 @@ abstract class AssembleAppDirTask : DefaultTask() {
         check(jarFiles.size == names.size) { "${jarFiles.size} jars but ${names.size} names for them" }
         val lib = appDir.resolve(LIB).also { it.mkdirs() }
         val unusedFiles = unusedFiles.get()
-        jarFiles.zip(names).forEach { (jar, name) -> copyJarForAppImage(jar, lib.resolve(name), unusedFiles[name]) }
+        jarFiles.zip(names).forEach { (jar, name) -> copyPackagedJar(jar, lib.resolve(name), unusedFiles[name]) }
 
         splash.get().asFile.copyTo(appDir.resolve(SPLASH))
         appDir.resolve("AppRun").apply {
@@ -129,8 +132,8 @@ abstract class AssembleAppDirTask : DefaultTask() {
      * first window opens or the process ends. The launcher keeps the option to itself, so the Java commands the app
      * rebuilds from its own JVM's options, such as the class data archive's build, show none. Nor does a launch that
      * opens no window, which would leave the splash up until the window first opens: one that starts the app in the
-     * tray, as the login start does, one that only builds the class data archive, as an update does, one that only checks
-     * the user's sign-in, or one the running app will answer, which ends first. The app keeps its
+     * tray, as the login start does, one that only builds the class data archive, as an update does, one that only
+     * checks the user's sign-in, or one the running app will answer, which ends first. The app keeps its
      * `LinuxSingleInstance` socket in its runtime folder while it answers launches. A killed app leaves the socket
      * behind, which costs the next launch its splash and nothing else.
      */

@@ -10,8 +10,11 @@ internal data class PlatformSource(val relativePath: String, val content: String
 internal class PlatformFile(val relativePath: String, val sourceSet: PlatformSourceSet, content: String) {
     val code: String = content.withoutCommentsAndStrings()
 
+    /** [code] with its strings, at the same offsets. */
+    val codeWithStrings: String by lazy { content.withoutComments() }
+
     /** What the compiler reads of the file: its words, with neither comments nor layout. */
-    val compiledText: String by lazy { content.withoutComments().split(WHITESPACE).joinToString(" ").trim() }
+    val compiledText: String by lazy { codeWithStrings.split(WHITESPACE).joinToString(" ").trim() }
     private val source = KotlinSourceFile.from(relativePath, content)
     val packageName: String = source.packageName
     val imports = source.imports.filter { it.importedFqName != null }
@@ -100,8 +103,21 @@ internal class PlatformCodebase(
         (apis.platforms.values.flatMap { it.packages } + files.map { it.packageName })
             .mapTo(mutableSetOf()) { it.substringBefore('.') }
 
-    /** The modules the apps ship: each host's, with what it depends on. */
-    val appModules: Set<String> = hostModules(sources).flatMapTo(mutableSetOf(), modules::closure)
+    /** The modules that answer for an operating system, which the app finds on its class path as it starts. */
+    val operatingSystemRoots: Set<String> = files
+        .filter { file -> file.types.any { type -> type.superTypes.any { it.substringAfterLast('.') == SYSTEM } } }
+        .mapTo(mutableSetOf()) { it.sourceSet.module.path }
+
+    private val hostModules: Set<String> = hostModules(sources).flatMapTo(mutableSetOf()) {
+        modules.closure(it, without = operatingSystemRoots)
+    }
+
+    /** [operatingSystemRoots] and the modules the app has only through them. */
+    val operatingSystemModules: Set<String> =
+        operatingSystemRoots + (operatingSystemRoots.flatMapTo(mutableSetOf()) { modules.closure(it) } - hostModules)
+
+    /** The modules the apps ship: each host's, with what it depends on, and those of the systems it runs on. */
+    val appModules: Set<String> = hostModules + operatingSystemModules
 
     /** The shared types marked `@OptionalPlatformFacility`: what only some platforms have to answer with. */
     val optionalFacilities: Set<String> = sharedTypesMarked("OptionalPlatformFacility")
@@ -216,6 +232,9 @@ internal class PlatformCodebase(
         return packageName in sharedPackages && className !in declarations
     }
 }
+
+/** The interface an operating system's module implements. */
+private const val SYSTEM = "DesktopSystem"
 
 private val ANDROID_GENERATED_CLASSES = setOf("R", "BuildConfig")
 

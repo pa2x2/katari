@@ -1,14 +1,9 @@
 package app.katari.desktop.di
 
-import app.katari.core.common.platform.DesktopOperatingSystem
-import app.katari.core.common.platform.LinuxApi
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.desktop.appearance.DesktopAppThemeHost
-import app.katari.desktop.appearance.FontconfigInterfaceFont
-import app.katari.desktop.appearance.PortalAccentColor
-import app.katari.desktop.appearance.PortalColorScheme
-import app.katari.desktop.appearance.PortalReducedMotion
-import app.katari.desktop.appearance.PortalSettings
+import app.katari.desktop.system.DesktopSystem
+import app.katari.desktop.system.SystemAppearance
 import app.katari.presentation.kit.theme.SystemAccentColor
 import app.katari.presentation.kit.theme.SystemColorScheme
 import app.katari.presentation.kit.theme.SystemInterfaceFont
@@ -29,47 +24,19 @@ interface ThemeBindings {
     companion object {
         @Provides
         @SingleIn(AppScope::class)
-        @LinuxApi
-        fun portalSettings(@AppCoroutineScope scope: CoroutineScope): PortalSettings = PortalSettings(scope)
+        fun systemAppearance(system: DesktopSystem, @AppCoroutineScope scope: CoroutineScope): SystemAppearance =
+            system.appearance(scope)
 
         @Provides
-        @SingleIn(AppScope::class)
-        @OptIn(LinuxApi::class)
-        fun systemColorScheme(
-            operatingSystem: DesktopOperatingSystem,
-            portalSettings: Lazy<PortalSettings>,
-            @AppCoroutineScope scope: CoroutineScope,
-        ): SystemColorScheme = when (operatingSystem) {
-            DesktopOperatingSystem.LINUX -> PortalColorScheme(portalSettings.value, scope)
-        }
+        fun systemColorScheme(appearance: SystemAppearance): SystemColorScheme = appearance.colorScheme
 
         @Provides
-        @SingleIn(AppScope::class)
-        @OptIn(LinuxApi::class)
-        fun systemAccentColor(
-            operatingSystem: DesktopOperatingSystem,
-            portalSettings: Lazy<PortalSettings>,
-            @AppCoroutineScope scope: CoroutineScope,
-        ): SystemAccentColor = when (operatingSystem) {
-            DesktopOperatingSystem.LINUX -> PortalAccentColor(portalSettings.value, scope)
-        }
+        fun systemAccentColor(appearance: SystemAppearance): SystemAccentColor = appearance.accentColor
 
         @Provides
-        @SingleIn(AppScope::class)
-        @OptIn(LinuxApi::class)
-        fun systemReducedMotion(
-            operatingSystem: DesktopOperatingSystem,
-            portalSettings: Lazy<PortalSettings>,
-            @AppCoroutineScope scope: CoroutineScope,
-        ): SystemReducedMotion = when (operatingSystem) {
-            DesktopOperatingSystem.LINUX -> PortalReducedMotion(portalSettings.value, scope)
-        }
+        fun systemReducedMotion(appearance: SystemAppearance): SystemReducedMotion = appearance.reducedMotion
 
         @Provides
-        @SingleIn(AppScope::class)
-        @OptIn(LinuxApi::class)
-        fun systemInterfaceFont(operatingSystem: DesktopOperatingSystem): SystemInterfaceFont = when (operatingSystem) {
-            DesktopOperatingSystem.LINUX -> FontconfigInterfaceFont()
-        }
+        fun systemInterfaceFont(appearance: SystemAppearance): SystemInterfaceFont = appearance.interfaceFont
     }
 }

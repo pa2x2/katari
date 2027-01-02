@@ -32,6 +32,7 @@ tasks.distTar { enabled = false }
 
 dependencies {
     implementation(projects.desktop)
+    implementation(projects.desktop.system)
     implementation(projects.sources.extensionRuntime)
     implementation(projects.sources.extensionRuntime.jvmHost)
     implementation(projects.core.common)

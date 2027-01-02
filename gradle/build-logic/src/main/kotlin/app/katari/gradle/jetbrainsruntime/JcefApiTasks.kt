@@ -1,6 +1,7 @@
 package app.katari.gradle.jetbrainsruntime
 
 import app.katari.gradle.configurations.VERIFY_TESTS_TASK_NAME
+import app.katari.gradle.desktop.DesktopSystem
 import app.katari.gradle.javaruntime.provisionJavaRuntime
 import org.gradle.api.Project
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
@@ -12,7 +13,8 @@ import org.gradle.kotlin.dsl.register
  * `updateJcefApi`, which moves the API after the runtime.
  */
 fun Project.jcefApiFollowsJetBrainsRuntime() {
-    val runtime = jetBrainsRuntime()
+    // Every system's runtime carries the same JCEF, so any tells its version
+    val runtime = jetBrainsRuntime(DesktopSystem.current ?: DesktopSystem.entries.first())
     val provision = provisionJavaRuntime(runtime.pinned)
     val api = configurations.named("compileClasspath").map { classpath ->
         classpath.incoming.artifactView {

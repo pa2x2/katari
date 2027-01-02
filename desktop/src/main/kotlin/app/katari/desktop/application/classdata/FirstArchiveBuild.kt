@@ -2,6 +2,7 @@ package app.katari.desktop.application.classdata
 
 import app.katari.desktop.application.LauncherContract
 import app.katari.desktop.application.classdata.ArchiveBuild.succeedsWithinApp
+import app.katari.desktop.system.DesktopSystem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.runInterruptible
@@ -43,12 +44,12 @@ internal object FirstArchiveBuild {
     fun isRequestedIn(arguments: Array<String>): Boolean = LauncherContract.BUILD_CLASS_DATA_ARGUMENT in arguments
 
     /** This process's part, as the version whose archive is built. */
-    fun run(): Nothing {
+    fun run(system: DesktopSystem): Nothing {
         val folder = System.getProperty(LauncherContract.CLASS_DATA_PROPERTY)?.let { ClassDataFolder(Path(it)) }
         val built = folder != null && runBlocking {
             folder.takeOverPreviousBuild(::isOnClassPath)
             var reported = -1
-            ArchiveBuild.run(folder, folder.collectSessions(::isRunning)) { progress ->
+            ArchiveBuild.run(system, folder, folder.collectSessions(::isRunning)) { progress ->
                 val percent = (progress * 100).toInt()
                 if (percent != reported) {
                     reported = percent

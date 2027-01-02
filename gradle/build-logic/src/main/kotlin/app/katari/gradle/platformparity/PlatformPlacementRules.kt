@@ -6,7 +6,7 @@ package app.katari.gradle.platformparity
  * - A2: a binding in a platform-only source set names something only its platform has, or it belongs in a shared
  *   container;
  * - A3: background work is a shared task rather than a worker of Android's WorkManager;
- * - A4: Linux code is opted in to only where the desktop switches on its operating system;
+ * - A4: what one operating system has is named only in the module that answers for it;
  * - A5: no file is written twice, for two platforms alike.
  * Whether a file needs its platform is [PlatformBinding]'s. A file these rules can't place on a platform is reported
  * itself, so that a new platform's code is never left unread.
@@ -24,7 +24,7 @@ internal fun checkPlatformPlacement(
         contractImplementationFindings(codebase, binding),
         bindingPlacementFindings(codebase),
         backgroundWorkerFindings(codebase),
-        linuxApiOptInFindings(sources, buildFiles),
+        operatingSystemFindings(codebase),
         platformCopyFindings(codebase),
     ).flatten().sortedWith(compareBy({ it.relativePath }, { it.lineNumber }))
 }

@@ -1,6 +1,6 @@
 package app.katari.gradle.deb
 
-import app.katari.gradle.appimage.LauncherContract.DEB_VERSION_FILE_NAME
+import app.katari.gradle.linuxpackage.LinuxLauncherContract.DEB_VERSION_FILE_NAME
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
